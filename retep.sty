@@ -1,0 +1,57 @@
+%----------------------------------------------------------------------------------------
+% retep package
+%----------------------------------------------------------------------------------------
+\ProvidesPackage{retep}
+
+\DefineFamily{retep}% Define the family name
+\DefineFamilyMember{retep}% Add a member to the family
+\DefineFamilyKey{retep}{secnumdepth}[1]{\setcounter{secnumdepth}{#1}\FamilyKeyStateProcessed}% Define a key and a default value
+\FamilyProcessOptions{retep}% Process the options
+
+%----------------------------------------------------------------------------------------
+% The packages we require
+%----------------------------------------------------------------------------------------
+\RequirePackage{kao}	% We base ourselves on kao
+
+%----------------------------------------------------------------------------------------
+% Page format extensions to kao
+%----------------------------------------------------------------------------------------
+
+% Force page break if there's not enough room
+\newcommand{\clearpagefit}{\Needspace{15\baselineskip}}
+
+% Extend section etc to clear the page first.
+% *fit clears to a new page if there's not enough room
+% *paged clears to a new page
+% *pagedright clears so we appear on the right page
+
+\newcommand{\sectionfit}[1]{\clearpagefit\section{#1}}
+\newcommand{\sectionpaged}[1]{\clearpage\section{#1}}
+\newcommand{\sectionpagedright}[1]{\cleardoublepage\section{#1}}
+
+\newcommand{\subsectionfit}[1]{\clearpagefit\subsection{#1}}
+\newcommand{\subsectionpaged}[1]{\clearpage\subsection{#1}}
+\newcommand{\subsectionpagedright}[1]{\cleardoublepage\subsection{#1}}
+
+\newcommand{\subsubsectionfit}[1]{\clearpagefit\subsubsection{#1}}
+\newcommand{\subsubsectionpaged}[1]{\clearpage\subsubsection{#1}}
+\newcommand{\subsubsectionpagedright}[1]{\cleardoublepage\subsubsection{#1}}
+
+\newcommand{\paragraphfit}[1]{\clearpagefit\paragraph{#1}}
+
+% TODO Commented out as this doesn't always work
+% *pagedleft clears so we appear on the left page
+%\renewcommand*\cleartoleftpage{\clearpage\ifodd\value{page}\hbox{}\newpage\fi}
+%\newcommand{\sectionpagedleft}[1]{\cleartoleftpage\section{#1}}
+%\newcommand{\subsectionpagedleft}[1]{\cleartoleftpage\subsection{#1}}
+%\newcommand{\subsubsectionpagedleft}[1]{\cleartoleftpage\subsubsection{#1}}
+
+%----------------------------------------------------------------------------------------
+% marginnote extensions
+%----------------------------------------------------------------------------------------
+% Highlighted marginnote
+\newcommand{\marginnotehighlighted}[2][]{\marginnote{\begin{kaobox}[colback=Goldenrod!45!white,colbacktitle=Goldenrod!45!white,coltitle=black,colframe=black,#1]{#2}\end{kaobox}}}
+% marginnote versions of kaotheorems environments
+\newcommand{\marginnoteremark}[2][]{\marginnote{\begin{remark}[#1]{#2}\end{remark}}}
+\newcommand{\marginnoteexercise}[2][]{\marginnote{\begin{exercise}[#1]{#2}\end{exercise}}}
+\newcommand{\marginnotedefinition}[2][]{\marginnote{\begin{definition}[#1]{#2}\end{definition}}}

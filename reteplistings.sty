@@ -1,0 +1,207 @@
+\ProvidesPackage{reteplistings}
+\RequirePackage{retep}
+
+%----------------------------------------------------------------------------------------
+% lstlisting styles
+%----------------------------------------------------------------------------------------
+
+% Patch in our aspect to listings
+\newcommand\origlstaspectfiles\lstaspectfiles
+\renewcommand\lstaspectfiles{lstkao.sty,\origlstaspectfiles}
+
+%----------------------------------------------------------------------------------------
+% shebang comment is in a darker green to normal comments
+%
+% This just defines the colour, you need to add the following to a language definition:
+%
+%	morecomment=[l][\color{listingsshebang}]{\#!},% shebang comment
+%
+% Then lines starting with #! get highlighted with the listingsshebang colour
+\definecolor{listingsshebang}{rgb}{0.00,0.50,0.00}%
+
+%----------------------------------------------------------------------------------------
+% A fancy and plain style based on kaolst and kaolstplain
+%
+% This extens those styles to add LaTeX escaping.
+% Here we force GoScript as the language and ensure captions at top on both
+% styles.
+%
+% Then, the minimum we need to set everywhere is:
+%
+% \begin{reteplst}[caption={My caption}]
+% \end{reteplst}
+%
+% Note we use (** *) as the LaTeX escape in listings due to (* being common in Go source code
+% specifically in function definitions with multiple returned types.
+%
+% e.g. func a() (*MyType,error) { }
+%
+% If we used the usual (* *) pattern this would fail, hence we use (** *) as that doesn't
+% appear within any of our source code
+%
+%----------------------------------------------------------------------------------------
+
+% Fancystyle based on kaolst
+\lstdefinestyle{reteplst}{
+	aboveskip=0.7\topskip,
+	belowskip=0.1\topskip,
+	basicstyle=\small\ttfamily,
+	commentstyle=\color{listingcomments}\itshape,
+	keywordstyle=\color{listingkeywords}\bfseries,
+	numberstyle=\scriptsize\color{listingnumbers}\ttfamily,
+	stringstyle=\color{listingstrings},
+	identifierstyle=\color{listingidentifiers},
+	backgroundcolor=\color{White},
+	breakatwhitespace=false,
+	breaklines=true,
+	captionpos=t,
+	keepspaces=true,
+	showspaces=false,
+	showstringspaces=false,
+	showtabs=false,
+	numbers=left,
+	numbersep=1em,
+	%frame=lines,
+	frame=l,
+	framerule=.7pt,
+	tabsize=4,
+	defaultdialect=[LaTeX]Tex,
+	escapeinside={(**}{*)},breaklines=true,% see note above - for adding LaTeX within your code
+}
+
+% reteplst environment using reteplst gobbling first 4 chars
+\lstnewenvironment{reteplst}[1][]{\lstset{style=reteplst,gobble=4,#1}}{}
+
+% Plain style based on kaolstplain
+\lstdefinestyle{reteplstplain}{
+	aboveskip=0.6\topskip,
+	belowskip=-0.1\topskip,
+	basicstyle=\small\ttfamily,
+	commentstyle=\color{listingcomments}\itshape,
+	keywordstyle=\color{listingkeywords}\bfseries,
+	numberstyle=\scriptsize\color{listingnumbers}\ttfamily,
+	stringstyle=\color{listingstrings},
+	identifierstyle=\color{listingidentifiers},
+	backgroundcolor=\color{White},
+	breakatwhitespace=false,
+	breaklines=true,
+	captionpos=t,% Change, caption at top on our plain
+	keepspaces=true,
+	showspaces=false,
+	showstringspaces=false,
+	showtabs=false,
+	numbers=none,
+	frame=none,
+	tabsize=4,
+	defaultdialect=[LaTeX]Tex,
+	escapeinside={(**}{*)},breaklines=true,% see note above - for adding LaTeX within your code
+}
+
+% reteplstplain environment using reteplstplain gobbling first 4 chars
+\lstnewenvironment{reteplstplain}[1][]{\lstset{style=reteplstplain,gobble=4,#1}}{}
+
+% Use the fancy style by default for lstlisting
+\lstset{style=reteplst}
+
+%----------------------------------------------------------------------------------------
+% Margin note but includes the line number
+%
+% The first parameter is optional but if present is placed at the start of the marginnote
+% content before the line number.
+%
+% Tip: If the \marginnotelst covers the listings title at the start then use [\enspace]
+%      or [\ ] as the first argument. This is enough to push it down and format correctly.
+%----------------------------------------------------------------------------------------
+\newcommand{\marginnotelst}[2][]{\marginnote{#1\begin{flushleft}\textbf{Line \thelstnumber{}:} {#2}\end{flushleft}}}
+
+%----------------------------------------------------------------------------------------
+% Other common lst environments
+%----------------------------------------------------------------------------------------
+% List go with line numbers
+\lstnewenvironment{golisting}[1][]{\lstset{style=goscriptlst,gobble=4,language=Go,#1}}{}
+
+%----------------------------------------------------------------------------------------
+\definecolor{consolePrompt}{rgb}{0.00,0.50,0.00}
+
+% Defaults for consolePromptCustom
+\newcommand{\consoleUser}{shell}
+\newcommand{\consoleDir}{\~}
+\newcommand{\consoleSep}{\$\ }
+% Custom prompt, args are \consolePromptCustom{username}{directory}{separator}
+\newcommand{\consolePromptCustom}[3]{\color{consolePrompt}\textbf{#1}\color{Black}:\color{Blue}\textbf{#2}\color{Black}\textbf{#3}\color{Black}}
+% Default prompt used in most cases
+\newcommand{\consolePrompt}{\consolePromptCustom{\consoleUser}{\consoleDir}{\consoleSep}}
+
+\lstdefinelanguage{console}{%
+	keywords=,
+	otherkeywords=,%
+	sensitive,%
+}[comments]%
+\lstdefinestyle{console}{
+	language=console,% default to our own language
+	aboveskip=0.6\topskip,
+	belowskip=-0.1\topskip,
+	basicstyle=\small\ttfamily,
+	backgroundcolor=\color{White},
+	breakatwhitespace=false,
+	breaklines=true,
+	captionpos=t,% Change, caption at top on our plain
+	keepspaces=true,
+	showspaces=false,
+	showstringspaces=false,
+	showtabs=false,
+	numbers=none,
+	frame=none,
+	tabsize=4,
+	defaultdialect=[LaTeX]Tex,
+	escapeinside={(**}{*)},breaklines=true,% see note above - for adding LaTeX within your code
+}
+
+% consolelisting environment to show the output to the console.
+% frameshape is from page 39 of listings.pdf manual, used here as it looks similar to a CUB monitor from the 1980's BBC Micro
+\lstnewenvironment{consolelisting}[1][]{%
+	\lstset{%
+		style=console,language=console,gobble=4,%
+		frameshape={RYRYNYYYY}{yny}{yny}{RYRYNYYYY},%
+		#1%
+	}%
+}{}
+
+% consolebox environment, unused by uses the example from page 38 of listings.pdf, frame has a shadow.
+% placed here mainly for reference if I use the frame anywhere
+\lstnewenvironment{consolebox}[1][]{%
+	\lstset{
+		style=console,language=console,gobble=4,%
+		framexleftmargin=5mm, frame=shadowbox, rulesepcolor=\color{blue},%
+		%#1%
+	}%
+}{}
+
+%----------------------------------------------------------------------------------------
+% Used to embed a console in the margin.
+%
+% First capture the console:
+%
+% \begin{lrbox}{\margincapturebox}%
+	% 	\begin{minipage}{\marginparwidth}%
+		% 		\begin{consolelisting}[gobble=12]
+			% 			Listing here
+			% 		\end{consolelisting}
+		% 	\end{minipage}%
+	% \end{lrbox}%
+% 
+%  Then in the listing use (**\marginbox*)
+%  or in full (**\marginbox[\margincapturebox]*)
+%
+% Note: Default for \marginbox is \margincapturebox, it's there so you can create
+%		multiple boxes in the same listing by providing a different name.
+%
+% Unfortunately we cannot use an environment as the lrbox content never leaves the environment due to environments running in a group.
+%----------------------------------------------------------------------------------------
+% Default box
+\newsavebox{\margincapturebox}%
+\newcommand{\marginbox}[1][\margincapturebox]{%
+	% -1.25cm moves the box up to line up with the top of the line we are inserting against
+	\marginnote[-1.25cm]{\usebox{#1}}%
+}
+%----------------------------------------------------------------------------------------

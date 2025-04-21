@@ -1,0 +1,26 @@
+\ProvidesPackage{reteprefs}
+\RequirePackage{retep}
+
+%----------------------------------------------------------------------------------------
+% reteprefs - extensions to kaorefs
+%----------------------------------------------------------------------------------------
+% This extends kaorefs but also required for hyperreferences
+\usepackage{kaorefs}
+
+% include bookmarks to subsection as kao defaults to section
+\hypersetup{% Set up hyperref options
+	bookmarksdepth=subsection,%
+}
+
+%----------------------------------------------------------------------------------------
+% Reference extensions
+
+% rewrite vreftab as the existing one in kaorefs.sty duplicates the word Table - 20250220
+\renewcommand{\vreftab}[1]{\hyperref[tab:#1]{\vref{tab:#1}}}
+
+% Show reference in margin as either a sidenote or marginnote
+% Both take 2 args, first is before the : the other the reference key
+\newcommand{\vrefSide}[2]{{#1}\sidenote{{#1}: \vref{#2}}}
+\newcommand{\vrefMargin}[2]{{#1}\marginnote{{#1}: \vref{#2}}}
+
+%----------------------------------------------------------------------------------------
