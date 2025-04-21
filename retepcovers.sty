@@ -1,0 +1,64 @@
+\ProvidesPackage{retepcovers}
+\RequirePackage{retep}
+\RequirePackage{keycommand}
+
+%----------------------------------------------------------------------------------------
+% Defines several cover pages for documents
+%----------------------------------------------------------------------------------------
+\definecolor{titleborderfill}{cmyk}{0.29,0,1,0}
+
+\newcommand{\retepcovers@defaultTitle}{%
+	{\huge\@title}\\[0.2cm]%
+	{\LARGE\@subtitle{}}~\\[0.8cm]%
+}
+
+\newcommand{\retepcovers@defaultOrg}{\Large\@publishers}
+
+\newcommand{\retepcovers@defaultAuthor}{\Large\@author}
+
+%----------------------------------------------------------------------------------------
+% Our default page
+%----------------------------------------------------------------------------------------
+\newcommand{\retepcover@default}{
+	\fill [color=\commandkey{border}]
+	(current page.south west)
+	-- +(21cm,0) -- +(21cm,2cm) -- +(4cm,2cm)
+	-- +(4cm,24cm) -- +(21cm,24cm) -- +(21cm,30cm) -- +(0,30cm)
+	-- cycle;
+	\path (current page.south west)
+	% Logo/Picture 17cm x 9cm
+	+(4cm,12cm) node[anchor=north west, text width=17cm, text height=9cm] {\commandkey{image}}
+	% Center text/logo 17cm x 7cm
+	+(4cm,19cm) node[anchor=north west, text width=17cm, text height=7cm]{\commandkey{logo}}
+	% Organisation text in top header
+	+(2cm,27.25cm) node[anchor=north west, text width=18cm] {\commandkey{org}}
+	% Titles
+	+(5cm,23cm) node[anchor=north west, text width=15cm] {\commandkey{title}}
+	% Publisher bottom left
+	+(2cm,1.5cm) node[anchor=north west, text width=9cm, align=flush left]{\commandkey{publishers}}
+	% Author bottom right
+	+(20cm,1.5cm) node[anchor=north east, text width=9cm, align=flush right]{\commandkey{author}};
+}
+
+%----------------------------------------------------------------------------------------
+% retepcover	renders a cover page
+% retepcoverraw	renders without the containing tikzpicture environment
+%
+% Both commands take the following set of options:
+%
+%	type		The type of cover page, defaults to default
+%	org			Orginisation
+%	title		Title, defaults to showing the document title and subtitle
+%	author		Author, defaults to document author
+%	publishers	Publishers defaults to the document publishers
+%	logo		Logo on title page if supported
+%	image		Image on title page if supported
+%----------------------------------------------------------------------------------------
+\newkeycommand\retepcoverraw[type=default,org={\retepcovers@defaultOrg},title={\retepcovers@defaultTitle},publishers={\retepcovers@defaultOrg},author={\retepcovers@defaultAuthor},logo={},image={},border={titleborderfill}][0]{
+	\ifthenelse{\equal{default}{\commandkey{type}}}{\retepcover@default}{\error{Undefined cover type \commandkey{type}}}
+}
+\newcommand{\retepcover}[1][]{
+\begin{tikzpicture}[remember picture, overlay,scale=1, inner sep=0pt,font=\cabin]
+	\retepcoverraw[#1]{}
+\end{tikzpicture}
+}

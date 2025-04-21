@@ -74,3 +74,11 @@
 \newcommand{\marginnotedefinition}[2][]{\marginnote{\begin{definition}[#1]{#2}\end{definition}}}
 
 %----------------------------------------------------------------------------------------
+% Utilities to expose the document info without having to use @ blocks
+%----------------------------------------------------------------------------------------
+\newcommand{\docTitle}{\@title}
+\newcommand{\docSubtitle}{\@subtitle}
+\newcommand{\docAuthor}{\@author}
+\newcommand{\docPublishers}{\@publishers}
+
+\RequirePackage{cabin}
