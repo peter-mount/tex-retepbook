@@ -14,6 +14,23 @@
 \RequirePackage{kao}	% We base ourselves on kao
 
 %----------------------------------------------------------------------------------------
+% our options
+%----------------------------------------------------------------------------------------
+
+% Set up the package options
+\SetupKeyvalOptions{
+	family = retep,
+	prefix = retep@
+}
+
+% Index definition formatting
+\DeclareStringOption[\textbf]{indexdefformat}			% Format for indexdefinition's
+\DeclareStringOption[bold]{indexdefkey}					% Key in indexprologue
+\DeclareStringOption[listingkeywords]{indexdefcolor}	% Colour for indexdefinition's
+
+\ProcessKeyvalOptions{retep}
+
+%----------------------------------------------------------------------------------------
 % Page format extensions to kao
 %----------------------------------------------------------------------------------------
 
@@ -55,3 +72,5 @@
 \newcommand{\marginnoteremark}[2][]{\marginnote{\begin{remark}[#1]{#2}\end{remark}}}
 \newcommand{\marginnoteexercise}[2][]{\marginnote{\begin{exercise}[#1]{#2}\end{exercise}}}
 \newcommand{\marginnotedefinition}[2][]{\marginnote{\begin{definition}[#1]{#2}\end{definition}}}
+
+%----------------------------------------------------------------------------------------
