@@ -4,7 +4,8 @@
 %----------------------------------------------------------------------------------------
 % Our console listings
 %----------------------------------------------------------------------------------------
-\usepackage{listings}
+% consolePrompt is in green
+\definecolor{consolePrompt}{rgb}{0.00,0.50,0.00}
 
 % Defaults for consolePromptCustom
 \newcommand{\retep@consoleUser}{shell}
@@ -22,7 +23,7 @@
 }[comments]%
 
 \lstdefinestyle{retepconsole}{
-	language=console,% default to our own language
+	language=retepconsole,% default to our own language
 	aboveskip=0.6\topskip,
 	belowskip=-0.1\topskip,
 	basicstyle=\small\ttfamily,
@@ -43,7 +44,7 @@
 
 % consolelisting environment to show the output to the console.
 % frameshape is from page 39 of listings.pdf manual, used here as it looks similar to a CUB monitor from the 1980's BBC Micro
-\lstnewenvironment{consolelisting}[1][]{%
+\lstnewenvironment{retepconsole}[1][]{%
 	\lstset{%
 		style=retepconsole,language=retepconsole,gobble=4,%
 		frameshape={RYRYNYYYY}{yny}{yny}{RYRYNYYYY},%
@@ -53,7 +54,7 @@
 
 % consolebox environment, unused by uses the example from page 38 of listings.pdf, frame has a shadow.
 % placed here mainly for reference if I use the frame anywhere
-\lstnewenvironment{consolebox}[1][]{%
+\lstnewenvironment{retepconsolebox}[1][]{%
 	\lstset{
 		style=retepconsole,language=retepconsole,gobble=4,%
 		framexleftmargin=5mm, frame=shadowbox, rulesepcolor=\color{blue},%
@@ -67,12 +68,12 @@
 % First capture the console:
 %
 % \begin{lrbox}{\margincapturebox}%
-	% 	\begin{minipage}{\marginparwidth}%
-		% 		\begin{consolelisting}[gobble=12]
-			% 			Listing here
-			% 		\end{consolelisting}
-		% 	\end{minipage}%
-	% \end{lrbox}%
+% 	\begin{minipage}{\marginparwidth}%
+% 		\begin{retepconsole}[gobble=12]
+% 			Listing here
+% 		\end{retepconsole}
+% 	\end{minipage}%
+% \end{lrbox}%
 % 
 %  Then in the listing use (**\marginbox*)
 %  or in full (**\marginbox[\margincapturebox]*)

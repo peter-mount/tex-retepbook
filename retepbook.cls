@@ -27,8 +27,10 @@
 
 \LoadClass{\retepbook@baseclass} % Load the base class
 
-\RequirePackage{retep} % Load the code common to all classes
-%\usepackage{reteprefs}
+\RequirePackage{retep}			% Load the code common to all classes
+\RequirePackage{reteprefs}			% References
+\RequirePackage{reteplistings}		% Generic listings
+\RequirePackage{retepconsole}		% Console listings
 
 %----------------------------------------------------------------------------------------
 
@@ -144,16 +146,3 @@
 \newcommand{\retepbackmatter}{
 }
 %----------------------------------------------------------------------------------------
-
-%----------------------------------------------------------------------------------------
-% \marginnotelst Margin note for inclusion within listings, this will show the line number
-% it is referencing.
-%
-% The first parameter is optional but if present is placed at the start of the marginnote
-% content before the line number.
-%
-% Hack:	If the \marginnotelst covers the listings title at the start then use [\enspace]
-% 		or [\ ] as the first argument.
-%		This is enough to push it down and format correctly.
-%----------------------------------------------------------------------------------------
-\newcommand{\marginnotelst}[2][]{\marginnote{#1\begin{flushleft}\textbf{Line \thelstnumber{}:} {#2}\end{flushleft}}}

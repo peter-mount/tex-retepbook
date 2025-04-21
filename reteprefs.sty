@@ -1,11 +1,14 @@
 \ProvidesPackage{reteprefs}
-\RequirePackage{retep}
+
+% Easily label and reference elements with this package
+% Note that, in figures and tables, \label must appear after \caption
+% Load this package last
 
 %----------------------------------------------------------------------------------------
-% reteprefs - extensions to kaorefs
+% reteprefs		Our reference extensions in place of kaorefs
 %----------------------------------------------------------------------------------------
 % This extends kaorefs but also required for hyperreferences
-\usepackage{kaorefs}
+%\RequirePackage{kaorefs}
 
 % include bookmarks to subsection as kao defaults to section
 \hypersetup{% Set up hyperref options
@@ -16,7 +19,7 @@
 % Reference extensions
 
 % rewrite vreftab as the existing one in kaorefs.sty duplicates the word Table - 20250220
-\renewcommand{\vreftab}[1]{\hyperref[tab:#1]{\vref{tab:#1}}}
+%\renewcommand{\vreftab}[1]{\hyperref[tab:#1]{\vref{tab:#1}}}
 
 % Show reference in margin as either a sidenote or marginnote
 % Both take 2 args, first is before the : the other the reference key
