@@ -98,7 +98,9 @@
 % frontmatter.tex		Should exist, contains the document's title, subtitle, auther etc
 %
 % titlepage.tex			Optional, title page at the very start of the document,
-%						usually a pretty cover page
+%						usually a pretty cover page.
+%						Alternatively retepcovers hooks in with an
+%						alternative to creating a tex page
 %
 % copyright.tex			Copyright text on lower left of page after the title page
 %
@@ -115,14 +117,19 @@
 %
 %	makeindex main.nlo -s nomencl.ist -o main.nls
 %----------------------------------------------------------------------------------------
+% default titlepage if titlepage.tex exists
+\newcommand{\retep@titlepage}{%
+	% titlepage.tex if present is the extratitle shown at the very start of the document, before the title page
+	\IfFileExists{./titlepage.tex}{\extratitle{\input{./titlepage.tex}}}{}%
+}
+
 \let\retep@oldfrontmatter\frontmatter % Store the old command
 \renewcommand{\frontmatter}{%
 	% frontmatter.text should hold the title page details
 	\IfFileExists{./frontmatter.tex}{\input{./frontmatter}}{}%
 	% run old frontmatter command, Denotes the start of the pre-document content, uses roman numerals
 	\retep@oldfrontmatter%
-	% titlepage.tex if present is the extratitle shown at the very start of the document, before the title page
-	\IfFileExists{./titlepage.tex}{\extratitle{\input{./titlepage.tex}}}{}%
+	\retep@titlepage%
 	% copyright.tex the copyright page
 	\IfFileExists{./copyright.tex}{%
 		\uppertitleback{\@titlehead} % Header

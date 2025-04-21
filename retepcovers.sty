@@ -23,7 +23,8 @@
 	\fill [color=\commandkey{border}]
 	(current page.south west)
 	-- +(21cm,0) -- +(21cm,2cm) -- +(4cm,2cm)
-	-- +(4cm,24cm) -- +(21cm,24cm) -- +(21cm,30cm) -- +(0,30cm)
+	-- +(4cm,24cm) -- +(21cm,24cm) -- +(21cm,30cm)
+	-- +(-0.5cm,30cm)
 	-- cycle;
 	\path (current page.south west)
 	% Logo/Picture 17cm x 9cm
@@ -54,11 +55,38 @@
 %	logo		Logo on title page if supported
 %	image		Image on title page if supported
 %----------------------------------------------------------------------------------------
-\newkeycommand\retepcoverraw[type=default,org={\retepcovers@defaultOrg},title={\retepcovers@defaultTitle},publishers={\retepcovers@defaultOrg},author={\retepcovers@defaultAuthor},logo={},image={},border={titleborderfill}][0]{
-	\ifthenelse{\equal{default}{\commandkey{type}}}{\retepcover@default}{\error{Undefined cover type \commandkey{type}}}
-}
-\newcommand{\retepcover}[1][]{
-\begin{tikzpicture}[remember picture, overlay,scale=1, inner sep=0pt,font=\cabin]
-	\retepcoverraw[#1]{}
+\newkeycommand\retepcover[%
+	% Cover page name
+	type=default,%
+	% font for text
+	font=\cabin,%
+	scale=1,%
+	% tikz code at start and end of page
+	begin=,end=,%
+	% code to run after page but before end
+	overlay=,%
+	% Orginisation section, defaults to publishers
+	org={\retepcovers@defaultOrg},%
+	% Title section, defaults to title and subtitle
+	title={\retepcovers@defaultTitle},%
+	% Publishers
+	publishers={\retepcovers@defaultOrg},%
+	% Authors
+	author={\retepcovers@defaultAuthor},%
+	% Logo section, if supported
+	logo={},%
+	% image section, if supported
+	image={},%
+	% Border colour name
+	border={titleborderfill},%
+	][0]{
+\begin{tikzpicture}[remember picture, overlay,scale=\commandkey{scale}, inner sep=0pt,font=\commandkey{font}]
+	\commandkey{begin}%
+	\ifthenelse{\equal{default}{\commandkey{type}}}{\retepcover@default}{\error{Undefined cover type \commandkey{type}}}%
+	\commandkey{overlay}%
+	\commandkey{end}%
 \end{tikzpicture}
 }
+
+% Replace any cover page in retepbook with this one
+\newcommand\retepcoverpage[1][]{\renewcommand{\retep@titlepage}{\extratitle{\retepcover[#1]}}}
