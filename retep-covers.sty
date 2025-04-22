@@ -25,11 +25,23 @@
 %----------------------------------------------------------------------------------------
 % plain page consisting of just a background colour
 %----------------------------------------------------------------------------------------
-\retepcover@register{default}{
+\retepcover@register{plain}{
 	\fill [color=\commandkey{background}]
 	(current page.north west) -- (current page.north east)
 	-- (current page.south east) -- (current page.south west)
 	-- cycle;
+}
+
+%----------------------------------------------------------------------------------------
+% Graph paper
+%----------------------------------------------------------------------------------------
+\retepcover@register{graph}{
+	\fill [color=\commandkey{background}]
+	(current page.north west) -- (current page.north east)
+	-- (current page.south east) -- (current page.south west)
+	-- cycle;
+	%\draw [color=cornflower!30, step=0.25in] (current page.south west) grid (current page.north east);
+	\draw [color=cornflower!50, step=1in, thick] (current page.south west) grid (current page.north east);
 }
 
 %----------------------------------------------------------------------------------------
@@ -82,6 +94,18 @@
 }
 
 %----------------------------------------------------------------------------------------
+% redbsd		Replicates the red BSD developer manuals for TCP/IP by
+%				Prentice-Hall 
+%----------------------------------------------------------------------------------------
+\retepcover@register{redbsd}{
+	\fill [color=red!70!black] (current page.north west) -- (current page.north east) -- (current page.south east) -- (current page.south west) -- cycle;
+	\draw [color=white,ultra thick] (current page.south west) +(0,6cm) -- +(21cm,6cm) (current page.south west) +(0,10cm) -- +(21cm,10cm);
+	\path (current page.north east) +(-1cm,-1cm) node [color=white,align=flush right,anchor=north east] {\commandkey{title}};
+	\path (current page.south) +(0,8cm) node [color=white,anchor=center] {\commandkey{publishers}};
+	\path (current page.south east) +(-1cm,5cm) node [color=white,align=flush right,anchor=north east] {\commandkey{author}};
+}
+
+%----------------------------------------------------------------------------------------
 % retepcover	renders a cover page
 % retepcoverraw	renders without the containing tikzpicture environment
 %
@@ -118,9 +142,10 @@
 	% image section, if supported
 	image={},%
 	% Border colour name
-	border={titleborderfill},%
+	border=titleborderfill,%
 	equation={$v = 42.1219\sqrt{\frac{1}{r}-\frac{1}{2a}}$},%
-	][0]{
+	background=white,%
+	][0]{%
 \begin{tikzpicture}[remember picture, overlay,scale=\commandkey{scale}, inner sep=0pt,font=\commandkey{font}]
 	\commandkey{begin}%
 	\retepcovers@registry[\commandkey{type}]%
