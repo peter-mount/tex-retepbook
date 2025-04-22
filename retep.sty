@@ -81,4 +81,11 @@
 \newcommand{\docAuthor}{\@author}
 \newcommand{\docPublishers}{\@publishers}
 
+%----------------------------------------------------------------------------------------
 \RequirePackage{cabin}
+
+%----------------------------------------------------------------------------------------
+% keycommand - change commandkey so it takes a default parameter
+\RequirePackage{keycommand}
+%\let\retep@oldkeycommand\commandkey\renewcommand{\commandkey}[2][]{\ifcommandkey{#2}{\commandkey{#2}}{#1}}
+%----------------------------------------------------------------------------------------

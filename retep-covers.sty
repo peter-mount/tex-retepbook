@@ -1,7 +1,7 @@
 \ProvidesPackage{retep-covers}
 \RequirePackage{retep}
-\RequirePackage{keycommand}
 \RequirePackage{memory}
+\usepackage{moresize}
 
 %----------------------------------------------------------------------------------------
 % register a new cover type
@@ -21,6 +21,16 @@
 \newcommand{\retepcovers@defaultOrg}{\Large\@publishers}
 
 \newcommand{\retepcovers@defaultAuthor}{\Large\@author}
+
+%----------------------------------------------------------------------------------------
+% plain page consisting of just a background colour
+%----------------------------------------------------------------------------------------
+\retepcover@register{default}{
+	\fill [color=\commandkey{background}]
+	(current page.north west) -- (current page.north east)
+	-- (current page.south east) -- (current page.south west)
+	-- cycle;
+}
 
 %----------------------------------------------------------------------------------------
 % Our default page
@@ -47,6 +57,31 @@
 	+(20cm,1.5cm) node[anchor=north east, text width=9cm, align=flush right]{\commandkey{author}};
 }
 
+%----------------------------------------------------------------------------------------
+% meeus - Simple style based on the cover of Astronomical Algorithms by Jean Meeus
+%
+% A red background with the title next to the spine, vertically with black background.
+% Space for an image, author & some math on the red section
+%----------------------------------------------------------------------------------------
+\providecommand\@xxxxvipt{45.83}
+\def\HUMONGOUS{\@setfontsize\HUMONGOUS\@xxxxvipt{53}}
+
+\retepcover@register{meeus}{
+	\fill [color=red!80!black]
+		(current page.south east) -- (current page.south west)
+		-- (current page.north west) -- (current page.north east)
+		-- cycle;
+	\path (current page.north west)
+		+(8cm,-0.75cm) node [color=white] {\HUMONGOUS$v = 42.1219\sqrt{\frac{1}{r}-\frac{1}{2a}}$}
+		+(10cm,-5.75cm) node [color=white] {\HUMONGOUS$v = 42.1219\sqrt{\frac{1}{r}-\frac{1}{2a}}$}
+		+(15cm,-9.75cm) node [color=white] {\HUMONGOUS$v = 42.1219\sqrt{\frac{1}{r}-\frac{1}{2a}}$};
+	\fill [color=black] 
+		(current page.south west) +(3cm,0) -- (current page.south west) 
+		-- (current page.north west) -- +(3cm,0) -- cycle;
+	\draw [color=white,very thick] (current page.south west) +(3cm,0) -- +(3cm,30cm);
+	\path (current page.south west) +(2cm,15cm) node [color=white, rotate=90] {\HUMONGOUS\textbf\@title};
+	\path (current page.south east) +(-1cm,15cm) node [color=black,align=flush right,anchor=east] {\Huge\textbf\@author};
+}
 %----------------------------------------------------------------------------------------
 % retepcover	renders a cover page
 % retepcoverraw	renders without the containing tikzpicture environment

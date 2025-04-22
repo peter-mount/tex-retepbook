@@ -42,9 +42,9 @@
 \LoadClass{\retepbook@baseclass} % Load the base class
 
 \RequirePackage{retep}			% Load the code common to all classes
-\RequirePackage{reteprefs}			% References
-\RequirePackage{reteplistings}		% Generic listings
-\RequirePackage{retepconsole}		% Console listings
+\RequirePackage{retep-refs}			% References
+\RequirePackage{retep-listings}		% Generic listings
+\RequirePackage{retep-console}		% Console listings
 
 % Choose the language
 \ifxetexorluatex
