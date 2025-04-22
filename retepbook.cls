@@ -46,11 +46,11 @@
 \RequirePackage{retep-listings}		% Generic listings
 \RequirePackage{retep-console}		% Console listings
 
-\usepackage[osf]{newpxtext} % osf for text, not math
-\usepackage{cabin} % sans serif
-\usepackage[varqu,varl]{inconsolata} % sans serif typewriter
-\usepackage[bigdelims,vvarbb]{newpxmath} % bb from STIX
-\usepackage[cal=boondoxo]{mathalfa} % mathcal
+%\usepackage[osf]{newpxtext} % osf for text, not math
+%\usepackage{cabin} % sans serif
+%\usepackage[varqu,varl]{inconsolata} % sans serif typewriter
+%\usepackage[bigdelims,vvarbb]{newpxmath} % bb from STIX
+%\usepackage[cal=boondoxo]{mathalfa} % mathcal
 
 % Choose the language
 \ifxetexorluatex

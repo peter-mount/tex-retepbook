@@ -12,8 +12,10 @@
 % The packages we require
 %----------------------------------------------------------------------------------------
 \RequirePackage{kao}		% We base ourselves on kao
+
 \RequirePackage{keycommand} % For keys
-\RequirePackage{cabin}		% Fonts
+\usepackage{cabin}			% Fonts
+\usepackage{libertinus}
 
 %----------------------------------------------------------------------------------------
 % our options
@@ -90,3 +92,15 @@
 \providecommand\@xxxxvipt{45.83}
 \def\HUGE{\@setfontsize\HUGE\@xxxvipt{43}}
 \def\HUMONGOUS{\@setfontsize\HUMONGOUS\@xxxxvipt{53}}
+
+%----------------------------------------------------------------------------------------
+% Colour definitios
+%----------------------------------------------------------------------------------------
+\usepackage{latexcolors}
+
+% cornflower!50 for dark & cornflower!30 for light grid paper!
+\definecolor{cornflower}{rgb}{0.12549, 0.29020, 0.52941}
+%----------------------------------------------------------------------------------------
+
+\newcommand{\selectDefault}[2][]{\ifblank{#2}{#1}{#2}}
+%----------------------------------------------------------------------------------------
