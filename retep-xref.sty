@@ -1,0 +1,34 @@
+\ProvidesPackage{retep-xref}
+\RequirePackage{retep}
+\RequirePackage{memory}
+
+%----------------------------------------------------------------------------------------
+% retep-xref is a simple key/value store based on memory but it also stores the keys
+% in an aux file (\jobname.rf) so that on subsequent runs, the store is loaded with
+% any forward references.
+%
+% Only use this package when it's needed - hence why it's separate from everything el
+%----------------------------------------------------------------------------------------
+\newdata{retep@xref}
+\newwrite\retep@xreffile\immediate\openout\retep@xreffile=\jobname.rf
+\input{\jobname.rf}
+
+%----------------------------------------------------------------------------------------
+% Add an entry to the "database"
+%
+% \retepXrefPut{db}{key}{value}
+%----------------------------------------------------------------------------------------
+\newcommand{\retepXrefPut}[3]{%
+	\retep@xref[#1:#2]={#3}%
+	\write\retep@xreffile{\noexpand\retep@xref[#1:#2]={#3}}%
+%	\write\retep@xreffile{\noexpand\retepXrefPut{#1}{#2}{#3}}%
+}
+
+%----------------------------------------------------------------------------------------
+% Get an entry from the "database"
+%
+% \retepxrefGet{db}{key}
+%----------------------------------------------------------------------------------------
+\newcommand{\retepXrefGet}[2]{\retep@xref[#1:#2]}
+
+%----------------------------------------------------------------------------------------
