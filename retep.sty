@@ -11,7 +11,9 @@
 %----------------------------------------------------------------------------------------
 % The packages we require
 %----------------------------------------------------------------------------------------
-\RequirePackage{kao}	% We base ourselves on kao
+\RequirePackage{kao}		% We base ourselves on kao
+\RequirePackage{keycommand} % For keys
+\RequirePackage{cabin}		% Fonts
 
 %----------------------------------------------------------------------------------------
 % our options
@@ -82,10 +84,9 @@
 \newcommand{\docPublishers}{\@publishers}
 
 %----------------------------------------------------------------------------------------
-\RequirePackage{cabin}
-
+% Some additional font sizes, HUGE 36pt and HUMONGOUS 43pt
 %----------------------------------------------------------------------------------------
-% keycommand - change commandkey so it takes a default parameter
-\RequirePackage{keycommand}
-%\let\retep@oldkeycommand\commandkey\renewcommand{\commandkey}[2][]{\ifcommandkey{#2}{\commandkey{#2}}{#1}}
-%----------------------------------------------------------------------------------------
+\providecommand\@xxxvipt{35.83}
+\providecommand\@xxxxvipt{45.83}
+\def\HUGE{\@setfontsize\HUGE\@xxxvipt{43}}
+\def\HUMONGOUS{\@setfontsize\HUMONGOUS\@xxxxvipt{53}}

@@ -14,7 +14,7 @@
 \definecolor{titleborderfill}{cmyk}{0.29,0,1,0}
 
 \newcommand{\retepcovers@defaultTitle}{%
-	{\huge\@title}\\[0.2cm]%
+	{\HUGE\@title}\\[0.2cm]%
 	{\LARGE\@subtitle{}}~\\[0.8cm]%
 }
 
@@ -63,8 +63,6 @@
 % A red background with the title next to the spine, vertically with black background.
 % Space for an image, author & some math on the red section
 %----------------------------------------------------------------------------------------
-\providecommand\@xxxxvipt{45.83}
-\def\HUMONGOUS{\@setfontsize\HUMONGOUS\@xxxxvipt{53}}
 
 \retepcover@register{meeus}{
 	\fill [color=red!80!black]
@@ -72,9 +70,9 @@
 		-- (current page.north west) -- (current page.north east)
 		-- cycle;
 	\path (current page.north west)
-		+(8cm,-0.75cm) node [color=white] {\HUMONGOUS$v = 42.1219\sqrt{\frac{1}{r}-\frac{1}{2a}}$}
-		+(10cm,-5.75cm) node [color=white] {\HUMONGOUS$v = 42.1219\sqrt{\frac{1}{r}-\frac{1}{2a}}$}
-		+(15cm,-9.75cm) node [color=white] {\HUMONGOUS$v = 42.1219\sqrt{\frac{1}{r}-\frac{1}{2a}}$};
+		+(8cm,-0.75cm) node [color=white] {\HUMONGOUS\commandkey{equation}}
+		+(10cm,-5.75cm) node [color=white] {\HUMONGOUS\commandkey{equation}}
+		+(15cm,-9.75cm) node [color=white] {\HUMONGOUS\commandkey{equation}}
 	\fill [color=black] 
 		(current page.south west) +(3cm,0) -- (current page.south west) 
 		-- (current page.north west) -- +(3cm,0) -- cycle;
@@ -82,6 +80,7 @@
 	\path (current page.south west) +(2cm,15cm) node [color=white, rotate=90] {\HUMONGOUS\textbf\@title};
 	\path (current page.south east) +(-1cm,15cm) node [color=black,align=flush right,anchor=east] {\Huge\textbf\@author};
 }
+
 %----------------------------------------------------------------------------------------
 % retepcover	renders a cover page
 % retepcoverraw	renders without the containing tikzpicture environment
@@ -120,6 +119,7 @@
 	image={},%
 	% Border colour name
 	border={titleborderfill},%
+	equation={$v = 42.1219\sqrt{\frac{1}{r}-\frac{1}{2a}}$},%
 	][0]{
 \begin{tikzpicture}[remember picture, overlay,scale=\commandkey{scale}, inner sep=0pt,font=\commandkey{font}]
 	\commandkey{begin}%
