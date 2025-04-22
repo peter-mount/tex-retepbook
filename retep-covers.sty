@@ -77,7 +77,7 @@
 %----------------------------------------------------------------------------------------
 
 \retepcover@register{meeus}{
-	\fill [color=red!80!black]
+	\fill [color=red!70!black]
 		(current page.south east) -- (current page.south west)
 		-- (current page.north west) -- (current page.north east)
 		-- cycle;
@@ -88,8 +88,8 @@
 	\fill [color=black] 
 		(current page.south west) +(3cm,0) -- (current page.south west) 
 		-- (current page.north west) -- +(3cm,0) -- cycle;
-	\draw [color=white,very thick] (current page.south west) +(3cm,0) -- +(3cm,30cm);
-	\path (current page.south west) +(2cm,15cm) node [color=white, rotate=90] {\HUMONGOUS\textbf\@title};
+	\draw [color=white,line width=1mm] (current page.south west) +(3cm,0) -- +(3cm,30cm);
+	\path (current page.south west) +(1.8cm,15cm) node [color=white, rotate=90] {\HUMONGOUS\textbf\@title};
 	\path (current page.south east) +(-1cm,15cm) node [color=black,align=flush right,anchor=east] {\Huge\textbf\@author};
 }
 
@@ -99,7 +99,9 @@
 %----------------------------------------------------------------------------------------
 \retepcover@register{redbsd}{
 	\fill [color=red!70!black] (current page.north west) -- (current page.north east) -- (current page.south east) -- (current page.south west) -- cycle;
-	\draw [color=white,ultra thick] (current page.south west) +(0,6cm) -- +(21cm,6cm) (current page.south west) +(0,10cm) -- +(21cm,10cm);
+	\draw [color=white,line width=4mm]
+		(current page.south west) +(0,6cm) -- +(21cm,6cm)
+		(current page.south west) +(0,10cm) -- +(21cm,10cm);
 	\path (current page.north east) +(-1cm,-1cm) node [color=white,align=flush right,anchor=north east] {\commandkey{title}};
 	\path (current page.south) +(0,8cm) node [color=white,anchor=center] {\commandkey{publishers}};
 	\path (current page.south east) +(-1cm,5cm) node [color=white,align=flush right,anchor=north east] {\commandkey{author}};
