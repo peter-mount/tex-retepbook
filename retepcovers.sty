@@ -1,6 +1,12 @@
 \ProvidesPackage{retepcovers}
 \RequirePackage{retep}
 \RequirePackage{keycommand}
+\RequirePackage{memory}
+
+%----------------------------------------------------------------------------------------
+% register a new cover type
+% \retepcover@register{type}{definition}
+\newdata{retepcovers@registry}\newcommand{\retepcover@register}[2]{\retepcovers@registry[#1]={#2}}
 
 %----------------------------------------------------------------------------------------
 % Defines several cover pages for documents
@@ -19,7 +25,7 @@
 %----------------------------------------------------------------------------------------
 % Our default page
 %----------------------------------------------------------------------------------------
-\newcommand{\retepcover@default}{
+\retepcover@register{default}{
 	\fill [color=\commandkey{border}]
 	(current page.south west)
 	-- +(21cm,0) -- +(21cm,2cm) -- +(4cm,2cm)
@@ -82,7 +88,7 @@
 	][0]{
 \begin{tikzpicture}[remember picture, overlay,scale=\commandkey{scale}, inner sep=0pt,font=\commandkey{font}]
 	\commandkey{begin}%
-	\ifthenelse{\equal{default}{\commandkey{type}}}{\retepcover@default}{\error{Undefined cover type \commandkey{type}}}%
+	\retepcovers@registry[\commandkey{type}]%
 	\commandkey{overlay}%
 	\commandkey{end}%
 \end{tikzpicture}
