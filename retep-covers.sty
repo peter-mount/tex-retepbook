@@ -14,9 +14,10 @@
 \definecolor{titleborderfill}{cmyk}{0.29,0,1,0}
 
 \newcommand{\retepcovers@defaultTitle}{%
-	{\HUGE\@title}\\[0.2cm]%
-	\ifblank{\@volume}{}{{\HUGE Volume \Roman{volume}}\\[0.2cm]}%
-	{\LARGE\@subtitle{}}~\\[0.8cm]%
+	{\HUGE\@title}\\[0.5cm]%
+	\ifblank{\@volume}{}{{\HUGE Volume \Roman{volume}}\\[0.5cm]}%
+	\ifblank{\@volumeTitle}{}{{\HUGE \@volumeTitle}\\[0.5cm]}%
+	\ifblank{\@subtitle}{}{{\LARGE\@subtitle{}}~\\[0.8cm]}%
 }
 
 \newcommand{\retepcovers@defaultOrg}{\Large\@publishers}

@@ -85,11 +85,13 @@
 \newcommand{\docAuthor}{\@author}
 \newcommand{\docPublishers}{\@publishers}
 
-% Allow for a Volume number
+%----------------------------------------------------------------------------------------
+% Volume support
 \newcounter{volume}
 \newcommand{\volume}[1]{\let\@volume#1\setcounter{volume}{#1}}
-%\newcommand{\volume}[1]{\newcommand{\@volume}{#1}}
+\newcommand{\@volumeTitle}{}\newcommand{\volumeTitle}[1]{\renewcommand{\@volumeTitle}{#1}}
 \newcommand{\docVolume}{\@volume}
+\newcommand{\docVolumeTitle}{\@volumeTitle}
 
 %----------------------------------------------------------------------------------------
 % Some additional font sizes, HUGE 36pt and HUMONGOUS 43pt

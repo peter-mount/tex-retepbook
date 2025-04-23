@@ -105,8 +105,7 @@
 %
 % titlepage.tex			Optional, title page at the very start of the document,
 %						usually a pretty cover page.
-%						Alternatively retepcovers hooks in with an
-%						alternative to creating a tex page
+%						Alternatively retep-covers hooks in without the need of this file.
 %
 % copyright.tex			Copyright text on lower left of page after the title page
 %
