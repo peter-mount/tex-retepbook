@@ -268,3 +268,44 @@
 \newcommand{\indexdefinition}[1]{\retep@indexdefformat{\hypersetup{linkcolor=\retep@indexdefcolor}#1}}
 
 %----------------------------------------------------------------------------------------
+% Replace \@maketitle in KomaScript via Kao so we can include volume details
+\renewcommand*{\@maketitle}{%
+	\global\@topnum=\z@
+	\setparsizes{\z@}{\z@}{\z@\@plus 1fil}\par@updaterelative
+	\ifx\@titlehead\@empty \else
+	\begin{minipage}[t]{\textwidth}
+		\usekomafont{titlehead}{\@titlehead\par}%
+	\end{minipage}\par
+	\fi
+	\null
+	\vskip 2em%
+	\begin{center}%
+		\ifx\@subject\@empty \else
+		{\usekomafont{subject}{\@subject \par}}%
+		\vskip 1.5em
+		\fi
+		{\usekomafont{title}{\huge X\@title \par}}%
+		\vskip .5em
+		{\ifx\@subtitle\@empty\else\usekomafont{subtitle}\@subtitle\par\fi}%
+		\vskip 1em
+		{%
+			\usekomafont{author}{%
+				\lineskip .5em%
+				\begin{tabular}[t]{c}
+					\@author
+				\end{tabular}\par
+			}%
+		}%
+		\vskip 1em%
+		{\usekomafont{date}{\@date \par}}%
+		\vskip \z@ \@plus 1em
+		{\usekomafont{publishers}{\@publishers \par}}%
+		\ifx\@dedication\@empty \else
+		\vskip 2em
+		{\usekomafont{dedication}{\@dedication \par}}%
+		\fi
+	\end{center}%
+	\par
+	\vskip 2em
+}%
+%----------------------------------------------------------------------------------------

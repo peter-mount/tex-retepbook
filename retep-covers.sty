@@ -1,12 +1,6 @@
 \ProvidesPackage{retep-covers}
 \RequirePackage{retep}
-\RequirePackage{memory}
 \usepackage{moresize}
-
-%----------------------------------------------------------------------------------------
-% register a new cover type
-% \retepcover@register{type}{definition}
-\newdata{retepcovers@registry}\newcommand{\retepcover@register}[2]{\retepcovers@registry[#1]={#2}}
 
 %----------------------------------------------------------------------------------------
 % Defines several cover pages for documents
@@ -14,9 +8,9 @@
 \definecolor{titleborderfill}{cmyk}{0.29,0,1,0}
 
 \newcommand{\retepcovers@defaultTitle}{%
+	\ifblank{\@subject}{}{{\huge\@subject}\\[0.5cm]}%
+	\ifblank{\@volume}{}{{\huge Volume \Roman{volume}}\\[0.5cm]}%
 	{\HUGE\@title}\\[0.5cm]%
-	\ifblank{\@volume}{}{{\HUGE Volume \Roman{volume}}\\[0.5cm]}%
-	\ifblank{\@volumeTitle}{}{{\HUGE \@volumeTitle}\\[0.5cm]}%
 	\ifblank{\@subtitle}{}{{\LARGE\@subtitle{}}~\\[0.8cm]}%
 }
 
@@ -25,107 +19,43 @@
 \newcommand{\retepcovers@defaultAuthor}{\Large\@author}
 
 %----------------------------------------------------------------------------------------
-% plain page consisting of just a background colour
+% \retepPlainCover	plain page consisting of just a background colour
 %----------------------------------------------------------------------------------------
-\retepcover@register{plain}{
-	\fill [color=\commandkey{background}]
-	(current page.north west) -- (current page.north east)
-	-- (current page.south east) -- (current page.south west)
-	-- cycle;
+\newkeycommand\retepPlainCover[%
+	% font for text
+	font=\cabin,%
+	scale=1,%
+	% tikz code at start and end of page
+	begin=,end=,%
+	% code to run after page but before end
+	overlay=,%
+	% Page background
+	background=white,%
+][0]{
+\begin{tikzpicture}[remember picture, overlay,scale=\commandkey{scale}, inner sep=0pt,font=\commandkey{font}]
+	\commandkey{begin}%
+	\fill [color=\commandkey{background}] (current page.north west) -- (current page.north east) -- (current page.south east) -- (current page.south west) -- cycle;
+	\commandkey{overlay}%
+	\commandkey{end}%
+\end{tikzpicture}
 }
 
 %----------------------------------------------------------------------------------------
 % Graph paper
 %----------------------------------------------------------------------------------------
-\retepcover@register{graph}{
-	\fill [color=\commandkey{background}]
-	(current page.north west) -- (current page.north east)
-	-- (current page.south east) -- (current page.south west)
-	-- cycle;
-	%\draw [color=cornflower!30, step=0.25in] (current page.south west) grid (current page.north east);
-	\draw [color=cornflower!50, step=1in, thick] (current page.south west) grid (current page.north east);
-}
+%\retepcover@register{graph}{
+%	\fill [color=\commandkey{background}]
+%	(current page.north west) -- (current page.north east)
+%	-- (current page.south east) -- (current page.south west)
+%	-- cycle;
+%	%\draw [color=cornflower!30, step=0.25in] (current page.south west) grid (current page.north east);
+%	\draw [color=cornflower!50, step=1in, thick] (current page.south west) grid (current page.north east);
+%}
 
 %----------------------------------------------------------------------------------------
-% Our default page
+% \retepBookCover	Our default front cover
 %----------------------------------------------------------------------------------------
-\retepcover@register{default}{
-	\fill [color=\commandkey{border}]
-	(current page.south west)
-	-- +(21cm,0) -- +(21cm,2cm) -- +(4cm,2cm)
-	-- +(4cm,24cm) -- +(21cm,24cm) -- +(21cm,30cm)
-	-- +(-0.5cm,30cm)
-	-- cycle;
-	\path (current page.south west)
-	% Logo/Picture 17cm x 9cm
-	+(4cm,12cm) node[anchor=north west, text width=17cm, text height=9cm] {\commandkey{image}}
-	% Center text/logo 17cm x 7cm
-	+(4cm,19cm) node[anchor=north west, text width=17cm, text height=7cm]{\commandkey{logo}}
-	% Organisation text in top header
-	+(2cm,27.25cm) node[anchor=north west, text width=18cm] {\commandkey{org}}
-	% Titles
-	+(5cm,23cm) node[anchor=north west, text width=15cm, align=flush left] {\commandkey{title}}
-	% Publisher bottom left
-	+(2cm,1.5cm) node[anchor=north west, text width=9cm, align=flush left]{\commandkey{publishers}}
-	% Author bottom right
-	+(20cm,1.5cm) node[anchor=north east, text width=9cm, align=flush right]{\commandkey{author}};
-}
-
-%----------------------------------------------------------------------------------------
-% meeus - Simple style based on the cover of Astronomical Algorithms by Jean Meeus
-%
-% A red background with the title next to the spine, vertically with black background.
-% Space for an image, author & some math on the red section
-%----------------------------------------------------------------------------------------
-
-\retepcover@register{meeus}{
-	\fill [color=red!70!black]
-		(current page.south east) -- (current page.south west)
-		-- (current page.north west) -- (current page.north east)
-		-- cycle;
-	\path (current page.north west)
-		+(8cm,-0.75cm) node [color=white] {\HUMONGOUS\commandkey{equation}}
-		+(10cm,-5.75cm) node [color=white] {\HUMONGOUS\commandkey{equation}}
-		+(15cm,-9.75cm) node [color=white] {\HUMONGOUS\commandkey{equation}}
-	\fill [color=black] 
-		(current page.south west) +(3cm,0) -- (current page.south west) 
-		-- (current page.north west) -- +(3cm,0) -- cycle;
-	\draw [color=white,line width=1mm] (current page.south west) +(3cm,0) -- +(3cm,30cm);
-	\path (current page.south west) +(1.8cm,15cm) node [color=white, rotate=90] {\HUMONGOUS\textbf\@title};
-	\path (current page.south east) +(-1cm,15cm) node [color=black,align=flush right,anchor=east] {\Huge\textbf\@author};
-}
-
-%----------------------------------------------------------------------------------------
-% redbsd		Replicates the red BSD developer manuals for TCP/IP by
-%				Prentice-Hall 
-%----------------------------------------------------------------------------------------
-\retepcover@register{redbsd}{
-	\fill [color=red!70!black] (current page.north west) -- (current page.north east) -- (current page.south east) -- (current page.south west) -- cycle;
-	\draw [color=white,line width=4mm]
-		(current page.south west) +(0,6cm) -- +(21cm,6cm)
-		(current page.south west) +(0,10cm) -- +(21cm,10cm);
-	\path (current page.north east) +(-1cm,-1cm) node [color=white,align=flush right,anchor=north east] {\commandkey{title}};
-	\path (current page.south) +(0,8cm) node [color=white,anchor=center] {\commandkey{publishers}};
-	\path (current page.south east) +(-1cm,5cm) node [color=white,align=flush right,anchor=north east] {\commandkey{author}};
-}
-
-%----------------------------------------------------------------------------------------
-% retepcover	renders a cover page
-% retepcoverraw	renders without the containing tikzpicture environment
-%
-% Both commands take the following set of options:
-%
-%	type		The type of cover page, defaults to default
-%	org			Orginisation
-%	title		Title, defaults to showing the document title and subtitle
-%	author		Author, defaults to document author
-%	publishers	Publishers defaults to the document publishers
-%	logo		Logo on title page if supported
-%	image		Image on title page if supported
-%----------------------------------------------------------------------------------------
-\newkeycommand\retepcover[%
-	% Cover page name
-	type=default,%
+\newkeycommand\retepBookCover[%
 	% font for text
 	font=\cabin,%
 	scale=1,%
@@ -149,14 +79,104 @@
 	border=titleborderfill,%
 	equation={$v = 42.1219\sqrt{\frac{1}{r}-\frac{1}{2a}}$},%
 	background=white,%
-	][0]{%
+][0]{
 \begin{tikzpicture}[remember picture, overlay,scale=\commandkey{scale}, inner sep=0pt,font=\commandkey{font}]
 	\commandkey{begin}%
-	\retepcovers@registry[\commandkey{type}]%
+	\fill [color=\commandkey{border}]
+	(current page.south west)
+	-- +(21cm,0) -- +(21cm,2cm) -- +(4cm,2cm)
+	-- +(4cm,24cm) -- +(21cm,24cm) -- +(21cm,30cm)
+	-- +(-0.5cm,30cm)
+	-- cycle;
+	\path (current page.south west)
+	% Logo/Picture 17cm x 9cm
+	+(4cm,12cm) node[anchor=north west, text width=17cm, text height=9cm] {\commandkey{image}}
+	% Center text/logo 17cm x 7cm
+	+(4cm,19cm) node[anchor=north west, text width=17cm, text height=7cm]{\commandkey{logo}}
+	% Organisation text in top header
+	+(2cm,27.25cm) node[anchor=north west, text width=18cm] {\commandkey{org}}
+	% Titles
+	+(5cm,23cm) node[anchor=north west, text width=15cm, align=flush left] {\commandkey{title}}
+	% Publisher bottom left
+	+(2cm,1.5cm) node[anchor=north west, text width=9cm, align=flush left]{\commandkey{publishers}}
+	% Author bottom right
+	+(20cm,1.5cm) node[anchor=north east, text width=9cm, align=flush right]{\commandkey{author}};
+	\commandkey{overlay}%
+	\commandkey{end}%
+\end{tikzpicture}
+}
+
+%----------------------------------------------------------------------------------------
+% \retepMeeusCover	Simple style based on the cover of Astronomical Algorithms by Jean Meeus
+%
+% A red background with the title next to the spine, vertically with black background.
+% Space for an image, author & some math on the red section
+%----------------------------------------------------------------------------------------
+\newkeycommand\retepMeeusCover[%
+	% font for text
+	font=\cabin,%
+	scale=1,%
+	% tikz code at start and end of page
+	begin=,end=,%
+	% code to run after page but before end
+	overlay=,%
+	% Equation to show in background
+	equation={$v = 42.1219\sqrt{\frac{1}{r}-\frac{1}{2a}}$},%
+	background=white,%
+][0]{
+\begin{tikzpicture}[remember picture, overlay,scale=\commandkey{scale}, inner sep=0pt,font=\commandkey{font}]
+	\commandkey{begin}%
+	\fill [color=red!70!black]
+		(current page.south east) -- (current page.south west)
+		-- (current page.north west) -- (current page.north east)
+		-- cycle;
+	\path (current page.north west)
+		+(8cm,-0.75cm) node [color=white] {\HUMONGOUS\commandkey{equation}}
+		+(10cm,-5.75cm) node [color=white] {\HUMONGOUS\commandkey{equation}}
+		+(15cm,-9.75cm) node [color=white] {\HUMONGOUS\commandkey{equation}}
+	\fill [color=black] 
+		(current page.south west) +(3cm,0) -- (current page.south west) 
+		-- (current page.north west) -- +(3cm,0) -- cycle;
+	\draw [color=white,line width=1mm] (current page.south west) +(3cm,0) -- +(3cm,30cm);
+	\path (current page.south west) +(1.8cm,15cm) node [color=white, rotate=90] {\HUMONGOUS\textbf\@title};
+	\path (current page.south east) +(-1cm,15cm) node [color=black,align=flush right,anchor=east] {\Huge\textbf\@author};
+	\commandkey{overlay}%
+	\commandkey{end}%
+\end{tikzpicture}
+}
+
+%----------------------------------------------------------------------------------------
+% \retepRedBsdCover		Replicates the red BSD developer manuals for TCP/IP by
+%						Prentice-Hall 
+%----------------------------------------------------------------------------------------
+\newkeycommand\retepRedBsdCover[%
+	% font for text
+	font=\cabin,%
+	scale=1,%
+	% tikz code at start and end of page
+	begin=,end=,%
+	% code to run after page but before end
+	overlay=,%
+	% Title section, defaults to title and subtitle
+	title={\retepcovers@defaultTitle},%
+	% Publishers
+	publishers={\retepcovers@defaultOrg},%
+	% Authors
+	author={\retepcovers@defaultAuthor},%
+][0]{
+\begin{tikzpicture}[remember picture, overlay,scale=\commandkey{scale}, inner sep=0pt,font=\commandkey{font}]
+	\commandkey{begin}%
+	\fill [color=red!70!black] (current page.north west) -- (current page.north east) -- (current page.south east) -- (current page.south west) -- cycle;
+	\draw [color=white,line width=4mm]
+		(current page.south west) +(0,6cm) -- +(21cm,6cm)
+		(current page.south west) +(0,10cm) -- +(21cm,10cm);
+	\path (current page.north east) +(-1cm,-1cm) node [color=white,align=flush right,anchor=north east] {\commandkey{title}};
+	\path (current page.south) +(0,8cm) node [color=white,anchor=center] {\commandkey{publishers}};
+	\path (current page.south east) +(-1cm,5cm) node [color=white,align=flush right,anchor=north east] {\commandkey{author}};
 	\commandkey{overlay}%
 	\commandkey{end}%
 \end{tikzpicture}
 }
 
 % Replace any cover page in retepbook with this one
-\newcommand\retepcoverpage[1][]{\renewcommand{\retep@titlepage}{\extratitle{\retepcover[#1]}}}
+\newcommand\retepCoverPage[1]{\renewcommand{\retep@titlepage}{\extratitle{#1}}}
