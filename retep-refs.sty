@@ -59,6 +59,10 @@
 % Known issue: Duplicated characters cause this to fail, e.g. {FF} or {SS} will stop the
 % parsing at that point. If the entry is just text then {F{F}} is a workaround
 %
+% 20250424 	More on this, it's only if the chars are after the { so { FF} is valid.
+%			So if this is just for text then {\relax FF} works with no extra space
+%			being inserted affecting how the content is being rendered.
+%
 \newcount\@retepRefTableNum
 \def\retepRefTable#1#2 {%
 	\@retepRefTableNum=#2%
