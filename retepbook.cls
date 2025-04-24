@@ -27,7 +27,7 @@
 %----------------------------------------------------------------------------------------
 
 % Set the default options
-\PassOptionsToClass{a4paper}{\retepbook@baseclass}
+\PassOptionsToClass{a5paper}{\retepbook@baseclass}
 \PassOptionsToClass{fontsize=10pt}{\retepbook@baseclass}
 \PassOptionsToClass{twoside=true}{\retepbook@baseclass}
 \PassOptionsToClass{numbers=noenddot}{\retepbook@baseclass}
