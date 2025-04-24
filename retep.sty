@@ -104,10 +104,23 @@
 %----------------------------------------------------------------------------------------
 % Colour definitios
 %----------------------------------------------------------------------------------------
-\usepackage{latexcolors}
-
-% cornflower!50 for dark & cornflower!30 for light grid paper!
+\usepackage{latexcolors}% common colors
+% cornflower is a nice blue color, see below
 \definecolor{cornflower}{rgb}{0.12549, 0.29020, 0.52941}
+%----------------------------------------------------------------------------------------
+% Colours for rendering graph paper - these are actually variants of cornflower
+%
+% Normal use with tikz:
+%	color=graphpaperFine				for fine divisions
+%	color=graphpaperBold,thick			for major ones.
+%	color=graphpaperMedium,semithick	occasional use when you want to split the
+%										major grid into 2 whilst keeping the fine grid
+%										alone.
+%----------------------------------------------------------------------------------------
+\colorlet{graphpaper}{cornflower}
+\colorlet{graphpaperFine}{graphpaper!30}
+\colorlet{graphpaperMedium}{graphpaper!40}
+\colorlet{graphpaperBold}{graphpaper!50}
 %----------------------------------------------------------------------------------------
 
 %\newcommand{\selectDefault}[2][]{\ifblank{#2}{#1}{#2}}
