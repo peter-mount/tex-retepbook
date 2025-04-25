@@ -106,14 +106,14 @@
 		%
 		%--------------------------------------------------------------------------------
 ][0]{
-	\draw [color=\commandkey{color},step=\commandkey{size}\commandkey{sizeUnit}]
-		(0,0) grid (\commandkey{size}*\commandkey{width}\commandkey{sizeUnit},\commandkey{size}*\commandkey{height}\commandkey{sizeUnit});
+	% Bottom Left and Top Right coordinates
+	\coordinate (bl) at (0,0);
+	\coordinate (tr) at (\commandkey{size}*\commandkey{width}\commandkey{sizeUnit},\commandkey{size}*\commandkey{height}\commandkey{sizeUnit});
+	\draw [color=\commandkey{color},step=\commandkey{size}\commandkey{sizeUnit}] (bl) grid (tr);
 \ifthenelse{\equal{\commandkey{showMedium}}{}}{}{%
-	\draw [color=\commandkey{mediumColor}, step=\commandkey{size}*\commandkey{mediumSize}\commandkey{sizeUnit}, \commandkey{mediumWidth}]
-	(0,0) grid (\commandkey{size}*\commandkey{width}\commandkey{sizeUnit},\commandkey{size}*\commandkey{height}\commandkey{sizeUnit});
+	\draw [color=\commandkey{mediumColor}, step=\commandkey{size}*\commandkey{mediumSize}\commandkey{sizeUnit}, \commandkey{mediumWidth}] (bl) grid (tr);
 }
 \ifthenelse{\equal{\commandkey{showBold}}{}}{}{%
-	\draw [color=\commandkey{boldColor},step=\commandkey{size}*\commandkey{boldSize}\commandkey{sizeUnit},\commandkey{boldWidth}]
-		(0,0) grid (\commandkey{size}*\commandkey{width}\commandkey{sizeUnit},\commandkey{size}*\commandkey{height}\commandkey{sizeUnit});
+	\draw [color=\commandkey{boldColor},step=\commandkey{size}*\commandkey{boldSize}\commandkey{sizeUnit},\commandkey{boldWidth}] (bl) grid (tr);
 }
 }
