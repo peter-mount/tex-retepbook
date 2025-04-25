@@ -8,6 +8,8 @@
 \RequirePackage{retep}
 \usepackage{memory}
 \usepackage{keycommand}
+\usetikzlibrary{math}
+\usetikzlibrary{fpu}
 
 %----------------------------------------------------------------------------------------
 % registry to store paper types
@@ -89,7 +91,7 @@
 		mediumSizeY=,%
 		%
 		% Width of medium grid lines, default semithick
-		mediumWidth=semithick,%
+		mediumLineWidth=semithick,%
 		%
 		%--------------------------------------------------------------------------------
 		% bold grid options
@@ -102,18 +104,95 @@
 		% Size of bold grid in grid units, default is 10
 		boldSize=10,%
 		% Width of bold grid lines, default thick
-		boldWidth=thick,%
+		boldLineWidth=thick,%
 		%
 		%--------------------------------------------------------------------------------
-][0]{
-	% Bottom Left and Top Right coordinates
-	\coordinate (bl) at (0,0);
-	\coordinate (tr) at (\commandkey{size}*\commandkey{width}\commandkey{sizeUnit},\commandkey{size}*\commandkey{height}\commandkey{sizeUnit});
-	\draw [color=\commandkey{color},step=\commandkey{size}\commandkey{sizeUnit}] (bl) grid (tr);
+		% Macro to execute for each X or Y coordinate in each grid type
+		%
+		% Each one takes a macro to generate tikz code. As well as the variables in the
+		% tikzmath block at the start of this command, the macro has access to:
+		%
+		%	forX*:	\x	the "cell" number starting from 0
+		%			\xp	the distance in \sizeUnit from the origin
+		%
+		%	forY*:	\y	the "cell" number starting from 0
+		%			\yp	the distance in \sizeUnit from the origin
+		%
+		%	all:	coordinate (pt) with x and/or y set with the origin at the bottom left
+		%
+		forXfine=,
+		forYfine=,
+		forXmedium=,
+		forYmedium=,
+		forXbold=,
+		forYbold=,
+		%--------------------------------------------------------------------------------
+][0]{%
+% Bring in command keys into TikZ
+\tikzmath{
+	% width & height of grid in thin cell's
+	\width = \commandkey{width};
+	\height = \commandkey{height};
+	% Size of thin cell & unit
+	\size = \commandkey{size};
+	% mediumSize in thin cells
+	\mediumSize = \commandkey{mediumSize};
+	% mediumWidth of medium cell in sizeUnit's
+	\mediumWidth = \size*\mediumSize;
+	% number of medium cells in grid
+	\mediumCountX = \width/\mediumSize;
+	\mediumCountY = \height/\mediumSize;
+	% boldSize in thin cells
+	\boldSize = \commandkey{boldSize};
+	% boldWidth of bold cell in sizeUnit's
+	\boldWidth = \size*\boldSize;
+	% number of medium cells in grid
+	\boldCountX = \width/\boldSize;
+	\boldCountY = \height/\boldSize;
+	% text strings
+	let \sizeUnit = \commandkey{sizeUnit};
+	let \fineColor = \commandkey{color};
+	let \mediumColor = \commandkey{mediumColor};
+	let \mediumLineWidth = \commandkey{mediumLineWidth};
+	let \boldColor = \commandkey{boldColor};
+	let \boldLineWidth = \commandkey{boldLineWidth};
+}
+% Coordinates of each corner of grid
+\coordinate (tl) at (0,\height*\size\sizeUnit);
+\coordinate (tr) at (\width*\size\sizeUnit,\height*\size\sizeUnit);
+\coordinate (bl) at (0,0);
+\coordinate (br) at (\width*\size\sizeUnit,0);
+% fine grid
+\draw [color=\fineColor,step=\size\sizeUnit] (bl) grid (tr);
+% medium grid
 \ifthenelse{\equal{\commandkey{showMedium}}{}}{}{%
-	\draw [color=\commandkey{mediumColor}, step=\commandkey{size}*\commandkey{mediumSize}\commandkey{sizeUnit}, \commandkey{mediumWidth}] (bl) grid (tr);
+	\draw [color=\mediumColor, step=\mediumWidth\sizeUnit, \mediumLineWidth] (bl) grid (tr);
 }
 \ifthenelse{\equal{\commandkey{showBold}}{}}{}{%
-	\draw [color=\commandkey{boldColor},step=\commandkey{size}*\commandkey{boldSize}\commandkey{sizeUnit},\commandkey{boldWidth}] (bl) grid (tr);
+	\draw [color=\boldColor,step=\boldWidth\sizeUnit,\boldLineWidth] (bl) grid (tr);
 }
+% forXfine
+\ifthenelse{\equal{\commandkey{forXfine}}{}}{}{%
+	\foreach \x [evaluate=\x as \xp using \x*\size] in {0,1,...,\width} { \coordinate (pt) at (\xp\sizeUnit,0); \commandkey{forXfine} };
+}%
+% forYfine
+\ifthenelse{\equal{\commandkey{forYfine}}{}}{}{%
+	\foreach \y [evaluate=\y as \yp using \y*\size] in {0,1,...,\height} { \coordinate (pt) at (0,\yp\sizeUnit); \commandkey{forYfine} };
+}%
+% forXmedium
+\ifthenelse{\equal{\commandkey{forXmedium}}{}}{}{%
+	\foreach \x [evaluate=\x as \xp using \x*\mediumWidth] in {0,1,...,\mediumCountX} { \coordinate (pt) at (\xp\sizeUnit,0); \commandkey{forXmedium} };
+}%
+% forYmedium
+\ifthenelse{\equal{\commandkey{forYmedium}}{}}{}{%
+	\foreach \y [evaluate=\y as \yp using \y*\mediumWidth] in {0,1,...,\mediumCountY} { \coordinate (pt) at (0,\yp\sizeUnit); \commandkey{forYmedium} };
+}%
+% forXbold
+\ifthenelse{\equal{\commandkey{forXbold}}{}}{}{%
+	\foreach \x [evaluate=\x as \xp using \x*\boldWidth] in {0,1,...,\boldCountX} { \coordinate (pt) at (\xp\sizeUnit,0); \commandkey{forXbold} };
+}%
+% forYbold
+\ifthenelse{\equal{\commandkey{forYbold}}{}}{}{%
+	\foreach \y [evaluate=\y as \yp using \y*\boldWidth] in {0,1,...,\boldCountY} { \coordinate (pt) at (0,\yp\sizeUnit); \commandkey{forYbold} };
+}%
 }
