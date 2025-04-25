@@ -1,0 +1,99 @@
+%----------------------------------------------------------------------------------------
+% retep-paper		Various graphics that are overlaid on a page, e.g. graphpaper
+%					These common definitions can be registered and then included
+%					on a page either at the current location or at a specific
+%					absolute position on the page - useful for note pages
+%----------------------------------------------------------------------------------------
+\ProvidesPackage{retep-paper}
+\RequirePackage{retep}
+\usepackage{memory}
+\usepackage{keycommand}
+
+%----------------------------------------------------------------------------------------
+% registry to store paper types
+\newdata{reteppaper@registry}
+% \registerPaper{id}{tikz commands}
+\newcommand{\registerPaper}[2]{\reteppaper@registry[#1]={#2}}
+%----------------------------------------------------------------------------------------
+
+
+%----------------------------------------------------------------------------------------
+% Generate a graph paper grid, for use with TiKz
+%----------------------------------------------------------------------------------------
+% \graphpaper@draw	generates the \draw statement
+% 					\graphpaper@draw{color,step,stepUnit,width,height}
+\newcommand{\graphpaper@mult}[2]{\counter0=\number#1 \multiply\counter0 \number#2 \number\counter0}
+%
+% \graphpaper		generates the actual graphpaper commands based on config
+%
+\newkeycommand\graphpaper[%
+		%--------------------------------------------------------------------------------
+		% Mandatory options
+		%
+		% Width and Height of the fine grid in grid units
+		width=55,%
+		height=80,%
+		%
+		% Size of the fine grid, note size is a number and sizeUnit the unit of size
+		size=2,sizeUnit=mm,%
+		%
+		% Color of the grid
+		color=graphpaperFine,%
+		%--------------------------------------------------------------------------------
+		% medium grid options
+		%
+		% Show the medium grid, default none, set to show it
+		showMedium=,%
+		%
+		% Colour of the medium grid
+		mediumColor=graphpaperMedium,%
+		%
+		% Size of medium grid in grid units, default is 5
+		mediumSize=5,%
+		%
+		% If both of these are set then they override mediumSize and are used to step
+		% over different sizes on x and y axes. Ignored if either is blank.
+		%
+		% e.g. mediumSizeX=4,mediumSizeY=8,boldSize=8 will then show just a medium line on the Y axis
+		% to show a nibble in a byte.
+		%
+		mediumSizeX=,%
+		mediumSizeY=,%
+		%
+		% Width of medium grid lines, default semithick
+		mediumWidth=semithick,%
+		%
+		%--------------------------------------------------------------------------------
+		% bold grid options
+		%
+		% Show the bold grid, default none, set to show it
+		showBold=,%
+		% Colour of the bold grid, default is no bold grid
+		% Useful value is graph
+		boldColor=graphpaperBold,%
+		% Size of bold grid in grid units, default is 10
+		boldSize=10,%
+		% Width of bold grid lines, default thick
+		boldWidth=thick,%
+		%
+		%--------------------------------------------------------------------------------
+][0]{
+	% This essentially generates the following:
+	%\draw [color=graphpaperFine,step=2mm] (0,0) grid (11.2cm,16cm);
+	%\newcount\@graphSize\@graphSize=\number\commandkey{size}%
+	%\newcount\@graphScatch%
+	\draw [color=\commandkey{color},step=\commandkey{size}\commandkey{sizeUnit}]
+		(0,0) grid (\commandkey{size}*\commandkey{width}\commandkey{sizeUnit},\commandkey{size}*\commandkey{height}\commandkey{sizeUnit});
+\ifthenelse{\equal{\commandkey{showMedium}}{}}{}{%
+	\draw [color=\commandkey{mediumColor}, step=\commandkey{size}*\commandkey{mediumSize}\commandkey{sizeUnit}, \commandkey{mediumWidth}]
+	(0,0) grid (\commandkey{size}*\commandkey{width}\commandkey{sizeUnit},\commandkey{size}*\commandkey{height}\commandkey{sizeUnit});
+}
+\ifthenelse{\equal{\commandkey{showBold}}{}}{}{%
+	\draw [color=\commandkey{boldColor},step=\commandkey{size}*\commandkey{boldSize}\commandkey{sizeUnit},\commandkey{boldWidth}]
+		(0,0) grid (\commandkey{size}*\commandkey{width}\commandkey{sizeUnit},\commandkey{size}*\commandkey{height}\commandkey{sizeUnit});
+}
+}
+
+%	\ifthenelse{\equal{\commandkey{mediumSizeX}\commandkey{mediumSizeY}}}{
+%	\draw [color=\commandkey{mediumColor},stepX=\commandkey{size}*\commandkey{mediumSizeX}\commandkey{sizeUnit},stepy=\commandkey{size}*\commandkey{mediumSizeY}\commandkey{sizeUnit},\commandkey{mediumWidth}]
+%	(0,0) grid (\commandkey{size}*\commandkey{width}\commandkey{sizeUnit},\commandkey{size}*\commandkey{height}\commandkey{sizeUnit});
