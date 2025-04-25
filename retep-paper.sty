@@ -127,6 +127,10 @@
 		forXbold=,
 		forYbold=,
 		%--------------------------------------------------------------------------------
+		% Macros to invoke before or after the graphic
+		before=,
+		after=,
+		%--------------------------------------------------------------------------------
 ][0]{%
 % Bring in command keys into TikZ
 \tikzmath{
@@ -157,6 +161,7 @@
 	let \boldColor = \commandkey{boldColor};
 	let \boldLineWidth = \commandkey{boldLineWidth};
 }
+\commandkey{before}
 % Coordinates of each corner of grid
 \coordinate (tl) at (0,\height*\size\sizeUnit);
 \coordinate (tr) at (\width*\size\sizeUnit,\height*\size\sizeUnit);
@@ -195,4 +200,5 @@
 \ifthenelse{\equal{\commandkey{forYbold}}{}}{}{%
 	\foreach \y [evaluate=\y as \yp using \y*\boldWidth] in {0,1,...,\boldCountY} { \coordinate (pt) at (0,\yp\sizeUnit); \commandkey{forYbold} };
 }%
+\commandkey{after}
 }
