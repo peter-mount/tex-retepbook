@@ -11,11 +11,11 @@
 
 %----------------------------------------------------------------------------------------
 % registry to store paper types
-\newdata{reteppaper@registry}
+\newdata*{reteppaper@registry}
 
 %----------------------------------------------------------------------------------------
-% \registerPaper	Register a paper
-\newkeycommand\registerPaper[%
+% \retepRegisterPaper	Register a paper
+\newkeycommand\retepRegisterPaper[%
 	% Name of paper to register
 	name=,%
 	% If set then draw it in an absolute position on the page
@@ -25,21 +25,25 @@
 	% Offset from anchor
 	xshift=1.5cm,%
 	yshift=1.5cm,%
-][1]{
-\reteppaper@registry[\commandkey{name}]={
+	% Code to place before the picture
+	before=,%
+	% Code to place after the picture
+	after=,%
+][1]{\reteppaper@registry[\commandkey{name}]={
+\commandkey{before}
 \ifthenelse{\equal{\commandkey{absolute}}{}}{
 \begin{tikzpicture}#1\end{tikzpicture}
 }{
 \begin{tikzpicture}[remember picture, overlay,scale=1,inner sep=0pt, reteppaper/.pic={#1}]
 	\pic at (current page.\commandkey{anchor}) [xshift=\commandkey{xshift},yshift=\commandkey{yshift}] {reteppaper};
 \end{tikzpicture}}
-}
-}
+\commandkey{after}
+}}
 
 %----------------------------------------------------------------------------------------
-% \drawPaper		Draw a registered paper
+% \retepDrawPaper		Draw a registered paper
 %----------------------------------------------------------------------------------------
-\newcommand{\drawPaper}[1]{\reteppaper@registry[#1]}
+\newcommand\retepDrawPaper[1]{\reteppaper@registry[#1]}
 
 %----------------------------------------------------------------------------------------
 % Generate a graph paper grid, for use with TiKz
@@ -102,10 +106,6 @@
 		%
 		%--------------------------------------------------------------------------------
 ][0]{
-	% This essentially generates the following:
-	%\draw [color=graphpaperFine,step=2mm] (0,0) grid (11.2cm,16cm);
-	%\newcount\@graphSize\@graphSize=\number\commandkey{size}%
-	%\newcount\@graphScatch%
 	\draw [color=\commandkey{color},step=\commandkey{size}\commandkey{sizeUnit}]
 		(0,0) grid (\commandkey{size}*\commandkey{width}\commandkey{sizeUnit},\commandkey{size}*\commandkey{height}\commandkey{sizeUnit});
 \ifthenelse{\equal{\commandkey{showMedium}}{}}{}{%
