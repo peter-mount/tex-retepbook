@@ -68,6 +68,20 @@
 % Load the bibliography package
 \usepackage{kaobiblio}
 
+% Reduce margins by 1cm to give us a bit more room for content with A5 paper
+\renewcommand{\marginlayout}{%
+	\newgeometry{
+		top=27.4\vscale,
+		bottom=27.4\vscale,
+		inner=24.8\hscale,
+		textwidth=117\hscale, % was 107
+		marginparsep=6.2\hscale,
+		marginparwidth=37.7\hscale, % was 47.7
+	}%
+	\recalchead%
+	\widelayoutfalse%
+}
+
 % Change the ordering so it's title, author (year)
 \renewcommand{\formatmargincitation}[1]{% The parameter is a single citation key
 	\parencite{#1}: \citefield{#1}[emph]{title}, \citeauthor*{#1} (\iffieldundef{year}{\bibsstring{nodate}}{\printfield{year}})%
