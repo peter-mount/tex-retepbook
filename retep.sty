@@ -63,10 +63,10 @@
 
 % TODO Commented out as this doesn't always work
 % *pagedleft clears so we appear on the left page
-%\renewcommand*\cleartoleftpage{\clearpage\ifodd\value{page}\hbox{}\newpage\fi}
-%\newcommand{\sectionpagedleft}[1]{\cleartoleftpage\section{#1}}
-%\newcommand{\subsectionpagedleft}[1]{\cleartoleftpage\subsection{#1}}
-%\newcommand{\subsubsectionpagedleft}[1]{\cleartoleftpage\subsubsection{#1}}
+\newcommand*\cleartoleftpage{\clearpage\ifodd\value{page}\hbox{}\newpage\fi}
+\newcommand{\sectionpagedleft}[1]{\cleartoleftpage\section{#1}}
+\newcommand{\subsectionpagedleft}[1]{\cleartoleftpage\subsection{#1}}
+\newcommand{\subsubsectionpagedleft}[1]{\cleartoleftpage\subsubsection{#1}}
 
 %----------------------------------------------------------------------------------------
 % marginnote extensions
