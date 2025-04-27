@@ -12,6 +12,14 @@
 \usetikzlibrary{fpu}
 
 %----------------------------------------------------------------------------------------
+% \retepTwoPages simply runs it's argument twice with a \clearpage in between.
+%
+% We use it to render a table twice on left & right sides - the table will determine
+% which side it is on by checking \isodd{\thepage}
+%----------------------------------------------------------------------------------------
+\newcommand\retepTwoPages[1]{#1\clearpage#1}
+
+%----------------------------------------------------------------------------------------
 % registry to store paper types
 \newdata*{reteppaper@registry}
 
