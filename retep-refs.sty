@@ -33,15 +33,17 @@
 \newdata{@retepRefTable}
 % Put an antry into the named table:
 %
-% \retepRefTablePut{TableName}{key}{value}
+% \retepRefTablePut{TableName}{key}{value}		% Set value
+% \retepRefTablePutX{TableName}{key}{value}		% Set expanded value
 %
-\newcommand{\retepRefTablePut}[3]{\@retepRefTable[#1 #2]={#3}}
+\newcommand{\retepRefTablePut}[3]{\@retepRefTable[#1,#2]={#3}}
+\newcommand{\retepRefTablePutX}[3]{\@retepRefTable[#1,#2]:={#3}}
 %
 % Get an entry from the table
 %
 % \retepRefTableGet{TableName}{key}
 %
-\newcommand{\retepRefTableGet}[2]{\@retepRefTable[#1 #2]}
+\newcommand{\retepRefTableGet}[2]{\@retepRefTable[#1,#2]}
 %
 % Add values to a table.
 %
