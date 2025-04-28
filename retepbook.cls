@@ -98,7 +98,11 @@
 
 % Make LaTeX produce the files required to compile the index.
 % options=-s index uses our index.ist file to configure how the index looks
-\makeindex[columns=3, title=Alphabetical Index, intoc, options=-s index]
+%
+% Note:	As we default to A5 then use a 2 column index - matches the style of book
+%		we are going for from the 1980's and makes sense as there's not as much room
+%		with A5 compared to A4 where 3 columns look better
+\makeindex[columns=2, title=Alphabetical Index, intoc, options=-s index]
 
 \makeglossaries % Make LaTeX produce the files required to compile the glossary
 %\input{glossary.tex} % Include the glossary definitions
@@ -201,15 +205,14 @@
 	%
 	%\nomenclature{$c$}{Speed of light in a vacuum inertial frame}
 	%\nomenclature{$h$}{Planck constant}
-	\IfFileExists{\jobname.nls}{%
-		% Rename the default 'Nomenclature'
-		\renewcommand{\nomname}{Notation}%
-		% Prepend this text to the nomenclature
-		\renewcommand{\nompreamble}{The next list describes the symbols that will be later used within the body of the book.}%
-		% This defaults to 1cm for the symbols but we need more room so double it
-		\renewcommand{\nomlabelwidth}{2cm}%
-		\printnomenclature%
-	}{}%
+	% Rename the default 'Nomenclature'
+	\renewcommand{\nomname}{Notation}%
+	% Prepend this text to the nomenclature
+	\renewcommand{\nompreamble}{The next list describes the symbols that will be later used within the body of the book.}%
+	% This defaults to 1cm for the symbols but we need more room so double it
+	\renewcommand{\nomlabelwidth}{2cm}%
+	\printnomenclature%
+	%
 	\endgroup%
 }
 

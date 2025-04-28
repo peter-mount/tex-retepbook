@@ -28,6 +28,13 @@
 	prefix = retep@
 }
 
+%----------------------------------------------------------------------------------------
+% Index, glossary and nomenclature
+%----------------------------------------------------------------------------------------
+\RequirePackage{imakeidx}
+\RequirePackage[xindy,toc,numberedsection=nameref]{glossaries}
+\RequirePackage[intoc]{nomencl}
+
 % Index definition formatting
 \DeclareStringOption[\textbf]{indexdefformat}			% Format for indexdefinition's
 \DeclareStringOption[bold]{indexdefkey}					% Key in indexprologue
