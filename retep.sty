@@ -95,11 +95,9 @@
 
 %----------------------------------------------------------------------------------------
 % Volume support
-\newcounter{volume}
-\newcommand{\volume}[1]{\let\@volume#1\setcounter{volume}{#1}}
-\newcommand{\@volumeTitle}{}\newcommand{\volumeTitle}[1]{\renewcommand{\@volumeTitle}{#1}}
+\newcommand{\@volume}{}
+\newcommand{\volume}[1]{\renewcommand\@volume{#1}}
 \newcommand{\docVolume}{\@volume}
-\newcommand{\docVolumeTitle}{\@volumeTitle}
 
 %----------------------------------------------------------------------------------------
 % Edition support, defaults to no edition
