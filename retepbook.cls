@@ -152,6 +152,7 @@
 
 \let\retep@oldfrontmatter\frontmatter % Store the old command
 \renewcommand{\frontmatter}{%
+	\IfFileExists{./metadata.tex}{\input{./metadata.tex}}{}%
 	% frontmatter.text should hold the title page details
 	\IfFileExists{./frontmatter.tex}{\input{./frontmatter}}{}%
 	% run old frontmatter command, Denotes the start of the pre-document content, uses roman numerals
