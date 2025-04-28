@@ -145,6 +145,10 @@
 	% titlepage.tex if present is the extratitle shown at the very start of the document, before the title page
 	\IfFileExists{./titlepage.tex}{\extratitle{\input{./titlepage.tex}}}{}%
 }
+% frontispiece goes behind the title page aka extratitle
+\newcommand{\retep@frontispiece}{%
+	\IfFileExists{./frontispiece.tex}{\frontispiece{\input{./frontispiece.tex}}}{}%
+}
 
 \let\retep@oldfrontmatter\frontmatter % Store the old command
 \renewcommand{\frontmatter}{%
@@ -152,7 +156,8 @@
 	\IfFileExists{./frontmatter.tex}{\input{./frontmatter}}{}%
 	% run old frontmatter command, Denotes the start of the pre-document content, uses roman numerals
 	\retep@oldfrontmatter%
-	\retep@titlepage%
+	% Title page generation, either by file or override
+	\retep@titlepage\retep@frontispiece%
 	% copyright.tex the copyright page
 	\IfFileExists{./copyright.tex}{%
 		\uppertitleback{\@titlehead} % Header

@@ -8,10 +8,11 @@
 \definecolor{titleborderfill}{cmyk}{0.29,0,1,0}
 
 \newcommand{\retepcovers@defaultTitle}{%
-	\ifblank{\@subject}{}{{\huge\@subject}\\[0.5cm]}%
-	%\ifblank{\@volume}{}{{\huge Volume \Roman{volume}}\\[0.5cm]}%
-	{\Huge\@title}\\[0.5cm]%
-	\ifblank{\@subtitle}{}{{\Large\@subtitle{}}~\\[0.8cm]}%
+\begin{center}%
+\ifblank{\@subject}{}{{\huge\@subject}\\[0.5cm]}%
+{\Huge\@title}\\[0.5cm]%
+\ifblank{\@subtitle}{}{{\Large\@subtitle{}}~\\[0.8cm]}%
+\end{center}%
 }
 
 
@@ -22,7 +23,7 @@
 \newcommand{\retepcovers@defaultEdition}{\ifblank{\@edition}{}{\Large\textbf{\@edition}}}
 \newcommand{\retepcovers@defaultVolume}{
 	\ifblank{\@volume}{\retepcovers@defaultEdition}{%
-		\Large\textbf{Volume \arabic{volume}}%
+		\Large\textbf{Volume \@volume}%
 		\ifblank{\@edition}{}{\\[0.25cm]\retepcovers@defaultEdition}%
 	}%
 }
@@ -315,3 +316,5 @@
 
 % Replace any cover page in retepbook with this one
 \newcommand\retepCoverPage[1]{\renewcommand{\retep@titlepage}{\extratitle{#1}}}
+% Same for the frontispiece which is after the cover page
+\newcommand\retepBookFrontispiece[1]{\renewcommand{\retep@frontispiece}{\frontispiece{#1}}}
