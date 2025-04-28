@@ -95,6 +95,12 @@
 \newcommand{\docVolumeTitle}{\@volumeTitle}
 
 %----------------------------------------------------------------------------------------
+% Edition support, defaults to no edition
+\newcommand{\@edition}{}
+\newcommand{\edition}[1]{\renewcommand\@edition{#1}}
+\newcommand{\docEdition}{\@edition}
+
+%----------------------------------------------------------------------------------------
 % Some additional font sizes, HUGE 36pt and HUMONGOUS 43pt
 %----------------------------------------------------------------------------------------
 \providecommand\@xxxvipt{35.83}
