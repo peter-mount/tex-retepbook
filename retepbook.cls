@@ -250,6 +250,11 @@
 \renewcommand{\backmatter}{
 	\retep@oldbackmatter
 	\setchapterstyle{kao} % Choose the default chapter heading style
+	%----------------------------------------------------------------------------------------
+	% Page number on chapter pages
+	% https://github.com/fmarotta/kaobook/issues/131#issuecomment-825535103
+	%----------------------------------------------------------------------------------------
+	\renewcommand{\chapterpagestyle}{pagenum.scrheadings}%
 	%\setchapterstyle{plain} % Output plain chapters from this point onwards
 	%----------------------------------------------------------------------------------------
 	%	BIBLIOGRAPHY
@@ -291,3 +296,11 @@
 \newcommand{\indexdefinition}[1]{\retep@indexdefformat{\hypersetup{linkcolor=\retep@indexdefcolor}#1}}
 
 %----------------------------------------------------------------------------------------
+% Page numbering
+%----------------------------------------------------------------------------------------
+
+% kaobook uses \@baseclass to refer to it's base class scrbook so these we pass to it
+% Set page style of blank pages
+%\PassOptionsToClass{cleardoublepage=scrheadings}{\retepbook@baseclass}
+%\KOMAoptions{cleardoublepage=plain}
+\KOMAoptions{cleardoublepage=scrheadings}

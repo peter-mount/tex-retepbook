@@ -189,3 +189,72 @@
 \count0=\count1\divide\count0 8 \numberToOctal@digit{\count0}%
 \multiply\count0 8 \advance\count1 -\count0 \numberToOctal@digit{\count1}%
 }}
+
+%----------------------------------------------------------------------------------------
+% Page styles, based on kao but set here to ensure we keep them as we want them
+%----------------------------------------------------------------------------------------
+
+% Header style with chapter number, chapter title, and page in the header (used throughout the document)
+\renewpagestyle{scrheadings}{%
+	{\smash{\hspace{-\headmarginparwidth}\hspace{-\headmarginparsep}\makebox[\headtotal][l]{%
+				\makebox[7\hscale][r]{\thepage}%
+				\makebox[3\hscale]{}\rule[-1mm]{0.5pt}{19\vscale-1mm}\makebox[3\hscale]{}%
+				\makebox[\headtextwidth][l]{\leftmark}}}}%
+	{\smash{\makebox[0pt][l]{\makebox[\headtotal][r]{%
+					\makebox[\headtextwidth][r]{\hfill\rightmark}%
+					\makebox[3\hscale]{}\rule[-1mm]{0.5pt}{19\vscale-1mm}\makebox[3\hscale]{}%
+					\makebox[7\hscale][l]{\thepage}}}}}%
+	{\smash{\makebox[0pt][l]{\makebox[\headtotal][r]{%
+					\makebox[\headtextwidth][r]{\hfill\rightmark}%
+					\makebox[3\hscale]{}\rule[-1mm]{0.5pt}{19\vscale-1mm}\makebox[3\hscale]{}%
+					\makebox[7\hscale][l]{\thepage}}}}}%
+}{%
+	{}%
+	{}%
+	{}%
+}
+
+% Header style with an empty header and the page number in the footer
+% We reuse scrheadings but for the footer minus the text and rule - just the page number
+\renewpagestyle{pagenum.scrheadings}{%
+	{}%
+	{}%
+	{}%
+}{%
+	% Right hand side on single sided documents
+	{\smash{\makebox[0pt][l]{\makebox[\headtotal][r]{%
+				%\makebox[\headtextwidth][r]{\hfill\rightmark}%
+				%\makebox[3\hscale]{}\rule[-1mm]{0.5pt}{19\vscale-1mm}\makebox[3\hscale]{}%
+				\makebox[7\hscale][l]{\thepage}}}}}%
+	% Right hand side on odd pages in double sided documents
+	{\smash{\makebox[0pt][l]{\makebox[\headtotal][r]{%
+				%\makebox[\headtextwidth][r]{\hfill\rightmark}%
+				%\makebox[3\hscale]{}\rule[-1mm]{0.5pt}{19\vscale-1mm}\makebox[3\hscale]{}%
+				\makebox[7\hscale][l]{\thepage}}}}}%
+	% Left hand side on odd pages in double sided documents?
+	{\smash{\makebox[0pt][l]{\makebox[\headtotal][r]{%
+				%\makebox[\headtextwidth][r]{\hfill\rightmark}%
+				%\makebox[3\hscale]{}\rule[-1mm]{0.5pt}{19\vscale-1mm}\makebox[3\hscale]{}%
+				\makebox[7\hscale][l]{\thepage}}}}}%
+}
+
+% Header style with neither header nor footer (used for special pages)
+\renewpagestyle{plain.scrheadings}{%
+	{}%
+	{}%
+	{}%
+}{%
+	{}%
+	{}%
+	{}%
+}
+
+% Set the default page style
+\pagestyle{plain.scrheadings}
+
+% Give blank pages some content
+\renewcommand\blankpage{%
+	\null%
+	\thispagestyle{scrheadings}%
+	\newpage%
+}
