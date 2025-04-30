@@ -14,8 +14,8 @@
 \RequirePackage{kao}		% We base ourselves on kao
 
 \RequirePackage{keycommand} % For keys
+%\usepackage{libertinus}
 \usepackage{cabin}			% Fonts
-\usepackage{libertinus}
 \usepackage{forloop}		% for loops
 
 %----------------------------------------------------------------------------------------
@@ -243,6 +243,21 @@
 	{}%
 	{}%
 	{}%
+	% Right hand side on single sided documents
+%{\smash{\makebox[0pt][l]{\makebox[\headtotal][r]{%
+%				%\makebox[\headtextwidth][r]{\hfill\rightmark}%
+%				%\makebox[3\hscale]{}\rule[-1mm]{0.5pt}{19\vscale-1mm}\makebox[3\hscale]{}%
+%				\makebox[7\hscale][l]{\thepage}}}}}%
+% Right hand side on odd pages in double sided documents
+%{\smash{\makebox[0pt][l]{\makebox[\headtotal][r]{%
+%				%\makebox[\headtextwidth][r]{\hfill\rightmark}%
+%				%\makebox[3\hscale]{}\rule[-1mm]{0.5pt}{19\vscale-1mm}\makebox[3\hscale]{}%
+%				\makebox[7\hscale][l]{\thepage}}}}}%
+% Left hand side on odd pages in double sided documents?
+%{\smash{\makebox[0pt][l]{\makebox[\headtotal][r]{%
+%				%\makebox[\headtextwidth][r]{\hfill\rightmark}%
+%				%\makebox[3\hscale]{}\rule[-1mm]{0.5pt}{19\vscale-1mm}\makebox[3\hscale]{}%
+%				\makebox[7\hscale][l]{\thepage}}}}}%
 }{%
 	{}%
 	{}%

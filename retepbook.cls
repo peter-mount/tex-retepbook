@@ -249,6 +249,7 @@
 \let\retep@oldbackmatter\backmatter% store old command
 \renewcommand{\backmatter}{
 	\retep@oldbackmatter
+	\pagestyle{scrheadings}
 	\setchapterstyle{kao} % Choose the default chapter heading style
 	%----------------------------------------------------------------------------------------
 	% Page number on chapter pages
