@@ -76,7 +76,7 @@
 		inner=24.8\hscale,
 		textwidth=117\hscale, % was 107
 		marginparsep=6.2\hscale,
-		marginparwidth=37.7\hscale, % was 47.7
+		marginparwidth=47.7\hscale, % was 47.7
 	}%
 	\recalchead%
 	\widelayoutfalse%
