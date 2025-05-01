@@ -192,18 +192,23 @@
 
 %----------------------------------------------------------------------------------------
 % Page styles, based on kao but set here to ensure we keep them as we want them
+%
+% koma-script/scrguide-en.pdf Page 453 on the format of these
 %----------------------------------------------------------------------------------------
 
 % Header style with chapter number, chapter title, and page in the header (used throughout the document)
 \renewpagestyle{scrheadings}{%
+% Left hand side on odd pages in double sided documents?
 	{\smash{\hspace{-\headmarginparwidth}\hspace{-\headmarginparsep}\makebox[\headtotal][l]{%
 				\makebox[7\hscale][r]{\thepage}%
 				\makebox[3\hscale]{}\rule[-1mm]{0.5pt}{19\vscale-1mm}\makebox[3\hscale]{}%
 				\makebox[\headtextwidth][l]{\leftmark}}}}%
+% Right hand side on odd pages in double sided documents
 	{\smash{\makebox[0pt][l]{\makebox[\headtotal][r]{%
 					\makebox[\headtextwidth][r]{\hfill\rightmark}%
 					\makebox[3\hscale]{}\rule[-1mm]{0.5pt}{19\vscale-1mm}\makebox[3\hscale]{}%
 					\makebox[7\hscale][l]{\thepage}}}}}%
+	% Right hand side on single sided documents
 	{\smash{\makebox[0pt][l]{\makebox[\headtotal][r]{%
 					\makebox[\headtextwidth][r]{\hfill\rightmark}%
 					\makebox[3\hscale]{}\rule[-1mm]{0.5pt}{19\vscale-1mm}\makebox[3\hscale]{}%
@@ -221,17 +226,17 @@
 	{}%
 	{}%
 }{%
-	% Right hand side on single sided documents
+%	{\makebox[\textwidth][l]{L\thepage}}%
+%	{\makebox[\textwidth][r]{R\thepage}}%
+%{\makebox[\textwidth][l]{\thepage}}%
+	{\smash{\makebox[0pt][l]{\makebox[\headtotal][l]{%
+		\makebox[\headtextwidth][r]{\hfill\rightmark}%
+		\makebox[3\hscale]{}\rule[-1mm]{0.5pt}{19\vscale-1mm}\makebox[3\hscale]{}%
+		\makebox[7\hscale][l]{\thepage}}}}}%
 	{\smash{\makebox[0pt][l]{\makebox[\headtotal][r]{%
-				%\makebox[\headtextwidth][r]{\hfill\rightmark}%
-				%\makebox[3\hscale]{}\rule[-1mm]{0.5pt}{19\vscale-1mm}\makebox[3\hscale]{}%
-				\makebox[7\hscale][l]{\thepage}}}}}%
-	% Right hand side on odd pages in double sided documents
-	{\smash{\makebox[0pt][l]{\makebox[\headtotal][r]{%
-				%\makebox[\headtextwidth][r]{\hfill\rightmark}%
-				%\makebox[3\hscale]{}\rule[-1mm]{0.5pt}{19\vscale-1mm}\makebox[3\hscale]{}%
-				\makebox[7\hscale][l]{\thepage}}}}}%
-	% Left hand side on odd pages in double sided documents?
+		\makebox[\headtextwidth][r]{\hfill\rightmark}%
+		\makebox[3\hscale]{}\rule[-1mm]{0.5pt}{19\vscale-1mm}\makebox[3\hscale]{}%
+		\makebox[7\hscale][l]{\thepage}}}}}%
 	{\smash{\makebox[0pt][l]{\makebox[\headtotal][r]{%
 				%\makebox[\headtextwidth][r]{\hfill\rightmark}%
 				%\makebox[3\hscale]{}\rule[-1mm]{0.5pt}{19\vscale-1mm}\makebox[3\hscale]{}%
@@ -240,24 +245,21 @@
 
 % Header style with neither header nor footer (used for special pages)
 \renewpagestyle{plain.scrheadings}{%
-	{}%
-	{}%
-	{}%
-	% Right hand side on single sided documents
-%{\smash{\makebox[0pt][l]{\makebox[\headtotal][r]{%
-%				%\makebox[\headtextwidth][r]{\hfill\rightmark}%
-%				%\makebox[3\hscale]{}\rule[-1mm]{0.5pt}{19\vscale-1mm}\makebox[3\hscale]{}%
-%				\makebox[7\hscale][l]{\thepage}}}}}%
-% Right hand side on odd pages in double sided documents
-%{\smash{\makebox[0pt][l]{\makebox[\headtotal][r]{%
-%				%\makebox[\headtextwidth][r]{\hfill\rightmark}%
-%				%\makebox[3\hscale]{}\rule[-1mm]{0.5pt}{19\vscale-1mm}\makebox[3\hscale]{}%
-%				\makebox[7\hscale][l]{\thepage}}}}}%
 % Left hand side on odd pages in double sided documents?
-%{\smash{\makebox[0pt][l]{\makebox[\headtotal][r]{%
-%				%\makebox[\headtextwidth][r]{\hfill\rightmark}%
-%				%\makebox[3\hscale]{}\rule[-1mm]{0.5pt}{19\vscale-1mm}\makebox[3\hscale]{}%
-%				\makebox[7\hscale][l]{\thepage}}}}}%
+	{\smash{\hspace{-\headmarginparwidth}\hspace{-\headmarginparsep}\makebox[\headtotal][l]{%
+			\makebox[7\hscale][r]{\thepage}%
+			\makebox[3\hscale]{}\rule[-1mm]{0.5pt}{19\vscale-1mm}\makebox[3\hscale]{}%
+			\makebox[\headtextwidth][l]{\leftmark}}}}%
+% Right hand side on odd pages in double sided documents
+{\smash{\makebox[0pt][l]{\makebox[\headtotal][r]{%
+				\makebox[\headtextwidth][r]{\hfill\rightmark}%
+				\makebox[3\hscale]{}\rule[-1mm]{0.5pt}{19\vscale-1mm}\makebox[3\hscale]{}%
+				\makebox[7\hscale][l]{\thepage}}}}}%
+	% Right hand side on single sided documents
+{\smash{\makebox[0pt][l]{\makebox[\headtotal][r]{%
+				\makebox[\headtextwidth][r]{\hfill\rightmark}%
+				\makebox[3\hscale]{}\rule[-1mm]{0.5pt}{19\vscale-1mm}\makebox[3\hscale]{}%
+				\makebox[7\hscale][l]{\thepage}}}}}%
 }{%
 	{}%
 	{}%

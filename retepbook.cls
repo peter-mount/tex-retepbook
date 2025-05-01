@@ -165,7 +165,10 @@
 		\lowertitleback{\input{./copyright.tex}}% Copyright at bottom of page
 	}{}%
 	% dedication.tex the dedication page
-	\IfFileExists{./dedication.tex}{\dedication{\input{./dedication.tex}}}{}%
+	\IfFileExists{./dedication.tex}{\dedication{
+			\addcontentsline{toc}{chapter}{Dedication}
+			\input{./dedication.tex}
+	}}{}%
 	% Output all pages to this point
 	\maketitle%
 	% Default chapter heading style
@@ -300,8 +303,8 @@
 % Page numbering
 %----------------------------------------------------------------------------------------
 
-% kaobook uses \@baseclass to refer to it's base class scrbook so these we pass to it
 % Set page style of blank pages
-%\PassOptionsToClass{cleardoublepage=scrheadings}{\retepbook@baseclass}
-%\KOMAoptions{cleardoublepage=plain}
+% cleardoublepage handles normal pages inserted before going to a right hand page e.g. chapter, index etc
+% default is plain, we'll use scrheadings
 \KOMAoptions{cleardoublepage=scrheadings}
+\KOMAoptions{cleardoubleoddpage=scrheadings}
