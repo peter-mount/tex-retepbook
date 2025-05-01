@@ -68,6 +68,19 @@
 % Load the bibliography package
 \usepackage{kaobiblio}
 
+%----------------------------------------------------------------------------------------
+%	TOC, LOF & LOT
+%----------------------------------------------------------------------------------------
+\RequirePackage{tocbasic} % Required to customise the TOC
+% Show an entry for the TOC's in the TOC
+\setuptoc{toc}{totoc}
+\setuptoc{lof}{totoc}
+\setuptoc{lot}{totoc}
+\setuptoc{lol}{totoc}
+
+% Choose the levels in table of contents
+\setcounter{tocdepth}{\subsectiontocdepth}
+
 % Reduce margins by 1cm to give us a bit more room for content with A5 paper
 \renewcommand{\marginlayout}{%
 	\newgeometry{
@@ -289,14 +302,15 @@
 	%-------------------------------------------------------------------
 	% see below but this forces pages to follow without blanks
 	\let\cleardoublepage\clearpage%
-	%\addcontentsline{toc}{chapter}{\listfigurename}
+	%
+	% LOF, LOT and LOL are now in the back matter
 	% Output the list of figures
-	\listoffigures%
+	%\listoffigures%
 	%\addcontentsline{toc}{chapter}{\listtablename}
 	% Output the list of tables
-	\listoftables%
+	%\listoftables%
 	% Output the list of listings
- 	\listoflstlistings%
+ 	%\listoflstlistings%
 	%-------------------------------------------------------------------
 	% Nomenclature
 	%
@@ -348,14 +362,37 @@
 \renewcommand{\backmatter}{
 	\retep@oldbackmatter
 	\pagestyle{scrheadings}
-	%\setchapterstyle{kao} % Choose the default chapter heading style
-	%\chapterstyleretep%
+	\chapterstyleretep% Choose the default chapter heading style
 	%----------------------------------------------------------------------------------------
 	% Page number on chapter pages
 	% https://github.com/fmarotta/kaobook/issues/131#issuecomment-825535103
 	%----------------------------------------------------------------------------------------
-	\renewcommand{\chapterpagestyle}{pagenum.scrheadings}%
+	%\renewcommand{\chapterpagestyle}{pagenum.scrheadings}%
 	%\setchapterstyle{plain} % Output plain chapters from this point onwards
+	%----------------------------------------------------------------------------------------
+	% Now the TOC, list of figures/tables
+	\begingroup % Local scope for the following commands
+	% Define the style for the TOC, LOF, and LOT
+	%\setstretch{1} % Uncomment to modify line spacing in the ToC
+	%\hypersetup{linkcolor=blue} % Uncomment to set the colour of links in the ToC
+	% Manually adjust the height of the ToC pages
+	\setlength{\textheight}{230\hscale}%
+	% Turn on compatibility mode for the etoc package
+	\etocstandarddisplaystyle % "toc display" as if etoc was not loaded
+	\etocstandardlines % "toc lines as if etoc was not loaded
+	%-------------------------------------------------------------------
+	% see below but this forces pages to follow without blanks
+	\let\cleardoublepage\clearpage%
+	%
+	% LOF, LOT and LOL are now in the back matter
+	% Output the list of figures
+	\listoffigures%
+	% Output the list of tables
+	\listoftables%
+	% Output the list of listings
+	\listoflstlistings%
+	%
+	\endgroup%
 	%----------------------------------------------------------------------------------------
 	%	BIBLIOGRAPHY
 	%----------------------------------------------------------------------------------------
