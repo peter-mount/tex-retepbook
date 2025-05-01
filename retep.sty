@@ -219,28 +219,27 @@
 	{}%
 }
 
-% Header style with an empty header and the page number in the footer
-% We reuse scrheadings but for the footer minus the text and rule - just the page number
+% Header style with only the page number in the header. This then shows on the chapter pages
+% in the correct place with the other pages.
+% We reuse scrheadings but minus the text and rule - just the page number
 \renewpagestyle{pagenum.scrheadings}{%
-	{}%
-	{}%
-	{}%
-}{%
-%	{\makebox[\textwidth][l]{L\thepage}}%
-%	{\makebox[\textwidth][r]{R\thepage}}%
-%{\makebox[\textwidth][l]{\thepage}}%
-	{\smash{\makebox[0pt][l]{\makebox[\headtotal][l]{%
-		\makebox[\headtextwidth][r]{\hfill\rightmark}%
-		\makebox[3\hscale]{}\rule[-1mm]{0.5pt}{19\vscale-1mm}\makebox[3\hscale]{}%
-		\makebox[7\hscale][l]{\thepage}}}}}%
-	{\smash{\makebox[0pt][l]{\makebox[\headtotal][r]{%
-		\makebox[\headtextwidth][r]{\hfill\rightmark}%
-		\makebox[3\hscale]{}\rule[-1mm]{0.5pt}{19\vscale-1mm}\makebox[3\hscale]{}%
-		\makebox[7\hscale][l]{\thepage}}}}}%
+	{\smash{\hspace{-\headmarginparwidth}\hspace{-\headmarginparsep}\makebox[\headtotal][l]{%
+			\makebox[7\hscale][r]{\thepage}%
+			%\makebox[3\hscale]{}\rule[-1mm]{0.5pt}{19\vscale-1mm}\makebox[3\hscale]{}%
+			%\makebox[\headtextwidth][l]{\leftmark}%
+	}}}%
 	{\smash{\makebox[0pt][l]{\makebox[\headtotal][r]{%
 				%\makebox[\headtextwidth][r]{\hfill\rightmark}%
 				%\makebox[3\hscale]{}\rule[-1mm]{0.5pt}{19\vscale-1mm}\makebox[3\hscale]{}%
 				\makebox[7\hscale][l]{\thepage}}}}}%
+{\smash{\makebox[0pt][l]{\makebox[\headtotal][r]{%
+				%\makebox[\headtextwidth][r]{\hfill\rightmark}%
+				%\makebox[3\hscale]{}\rule[-1mm]{0.5pt}{19\vscale-1mm}\makebox[3\hscale]{}%
+				\makebox[7\hscale][l]{\thepage}}}}}%
+}{%
+	{}%
+	{}%
+	{}%
 }
 
 % Header style with neither header nor footer (used for special pages)

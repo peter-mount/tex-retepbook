@@ -82,6 +82,99 @@
 	\widelayoutfalse%
 }
 
+% Update widelayout to fix positioning of header/footer so they match marginlayout
+% Here the original in kao set outer but not textwidth so here
+% we don't set outer and set textwidth to a value that includes
+% the textwidth+marginparsep+marginparwidth set in marginlayout so page numbers now match.
+\renewcommand{\widelayout}{%
+	\newgeometry{
+		top=27.4\vscale,
+		bottom=27.4\vscale,
+		inner=24.8\hscale,
+		%outer=24.8\hscale,		% Removed as causes everything to indent
+		textwidth=170.9\hscale, % = 117 + 47.7 + 6.2 from marginlayout
+		marginparsep=0mm,
+		marginparwidth=0mm,
+	}%
+	\recalchead%
+	\widelayouttrue%
+}
+
+% Our style based on The Kao style.
+%
+% This has minor changes so that the chapter titles are in the same place if the
+% page uses marginlayout or widelayout.
+\DeclareDocumentCommand{\chapterstyleretep}{}{%
+    \IfWideLayout{%
+	\renewcommand*{\chapterformat}{%
+		\mbox{\chapappifchapterprefix{\nobreakspace}\scalebox{2.85}{\thechapter\autodot}}%
+	}%
+	\renewcommand\chapterlinesformat[3]{%
+		\vspace{3.5\vscale}%
+		\if@twoside%
+		\Ifthispageodd{%
+			\smash{\makebox[0pt][l]{% 117\hscale replacing \textwidth-6.2\hscale else chapter title is too far right
+					\parbox[b]{117\hscale}{\flushright{##3}}%
+					\makebox[6.2\hscale][c]{\rule[-2\vscale]{1pt}{27.4\vscale+\f@size mm}}%
+					\parbox[b]{47.7\hscale}{##2}%
+			}}%
+		}{
+			\smash{\makebox[\textwidth][r]{% removed +6.2\hscale to fit on left
+					\parbox[b]{47.7\hscale + 6.2\hscale}{\flushright{QQ##2}}%
+					\makebox[6.2\hscale][c]{\rule[-2\vscale]{1pt}{27.4\vscale+\f@size mm}}%
+					\parbox[b]{117\hscale}{\flushleft{AA##3}}%
+			}}%
+		}
+		\else%
+		\smash{\makebox[0pt][l]{%
+				\parbox[b]{117\hscale\hscale}{\flushright{##3}}%
+				\makebox[6.2\hscale][c]{\rule[-2\vscale]{1pt}{27.4\vscale+\f@size mm}}%
+				\parbox[b]{47.7\hscale}{##2}%
+		}}%
+		\fi%
+	}%
+}{%
+	\renewcommand*{\chapterformat}{%
+		\mbox{\chapappifchapterprefix{\nobreakspace}\scalebox{2.85}{\thechapter\autodot}}%
+	}%
+	\renewcommand\chapterlinesformat[3]{%
+		\vspace{3.5\vscale}%
+		\if@twoside%
+		\Ifthispageodd{%
+			\smash{\makebox[0pt][l]{%
+					\parbox[b]{\textwidth}{\flushright{##3}}%
+					\makebox[\marginparsep][c]{\rule[-2\vscale]{1pt}{27.4\vscale+\f@size mm}}%
+					\parbox[b]{\marginparwidth}{##2}%
+			}}%
+		}{
+			\smash{\makebox[\textwidth][r]{%
+					\parbox[b]{\marginparwidth}{\flushright{##2}}%
+					\makebox[\marginparsep][c]{\rule[-2\vscale]{1pt}{27.4\vscale+\f@size mm}}%
+					\parbox[b]{\textwidth}{\flushleft{##3}}%
+			}}%
+		}
+		\else%
+		\smash{\makebox[0pt][l]{%
+				\parbox[b]{\textwidth}{\flushright{##3}}%
+				\makebox[\marginparsep][c]{\rule[-2\vscale]{1pt}{27.4\vscale+\f@size mm}}%
+				\parbox[b]{\marginparwidth}{##2}%
+		}}%
+		\fi%
+	}%
+}%
+\RedeclareSectionCommand[beforeskip=0cm,afterskip=10\vscale]{chapter}%
+\setlength{\mtocshift}{-3.5\vscale}%
+}
+
+% Command to easily switch between chapter styles
+\DeclareDocumentCommand{\setchapterstyle}{m}{%
+	\ifthenelse{\equal{plain}{#1}}{\chapterstyleplain}{}
+	\ifthenelse{\equal{bar}{#1}}{\chapterstylebar}{}
+	\ifthenelse{\equal{lines}{#1}}{\chapterstylelines}{}
+	\ifthenelse{\equal{kao}{#1}}{\chapterstyleretep}{}
+	\ifthenelse{\equal{kao1}{#1}}{\chapterstylekao}{}
+}
+
 % Change the ordering so it's title, author (year)
 \renewcommand{\formatmargincitation}[1]{% The parameter is a single citation key
 	\parencite{#1}: \citefield{#1}[emph]{title}, \citeauthor*{#1} (\iffieldundef{year}{\bibsstring{nodate}}{\printfield{year}})%
@@ -172,7 +265,8 @@
 	% Output all pages to this point
 	\maketitle%
 	% Default chapter heading style
-	\setchapterstyle{kao}%
+	%\setchapterstyle{kao}%
+	\chapterstyleretep%
 	%----------------------------------------------------------------------------------------
 	% Page number on chapter pages
 	% https://github.com/fmarotta/kaobook/issues/131#issuecomment-825535103
@@ -233,7 +327,8 @@
 \let\retep@oldmainmatter\mainmatter
 \renewcommand{\mainmatter}{
 	\retep@oldmainmatter% run old command
-	\setchapterstyle{kao}% Default chaper heading style
+	%\setchapterstyle{kao}% Default chaper heading style
+	\chapterstyleretep%
 }
 
 %----------------------------------------------------------------------------------------
@@ -253,7 +348,8 @@
 \renewcommand{\backmatter}{
 	\retep@oldbackmatter
 	\pagestyle{scrheadings}
-	\setchapterstyle{kao} % Choose the default chapter heading style
+	%\setchapterstyle{kao} % Choose the default chapter heading style
+	%\chapterstyleretep%
 	%----------------------------------------------------------------------------------------
 	% Page number on chapter pages
 	% https://github.com/fmarotta/kaobook/issues/131#issuecomment-825535103
@@ -307,4 +403,3 @@
 % cleardoublepage handles normal pages inserted before going to a right hand page e.g. chapter, index etc
 % default is plain, we'll use scrheadings
 \KOMAoptions{cleardoublepage=scrheadings}
-\KOMAoptions{cleardoubleoddpage=scrheadings}
