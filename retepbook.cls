@@ -194,14 +194,14 @@
 	\let\cleardoublepage\clearpage%
 	%\addcontentsline{toc}{chapter}{\listfigurename}
 	% Output the list of figures
-	\IfFileExists{\jobname.lof}{\listoffigures}{}%
+	\listoffigures%
 	%\addcontentsline{toc}{chapter}{\listtablename}
 	% Output the list of tables
-	\IfFileExists{\jobname.lot}{\listoftables}{}%
+	\listoftables%
 	% Output the list of listings
- 	\IfFileExists{\jobname.lol}{\listoflstlistings}{}%
+ 	\listoflstlistings%
 	%-------------------------------------------------------------------
-	% Nomenclature if the .nls file exists
+	% Nomenclature
 	%
 	% I prefer the nomenclature to be at the start of the books
 	%
