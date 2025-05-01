@@ -81,7 +81,12 @@
 % Choose the levels in table of contents
 \setcounter{tocdepth}{\subsectiontocdepth}
 
+%----------------------------------------------------------------------------------------
 % Reduce margins by 1cm to give us a bit more room for content with A5 paper
+%
+% We were able to add 10mm to textwidth pushing the unchanged margin towards the outer
+% edge of the page.
+%----------------------------------------------------------------------------------------
 \renewcommand{\marginlayout}{%
 	\newgeometry{
 		top=27.4\vscale,
@@ -95,10 +100,14 @@
 	\widelayoutfalse%
 }
 
-% Update widelayout to fix positioning of header/footer so they match marginlayout
+%----------------------------------------------------------------------------------------
+% Update widelayout to fix positioning of header/footer so they match the updated
+% marginlayout changes.
+%
 % Here the original in kao set outer but not textwidth so here
 % we don't set outer and set textwidth to a value that includes
 % the textwidth+marginparsep+marginparwidth set in marginlayout so page numbers now match.
+%----------------------------------------------------------------------------------------
 \renewcommand{\widelayout}{%
 	\newgeometry{
 		top=27.4\vscale,
@@ -113,10 +122,28 @@
 	\widelayouttrue%
 }
 
-% Our style based on The Kao style.
+
+%----------------------------------------------------------------------------------------
+% Our chapter style based on The Kao style.
 %
 % This has minor changes so that the chapter titles are in the same place if the
-% page uses marginlayout or widelayout.
+% page uses either of our updated marginlayout or widelayout.
+%
+% Note:		The \if@mainmatter\else\f in here is so that the vertical rule that usually
+%			separates the Chapter title from the Chapter Number is only shown if
+%			the Chapter is in the mainmatter.
+%
+%			As Chapter's have no numbers in the frontmatter or backmatter there's no
+%			point in having that bit of styling and also, for some lists/indices it can
+%			cover other content in the header.
+%
+%			However, in either case, the Chapter's title is still rendered in the same
+%			position so they are consistent across all three matter's.
+%
+% That said, in general, this chapterstyle should probably only be used in the mainmatter
+% and perhaps either we change stiles within the matter or get this style to handle
+% a different rendering on non-mainmatter pages?
+%----------------------------------------------------------------------------------------
 \DeclareDocumentCommand{\chapterstyleretep}{}{%
     \IfWideLayout{%
 	\renewcommand*{\chapterformat}{%
@@ -128,20 +155,20 @@
 		\Ifthispageodd{%
 			\smash{\makebox[0pt][l]{% 117\hscale replacing \textwidth-6.2\hscale else chapter title is too far right
 					\parbox[b]{117\hscale}{\flushright{##3}}%
-					\makebox[6.2\hscale][c]{\rule[-2\vscale]{1pt}{27.4\vscale+\f@size mm}}%
+					\if@mainmatter\makebox[6.2\hscale][c]{\rule[-2\vscale]{1pt}{27.4\vscale+\f@size mm}}\else\fi%
 					\parbox[b]{47.7\hscale}{##2}%
 			}}%
 		}{
 			\smash{\makebox[\textwidth][r]{% removed +6.2\hscale to fit on left
-					\parbox[b]{47.7\hscale + 6.2\hscale}{\flushright{QQ##2}}%
-					\makebox[6.2\hscale][c]{\rule[-2\vscale]{1pt}{27.4\vscale+\f@size mm}}%
-					\parbox[b]{117\hscale}{\flushleft{AA##3}}%
+					\parbox[b]{47.7\hscale + 6.2\hscale}{\flushright{##2}}%
+					\if@mainmatter\makebox[6.2\hscale][c]{\rule[-2\vscale]{1pt}{27.4\vscale+\f@size mm}}\else\fi%
+					\parbox[b]{117\hscale}{\flushleft{##3}}%
 			}}%
 		}
 		\else%
 		\smash{\makebox[0pt][l]{%
 				\parbox[b]{117\hscale\hscale}{\flushright{##3}}%
-				\makebox[6.2\hscale][c]{\rule[-2\vscale]{1pt}{27.4\vscale+\f@size mm}}%
+				\if@mainmatter\makebox[6.2\hscale][c]{\rule[-2\vscale]{1pt}{27.4\vscale+\f@size mm}}\else\fi%
 				\parbox[b]{47.7\hscale}{##2}%
 		}}%
 		\fi%
@@ -156,20 +183,20 @@
 		\Ifthispageodd{%
 			\smash{\makebox[0pt][l]{%
 					\parbox[b]{\textwidth}{\flushright{##3}}%
-					\makebox[\marginparsep][c]{\rule[-2\vscale]{1pt}{27.4\vscale+\f@size mm}}%
+					\if@mainmatter\makebox[\marginparsep][c]{\rule[-2\vscale]{1pt}{27.4\vscale+\f@size mm}}\else\fi%
 					\parbox[b]{\marginparwidth}{##2}%
 			}}%
 		}{
 			\smash{\makebox[\textwidth][r]{%
 					\parbox[b]{\marginparwidth}{\flushright{##2}}%
-					\makebox[\marginparsep][c]{\rule[-2\vscale]{1pt}{27.4\vscale+\f@size mm}}%
+					\if@mainmatter\makebox[\marginparsep][c]{\rule[-2\vscale]{1pt}{27.4\vscale+\f@size mm}}\else\fi%
 					\parbox[b]{\textwidth}{\flushleft{##3}}%
 			}}%
 		}
 		\else%
 		\smash{\makebox[0pt][l]{%
 				\parbox[b]{\textwidth}{\flushright{##3}}%
-				\makebox[\marginparsep][c]{\rule[-2\vscale]{1pt}{27.4\vscale+\f@size mm}}%
+				\if@mainmatter\makebox[\marginparsep][c]{\rule[-2\vscale]{1pt}{27.4\vscale+\f@size mm}}\else\fi%
 				\parbox[b]{\marginparwidth}{##2}%
 		}}%
 		\fi%
@@ -178,16 +205,9 @@
 \RedeclareSectionCommand[beforeskip=0cm,afterskip=10\vscale]{chapter}%
 \setlength{\mtocshift}{-3.5\vscale}%
 }
+%----------------------------------------------------------------------------------------
 
-% Command to easily switch between chapter styles
-\DeclareDocumentCommand{\setchapterstyle}{m}{%
-	\ifthenelse{\equal{plain}{#1}}{\chapterstyleplain}{}
-	\ifthenelse{\equal{bar}{#1}}{\chapterstylebar}{}
-	\ifthenelse{\equal{lines}{#1}}{\chapterstylelines}{}
-	\ifthenelse{\equal{kao}{#1}}{\chapterstyleretep}{}
-	\ifthenelse{\equal{kao1}{#1}}{\chapterstylekao}{}
-}
-
+%----------------------------------------------------------------------------------------
 % Change the ordering so it's title, author (year)
 \renewcommand{\formatmargincitation}[1]{% The parameter is a single citation key
 	\parencite{#1}: \citefield{#1}[emph]{title}, \citeauthor*{#1} (\iffieldundef{year}{\bibsstring{nodate}}{\printfield{year}})%
