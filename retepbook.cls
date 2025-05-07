@@ -89,7 +89,7 @@
 % Second optional argument: postnote
 % Mandatory argument: citation key
 %
-% Unlike sidecite this puts the postnote after the citation in the margin.
+% Unlike kao's sidecite this puts the postnote after the citation in the margin.
 % It's intended for the postnote to add context, e.g. the page numbers in a book this
 % specific cite refers to.
 %----------------------------------------------------------------------------------------
@@ -99,7 +99,7 @@
 	}%
 	\DeclareCiteCommand{\retepbiblio@sidecite}[\retepbiblio@marginnote]{%
 	}{%
-		\formatmargincitation{\thefield{entrykey}}\xspace#2%
+		\formatmargincitation{\thefield{entrykey}}\IfNoValueTF{#2}{}{\xspace#2}%
 	}{%
 		\\% separator between multiple citations
 	}{%
@@ -113,7 +113,7 @@
 % Second optional argument: postnote
 % Mandatory argument: citation key
 %
-% Unlike sidesupercite this puts the postnote after the citation in the margin.
+% Unlike kao's sidesupercite this puts the postnote after the citation in the margin.
 % It's intended for the postnote to add context, e.g. the page numbers in a book this
 % specific cite refers to.
 %----------------------------------------------------------------------------------------
@@ -123,7 +123,7 @@
 	}%
 	\DeclareCiteCommand{\retepbiblio@sidesupercite}[\retepbiblio@marginnote]{%
 	}{%
-		\formatmarginsupercitation{\thefield{entrykey}}\xspace#2%
+		\formatmarginsupercitation{\thefield{entrykey}}\IfNoValueTF{#2}{}{\xspace#2}%
 	}{%
 		\\% separator between multiple citations
 	}{%
