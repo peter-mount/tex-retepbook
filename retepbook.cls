@@ -69,6 +69,72 @@
 \usepackage{kaobiblio}
 
 %----------------------------------------------------------------------------------------
+% Change the ordering so it's title, author (year)
+\RenewDocumentCommand{\formatmargincitation}{m}{% The parameter is a single citation key
+        \parencite{#1}: \citefield{#1}[emph]{title}, \citeauthor*{#1} (\iffieldundef{year}{\bibsstring{nodate}}{\printfield{year}})%
+}
+\RenewDocumentCommand{\formatmarginsupercitation}{m}{% The parameter is a single citation key
+	\supercite{#1} \citefield{#1}[emph]{title}, \citeauthor*{#1} (\iffieldundef{year}{\bibsstring{nodate}}{\printfield{year}})%
+}
+
+%----------------------------------------------------------------------------------------
+% The following command needs to be redefined every time \sidecite is called in order for \DeclareCiteCommand's wrapper to work correctly
+\NewDocumentCommand{\retepbiblio@marginnote}{m}{%
+	\marginnote{#1}%
+}
+
+%----------------------------------------------------------------------------------------
+% Our own version of kaobiblio's \sidecite. This accepts 2 optional args:
+% First optional argument: vertical shift
+% Second optional argument: postnote
+% Mandatory argument: citation key
+%
+% Unlike sidecite this puts the postnote after the citation in the margin.
+% It's intended for the postnote to add context, e.g. the page numbers in a book this
+% specific cite refers to.
+%----------------------------------------------------------------------------------------
+\RenewDocumentCommand{\sidecite}{o o m}{
+	\RenewDocumentCommand{\retepbiblio@marginnote}{m}{%
+		\marginnote[#1]{##1}%
+	}%
+	\DeclareCiteCommand{\retepbiblio@sidecite}[\retepbiblio@marginnote]{%
+	}{%
+		\formatmargincitation{\thefield{entrykey}}\xspace#2%
+	}{%
+		\\% separator between multiple citations
+	}{%
+	}%
+	\cite{#3}\retepbiblio@sidecite{#3}%
+}
+
+%----------------------------------------------------------------------------------------
+% Our own version of kaobiblio's \sidesupercite. This accepts 2 optional args:
+% First optional argument: vertical shift
+% Second optional argument: postnote
+% Mandatory argument: citation key
+%
+% Unlike sidesupercite this puts the postnote after the citation in the margin.
+% It's intended for the postnote to add context, e.g. the page numbers in a book this
+% specific cite refers to.
+%----------------------------------------------------------------------------------------
+\RenewDocumentCommand{\sidesupercite}{o o m}{
+	\RenewDocumentCommand{\retepbiblio@marginnote}{m}{%
+		\marginnote[#1]{##1}%
+	}%
+	\DeclareCiteCommand{\retepbiblio@sidesupercite}[\retepbiblio@marginnote]{%
+	}{%
+		\formatmarginsupercitation{\thefield{entrykey}}\xspace#2%
+	}{%
+		\\% separator between multiple citations
+	}{%
+	}%
+	\supercite{#3}\retepbiblio@sidesupercite{#3}%
+}
+
+%----------------------------------------------------------------------------------------
+\addbibresource{main.bib} % Bibliography file
+
+%----------------------------------------------------------------------------------------
 %	TOC, LOF & LOT
 %----------------------------------------------------------------------------------------
 \RequirePackage{tocbasic} % Required to customise the TOC
@@ -206,17 +272,6 @@
 \setlength{\mtocshift}{-3.5\vscale}%
 }
 %----------------------------------------------------------------------------------------
-
-%----------------------------------------------------------------------------------------
-% Change the ordering so it's title, author (year)
-\renewcommand{\formatmargincitation}[1]{% The parameter is a single citation key
-	\parencite{#1}: \citefield{#1}[emph]{title}, \citeauthor*{#1} (\iffieldundef{year}{\bibsstring{nodate}}{\printfield{year}})%
-}
-\renewcommand{\formatmarginsupercitation}[1]{% The parameter is a single citation key
-	\supercite{#1} \citefield{#1}[emph]{title}, \citeauthor*{#1} (\iffieldundef{year}{\bibsstring{nodate}}{\printfield{year}})%
-}
-\addbibresource{main.bib} % Bibliography file
-
 % Load mathematical packages for theorems and related environments
 \usepackage[framed=true]{kaotheorems}
 
