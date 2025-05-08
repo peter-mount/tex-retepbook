@@ -276,44 +276,182 @@
 }
 
 %----------------------------------------------------------------------------------------
-% Command line commands...
+% commandLines environment to display a command in a standard way
+%
+% This environment takes a list of commands and renders them in a specific style,
+% separated from the main content.
+%
+% Each command within the environment must be started with \item
+%
+% e.g.
+%	\begin{commandLines}
+%		\item cd ~
+%		\item ls -l
+%	\end{commandLines}
+%
+% It's advised not to set the label with \item unless necessary.
+% If you want multiple commands, use \item and not \\ to separate them!
+%
+% You can provide options via: \begin{commandLines}[options]
+%
+% The available options are:	Defaults shown
+%
+% commandFont=\ttfamily			The font to use for the command line
+%
+% These options are from enumitem that are useful:
+%
+% label={}						Label, displayed in the left margin.
+%								Possible useful options are:
+%								{arabic*}		Numbers: 1 2 3 etc
+%								{roman*}		Lower case roman numerals
+%								{Roman*}		Upper case roman numerals
+%								{alph*}			Lower case letters
+%								{Alph*}			Upper case letters
+%
+% font=\scriptsize				Font for label
+%
+% resume						Keep the numbering for commands running between multiple environments.
+%								default is to start from 1
+%								This is only useful if label is set
+%
+% To make global changes to these settings use:
+%
+% \setCommandLines[commandLines]{options}
+%
+% Do NOT use \setlist as that removes the specific options we require!
+% 			 \setCommandLines ensures those are included
+%
+% Examples
+%
+% To number each command in the current environment:
+%
+%	\begin{commandLines}[label={\arabic*}]
+%		\item command 1
+%		\item command 2
+%	\end{commandLines}
+%
+% To get every command numbered consecutively throughout the document:
+%
+%	\setCommandLines{label={\arabic*},resume}
+%	\begin{commandLines}
+%		\item command 1
+%		\item command 2
+%	\end{commandLines}
+%
+%	some other content
+%
+%	\begin{commandLines}
+%		\item command 3
+%		\item command 4
+%	\end{commandLines}
+%
+% You can restart the number sequence at any time with \restartCommandLines
+%	\setCommandLines{label={\arabic*},resume}
+%
+%	\begin{commandLines}
+%		\item command 1
+%		\item command 2
+%	\end{commandLines}
+%
+%	some other content
+%
+%	\begin{commandLines}
+%		\item command 3
+%		\item command 4
+%	\end{commandLines}
+%
+%	more content
+%
+%	\restartCommandLines
+%	\begin{commandLines}
+%		\item command 1
+%		\item command 2
+%	\end{commandLines}
 %
 %----------------------------------------------------------------------------------------
-% Here we create a few new keys via enumitem for our own use - hopefully ok and won't
-% clash with any future enumitem keys
-%----------------------------------------------------------------------------------------
+
+% Define our custom options
+%
 % commandFont	Font to use for the command line
 \enitkv@key{}{commandFont}{\def\enit@commandFont{#1}}
-
-%----------------------------------------------------------------------------------------
-% Our global defaults
+% Our global defaults for our keys
 \setlist{commandFont=\ttfamily}
-
-%----------------------------------------------------------------------------------------
+%
 % Notes:
 %
-% To use an entry, e.g. commandFont, use \enit@commandFont
+% To use a key, e.g. commandFont, use \enit@commandFont
 %
 % To test if it's set: \enit@ifunset{enit@commandFont}{unset code}{set code}
 %
-% Example below where we check it is set before trying to use it
-%----------------------------------------------------------------------------------------
-% \commandLine{command}		Display a command in a standard way
-%
-% This renders {command} on a line of it's own. This can be inline inside a paragraph
-% where it will split the paragraph, show the command nicely formatted, then start a
-% new paragraph to contain the remainder of the original paragraph.
-%
-% The command will be separated by the current paragraph separation, so the L&F should
-% be unaffected with whatever layout is in use by the document.
 %----------------------------------------------------------------------------------------
 
-\newcommand{\commandLine}[2][]{\begin{enumerate}[%
-	%commandFont=\ttfamily,%
-	label={}, % Label, default is empty
-	% these options should not be changed
-	topsep=0pt,% Spacing above/below command
-	noitemsep, nosep,partopsep=0pt,% Remove all other padding
-	leftmargin=0pt,itemindent=0pt,labelwidth=0pt,% Remove the labels
-	#1%
-]\enit@ifunset{enit@commandFont}{}{\enit@commandFont}\item#2\end{enumerate}}
+\newlist{commandLines}{enumerate}{1}
+
+\newcommand{\setCommandLines}[1]{\setlist[commandLines]{%
+label={}, 			% Label, default is empty
+font=\scriptsize,	% Set font incase we set a label, mainly for numbering,
+% Set various lengths to 0pt to get our L&F
+noitemsep,nosep,topsep=0pt,partopsep=0pt,%
+leftmargin=0pt,itemindent=0pt,labelwidth=0pt,% Remove the labels
+first={% Set options inside the list before the first \item
+	\enit@ifunset{enit@commandFont}{}{\enit@commandFont}% set commandFont if defined
+},%
+#1% Include any provided options to override the defaults
+}}
+% Set the initial defaults
+\setCommandLines{}
+
+% Command to restart command line sequence if resume option is set
+\newcommand{\restartCommandLines}{\restartlist{commandLines}}
+
+%----------------------------------------------------------------------------------------
+% \commandLine[options]{command}		Display a command in a standard way
+%
+% This is an inline version of the commandLines environment, used for when a single
+% command is required.
+%
+% This can be inline inside a paragraph. If so it will split the paragraph,
+% showing the command nicely formatted separately, and then start a new paragraph to
+% resume the paragraph.
+%
+% If you want multiple commands, either use the commandLines environment, or
+% prefix subsequent commands with \item.
+%
+% Do not use \\ as that will break command numbering if enabled.
+%
+% Only use \\ if you want to break a command into multiple lines in the output,
+% e.g the command is long and you want to make the result easy to read.
+%
+% This takes the same options as the commandLines environment.
+%
+% These two examples are exactly the same:
+%
+% \commandLine{ls -l}
+%
+% \begin{commandLines}
+%    \item ls -l
+% \end{commandLines}
+%
+%----------------------------------------------------------------------------------------
+\newcommand{\commandLine}[2][]{\begin{commandLines}[#1]\item#2\end{commandLines}}
+
+%----------------------------------------------------------------------------------------
+% Utility commands for use in a commandLines entry for delimiting various components
+% in a command.
+%
+% These are optional, but can change how various components are shown.
+% e.g. filenames or options are shown in different colours or fonts.
+%
+% \commandLineCommand		Command name	\commandLineCommand{ls}
+% \commandLineOption		Option			\commandLineOption{-l}
+% \commandLineFilename		Filename		\commandLineFilename{README.md}
+% \commandLineOptional		Optional arg	\commandLineOptional{-S}
+%
+% For now these just render their content with the assurance that the content will not be
+% hyphenated if word wrapped.
+%----------------------------------------------------------------------------------------
+\newcommand{\commandLineCommand}[1]{\mbox{#1}}
+\newcommand{\commandLineOption}[1]{\mbox{#1}}
+\newcommand{\commandLineOptional}[1]{\mbox{#1}}
+\newcommand{\commandLineFilename}[1]{\mbox{#1}}
+%----------------------------------------------------------------------------------------
