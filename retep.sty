@@ -274,3 +274,22 @@
 	\thispagestyle{scrheadings}%
 	\newpage%
 }
+
+%----------------------------------------------------------------------------------------
+% \commandLine{command}		Display a command in a standard way
+%
+% This renders {command} on a line of it's own. This can be inline inside a paragraph
+% where it will split the paragraph, show the command nicely formatted, then start a
+% new paragraph to contain the remainder of the original paragraph.
+%
+% The command will be separated by the current paragraph separation, so the L&F should
+% be unaffected with whatever layout is in use by the document.
+%----------------------------------------------------------------------------------------
+\newcommand{\commandLine}[1]{\begin{enumerate}[%
+	font=\ttfamily,% Font for the label
+	label={}, % Label, default is empty
+	% these options should not be changed
+	topsep=0pt,% Spacing above/below command
+	noitemsep, nosep,partopsep=0pt,% Remove all other padding
+	leftmargin=0pt,itemindent=0pt,labelwidth=0pt,% Remove the labels
+]\item#1\end{enumerate}}
