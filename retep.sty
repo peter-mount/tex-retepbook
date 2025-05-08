@@ -276,6 +276,28 @@
 }
 
 %----------------------------------------------------------------------------------------
+% Command line commands...
+%
+%----------------------------------------------------------------------------------------
+% Here we create a few new keys via enumitem for our own use - hopefully ok and won't
+% clash with any future enumitem keys
+%----------------------------------------------------------------------------------------
+% commandFont	Font to use for the command line
+\enitkv@key{}{commandFont}{\def\enit@commandFont{#1}}
+
+%----------------------------------------------------------------------------------------
+% Our global defaults
+\setlist{commandFont=\ttfamily}
+
+%----------------------------------------------------------------------------------------
+% Notes:
+%
+% To use an entry, e.g. commandFont, use \enit@commandFont
+%
+% To test if it's set: \enit@ifunset{enit@commandFont}{unset code}{set code}
+%
+% Example below where we check it is set before trying to use it
+%----------------------------------------------------------------------------------------
 % \commandLine{command}		Display a command in a standard way
 %
 % This renders {command} on a line of it's own. This can be inline inside a paragraph
@@ -285,11 +307,13 @@
 % The command will be separated by the current paragraph separation, so the L&F should
 % be unaffected with whatever layout is in use by the document.
 %----------------------------------------------------------------------------------------
-\newcommand{\commandLine}[1]{\begin{enumerate}[%
-	font=\ttfamily,% Font for the label
+
+\newcommand{\commandLine}[2][]{\begin{enumerate}[%
+	%commandFont=\ttfamily,%
 	label={}, % Label, default is empty
 	% these options should not be changed
 	topsep=0pt,% Spacing above/below command
 	noitemsep, nosep,partopsep=0pt,% Remove all other padding
 	leftmargin=0pt,itemindent=0pt,labelwidth=0pt,% Remove the labels
-]\item#1\end{enumerate}}
+	#1%
+]\enit@ifunset{enit@commandFont}{}{\enit@commandFont}\item#2\end{enumerate}}
