@@ -10,7 +10,7 @@
 
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesClass{retepbook}[2025/04/21 v0.0.1 retepbook]
-\newcommand{\retepbook@baseclass}{kaobook}
+\newcommand{\retepbook@baseclass}{retep-kaobook}
 
 %----------------------------------------------------------------------------------------
 % Document structure:
@@ -66,7 +66,7 @@
 \usepackage{numprint}\npstyleenglish
 
 % Load the bibliography package
-\usepackage{kaobiblio}
+\usepackage{retep-kaobiblio}
 
 %----------------------------------------------------------------------------------------
 % Change the ordering so it's title, author (year)
@@ -273,7 +273,7 @@
 }
 %----------------------------------------------------------------------------------------
 % Load mathematical packages for theorems and related environments
-\usepackage[framed=true]{kaotheorems}
+\usepackage[framed=true]{retep-kaotheorems}
 
 %\graphicspath{{examples/documentation/images/}{images/}} % Paths in which to look for images
 
