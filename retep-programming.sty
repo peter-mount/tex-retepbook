@@ -13,8 +13,6 @@
 % programSynopsys environment
 %----------------------------------------------------------------------------------------
 
-\newcommand{\@retepSynopsysFlags}[2]{\item[Flags Affected]\cabin\bitpattern[noBitNumbers]#1/\begin{itemize}[font=\cabin\bfseries\itshape,leftmargin=0pt]#2\end{itemize}}
-
 % Used by wide and the environment, define the macros available within the environment
 %
 % \@retepSynopsysCommon{code before the item}{code to implement \wide macro}
@@ -38,6 +36,8 @@
 	\def\name{\item[Name]}
 	\def\remarks{\item[Remarks]}
 	\def\syntax{\item[Syntax]}
+	\def\timing{\item[Timing]}
+	
 	% tt versions
 	\def\blanktt{\blank\ttfamily}
 	\def\examplett{\example\ttfamily}
@@ -49,13 +49,15 @@
 	\let\option\programOption
 	\let\statement\programStatement
 	% Misc others
-	\let\flags\@retepSynopsysFlags
+	\def\flags{\item[Flags Affected]\cabin\bitpattern[noBitNumbers]}
 }
 
 % Environment used by \wide which ensures that any of our custom statements within the synopsys are available
 % and those at the top level will resume the synopsys.
 \newenvironment{@retepSynopsysWide}{%
-\end{programSynopsys}% Close the program
+% The following blank line is critical if \wide is not preceded with a blank line
+
+\end{programSynopsys}% Close the synopsys
 \begingroup%
 \@retepSynopsysCommon{\end@retepSynopsysWide}{\para}% If \wide is used inside wide then just cause a paragraph
 }{\endgroup\begin{programSynopsys}}
