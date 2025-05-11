@@ -306,6 +306,20 @@
 }
 
 %----------------------------------------------------------------------------------------
+% \retepFigure{label}{caption}{figure code}			For main content
+% \retepMarginFigure{label}{caption}{figure code}	For margin figures
+% Embed a figure.
+%
+% This simply takes some of the boiler plate out of including figures but ensures we als
+% set a label & caption each time.
+%
+% \retepFigure also fixes an issue with \item where the figure would appear above rather
+% than next to or below the item label.
+%----------------------------------------------------------------------------------------
+\newcommand{\retepFigure}[3]{\mbox{}\begin{figure}[ht]\label{#1}\caption{#2}#3\end{figure}}
+\newcommand{\retepMarginFigure}[3]{\begin{marginfigure}\label{#1}\caption{#2}#3\end{marginfigure}}
+
+%----------------------------------------------------------------------------------------
 % commandLines environment to display a command in a standard way
 %
 % This environment takes a list of commands and renders them in a specific style,
