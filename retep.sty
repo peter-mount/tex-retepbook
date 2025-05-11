@@ -276,6 +276,36 @@
 }
 
 %----------------------------------------------------------------------------------------
+%	\retepSaveFont		Save the current font
+%	\retepRestoreFont	Restore the current font
+%
+% These are used to preserve the current font so that it can be restored later.
+% They are intended for use in the odd occasion where a group cannot be used.
+%
+% Note: you can only save a font once within a group/environment.
+%		Calling \retepSaveFont a second time will cause the state saved by the first time
+%		to be lost. e.g. they do not nest!
+%----------------------------------------------------------------------------------------
+
+\newcommand\retepSaveFont{%
+	\let\retep@f@encoding =\f@encoding%
+	\let\retep@f@family =\f@family%
+	\let\retep@f@series =\f@series%
+	\let\retep@f@shape =\f@shape%
+	\let\retep@f@size =\f@size%
+	\let\retep@f@baselineskip =\f@baselineskip%
+	\let\retep@f@linespread =\f@linespread%
+}
+\newcommand\retepRestoreFont{%
+	\fontencoding{\retep@f@encoding}%
+	\fontfamily{\retep@f@family}%
+	\fontseries{\retep@f@series}%
+	\fontshape{\retep@f@shape}%
+	\selectfont%
+	\@setfontsize{\retep@f@linespread}{\retep@f@size}{\retep@f@baselineskip}%
+}
+
+%----------------------------------------------------------------------------------------
 % commandLines environment to display a command in a standard way
 %
 % This environment takes a list of commands and renders them in a specific style,
