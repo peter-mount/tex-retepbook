@@ -320,6 +320,28 @@
 \newcommand{\retepMarginFigure}[3]{\begin{marginfigure}\label{#1}\caption{#2}#3\end{marginfigure}}
 
 %----------------------------------------------------------------------------------------
+% \retepTable{caption}{body}			Start a table with captions
+% \retepWideTable{caption}{body}		Start a wide table, ignoring margins
+%
+% These remove boiler plate, which I find causes so many errors when including tables
+% within our (or even kaobook) layout, usually the [ht] or [h!] options get missed out.
+%
+% Caption is optional, just use {} to skip it
+%----------------------------------------------------------------------------------------
+\newcommand{\retepTable}[2]{%
+	\begin{table}[ht]%
+		\ifthenelse{\isempty{#1}}{}{\caption{#1}}%
+		#2%
+	\end{table}%
+}
+\newcommand{\retepWideTable}[2]{%
+	\begin{table}[h!]%
+		\ifthenelse{\isempty{#1}}{}{\caption{#1}}%
+		#2%
+	\end{table}%
+}
+
+%----------------------------------------------------------------------------------------
 % commandLines environment to display a command in a standard way
 %
 % This environment takes a list of commands and renders them in a specific style,
