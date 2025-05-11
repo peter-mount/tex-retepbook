@@ -3,8 +3,93 @@
 \usepackage{bitpattern}
 
 %----------------------------------------------------------------------------------------
-% This provides common features for writing programming documentation
+% Some common options which could be used outside of the programSynopsys environment
 %----------------------------------------------------------------------------------------
+\newcommand{\programOptional}[1]{[ \textit{#1} ]}
+\newcommand{\programOption}[1]{{\color{blue}#1}}
+\newcommand{\programStatement}[1]{{\bfseries\color{black!50!green}#1}}
+
+%----------------------------------------------------------------------------------------
+% programSynopsys environment
+%----------------------------------------------------------------------------------------
+
+\newcommand{\@retepSynopsysFlags}[2]{\item[Flags Affected:]\cabin\bitpattern[noBitNumbers]#1/\begin{itemize}[font=\cabin\bfseries\itshape]#2\end{itemize}}
+
+% Used by wide and the environment, define the macros available within the environment
+%
+% \@retepSynopsysCommon{code before the item}{code to implement \wide macro}
+%
+% Note: these macros are only valid within the synopsys environment
+%
+\def\@retepSynopsysCommon#1#2{
+	\def\item{%
+		#1%
+		% Next 2 lines from latex.ltx effectively the original item definition
+		\@inmatherr\item
+		\@ifnextchar [\@item{\@noitemargtrue \@item[\@itemlabel]}
+	}
+	
+	% standard definitions
+	\def\blank{\item}
+	\def\description{\item[Description]}
+	\def\example{\item[Example]}
+	\def\format{\item[Format]}
+	\def\function{\item[Function]}
+	\def\name{\item[Name]}
+	\def\remarks{\item[Remarks]}
+	\def\syntax{\item[Syntax]}
+	% tt versions
+	\def\blanktt{\blank\ttfamily}
+	\def\examplett{\example\ttfamily}
+	\def\syntaxtt{\syntax\ttfamily}
+	% wide
+	\def\wide{#2}
+	% formatting
+	\let\optional\programOptional
+	\let\option\programOption
+	\let\statement\programStatement
+	% Misc others
+	\let\flags\@retepSynopsysFlags
+}
+
+% Environment used by \wide which ensures that any of our custom statements within the synopsys are available
+% and those at the top level will resume the synopsys.
+\newenvironment{@retepSynopsysWide}{%
+\end{programSynopsys}% Close the program
+\begingroup%
+\@retepSynopsysCommon{\end@retepSynopsysWide}{\para}% If \wide is used inside wide then just cause a paragraph
+}{\endgroup\begin{programSynopsys}}
+
+% Code run by the list after initialisation but before the first item
+% 	Preserve the initial font settings so we restore after each item
+%	Disable \item within the synopsys
+%	Configure the macros valid within the synopsys
+\def\@retepSynopsysFirst{
+	\retepSaveFont
+	%\def\item{%
+	%	\retepRestoreFont%
+	%	% Next 2 lines from latex.ltx effectively the original item definition
+	%	\@inmatherr\item
+	%	\@ifnextchar [\@item{\@noitemargtrue \@item[\@itemlabel]}
+	%}
+	\@retepSynopsysCommon{\retepRestoreFont}{\@retepSynopsysWide}
+}
+
+\newlist{programSynopsys}{itemize}{1}
+\setlist[programSynopsys]{
+	label={},
+	font=\normalfont\bfseries,
+	labelwidth=35\vscale,
+	leftmargin=35\vscale,
+	parsep=5pt,
+	before={\begingroup\retepSaveFont},
+	first={\@retepSynopsysFirst},
+	after={\endgroup},
+}
+
+% =======================================================================================
+% Deprecated from this point - all of these are replaced by programSynopsys
+% =======================================================================================
 
 %----------------------------------------------------------------------------------------
 % \programHeading			Generate a heading of fixed width. Content following the
@@ -92,3 +177,12 @@
 %----------------------------------------------------------------------------------------
 \newcommand{\@programSyntax}{Syntax:}
 \newcommand{\programSyntax}[1]{\programHeading{\@programSyntax}{#1}}
+
+%----------------------------------------------------------------------------------------
+% \programExample			An example
+%
+%----------------------------------------------------------------------------------------
+\newcommand{\@programExample}{Example:}
+\newcommand{\programExample}[1]{\programHeading{\@programExample}{#1}}
+
+\newcommand{\programIndent}[1]{\programHeading{}{#1}}
