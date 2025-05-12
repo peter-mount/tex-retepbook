@@ -3,6 +3,62 @@
 \usepackage{bitpattern}
 
 %----------------------------------------------------------------------------------------
+% Common extensions to \bitpattern with settings for rendering bytes in a common format
+% Mainly bit numbers above each bit, fields are numbered on both first and last bit
+% littleEndian as thats what most computers use, both then and now.
+%
+% \programBitsi pattern/	 8 bits	1 byte
+% \programBitsii pattern/	16 bits 2 bytes
+% \programBitsiii pattern/	24 bits 3 bytes
+% \programBitsiv pattern/	32 bits 4 bytes
+%----------------------------------------------------------------------------------------
+\newcommand{\@programBits}[1]{\bitpattern[numberFieldsTwice,littleEndian,numberBitsAbove,bitWidth=0.8em#1]}
+\newcommand{\programBitsi}[1][]{\@programBits{#1,startBit=7}}
+\newcommand{\programBitsii}[1][]{\@programBits{#1,startBit=15}}
+\newcommand{\programBitsiii}[1][]{\@programBits{#1,startBit=23}}
+\newcommand{\programBitsiv}[1][]{\@programBits{#1,startBit=32}}
+
+%----------------------------------------------------------------------------------------
+%	\programBitField{size}{pattern}		Render a bit field in compressed typewriter
+%
+% This renders a bitfield pattern in a compressed format more suited for tables
+% e.g. the z80 and 6502 opcode formats use this.
+%
+% size		the number of bytes, one of 1, 2, 3 or 4. Any other value will issue an error.
+%
+% pattern	the \bitpattern sans the trailing /
+%
+% Note:		size=4 can be a bit long on a line with A5 paper if you have other things on
+%			the same line.
+%----------------------------------------------------------------------------------------
+\newcommand{\programBitField}[2]{
+	\begingroup%
+	% bit numbers in ttfamily
+	\renewcommand\bpFormatBitNumber[1]{{\tiny\ttfamily\strut##1}}%
+	% 0 or 1 as normal, anything else emph
+	\renewcommand\bpFormatField[1]{{%
+			\scriptsize\ttfamily%
+			\ifthenelse{\equal{##1}{0}}{%
+				\strut0%
+			}{%
+				\ifthenelse{\equal{##1}{1}}{%
+					\strut1%
+				}{%
+					\emph{\strut##1}%
+				}%
+			}%
+	}}%
+	\ifcase#1 ?\or%
+	\programBitsi#2/\or%
+	\programBitsii#2/\or%
+	\programBitsiii#2/\or%
+	\programBitsiv#2/%
+	\edef\tmp{\message{Too many bytes}}\tmp%
+	\fi%
+	\endgroup%
+}
+
+%----------------------------------------------------------------------------------------
 % Some common options which could be used outside of the programSynopsys environment
 %----------------------------------------------------------------------------------------
 \newcommand{\programOptional}[1]{[ \textit{#1} ]}
