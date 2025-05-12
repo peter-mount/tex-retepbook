@@ -1,0 +1,43 @@
+% ======================================================================
+% this package defines additonal languages to the listings package
+% ======================================================================
+\ProvidesPackage{retep-lang}
+%\RequirePackage{retep}
+\RequirePackage{listings}
+
+%----------------------------------------------------------------------------------------
+% M6502		6502 Assembly Language
+%----------------------------------------------------------------------------------------
+\lstdefinelanguage{M6502}{
+	morekeywords={
+		% 6502 instructions
+		ADC, AND, ASL, BCC, BCS, BEQ, BIT,
+		BMI, BNE, BPL, BRK, BVC, BVS, CLC,
+		CLD, CLI, CLV, CMP, CPX, CPY, DEC,
+		DEX, DEY, EOR, INC, INX, INY, JMP,
+		JSR, LDA, LDX, LDY, LSR, NOP, ORA,
+		PHA, PHP, PLA, PLP, ROL, ROR, RTI,
+		RTS, SBC, SEC, SED, SEI, STA, STX,
+		STY, TAX, TAY, TSX, TXS, TYA,
+		% 65C02 instructions
+		BRA, DEA, INA, PHX, PHY, PLX, PLY,
+		STZ, TRB, TSB,
+		% TODO add 65816 operations here
+		% Assember operators
+		ORG,
+		EQU, EQUB, EQUW,		% Set bytes, common on many assemblers
+		% lancs assembler specific
+		ASC,
+		DFB, DFW, DFDB, DFWB,
+		STR,
+	},%
+	sensitive,
+	% comments
+	%morecomment=[l]{//},%
+	morecomment=[l]{;},
+	% strings
+	%morestring=[l]{\#},
+	morestring=[b]{’},%
+	morestring=[b]{"},%
+	morestring=[s]{‘}{‘},%
+}[keywords,comments,strings]
