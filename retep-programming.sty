@@ -49,10 +49,10 @@
 			}%
 	}}%
 	\ifcase#1 ?\or%
-	\programBitsi#2/\or%
-	\programBitsii#2/\or%
-	\programBitsiii#2/\or%
-	\programBitsiv#2/%
+	\expandafter\programBitsi #2/\or%
+	\expandafter\programBitsii #2/\or%
+	\expandafter\programBitsiii #2/\or%
+	\expandafter\programBitsiv #2/\or%
 	\edef\tmp{\message{Too many bytes}}\tmp%
 	\fi%
 	\endgroup%
