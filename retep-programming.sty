@@ -176,7 +176,7 @@
 	
 	\typeout{XXXX define \@programAssembly@proc, \@programAssembly@hex, \@programAssembly@dec, \@programAssembly@op}
 	
-	% Add to the list used for the alphabetical list
+	% Add to the list used for the alphabetical list, indexed by dec for now
 	\edef\tmp{@programAssembly@list@\@programAssembly@proc\expandafter\gobble{}@dec}
 	\listcseaddifabsent{\tmp}{\@programAssembly@dec}
 	\retepSaveList{\tmp}
@@ -189,16 +189,34 @@
 	\csxdef{\@programAssembly@define@key{ticks}}{\@programAssembly@ticks}
 }
 
+% \@programAssembly@define@key{type}  generates a csname string of prefix@proc@type@dec for the various fields
+\def\@programAssembly@define@key#1{@programAssembly@data@\@programAssembly@proc\expandafter\gobble{}@#1@\@programAssembly@dec}	
+
 %----------------------------------------------------------------------------------------
 % defineformat define the bitformat
 %----------------------------------------------------------------------------------------
 \@programAssemblySet{defineformat/.code=\@programAssembly@defineformat, defineformat/.value forbidden}
 
 \def\@programAssembly@defineformat{
+	% TODO write to the log so we can do things like sort for the general index of formats
+	% Index of formats by hex
+	\edef\tmp{@programAssembly@list@\@programAssembly@proc\expandafter\gobble{}@formats}
+	\listcseaddifabsent{\tmp}{\@programAssembly@hex}
+	\retepSaveList{\tmp}
+
+	% Add to a list keyed by the op code so we can show the bit patterns table
+	\listcseaddifabsent{\@programAssembly@defineformat@keyi{index}{\@programAssembly@op}}{\@programAssembly@hex}
+
+	\csxdef{\@programAssembly@defineformat@key{length}}{\@programAssembly@length}
+	\csxdef{\@programAssembly@defineformat@key{hexformat}}{\@programAssembly@hexformat}
+	\csxdef{\@programAssembly@defineformat@key{bitpattern}}{\@programAssembly@bitpattern}
+	\csxdef{\@programAssembly@defineformat@key{op}}{\@programAssembly@op}
+	\csxdef{\@programAssembly@define@key{mode}}{\@programAssembly@mode}
 }
 
-% \@programAssembly@define@key{type}  generates a csname string of prefix@proc@type@dec for the various fields
-\def\@programAssembly@define@key#1{@programAssembly@list@\@programAssembly@proc\expandafter\gobble{}@#1@\@programAssembly@dec}	
+% \@programAssembly@defineformat@key{type}  generates a csname string of prefix@proc@type@dec for the various fields
+\def\@programAssembly@defineformat@keyi#1#2{@programAssembly@formats@\@programAssembly@proc\expandafter\gobble{}@#1@#2}	
+\def\@programAssembly@defineformat@key#1{\@programAssembly@defineformat@keyi#1\@programAssembly@hex}
 
 % =======================================================================================
 % Deprecated from this point - all of these are replaced by programSynopsys
