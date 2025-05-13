@@ -5,12 +5,7 @@
 %----------------------------------------------------------------------------------------
 % \listcseaddifabsent	\listcseadd but only if not already in list
 %----------------------------------------------------------------------------------------
-%\newcommand{\listcseaddifabsent}[2]{
-%	\ifcsdef{#1}{
-%		\ifinlistcs{#2}{#1}{}{\listcseadd{#1}{#2}}
-%	}{\listcseadd{#1}{#2}}
-%}
-\def\listcseaddifabsent#1#2{\ifinlistcs{#2}{#1}{}{\listcseadd{#1}{#2}}}
+\def\listcseaddifabsent#1#2{\xifinlistcs{#2}{#1}{}{\listcsxadd{#1}{#2}}}
 
 %----------------------------------------------------------------------------------------
 % File management
