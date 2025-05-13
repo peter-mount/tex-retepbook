@@ -42,6 +42,11 @@
 
 \ProcessKeyvalOptions{retep}
 
+% workspace counters
+\newcount\retep@a
+\newcount\retep@b
+\newcount\retep@c
+
 %----------------------------------------------------------------------------------------
 % Page format extensions to kao
 %----------------------------------------------------------------------------------------
@@ -189,6 +194,48 @@
 \count0=\count1\divide\count0 8 \numberToOctal@digit{\count0}%
 \multiply\count0 8 \advance\count1 -\count0 \numberToOctal@digit{\count1}%
 }}
+
+\def\@relax{\relax}%
+\def\retep@savehexsymbols(#1#2){%
+	\advance\retep@a by 1\relax%
+	\expandafter\def\csname retep@hexchar@\the\retep@a\endcsname{#1}%
+	\expandafter\edef\csname retep@hextodecimal@#1\endcsname{\the\retep@a}%
+	\ifnum\retep@a=15\relax
+	%Done.
+	\let\retep@next=\relax%
+	\else
+	\def\retep@next{\retep@savehexsymbols(#2)}%
+	\fi%
+	\retep@next%
+}%
+\retep@a=-1\retep@savehexsymbols(0123456789abcdef\relax\relax)
+\retep@a=9\retep@savehexsymbols(ABCDEF\relax\relax)
+
+%----------------------------------------------------------------------------------------
+%	\retepHexToDecimal{macro}{hex value}
+%----------------------------------------------------------------------------------------
+\def\retepHexToDecimal#1#2{%
+	\begingroup
+	\retep@a=0\relax%
+	\edef\retep@argument{(#2\relax)}%
+	\expandafter\retep@hextodecimal@recursive\retep@argument%
+	\xdef#1{\the\retep@a}%
+	\endgroup
+}
+% #1 = first hex char
+% #2 = remainder
+\def\retep@hextodecimal@recursive(#1#2){%
+	\advance \retep@a by \csuse{retep@hextodecimal@#1}\relax%
+	%\advance \retep@a by \csname retep@hextodecimal@#1 \endcsname\relax%
+	\edef\testii{#2}%
+	\ifx\testii\@relax
+	\let\retep@next=\relax% we are done
+	\else%There's at least one more digit.
+	\multiply\retep@a by 16\relax
+	\edef\retep@next{\noexpand\retep@hextodecimal@recursive(#2)}%
+	\fi%
+	\retep@next%
+}
 
 %----------------------------------------------------------------------------------------
 % Page styles, based on kao but set here to ensure we keep them as we want them
