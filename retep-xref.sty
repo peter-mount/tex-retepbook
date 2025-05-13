@@ -1,34 +1,79 @@
 \ProvidesPackage{retep-xref}
 \RequirePackage{retep}
-\RequirePackage{memory}
+%\RequirePackage{etoolbox}
 
 %----------------------------------------------------------------------------------------
-% retep-xref is a simple key/value store based on memory but it also stores the keys
-% in an aux file (\jobname.rf) so that on subsequent runs, the store is loaded with
-% any forward references.
-%
-% Only use this package when it's needed - hence why it's separate from everything el
+% \listcseaddifabsent	\listcseadd but only if not already in list
 %----------------------------------------------------------------------------------------
-\newdata{retep@xref}
-\newwrite\retep@xreffile\immediate\openout\retep@xreffile=\jobname.rf
-\input{\jobname.rf}
+%\newcommand{\listcseaddifabsent}[2]{
+%	\ifcsdef{#1}{
+%		\ifinlistcs{#2}{#1}{}{\listcseadd{#1}{#2}}
+%	}{\listcseadd{#1}{#2}}
+%}
+\def\listcseaddifabsent#1#2{\ifinlistcs{#2}{#1}{}{\listcseadd{#1}{#2}}}
 
 %----------------------------------------------------------------------------------------
-% Add an entry to the "database"
-%
-% \retepXrefPut{db}{key}{value}
+% File management
 %----------------------------------------------------------------------------------------
-\newcommand{\retepXrefPut}[3]{%
-	\retep@xref[#1:#2]={#3}%
-	\write\retep@xreffile{\noexpand\retep@xref[#1:#2]={#3}}%
-%	\write\retep@xreffile{\noexpand\retepXrefPut{#1}{#2}{#3}}%
+\newwrite\@retepRefFile
+\newbool{@retepRefFileOpen}
+\def\@retepWrite{%
+	\ifbool{@retepRefFileOpen}{}{%
+		\immediate\openout\@retepRefFile=\jobname.retep%
+		\booltrue{@retepRefFileOpen}%
+	}%
+}
+
+% If the aux file exists then read it
+\AtEndPreamble{
+	\makeatletter% required so that non-package code in the preamble works
+	\IfFileExists{\jobname.retep}{\input{\jobname.retep}}{}%
+	\makeatother%
 }
 
 %----------------------------------------------------------------------------------------
-% Get an entry from the "database"
-%
-% \retepxrefGet{db}{key}
+% \retepWrite	Write an entry direct to our aux file
 %----------------------------------------------------------------------------------------
-\newcommand{\retepXrefGet}[2]{\retep@xref[#1:#2]}
+\def\retepWrite#1{\@retepWrite\immediate\write\@retepRefFile{#1}}
 
 %----------------------------------------------------------------------------------------
+% \retepQueueWrite	Write an entry to our aux file
+%
+% These will be queued and written after any lists
+%----------------------------------------------------------------------------------------
+\def\retepWriteLast#1{% We have to ensure it's expanded even though we use a listcseadd
+	\edef\@retepWriteLastLine{\expandonce{#1}}%
+	\listcseadd{@retepWriteQueue}{\@retepWriteLastLine}%
+}
+\def\@retepWriteLast#1{%
+	\edef\@retepWriteLastLine{\expandonce{#1}}%
+%	\typeout{XXXX \@retepWriteLastLine}%
+	\retepWrite{\@retepWriteLastLine}%
+}
+%----------------------------------------------------------------------------------------
+% \retepSaveList{listname}		Queues a list to be written to our aux file at the end
+%								of the document.
+%
+% This list will be reloaded on the next run.
+%
+% Note, only cselist's are supported
+%----------------------------------------------------------------------------------------
+\def\retepSaveList#1{\listcseaddifabsent{@retepSaveLists}{#1}}
+
+% This is called from the aux file to repopulate the list
+\def\@retepPopulateList#1#2{\forcsvlist{\listcseaddifabsent{#1}}{#2}}
+
+% These write to the aux file
+\def\@retepSaveListEntry#1{#1,}
+\def\@retepSaveList#1{\ifcsdef{#1}{%
+\retepWrite{\string\@retepPopulateList{#1}{\forlistcsloop{\@retepSaveListEntry}{#1}}}%
+}{}}
+
+%----------------------------------------------------------------------------------------
+
+% At the end of the document, write any lists to our aux file
+\AtEndDocument{
+	\ifcsdef{@retepSaveLists}{\forlistcsloop{\@retepSaveList}{@retepSaveLists}}
+	%\ifcsdef{@retepWriteQueue}{\forlistcsloop{\@retepWriteLast}{@retepWriteQueue}}
+	\ifbool{@retepRefFileOpen}{\closeout\@retepRefFile}{}
+}
