@@ -21,6 +21,9 @@
 %----------------------------------------------------------------------------------------
 % Setup tables
 
+% The decimal<->hex table.
+%
+% Note: decimal->hex will produce upper case, whilst hex->decimal will handle both cases.
 \def\@relax{\relax}%
 \def\retep@savehexsymbols(#1#2){%
 	\advance\retep@a by 1\relax%
@@ -44,6 +47,12 @@
 %	\retepDecimalToOctal{macro}{number}			Convert number to Octal
 %	\retepDecimalToString{macro}{number}		Convert number to Decimal string
 %	\retepHexToDecimal{macro}{hex value}		Convert hexadecimal to a number
+%	\retepHexToDecimalString{macro}{hex value}	Convert hexadecimal to a decimal string
+%
+% Note:
+%	The \retep*ToDecimal macros return a number
+%	The \retep*ToDecimalString macros return a string.
+%	All of the others return a string.
 %----------------------------------------------------------------------------------------
 \def\retepDecimalToBase#1#2#3{%
 	\begingroup
@@ -100,6 +109,8 @@
 	\fi%
 	\retep@next%
 }
+
+\def\retepHexToDecimalString#1#2{\retepHexToDecimal{#1}{#2}\retepDecimalToString{#1}{#1}}
 
 %----------------------------------------------------------------------------------------
 %\lhToDec[\count0]{high}{low} sets \count0(high*16)+low
