@@ -1,6 +1,9 @@
 \ProvidesPackage{retep-programming}
 \RequirePackage{retep}
 \usepackage{bitpattern}
+\usepackage{pgfkeys}
+\usepackage{retep-xref}
+\usepackage{fmtcount}
 
 %----------------------------------------------------------------------------------------
 % Common extensions to \bitpattern with settings for rendering bytes in a common format
@@ -120,16 +123,7 @@
 % 	Preserve the initial font settings so we restore after each item
 %	Disable \item within the synopsys
 %	Configure the macros valid within the synopsys
-\def\@retepSynopsysFirst{
-	\retepSaveFont
-	%\def\item{%
-	%	\retepRestoreFont%
-	%	% Next 2 lines from latex.ltx effectively the original item definition
-	%	\@inmatherr\item
-	%	\@ifnextchar [\@item{\@noitemargtrue \@item[\@itemlabel]}
-	%}
-	\@retepSynopsysCommon{\retepRestoreFont}{\@retepSynopsysWide}
-}
+\def\@retepSynopsysFirst{\retepSaveFont\@retepSynopsysCommon{\retepRestoreFont}{\@retepSynopsysWide}}
 
 \newlist{programSynopsys}{itemize}{1}
 \setlist[programSynopsys]{
@@ -142,6 +136,69 @@
 	first={\@retepSynopsysFirst},
 	after={\endgroup},
 }
+
+%----------------------------------------------------------------------------------------
+%	Assembly language definition Public API		Mostly used by 6502 & Z80 but reusable
+%
+%	\programAssemblySet{keys}			Set the global assembly keys
+%	\programAssemblyDef[keys]{code}		Execute the code with the keys specified
+%	\programAssembly[keys]				Execute the keys specified
+%----------------------------------------------------------------------------------------
+% Allows acces to /asm/ keys without having to enter the /arm/ prefix in keys every time
+\pgfkeys{/retep/asm/.is family}
+\def\programAssemblySet#1{\pgfkeys{/retep/asm/.cd,#1}}
+\newcommand{\programAssemblyDef}[2][]{\begingroup\programAssemblySet{#1}#2\endgroup}
+\newcommand{\programAssembly}[1][]{\programAssemblyDef[#1]{}}
+% Used internally to access just our keys
+\def\@programAssemblySet#1{\pgfqkeys{/retep/asm}{#1}}
+\def\@programAssemblyValue#1#2{\pgfkeysgetvalue{/retep/asm/#1}{#2}}
+%----------------------------------------------------------------------------------------
+% Initial key definitions
+\programAssemblySet{
+	proc/.store in=\@programAssembly@proc,				% The processor, 6502, Z80 etc
+	hex/.store in=\@programAssembly@hex,				% Hex code of the instruction
+	op/.store in=\@programAssembly@op,					% Opcode, LDA, STA etc (6502)
+	mode/.store in=\@programAssembly@mode,				% Instruction mode, e.g. A,(HL) in LD A,(HL) (Z80)
+	length/.store in=\@programAssembly@length,			% Length in bytes
+	cycles/.store in=\@programAssembly@cycles,			% Cycle count
+	ticks/.store in=\@programAssembly@ticks,			% Tick count, defaults to cycles, used to break down cycles
+	hexformat/.store in=\@programAssembly@hexformat,	% Hex to use on bit patterns, defaults to hex/
+	bitpattern/.store in=\@programAssembly@bitpattern,	% The bit pattern for this instruction
+}
+
+%----------------------------------------------------------------------------------------
+% define an operation
+%----------------------------------------------------------------------------------------
+\@programAssemblySet{define/.code=\@programAssembly@define, define/.value forbidden}
+
+\def\@programAssembly@define{
+	\retepHexToDecimalString{\@programAssembly@dec}{\@programAssembly@hex}
+	
+	\typeout{XXXX define \@programAssembly@proc, \@programAssembly@hex, \@programAssembly@dec, \@programAssembly@op}
+	
+	% Add to the list used for the alphabetical list
+	\edef\tmp{@programAssembly@list@\@programAssembly@proc\expandafter\gobble{}@dec}
+	\listcseaddifabsent{\tmp}{\@programAssembly@dec}
+	\retepSaveList{\tmp}
+	
+	\csxdef{\@programAssembly@define@key{hex}}{\@programAssembly@hex}
+	\csxdef{\@programAssembly@define@key{op}}{\@programAssembly@op}
+	\csxdef{\@programAssembly@define@key{mode}}{\@programAssembly@mode}
+	\csxdef{\@programAssembly@define@key{length}}{\@programAssembly@length}
+	\csxdef{\@programAssembly@define@key{cycles}}{\@programAssembly@cycles}
+	\csxdef{\@programAssembly@define@key{ticks}}{\@programAssembly@ticks}
+}
+
+%----------------------------------------------------------------------------------------
+% defineformat define the bitformat
+%----------------------------------------------------------------------------------------
+\@programAssemblySet{defineformat/.code=\@programAssembly@defineformat, defineformat/.value forbidden}
+
+\def\@programAssembly@defineformat{
+}
+
+% \@programAssembly@define@key{type}  generates a csname string of prefix@proc@type@dec for the various fields
+\def\@programAssembly@define@key#1{@programAssembly@list@\@programAssembly@proc\expandafter\gobble{}@#1@\@programAssembly@dec}	
 
 % =======================================================================================
 % Deprecated from this point - all of these are replaced by programSynopsys
