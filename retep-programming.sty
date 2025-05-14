@@ -3,7 +3,7 @@
 \usepackage{bitpattern}
 \usepackage{pgfkeys}
 \usepackage{retep-xref}
-\usepackage{fmtcount}
+\usepackage{retep-common}
 
 %----------------------------------------------------------------------------------------
 % Common extensions to \bitpattern with settings for rendering bytes in a common format
@@ -218,6 +218,49 @@
 \def\@programAssembly@defineformat@keyi#1#2{@programAssembly@formats@\@programAssembly@proc\expandafter\gobble{}@#1@#2}	
 \def\@programAssembly@defineformat@key#1{\@programAssembly@defineformat@keyi#1\@programAssembly@hex}
 
+%----------------------------------------------------------------------------------------
+% optable		Display a table of the opcodes
+%----------------------------------------------------------------------------------------
+\retepCommonTableInit{/retep/asm/optable}			% Table definition, first so we set defaults next
+\@programAssemblySet{
+	optable/.code=\@programAssembly@optable,		% Command to generate the table
+	optable/.value forbidden,
+	optable/font/.default=\normalfont,				% Font to use for the rows
+	optable/rotate/.default=90,						% Rotation angle of the columns other than syntax
+	optable/columns/.default={hex,length,cycles},	% Columns other than Syntax - these are key names
+	optable/heading/syntax/.default=Syntax,			% Default column titles
+	optable/heading/hex/.default=Opcode,
+	optable/heading/length/.default=Size,
+	optable/heading/cycles/.default=Cycles,
+	optable/heading/ticks/.default=Ticks,
+	optable/caption={\@programAssembly@table@caption},
+	optable/header={\@programAssembly@table@head},
+	optable/footer={\@programAssembly@table@tabular},
+	optable/tabular={lcr},
+}
+\def\@programAssembly@optable{
+	\retepCommonTable{/retep/asm/optable}{
+		callback&col2&col3\\
+		1&2&3\\
+		1&2&3\\
+		1&2&3\\
+	}
+}
+
+% Default caption
+\def\@programAssembly@table@caption{\caption{\@programAssembly@op opcodes}}
+
+% Creates the tabular format based on our columns
+\def\@programAssembly@table@tabular{
+	lcr
+}
+
+% Header comprising all of our headings
+\def\@programAssembly@table@head{
+	\toprule 
+	h1 & h2 & h3\\ 
+	\midrule
+}
 % =======================================================================================
 % Deprecated from this point - all of these are replaced by programSynopsys
 % =======================================================================================

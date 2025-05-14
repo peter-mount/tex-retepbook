@@ -1,0 +1,100 @@
+%----------------------------------------------------------------------------------------
+% retep-common package		Provides support code for packages using pgfkeys
+%----------------------------------------------------------------------------------------
+\ProvidesPackage{retep-common}
+
+%----------------------------------------------------------------------------------------
+%	\retepTabular{macro}		Allows \begin{tabular}{macro} for dynamic column defs
+%	\endretepTabular			Equivalent to \end{tabular}
+%
+% This is a trick from circuitikz to handle \begin{tabular}{\temp}
+%
+% Issue #2:
+%	\begin{retepTabular}{macro} does not work so you have to use it in the old way
+% 	for now: \retepTabular{macro} content \endretepTabular
+%----------------------------------------------------------------------------------------
+\def\retepTabular#1{%
+	\def\@retep@temp@tabular@x{\tabular}%
+	\expandafter\@retep@temp@tabular@x\expandafter{#1}%
+}
+\def\endretepTabular{\endtabular}
+
+%----------------------------------------------------------------------------------------
+% \@retepCommon@run{prefix}{arg}{code}	Store parameters and run code
+% \@retepCommon@get{key}{macro}			Store the key prefix/key in macro
+% \@retepCommon@exec{key}				Use for keys that have .code, so we don't want the value
+%----------------------------------------------------------------------------------------
+\def\@retepCommon@run#1#2#3{
+	%\begingroup
+	\edef\@retepCommon@prefix{#1}
+	\def\@retepCommon@arg{#2}
+	\typeout{XXXX run}
+	#3
+	%\endgroup
+}
+\def\@retepCommon@get#1#2{\pgfkeysgetvalue{\@retepCommon@prefix/#1}{#2}}
+\def\@retepCommon@exec#1{\@retepCommon@get{#1}{\@retep@temp}\@retep@temp}
+\def\@retepCommon@set#1#2{\pgfkeyssetvalue{\@retepCommon@prefix/#1}{#2}}
+
+%----------------------------------------------------------------------------------------
+%	\retepCommonTableInit{prefix}		Sets up the table keys with the required config
+%----------------------------------------------------------------------------------------
+% For some reason cannot use boolean keys as, for me, you cannot change the falue.
+% e.g. had it set with key called wide, but setting it to false says it needs to be true
+% or false. Something must be broken on my setup
+%
+\def\retepCommonTableInit#1{
+	\pgfkeys{
+		#1/.cd,
+		type/.initial=normal,		% type of table
+		caption/.initial={},		% Caption, optional
+		label/.initial={},			% Label, optional
+		header/.initial={},			% Code to generate the table headings
+		footer/.initial={},			% Code to generate the table footer (long tables)
+		tabular/.initial={c},		% Format for tabular
+	}
+}
+
+%----------------------------------------------------------------------------------------
+%	\retepCommonTable{prefix}{code}		Starts a table based on keys
+%
+% prefix is prepended to the path when looking for it's keys:
+%
+%	prefix\wide			boolean		true for a wide table, false normal
+%	prefix\long			boolean		true for a long table, false normal
+%	prefix\caption		string		Caption if defined
+%	prefix\label		string		Label if defined
+%----------------------------------------------------------------------------------------
+\def\retepCommonTable#1#2{
+	\@retepCommon@run{#1}{#2}{%
+		\@retepCommon@get{caption}{\@retep@temp@caption}%
+		\@retepCommon@get{label}{\@retep@temp@label}%
+		\@retepCommon@get{header}{\@retep@temp@header}%
+		\@retepCommon@get{footer}{\@retep@temp@footer}%
+		\@retepCommon@get{tabular}{\@retep@temp@tabular}%
+		%todo figure out how to select type, no method seems to work
+		\@retepCommon@normalTable%
+	}
+}
+
+% Wrappers around the supported table types
+\def\@retepCommon@normalTable{
+	\begin{table}[ht]
+		\@retep@temp@label%
+		\@retep@temp@caption%
+		\retepTabular{\@retep@temp@tabular}
+			\@retep@temp@header
+			\@retepCommon@arg
+			\@retep@temp@footer
+		\endretepTabular
+	\end{table}
+}
+\def\@retepCommonWideTable{
+	\typeout{XXXX wide table}
+	\begin{table*}[h!]
+		\@retepCommon@exec{label}
+		\@retepCommon@exec{caption}
+		\@retepCommon@exec{header}
+		\@retepCommon@exec{footer}
+	\end{table*}
+}
