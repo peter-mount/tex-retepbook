@@ -177,22 +177,37 @@
 %----------------------------------------------------------------------------------------
 \@programAssemblySet{define/.code=\@programAssembly@define, define/.value forbidden}
 
+\def\@programAssembly@define@label#1#2{\retepSuffixMacro{\@retep@temp@conf}{#1=#2,}}
+
 \def\@programAssembly@define{
 	\retepHexToDecimalString{\@programAssembly@dec}{\@programAssembly@hex}
 	
 	\typeout{XXXX define \@programAssembly@proc, \@programAssembly@hex, \@programAssembly@dec, \@programAssembly@op}
 	
 	% Add to the list used for the alphabetical list, indexed by dec for now
-	\edef\tmp{@programAssembly@list@\@programAssembly@proc\expandafter\gobble{}@dec}
+	\edef\tmp{@prog@asm@\@programAssembly@proc\expandafter\gobble{}@op}
+	\listcseaddifabsent{\tmp}{\@programAssembly@dec}
+	\retepSaveList{\tmp}
+
+	% Add to the list for the op for rendering the pages
+	\edef\tmp{@prog@asm@\@programAssembly@proc\expandafter\gobble{}@op@\@programAssembly@op}
 	\listcseaddifabsent{\tmp}{\@programAssembly@dec}
 	\retepSaveList{\tmp}
 	
-	\csxdef{\@programAssembly@define@key{hex}}{\@programAssembly@hex}
-	\csxdef{\@programAssembly@define@key{op}}{\@programAssembly@op}
-	\csxdef{\@programAssembly@define@key{mode}}{\@programAssembly@mode}
-	\csxdef{\@programAssembly@define@key{length}}{\@programAssembly@length}
-	\csxdef{\@programAssembly@define@key{cycles}}{\@programAssembly@cycles}
-	\csxdef{\@programAssembly@define@key{ticks}}{\@programAssembly@ticks}
+	\def\@retep@temp@conf{}
+	\@programAssembly@define@label{proc}{\@programAssembly@proc}
+	\@programAssembly@define@label{hex}{\@programAssembly@hex}
+	\@programAssembly@define@label{op}{\@programAssembly@op}
+	\@programAssembly@define@label{mode}{{\@programAssembly@mode}}
+	\@programAssembly@define@label{length}{\@programAssembly@length}
+	\@programAssembly@define@label{cycles}{\@programAssembly@cycles}
+	\@programAssembly@define@label{ticks}{{\@programAssembly@ticks}}
+	
+	% Persist in our log
+	\retepWrite{\string\programAssembly[\@retep@temp@conf]}
+	
+	% Store by dec
+	\csxdef{@programAssembly@define@\@programAssembly@proc\expandafter\gobble{}@\@programAssembly@dec}{\@retep@temp@conf}
 }
 
 % \@programAssembly@define@key{type}  generates a csname string of prefix@proc@type@dec for the various fields
@@ -201,23 +216,34 @@
 %----------------------------------------------------------------------------------------
 % defineformat define the bitformat
 %----------------------------------------------------------------------------------------
-\@programAssemblySet{defineformat/.code=\@programAssembly@defineformat, defineformat/.value forbidden}
+\@programAssemblySet{defineformat/.code=\@progAsm@deffmt, defineformat/.value forbidden}
 
-\def\@programAssembly@defineformat{
+\def\@progAsm@deffmt{
 	% TODO write to the log so we can do things like sort for the general index of formats
-	% Index of formats by hex
-	\edef\tmp{@programAssembly@list@\@programAssembly@proc\expandafter\gobble{}@formats}
-	\listcseaddifabsent{\tmp}{\@programAssembly@hex}
+	% Index of formats by dec
+	\edef\tmp{@prog@asm@\@programAssembly@proc\expandafter\gobble{}@fmt}
+	\listcseaddifabsent{\tmp}{\@programAssembly@dec}
 	\retepSaveList{\tmp}
 
-	% Add to a list keyed by the op code so we can show the bit patterns table
-	\listcseaddifabsent{\@programAssembly@defineformat@keyi{index}{\@programAssembly@op}}{\@programAssembly@hex}
+	% Formats by op	
+	\edef\tmp{@prog@asm@\@programAssembly@proc\expandafter\gobble{}@fmt@\@programAssembly@op}
+	\listcseaddifabsent{\tmp}{\@programAssembly@dec}
+	\retepSaveList{\tmp}
 
-	\csxdef{\@programAssembly@defineformat@key{length}}{\@programAssembly@length}
-	\csxdef{\@programAssembly@defineformat@key{hexformat}}{\@programAssembly@hexformat}
-	\csxdef{\@programAssembly@defineformat@key{bitpattern}}{\@programAssembly@bitpattern}
-	\csxdef{\@programAssembly@defineformat@key{op}}{\@programAssembly@op}
-	\csxdef{\@programAssembly@define@key{mode}}{\@programAssembly@mode}
+	\def\@retep@temp@conf{}
+	\@programAssembly@define@label{proc}{\@programAssembly@proc}
+	\@programAssembly@define@label{hex}{\@programAssembly@hex}
+	\@programAssembly@define@label{op}{\@programAssembly@op}
+	\@programAssembly@define@label{mode}{{\@programAssembly@mode}}
+	\@programAssembly@define@label{length}{\@programAssembly@length}
+	\@programAssembly@define@label{hexformat}{\@programAssembly@hexformat}
+	\@programAssembly@define@label{bitpattern}{{\@programAssembly@bitpattern}}
+	
+	% Persist in our log
+	\retepWrite{\string\programAssembly[\@retep@temp@conf]}
+	
+	% Store by dec
+	\csxdef{@programAssembly@format@\@programAssembly@proc\expandafter\gobble{}@\@programAssembly@dec}{\@retep@temp@conf}
 }
 
 % \@programAssembly@defineformat@key{type}  generates a csname string of prefix@proc@type@dec for the various fields

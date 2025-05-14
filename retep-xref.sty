@@ -11,12 +11,12 @@
 % File management
 %----------------------------------------------------------------------------------------
 \newwrite\@retepRefFile
-\newbool{@retepRefFileOpen}
+\newif\if@retepreffileopen \@retepreffileopenfalse
 \def\@retepWrite{%
-	\ifbool{@retepRefFileOpen}{}{%
+	\if@retepreffileopen\else%
 		\immediate\openout\@retepRefFile=\jobname.retep%
-		\booltrue{@retepRefFileOpen}%
-	}%
+		\global\@retepreffileopentrue%
+	\fi%
 }
 
 % If the aux file exists then read it
