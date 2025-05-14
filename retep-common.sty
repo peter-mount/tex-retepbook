@@ -2,6 +2,19 @@
 % retep-common package		Provides support code for packages using pgfkeys
 %----------------------------------------------------------------------------------------
 \ProvidesPackage{retep-common}
+\usepackage{etoolbox}
+
+%----------------------------------------------------------------------------------------
+%	\listlength{count}{macro}		Sets count to the number of entries in a list
+%	\cslistlength{cound}{csname}	same but uses a csname
+%----------------------------------------------------------------------------------------
+\def\listlength#1#2{%
+	\#1=0%
+	\forlistcsloop{#1}{\advance#1 by 1}%
+	#1=\@retep@a%
+}
+
+\def\cslistlength#1#2{\listlength#1{\csname#1\endcsname}}
 
 %----------------------------------------------------------------------------------------
 %	\retepTabular{macro}		Allows \begin{tabular}{macro} for dynamic column defs
