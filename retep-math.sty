@@ -19,6 +19,16 @@
 }
 
 %----------------------------------------------------------------------------------------
+%	\retepSuffixMacro{macro}{code}	Suffix code to a macro
+%----------------------------------------------------------------------------------------
+\def\retepSuffixMacro#1#2{
+	\edef\codeA{#2}
+	\expandafter\expandafter\expandafter
+	\gdef\expandafter\expandafter\expandafter#1\expandafter\expandafter\expandafter
+	{\expandafter#1\codeA}
+}
+
+%----------------------------------------------------------------------------------------
 % Setup tables
 
 % The decimal<->hex table.

@@ -230,21 +230,30 @@
 	optable/font/.default=\normalfont,
 	optable/rotate/.initial=90,						% Rotation angle of the columns other than syntax
 	optable/rotate/.default=90,
-	optable/columns/.initial={hex,length,cycles},	% Columns other than Syntax - these are key names
-	optable/columns/.default={hex,length,cycles},
-	optable/heading/syntax/.default=Syntax,			% Default column titles
-	optable/heading/hex/.default=Opcode,
-	optable/heading/length/.default=Size,
-	optable/heading/cycles/.default=Cycles,
-	optable/heading/ticks/.default=Ticks,
+	%optable/columns/.initial={hex,length,cycles},	% Columns other than Syntax - these are key names
+	%optable/columns/.default={hex,length,cycles},
+	%optable/columns/.@cmd=\@programAssembly@col@init,
+	%optable/columns/.code={\@programAssembly@col@add},
+	%optable/columns/.list={hex,length,cycles},
+	optable/heading/syntax/.initial=Syntax,			% Default column titles
+	optable/heading/hex/.initial=Opcode,
+	optable/heading/length/.initial=Size,
+	optable/heading/cycles/.initial=Cycles,
+	optable/heading/ticks/.initial=Ticks,
 	% Table handlers
 	optable/caption={\@programAssembly@table@caption},
 	optable/header={\@programAssembly@table@head},
-	optable/footer={\@programAssembly@table@tabular},
-	optable/tabular={lcr},
+	optable/footer={\bottomrule},
+	% Column selection
+	optable/clearcolumns/.code={\csgundef{@prog@asm@headings}},
+	optable/columns/.code={\listcsadd{@prog@asm@headings}{#1}},
+	optable/columns/.list={hex,length,cycles},
 }
+
 \def\@programAssembly@optable{
 	\retepCommonTable{/retep/asm/optable}{
+		\@programAssembly@table@tabular
+	}{
 		callback&col2&col3\\
 		1&2&3\\
 		1&2&3\\
@@ -255,37 +264,32 @@
 % Default caption
 \def\@programAssembly@table@caption{\caption{\@programAssembly@op opcodes}}
 
-\def\tempy#1{\expandafter\typeout{XXXX list #1}}
-
 % Load the headers into the @programAssembly@table@headings list and the number 
-\newcount\@retep@temp@table@numheadings
-\def\@programAssembly@table@headings{
-	\@retepCommon@get{columns}{\@retep@temp@table@columns}
-	\typeout{XXXX cols \@retep@temp@table@columns}
-	\undef{\@retep@temp@table@headings}
-	\expandafter\forcsvlist{\listeadd\@programAssembly@temp@table@headings}\@retep@temp@table@columns
-	% Count the entries
-	\listlength{\@retep@temp@table@numheadings}{\@programAssembly@temp@table@headings}
-
-	\forlistloop{\tempy}{\@programAssembly@temp@table@headings}
-	\the\@retep@temp@table@numheadings
-}
 
 % Creates the tabular format based on our columns
+\newcount\@retep@temp@numheadings
 \def\@programAssembly@table@tabular{
-	\@programAssembly@table@headings
-	lcr
+\typeout{XXXX @programAssembly@table@tabular}
+	% Count the entries
+	\listcslength{\@retep@temp@numheadings}{@prog@asm@headings}
+	%\def\temp{l\retepRepeat{\@retep@temp@numheadings}{c}}
+	\gdef\temp{l}
+	\retepRepeat{\@retep@temp@numheadings}{\retepSuffixMacro{\temp}{c}}
+	\xdef\@retep@temp@tabular{\temp}
+	\typeout{XXXX tabs \@retep@temp@tabular}
 }
 
 % Header comprising all of our headings
+\def\@programAssembly@table@printhead#1{
+	& \rotatebox{\@retepCommon@value{rotate}}{\@retepCommon@value{heading/#1}}
+}
 \def\@programAssembly@table@head{
-	%\@retepCommon@get{columns}{\@retep@temp@columns}%
-	
 	\toprule 
-	%\foreach \h in {h2,h3} { \amp \h } \\
-	h1 & h2 & h3\\ 
+	Syntax
+	\forlistcsloop{\@programAssembly@table@printhead}{@prog@asm@headings}\\
 	\midrule
 }
+
 % =======================================================================================
 % Deprecated from this point - all of these are replaced by programSynopsys
 % =======================================================================================
