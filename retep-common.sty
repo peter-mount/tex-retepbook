@@ -3,10 +3,16 @@
 %----------------------------------------------------------------------------------------
 \ProvidesPackage{retep-common}
 \usepackage{etoolbox}
+\usepackage{pgfkeys}
+\usepackage{pgffor}
+\usepackage{retep-math}
+
+% Some other package overwrites \foreach from pgffor so keep a reference to the pgf one
+\let\@retepForeach\foreach
 
 %----------------------------------------------------------------------------------------
 %	\listlength{count}{macro}		Sets count to the number of entries in a list
-%	\cslistlength{count}{csname}	same but uses a csname
+%	\listcslength{count}{csname}	same but uses a csname
 %----------------------------------------------------------------------------------------
 \newcount\@retep@length
 \def\listlength@count#1{\advance\@retep@length by 1}
@@ -16,8 +22,42 @@
 	#1=\@retep@length%
 }
 
-\def\cslistlength#1#2{\listlength{#1}{\csname #2 \endcsname}}
+\def\listcslength#1#2{%
+	\@retep@length=0%
+	\forlistcsloop{\listlength@count}{#2}%
+	#1=\@retep@length%
+}
 
+\newcount\@retep@repeat
+\def\@retepRepeat#1{%
+	#1%
+	\advance\@retep@repeat by -1\relax%
+	\ifnum\the\@retep@repeat>0 \@retepRepeat#1 \fi%
+%	\ifnumgreater{\@retep@repeat}{0}{\@retepRepeat#1}{}%
+}
+
+%----------------------------------------------------------------------------------------
+%	\retepRepeat{count}{code}	Run code count number of times
+%----------------------------------------------------------------------------------------
+\def\retepRepeat#1#2{%
+	\ifnum#1>0{%
+	\@retep@repeat=0\loop\ifnum\@retep@repeat<#1{#2}\advance\@retep@repeat1\repeat%
+	}{}%
+}
+
+%----------------------------------------------------------------------------------------
+%	\retepConcatenate{macro1}{macro2}{macro3}	set macro1 to be macros 2 & 3 joined.
+%
+%	Note: macro2 and 3 can be text content
+%
+% e.g. \retepConcatenate{\temp}{\temp}{c} appends c to \temp
+%----------------------------------------------------------------------------------------
+\def\retepConcatenate#1#2#3{
+	\expandafter\expandafter\expandafter
+	\gdef\expandafter\expandafter\expandafter
+	#1\expandafter\expandafter\expandafter
+	{\expandafter#2#3}
+}
 %----------------------------------------------------------------------------------------
 %	\retepTabular{macro}		Allows \begin{tabular}{macro} for dynamic column defs
 %	\endretepTabular			Equivalent to \end{tabular}
@@ -48,6 +88,10 @@
 	%\endgroup
 }
 \def\@retepCommon@get#1#2{\pgfkeysgetvalue{\@retepCommon@prefix/#1}{#2}}
+\def\@retepCommon@eget#1#2{
+	\@retepCommon@get{#1}{\@retep@temp@get}
+	\edef#2{\@retep@temp@get}
+	}
 \def\@retepCommon@exec#1{\@retepCommon@get{#1}{\@retep@temp}\@retep@temp}
 \def\@retepCommon@set#1#2{\pgfkeyssetvalue{\@retepCommon@prefix/#1}{#2}}
 
@@ -58,6 +102,7 @@
 % e.g. had it set with key called wide, but setting it to false says it needs to be true
 % or false. Something must be broken on my setup
 %
+\newcount\@retep@tableid
 \def\retepCommonTableInit#1{
 	\pgfkeys{
 		#1/.cd,
@@ -68,10 +113,20 @@
 		footer/.initial={},			% Code to generate the table footer (long tables)
 		tabular/.initial={c},		% Format for tabular
 	}
+	% assign a unique id for the table
+	\advance\@retep@tableid by 1
+	\retepDecimalToString{\temp}{\@retep@tableid}
+	\pgfkeyssetevalue{#1/priv/id/.initial}{\temp}
+	%\pgfkeyssetevalue{#1/priv/id}{\temp}
+	\typeout{XXXX set tableId \temp}
 }
 
+\def\retepCommonTableId#1{%
+	\pgfkeysgetvalue{#1/priv/id}{\temp}%
+	\expandonce{\temp}%
+}
 %----------------------------------------------------------------------------------------
-%	\retepCommonTable{prefix}{code}		Starts a table based on keys
+%	\retepCommonTable{prefix}{before}{code}		Starts a table based on keys
 %
 % prefix is prepended to the path when looking for it's keys:
 %
@@ -80,8 +135,9 @@
 %	prefix\caption		string		Caption if defined
 %	prefix\label		string		Label if defined
 %----------------------------------------------------------------------------------------
-\def\retepCommonTable#1#2{
-	\@retepCommon@run{#1}{#2}{%
+\def\retepCommonTable#1#2#3{
+	\@retepCommon@run{#1}{#3}{%
+		#2
 		\@retepCommon@get{caption}{\@retep@temp@caption}%
 		\@retepCommon@get{label}{\@retep@temp@label}%
 		\@retepCommon@get{header}{\@retep@temp@header}%
