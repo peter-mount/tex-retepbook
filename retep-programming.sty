@@ -226,9 +226,12 @@
 \@programAssemblySet{
 	optable/.code=\@programAssembly@optable,		% Command to generate the table
 	optable/.value forbidden,
-	optable/font/.default=\normalfont,				% Font to use for the rows
-	optable/rotate/.default=90,						% Rotation angle of the columns other than syntax
-	optable/columns/.default={hex,length,cycles},	% Columns other than Syntax - these are key names
+	optable/font/.initial=\normalfont,				% Font to use for the rows
+	optable/font/.default=\normalfont,
+	optable/rotate/.initial=90,						% Rotation angle of the columns other than syntax
+	optable/rotate/.default=90,
+	optable/columns/.initial={hex,length,cycles},	% Columns other than Syntax - these are key names
+	optable/columns/.default={hex,length,cycles},
 	optable/heading/syntax/.default=Syntax,			% Default column titles
 	optable/heading/hex/.default=Opcode,
 	optable/heading/length/.default=Size,
@@ -252,12 +255,20 @@
 % Default caption
 \def\@programAssembly@table@caption{\caption{\@programAssembly@op opcodes}}
 
-% Load the headers
+\def\tempy#1{\expandafter\typeout{XXXX list #1}}
+
+% Load the headers into the @programAssembly@table@headings list and the number 
 \newcount\@retep@temp@table@numheadings
 \def\@programAssembly@table@headings{
-	\csundef{@retep@temp@table@headings}
-	\forcsvlist{\listcseadd{@programAssembly@table@headings}}
-	
+	\@retepCommon@get{columns}{\@retep@temp@table@columns}
+	\typeout{XXXX cols \@retep@temp@table@columns}
+	\undef{\@retep@temp@table@headings}
+	\expandafter\forcsvlist{\listeadd\@programAssembly@temp@table@headings}\@retep@temp@table@columns
+	% Count the entries
+	\listlength{\@retep@temp@table@numheadings}{\@programAssembly@temp@table@headings}
+
+	\forlistloop{\tempy}{\@programAssembly@temp@table@headings}
+	\the\@retep@temp@table@numheadings
 }
 
 % Creates the tabular format based on our columns

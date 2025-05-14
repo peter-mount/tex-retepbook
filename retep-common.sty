@@ -4,18 +4,19 @@
 \ProvidesPackage{retep-common}
 \usepackage{etoolbox}
 
-
 %----------------------------------------------------------------------------------------
 %	\listlength{count}{macro}		Sets count to the number of entries in a list
-%	\cslistlength{cound}{csname}	same but uses a csname
+%	\cslistlength{count}{csname}	same but uses a csname
 %----------------------------------------------------------------------------------------
+\newcount\@retep@length
+\def\listlength@count#1{\advance\@retep@length by 1}
 \def\listlength#1#2{%
-	\#1=0%
-	\forlistcsloop{#1}{\advance#1 by 1}%
-	#1=\@retep@a%
+	\@retep@length=0%
+	\forlistloop{\listlength@count}{#2}%
+	#1=\@retep@length%
 }
 
-\def\cslistlength#1#2{\listlength#1{\csname#1\endcsname}}
+\def\cslistlength#1#2{\listlength{#1}{\csname #2 \endcsname}}
 
 %----------------------------------------------------------------------------------------
 %	\retepTabular{macro}		Allows \begin{tabular}{macro} for dynamic column defs
