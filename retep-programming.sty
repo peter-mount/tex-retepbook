@@ -2,6 +2,7 @@
 \RequirePackage{retep}
 \usepackage{bitpattern}
 \usepackage{pgfkeys}
+\usepackage{pgffor}
 \usepackage{retep-xref}
 \usepackage{retep-common}
 
@@ -233,6 +234,7 @@
 	optable/heading/length/.default=Size,
 	optable/heading/cycles/.default=Cycles,
 	optable/heading/ticks/.default=Ticks,
+	% Table handlers
 	optable/caption={\@programAssembly@table@caption},
 	optable/header={\@programAssembly@table@head},
 	optable/footer={\@programAssembly@table@tabular},
@@ -250,14 +252,26 @@
 % Default caption
 \def\@programAssembly@table@caption{\caption{\@programAssembly@op opcodes}}
 
+% Load the headers
+\newcount\@retep@temp@table@numheadings
+\def\@programAssembly@table@headings{
+	\csundef{@retep@temp@table@headings}
+	\forcsvlist{\listcseadd{@programAssembly@table@headings}}
+	
+}
+
 % Creates the tabular format based on our columns
 \def\@programAssembly@table@tabular{
+	\@programAssembly@table@headings
 	lcr
 }
 
 % Header comprising all of our headings
 \def\@programAssembly@table@head{
+	%\@retepCommon@get{columns}{\@retep@temp@columns}%
+	
 	\toprule 
+	%\foreach \h in {h2,h3} { \amp \h } \\
 	h1 & h2 & h3\\ 
 	\midrule
 }
