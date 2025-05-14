@@ -148,8 +148,13 @@
 % Allows acces to /asm/ keys without having to enter the /arm/ prefix in keys every time
 \pgfkeys{/retep/asm/.is family}
 \def\programAssemblySet#1{\pgfkeys{/retep/asm/.cd,#1}}
-\newcommand{\programAssemblyDef}[2][]{\begingroup\programAssemblySet{#1}#2\endgroup}
-\newcommand{\programAssembly}[1][]{\programAssemblyDef[#1]{}}
+\newenvironment{programAssemblyDef}[1][]{
+	\begingroup
+	\programAssemblySet{#1}
+}{
+	\endgroup
+}
+\newcommand{\programAssembly}[1][]{\programAssemblyDef[#1]\endprogramAssemblyDef}
 % Used internally to access just our keys
 \def\@programAssemblySet#1{\pgfqkeys{/retep/asm}{#1}}
 \def\@programAssemblyValue#1#2{\pgfkeysgetvalue{/retep/asm/#1}{#2}}
@@ -224,18 +229,17 @@
 %----------------------------------------------------------------------------------------
 \retepCommonTableInit{/retep/asm/optable}			% Table definition, first so we set defaults next
 \@programAssemblySet{
-	optable/.code=\@programAssembly@optable,		% Command to generate the table
+	% Command to generate the table
+	optable/.code=\@programAssembly@optable,
 	optable/.value forbidden,
-	optable/font/.initial=\normalfont,				% Font to use for the rows
+	% Font to use for the rows
+	optable/font/.initial=\normalfont,
 	optable/font/.default=\normalfont,
-	optable/rotate/.initial=90,						% Rotation angle of the columns other than syntax
+	% Rotation angle of the columns other than syntax
+	optable/rotate/.initial=90,
 	optable/rotate/.default=90,
-	%optable/columns/.initial={hex,length,cycles},	% Columns other than Syntax - these are key names
-	%optable/columns/.default={hex,length,cycles},
-	%optable/columns/.@cmd=\@programAssembly@col@init,
-	%optable/columns/.code={\@programAssembly@col@add},
-	%optable/columns/.list={hex,length,cycles},
-	optable/heading/syntax/.initial=Syntax,			% Default column titles
+	% Default column titles
+	optable/heading/syntax/.initial=Syntax,
 	optable/heading/hex/.initial=Opcode,
 	optable/heading/length/.initial=Size,
 	optable/heading/cycles/.initial=Cycles,
