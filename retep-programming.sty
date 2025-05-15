@@ -213,9 +213,6 @@
 	\csxdef{@prog@asm@data@op@\@programAssembly@proc\expandafter\gobble{}@\@programAssembly@hex}{\@retep@tmplist}
 }
 
-\newrobustcmd*{\protected@csdef}{\etb@protected\csdef}
-\protected@csdef{mytokenize}#1#2{\tokenize#1#2}
-
 % Retrieve an opcode by it's hex
 \@programAssemblySet{retrieve/.code=\@progAsm@retrieve, retrieve/.value forbidden}
 \def\@progAsm@retrieve{
@@ -242,6 +239,8 @@
 	\listcseaddifabsent{\tmp}{\@programAssembly@hex}
 	\retepSaveList{\tmp}
 
+	% Persist in our aux file so it can be reloaded automatically on the next run
+	\csundef{@retep@tmplist}
 	\def\@retep@temp@conf{}
 	\@programAssembly@define@label{proc}{\@programAssembly@proc}
 	\@programAssembly@define@label{hex}{\@programAssembly@hex}
@@ -250,18 +249,19 @@
 	\@programAssembly@define@label{length}{\@programAssembly@length}
 	\@programAssembly@define@label{hexformat}{\@programAssembly@hexformat}
 	\@programAssembly@define@label{bitpattern}{{\@programAssembly@bitpattern}}
-	
-	% Persist in our log
 	\retepWrite{\string\programAssembly[\@retep@temp@conf]}
 	
 	% Store by dec
-	\csxdef{@prog@asm@data@fmt@\@programAssembly@proc\expandafter\gobble{}@\@programAssembly@hex}{\@retep@temp@conf}
+	\csxdef{@prog@asm@data@fmt@\@programAssembly@proc\expandafter\gobble{}@\@programAssembly@hex}{\@retep@tmplist}
 }
 
 % Retrieve a format by it's hex
 \@programAssemblySet{retrieveformat/.code=\@progAsm@retrieveformat, retrieveformat/.value forbidden}
 \def\@progAsm@retrieveformat{
-	\@programAssemblySet{\csuse{@prog@asm@data@fmt@\@programAssembly@proc\expandafter\gobble{}@\@programAssembly@hex}}
+% Run through list of {key}{value} and set that key
+\def\tolabel##1##2{\pgfkeyssetvalue{/retep/asm/##1}{##2}}%
+\def\temp##1{\tolabel##1}%
+\forlistcsloop{\temp}{@prog@asm@data@fmt@\@programAssembly@proc\expandafter\gobble{}@\@programAssembly@hex}%
 }
 
 %----------------------------------------------------------------------------------------
@@ -319,7 +319,7 @@
 \def\@prog@asm@optable@cell#1{ & #1}
 \def\@prog@asm@optable@head#1{\listcsxadd{@retep@temp@row}{\@programAssemblyValueOf{#1}}}
 % Default caption
-\def\@programAssembly@table@caption{\caption{\@programAssembly@op opcodes}}
+\def\@programAssembly@table@caption{\caption{\@programAssembly@op\xspace opcodes}}
 
 % Load the headers into the @programAssembly@table@headings list and the number 
 
@@ -342,6 +342,53 @@
 	\forlistcsloop{\@programAssembly@table@printhead}{@prog@asm@headings}\\
 	\midrule
 }
+
+%----------------------------------------------------------------------------------------
+% formattable		Display a table of the formats
+%----------------------------------------------------------------------------------------
+\retepCommonTableInit{/retep/asm/formattable}			% Table definition, first so we set defaults next
+\@programAssemblySet{
+	% Command to generate the table
+	formattable/.code=\@programAssembly@formattable,
+	formattable/.value forbidden,
+	% Table handlers
+	formattable/caption={\@programAssembly@formattable@caption},
+	formattable/header={\@programAssembly@formattable@head},
+	formattable/footer={\bottomrule},
+	formattable/tabular={lll},
+}
+
+\def\@programAssembly@formattable{
+	\retepCommonTable{/retep/asm/formattable}{
+		%\@programAssembly@table@tabular
+		% Be extremely careful here not to add any spacing as this causes the first column of the first row to be indented!
+	}{\forlistcsloop{\@prog@asm@formattable@row}{@prog@asm@\@programAssembly@proc\expandafter\gobble{}@fmt@\@programAssembly@op}}
+}
+\def\@prog@asm@formattable@row#1{%
+% Be extremely careful here not to add any spacing as this causes the first column of the first row to be indented!
+\begingroup%
+\programAssemblySet{hex=#1, retrieveformat}%
+\xdef\@retep@temp@pat{\@programAssemblyValueOf{bitpattern}}
+\xdef\@retep@temp@len{\@programAssemblyValueOf{length}}
+\xdef\@retep@temp@hex{\@programAssemblyValueOf{hexformat}}
+% The first column whilst we have the data - not in list as we don't want a & prefix
+\small\ttfamily\@programAssemblyValueOf{op} \@programAssemblyValueOf{mode}%
+\endgroup%
+& \letcs\temp{@retep@temp@pat}\programBitField{\@retep@temp@len}{\temp}
+% \small\ttfamily
+%\typeout{XXXX \csuse{@retep@temp@pat}}
+%\def\temp##1{\programBitField##1}
+%\temp{\@retep@temp@len}\@retep@temp@pat/
+%\programBitField{\@retep@temp@len}{\@retep@temp@pat/}
+%\@retep@temp@font\letcs\temp{@retep@temp@pat}\programBitField{\@retep@temp@len}{11001001/}
+& \small\ttfamily
+\small\ttfamily\@retep@temp@hex\\
+}
+\def\@prog@asm@formattable@cell#1{#1}
+
+\def\@programAssembly@formattable@caption{\caption{\@programAssembly@op\xspace bit patterns}}
+
+\def\@programAssembly@formattable@head{\toprule Opcode & Bit Pattern & Hex \\ \midrule}
 
 % =======================================================================================
 % Deprecated from this point - all of these are replaced by programSynopsys
