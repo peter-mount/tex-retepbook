@@ -374,7 +374,11 @@
 % The first column whilst we have the data - not in list as we don't want a & prefix
 \small\ttfamily\@programAssemblyValueOf{op} \@programAssemblyValueOf{mode}%
 \endgroup%
-& \letcs\temp{@retep@temp@pat}\programBitField{\@retep@temp@len}{\temp}
+& \letcs\temp{@retep@temp@pat}
+\expandafter\expandafter\expandafter\expandafter
+
+\programBitField
+{\@retep@temp@len}{\temp}
 % \small\ttfamily
 %\typeout{XXXX \csuse{@retep@temp@pat}}
 %\def\temp##1{\programBitField##1}
