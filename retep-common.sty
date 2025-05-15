@@ -83,7 +83,6 @@
 	%\begingroup
 	\edef\@retepCommon@prefix{#1}
 	\def\@retepCommon@arg{#2}
-	\typeout{XXXX run}
 	#3
 	%\endgroup
 }
@@ -119,7 +118,6 @@
 	\retepDecimalToString{\temp}{\@retep@tableid}
 	\pgfkeyssetevalue{#1/priv/id/.initial}{\temp}
 	%\pgfkeyssetevalue{#1/priv/id}{\temp}
-	\typeout{XXXX set tableId \temp}
 }
 
 \def\retepCommonTableId#1{%
@@ -153,7 +151,6 @@
 		\@retepCommon@value{label}%
 		\@retepCommon@value{caption}%
 		\retepTabular{\@retep@temp@tabular}
-		%\retepTabular{llll}
 			\@retep@temp@header
 			\@retepCommon@arg
 			\@retep@temp@footer
@@ -161,7 +158,6 @@
 	\end{table}
 }
 \def\@retepCommonWideTable{
-	\typeout{XXXX wide table}
 	\begin{table*}[h!]
 		\@retepCommon@exec{label}
 		\@retepCommon@exec{caption}

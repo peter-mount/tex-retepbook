@@ -10,6 +10,9 @@
 
 %----------------------------------------------------------------------------------------
 %	\retepPrefixMacro{macro}{code}	Prefix code to a macro
+%
+% This is similar to etoolbox \preto except code could be text. \preto blows up as it's
+% expecting a macro
 %----------------------------------------------------------------------------------------
 \def\retepPrefixMacro#1#2{
 	\edef\codeA{#2}
@@ -20,6 +23,9 @@
 
 %----------------------------------------------------------------------------------------
 %	\retepSuffixMacro{macro}{code}	Suffix code to a macro
+%
+% This is similar to etoolbox \appto except code could be text. \appto blows up as it's
+% expecting a macro
 %----------------------------------------------------------------------------------------
 \def\retepSuffixMacro#1#2{
 	\edef\codeA{#2}

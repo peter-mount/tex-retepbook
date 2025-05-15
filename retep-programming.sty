@@ -158,6 +158,7 @@
 % Used internally to access just our keys
 \def\@programAssemblySet#1{\pgfqkeys{/retep/asm}{#1}}
 \def\@programAssemblyValue#1#2{\pgfkeysgetvalue{/retep/asm/#1}{#2}}
+\def\@programAssemblyValueOf#1{\pgfkeysvalueof{/retep/asm/#1}}
 %----------------------------------------------------------------------------------------
 % Initial key definitions
 \programAssemblySet{
@@ -177,12 +178,14 @@
 %----------------------------------------------------------------------------------------
 \@programAssemblySet{define/.code=\@programAssembly@define, define/.value forbidden}
 
-\def\@programAssembly@define@label#1#2{\retepSuffixMacro{\@retep@temp@conf}{#1=#2,}}
+\def\@programAssembly@define@label#1#2{
+	%\retepSuffixMacro{\@retep@temp@conf}{#1=#2,}
+	\appto{\@retep@temp@conf}{#1=#2,}
+	\listcsadd{@retep@tmplist}{{#1}{#2}}
+}
 
 \def\@programAssembly@define{
 	\retepHexToDecimalString{\@programAssembly@dec}{\@programAssembly@hex}
-	
-	\typeout{XXXX define \@programAssembly@proc, \@programAssembly@hex, \@programAssembly@dec, \@programAssembly@op}
 	
 	% Add to the list used for the alphabetical list, indexed by dec for now
 	\edef\tmp{@prog@asm@\@programAssembly@proc\expandafter\gobble{}@op}
@@ -191,35 +194,44 @@
 
 	% Add to the list for the op for rendering the pages
 	\edef\tmp{@prog@asm@\@programAssembly@proc\expandafter\gobble{}@op@\@programAssembly@op}
-	\listcseaddifabsent{\tmp}{\@programAssembly@dec}
+	\listcseaddifabsent{\tmp}{\@programAssembly@hex}
 	\retepSaveList{\tmp}
 	
+	% Persist in our aux file so it can be reloaded automatically on the next run
+	\csundef{@retep@tmplist}
 	\def\@retep@temp@conf{}
 	\@programAssembly@define@label{proc}{\@programAssembly@proc}
 	\@programAssembly@define@label{hex}{\@programAssembly@hex}
 	\@programAssembly@define@label{op}{\@programAssembly@op}
-	\@programAssembly@define@label{mode}{{\@programAssembly@mode}}
+	\@programAssembly@define@label{mode}{{\@programAssembly@mode}}		% Note {} we need as its a compount value
 	\@programAssembly@define@label{length}{\@programAssembly@length}
 	\@programAssembly@define@label{cycles}{\@programAssembly@cycles}
-	\@programAssembly@define@label{ticks}{{\@programAssembly@ticks}}
-	
-	% Persist in our log
+	\@programAssembly@define@label{ticks}{{\@programAssembly@ticks}}	% Note {} we need as its a compount value
 	\retepWrite{\string\programAssembly[\@retep@temp@conf]}
 	
 	% Store by dec
-	\csxdef{@programAssembly@define@\@programAssembly@proc\expandafter\gobble{}@\@programAssembly@dec}{\@retep@temp@conf}
+	\csxdef{@prog@asm@data@op@\@programAssembly@proc\expandafter\gobble{}@\@programAssembly@hex}{\@retep@tmplist}
 }
 
-% \@programAssembly@define@key{type}  generates a csname string of prefix@proc@type@dec for the various fields
-\def\@programAssembly@define@key#1{@programAssembly@data@\@programAssembly@proc\expandafter\gobble{}@#1@\@programAssembly@dec}	
+\newrobustcmd*{\protected@csdef}{\etb@protected\csdef}
+\protected@csdef{mytokenize}#1#2{\tokenize#1#2}
+
+% Retrieve an opcode by it's hex
+\@programAssemblySet{retrieve/.code=\@progAsm@retrieve, retrieve/.value forbidden}
+\def\@progAsm@retrieve{
+% Run through list of {key}{value} and set that key
+\def\tolabel##1##2{\pgfkeyssetvalue{/retep/asm/##1}{##2}}%
+\def\temp##1{\tolabel##1}%
+\forlistcsloop{\temp}{@prog@asm@data@op@\@programAssembly@proc\expandafter\gobble{}@\@programAssembly@hex}%
+}
 
 %----------------------------------------------------------------------------------------
 % defineformat define the bitformat
 %----------------------------------------------------------------------------------------
 \@programAssemblySet{defineformat/.code=\@progAsm@deffmt, defineformat/.value forbidden}
-
 \def\@progAsm@deffmt{
-	% TODO write to the log so we can do things like sort for the general index of formats
+	\retepHexToDecimalString{\@programAssembly@dec}{\@programAssembly@hex}
+
 	% Index of formats by dec
 	\edef\tmp{@prog@asm@\@programAssembly@proc\expandafter\gobble{}@fmt}
 	\listcseaddifabsent{\tmp}{\@programAssembly@dec}
@@ -227,7 +239,7 @@
 
 	% Formats by op	
 	\edef\tmp{@prog@asm@\@programAssembly@proc\expandafter\gobble{}@fmt@\@programAssembly@op}
-	\listcseaddifabsent{\tmp}{\@programAssembly@dec}
+	\listcseaddifabsent{\tmp}{\@programAssembly@hex}
 	\retepSaveList{\tmp}
 
 	\def\@retep@temp@conf{}
@@ -243,12 +255,14 @@
 	\retepWrite{\string\programAssembly[\@retep@temp@conf]}
 	
 	% Store by dec
-	\csxdef{@programAssembly@format@\@programAssembly@proc\expandafter\gobble{}@\@programAssembly@dec}{\@retep@temp@conf}
+	\csxdef{@prog@asm@data@fmt@\@programAssembly@proc\expandafter\gobble{}@\@programAssembly@hex}{\@retep@temp@conf}
 }
 
-% \@programAssembly@defineformat@key{type}  generates a csname string of prefix@proc@type@dec for the various fields
-\def\@programAssembly@defineformat@keyi#1#2{@programAssembly@formats@\@programAssembly@proc\expandafter\gobble{}@#1@#2}	
-\def\@programAssembly@defineformat@key#1{\@programAssembly@defineformat@keyi#1\@programAssembly@hex}
+% Retrieve a format by it's hex
+\@programAssemblySet{retrieveformat/.code=\@progAsm@retrieveformat, retrieveformat/.value forbidden}
+\def\@progAsm@retrieveformat{
+	\@programAssemblySet{\csuse{@prog@asm@data@fmt@\@programAssembly@proc\expandafter\gobble{}@\@programAssembly@hex}}
+}
 
 %----------------------------------------------------------------------------------------
 % optable		Display a table of the opcodes
@@ -267,9 +281,13 @@
 	% Default column titles
 	optable/heading/syntax/.initial=Syntax,
 	optable/heading/hex/.initial=Opcode,
+	optable/heading/hex/align/.initial=l,
 	optable/heading/length/.initial=Size,
+	optable/heading/length/align/.initial=r,
 	optable/heading/cycles/.initial=Cycles,
+	optable/heading/cycles/align/.initial=r,
 	optable/heading/ticks/.initial=Ticks,
+	optable/heading/ticks/align/.initial=l,
 	% Table handlers
 	optable/caption={\@programAssembly@table@caption},
 	optable/header={\@programAssembly@table@head},
@@ -283,14 +301,23 @@
 \def\@programAssembly@optable{
 	\retepCommonTable{/retep/asm/optable}{
 		\@programAssembly@table@tabular
-	}{
-		callback&col2&col3\\
-		1&2&3\\
-		1&2&3\\
-		1&2&3\\
-	}
+% Be extremely careful here not to add any spacing as this causes the first column of the first row to be indented!
+	}{\forlistcsloop{\@prog@asm@optable@row}{@prog@asm@\@programAssembly@proc\expandafter\gobble{}@op@\@programAssembly@op}}
 }
-
+\def\@prog@asm@optable@row#1{%
+% Be extremely careful here not to add any spacing as this causes the first column of the first row to be indented!
+\begingroup\programAssemblySet{hex=#1, retrieve}%
+% form a list of columns 2...n
+\csgundef{@retep@temp@row}%
+\forlistcsloop{\@prog@asm@optable@head}{@prog@asm@headings}
+% The first column whilst we have the data - not in list as we don't want a & prefix
+\@programAssemblyValueOf{op} \@programAssemblyValueOf{mode}%
+\endgroup%
+% Now output the row
+\forlistcsloop{\@prog@asm@optable@cell}{@retep@temp@row}\\
+}
+\def\@prog@asm@optable@cell#1{ & #1}
+\def\@prog@asm@optable@head#1{\listcsxadd{@retep@temp@row}{\@programAssemblyValueOf{#1}}}
 % Default caption
 \def\@programAssembly@table@caption{\caption{\@programAssembly@op opcodes}}
 
@@ -299,15 +326,11 @@
 % Creates the tabular format based on our columns
 \newcount\@retep@temp@numheadings
 \def\@programAssembly@table@tabular{
-\typeout{XXXX @programAssembly@table@tabular}
-	% Count the entries
-	\listcslength{\@retep@temp@numheadings}{@prog@asm@headings}
-	%\def\temp{l\retepRepeat{\@retep@temp@numheadings}{c}}
 	\gdef\temp{l}
-	\retepRepeat{\@retep@temp@numheadings}{\retepSuffixMacro{\temp}{c}}
+	\forlistcsloop{\@retep@tabloop}{@prog@asm@headings}
 	\xdef\@retep@temp@tabular{\temp}
-	\typeout{XXXX tabs \@retep@temp@tabular}
 }
+\def\@retep@tabloop#1{\retepSuffixMacro{\temp}{\@programAssemblyValueOf{optable/heading/#1/align}}}
 
 % Header comprising all of our headings
 \def\@programAssembly@table@printhead#1{
