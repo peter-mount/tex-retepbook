@@ -70,5 +70,5 @@
 \AtEndDocument{
 	\ifcsdef{@retepSaveLists}{\forlistcsloop{\@retepSaveList}{@retepSaveLists}}
 	%\ifcsdef{@retepWriteQueue}{\forlistcsloop{\@retepWriteLast}{@retepWriteQueue}}
-	\ifbool{@retepRefFileOpen}{\closeout\@retepRefFile}{}
+	\if@retepreffileopen \closeout\@retepRefFile\fi
 }
