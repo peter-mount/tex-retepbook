@@ -164,6 +164,10 @@
 \def\@programAssemblyIfDefined#1{\pgfkeysifdefined{/retep/asm/#1}}
 %----------------------------------------------------------------------------------------
 % Initial key definitions
+
+% Used to add keys to a list for persisting
+\def\@prg@asm@persist#1{\listcsadd{@retep@tmplist}{{#1}{\@programAssemblyValueOf{#1}}}}
+
 \programAssemblySet{
 	proc/.initial={},
 	hex/.initial={},
@@ -180,7 +184,19 @@
 %----------------------------------------------------------------------------------------
 % define an operation
 %----------------------------------------------------------------------------------------
-\@programAssemblySet{define/.code=\@programAssembly@define, define/.value forbidden}
+\@programAssemblySet{
+	define/.code=\@programAssembly@define,
+	define/.value forbidden,
+	define/persist/.code={% The default fields to persist
+		\@prg@asm@persist{proc}
+		\@prg@asm@persist{hex}
+		\@prg@asm@persist{op}
+		\@prg@asm@persist{mode}
+		\@prg@asm@persist{length}
+		\@prg@asm@persist{cycles}
+		\@prg@asm@persist{ticks}
+	},
+}
 
 % \@programAssembly@define@label{key}{value} to store in log file entry and list for storage
 % \@programAssembly@define@label@{key}{logvalue}{storevalue} used when log needs {} but store does not
@@ -203,19 +219,9 @@
 	\listcseaddifabsent{\tmp}{\@programAssemblyValueOf{hex}}
 	%\retepSaveList{\tmp}
 	
-	% Persist in our aux file so it can be reloaded automatically on the next run
+	% Persist the fields
 	\csundef{@retep@tmplist}
-	\def\@retep@temp@conf{} % Uncomment to persist to log
-	\@programAssembly@define@label{proc}{\@programAssemblyValueOf{proc}}
-	\@programAssembly@define@label{hex}{\@programAssemblyValueOf{hex}}
-	\@programAssembly@define@label{op}{\@programAssemblyValueOf{op}}
-	\pgfkeysifdefined{/retep/asm/mode}{\@programAssembly@define@label@{mode}{{\@programAssemblyValueOf{mode}}}{\@programAssemblyValueOf{mode}}}{}	% Note {} we need as its a compount value
-	\@programAssemblyIfDefined{length}{\@programAssembly@define@label{length}{\@programAssemblyValueOf{length}}}{}
-	\@programAssemblyIfDefined{cycles}{\@programAssembly@define@label{cycles}{\@programAssemblyValueOf{cycles}}}{}
-	\@programAssemblyIfDefined{ticks}{\@programAssembly@define@label{ticks}{{\@programAssemblyValueOf{ticks}}}}{}	% Note {} we need as its a compount value
-	\retepWrite{\string\programAssemblySink[\@retep@temp@conf]} % Uncomment to persist to log
-	
-	% Store by dec
+	\@programAssemblySet{define/persist}
 	\csxdef{@prog@asm@data@op@\@programAssemblyValueOf{proc}@\@programAssemblyValueOf{hex}}{\@retep@tmplist}
 }
 
@@ -231,7 +237,19 @@
 %----------------------------------------------------------------------------------------
 % defineformat define the bitformat
 %----------------------------------------------------------------------------------------
-\@programAssemblySet{defineformat/.code=\@progAsm@deffmt, defineformat/.value forbidden}
+\@programAssemblySet{
+	defineformat/.code=\@progAsm@deffmt,
+	defineformat/.value forbidden,
+	defineformat/persist/.code={% The default fields to persist
+		\@prg@asm@persist{proc}
+		\@prg@asm@persist{hex}
+		\@prg@asm@persist{op}
+		\@prg@asm@persist{mode}
+		\@prg@asm@persist{length}
+		\@prg@asm@persist{hexformat}
+		\@prg@asm@persist{bitpattern}
+	},
+}
 \def\@progAsm@deffmt{
 	\retepHexToDecimalString{\@programAssembly@dec}{\@programAssemblyValueOf{hex}}
 
@@ -245,19 +263,8 @@
 	\listcseaddifabsent{\tmp}{\@programAssemblyValueOf{hex}}
 	\retepSaveList{\tmp}
 
-	% Persist in our aux file so it can be reloaded automatically on the next run
 	\csundef{@retep@tmplist}
-	\def\@retep@temp@conf{}
-	\@programAssembly@define@label{proc}{\@programAssemblyValueOf{proc}}
-	\@programAssembly@define@label{hex}{\@programAssemblyValueOf{hex}}
-	\@programAssembly@define@label{op}{\@programAssemblyValueOf{op}}
-	\@programAssembly@define@label@{mode}{{\@programAssemblyValueOf{mode}}}{\@programAssemblyValueOf{mode}} % {} required on label
-	\@programAssembly@define@label{length}{\@programAssemblyValueOf{length}}
-	\@programAssembly@define@label{hexformat}{\@programAssemblyValueOf{hexformat}}
-	\@programAssembly@define@label@{bitpattern}{{\@programAssemblyValueOf{bitpattern}}}{\@programAssemblyValueOf{bitpattern}} % {} required on label
-	\retepWrite{\string\programAssemblySink[\@retep@temp@conf]}
-	
-	% Store by dec
+	\@programAssemblySet{defineformat/persist}
 	\csxdef{@prog@asm@data@fmt@\@programAssemblyValueOf{proc}@\@programAssemblyValueOf{hex}}{\@retep@tmplist}
 }
 
