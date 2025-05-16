@@ -166,7 +166,7 @@
 % Initial key definitions
 
 % Used to add keys to a list for persisting
-\def\@prg@asm@persist#1{\listcsadd{@retep@tmplist}{{#1}{\@programAssemblyValueOf{#1}}}}
+\def\programAssemblyPersist#1{\listcsadd{@retep@tmplist}{{#1}{\@programAssemblyValueOf{#1}}}}
 
 \programAssemblySet{
 	proc/.initial={},
@@ -188,13 +188,13 @@
 	define/.code=\@programAssembly@define,
 	define/.value forbidden,
 	define/persist/.code={% The default fields to persist
-		\@prg@asm@persist{proc}
-		\@prg@asm@persist{hex}
-		\@prg@asm@persist{op}
-		\@prg@asm@persist{mode}
-		\@prg@asm@persist{length}
-		\@prg@asm@persist{cycles}
-		\@prg@asm@persist{ticks}
+		\programAssemblyPersist{proc}
+		\programAssemblyPersist{hex}
+		\programAssemblyPersist{op}
+		\programAssemblyPersist{mode}
+		\programAssemblyPersist{length}
+		\programAssemblyPersist{cycles}
+		\programAssemblyPersist{ticks}
 	},
 }
 
@@ -241,13 +241,13 @@
 	defineformat/.code=\@progAsm@deffmt,
 	defineformat/.value forbidden,
 	defineformat/persist/.code={% The default fields to persist
-		\@prg@asm@persist{proc}
-		\@prg@asm@persist{hex}
-		\@prg@asm@persist{op}
-		\@prg@asm@persist{mode}
-		\@prg@asm@persist{length}
-		\@prg@asm@persist{hexformat}
-		\@prg@asm@persist{bitpattern}
+		\programAssemblyPersist{proc}
+		\programAssemblyPersist{hex}
+		\programAssemblyPersist{op}
+		\programAssemblyPersist{mode}
+		\programAssemblyPersist{length}
+		\programAssemblyPersist{hexformat}
+		\programAssemblyPersist{bitpattern}
 	},
 }
 \def\@progAsm@deffmt{
