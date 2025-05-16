@@ -28,17 +28,10 @@
 	#1=\@retep@length%
 }
 
-\newcount\@retep@repeat
-\def\@retepRepeat#1{%
-	#1%
-	\advance\@retep@repeat by -1\relax%
-	\ifnum\the\@retep@repeat>0 \@retepRepeat#1 \fi%
-%	\ifnumgreater{\@retep@repeat}{0}{\@retepRepeat#1}{}%
-}
-
 %----------------------------------------------------------------------------------------
 %	\retepRepeat{count}{code}	Run code count number of times
 %----------------------------------------------------------------------------------------
+\newcount\@retep@repeat
 \def\retepRepeat#1#2{%
 	\ifnum#1>0{%
 	\@retep@repeat=0\loop\ifnum\@retep@repeat<#1{#2}\advance\@retep@repeat1\repeat%
