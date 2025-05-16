@@ -313,12 +313,12 @@
 \csgundef{@retep@temp@row}%
 \forlistcsloop{\@prog@asm@optable@head}{@prog@asm@headings}
 % The first column whilst we have the data - not in list as we don't want a & prefix
-\@programAssemblyValueOf{op} \@programAssemblyValueOf{mode}%
+\ttfamily\@programAssemblyValueOf{op} \@programAssemblyValueOf{mode}%
 \endgroup%
 % Now output the row
 \forlistcsloop{\@prog@asm@optable@cell}{@retep@temp@row}\\
 }
-\def\@prog@asm@optable@cell#1{ & #1}
+\def\@prog@asm@optable@cell#1{ & \ttfamily#1}
 \def\@prog@asm@optable@head#1{\listcsxadd{@retep@temp@row}{\@programAssemblyValueOf{#1}}}
 % Default caption
 \def\@programAssembly@table@caption{\caption{\@programAssembly@op\xspace opcodes}}
