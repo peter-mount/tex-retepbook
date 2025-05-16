@@ -53,10 +53,10 @@
 			}%
 	}}%
 	\ifcase#1 ?\or%
-	\expandafter\programBitsi #2/\or%
-	\expandafter\programBitsii #2/\or%
-	\expandafter\programBitsiii #2/\or%
-	\expandafter\programBitsiv #2/\or%
+	\expandafter\programBitsi#2/\or%
+	\expandafter\programBitsii#2/\or%
+	\expandafter\programBitsiii#2/\or%
+	\expandafter\programBitsiv#2/\or%
 	\edef\tmp{\message{Too many bytes}}\tmp%
 	\fi%
 	\endgroup%
@@ -178,10 +178,12 @@
 %----------------------------------------------------------------------------------------
 \@programAssemblySet{define/.code=\@programAssembly@define, define/.value forbidden}
 
-\def\@programAssembly@define@label#1#2{
-	%\retepSuffixMacro{\@retep@temp@conf}{#1=#2,}
+% \@programAssembly@define@label{key}{value} to store in log file entry and list for storage
+% \@programAssembly@define@label@{key}{logvalue}{storevalue} used when log needs {} but store does not
+\def\@programAssembly@define@label#1#2{\@programAssembly@define@label@{#1}{#2}{#2}}
+\def\@programAssembly@define@label@#1#2#3{
 	\appto{\@retep@temp@conf}{#1=#2,}
-	\listcsadd{@retep@tmplist}{{#1}{#2}}
+	\listcsadd{@retep@tmplist}{{#1}{#3}}
 }
 
 \def\@programAssembly@define{
@@ -203,7 +205,7 @@
 	\@programAssembly@define@label{proc}{\@programAssembly@proc}
 	\@programAssembly@define@label{hex}{\@programAssembly@hex}
 	\@programAssembly@define@label{op}{\@programAssembly@op}
-	\@programAssembly@define@label{mode}{{\@programAssembly@mode}}		% Note {} we need as its a compount value
+	\@programAssembly@define@label@{mode}{{\@programAssembly@mode}}{\@programAssembly@mode}		% Note {} we need as its a compount value
 	\@programAssembly@define@label{length}{\@programAssembly@length}
 	\@programAssembly@define@label{cycles}{\@programAssembly@cycles}
 	\@programAssembly@define@label{ticks}{{\@programAssembly@ticks}}	% Note {} we need as its a compount value
@@ -245,10 +247,10 @@
 	\@programAssembly@define@label{proc}{\@programAssembly@proc}
 	\@programAssembly@define@label{hex}{\@programAssembly@hex}
 	\@programAssembly@define@label{op}{\@programAssembly@op}
-	\@programAssembly@define@label{mode}{{\@programAssembly@mode}}
+	\@programAssembly@define@label@{mode}{{\@programAssembly@mode}}{\@programAssembly@mode} % {} required on label
 	\@programAssembly@define@label{length}{\@programAssembly@length}
 	\@programAssembly@define@label{hexformat}{\@programAssembly@hexformat}
-	\@programAssembly@define@label{bitpattern}{{\@programAssembly@bitpattern}}
+	\@programAssembly@define@label@{bitpattern}{{\@programAssembly@bitpattern}}{\@programAssembly@bitpattern} % {} required on label
 	\retepWrite{\string\programAssembly[\@retep@temp@conf]}
 	
 	% Store by dec
@@ -364,31 +366,24 @@
 		% Be extremely careful here not to add any spacing as this causes the first column of the first row to be indented!
 	}{\forlistcsloop{\@prog@asm@formattable@row}{@prog@asm@\@programAssembly@proc\expandafter\gobble{}@fmt@\@programAssembly@op}}
 }
+
 \def\@prog@asm@formattable@row#1{%
 % Be extremely careful here not to add any spacing as this causes the first column of the first row to be indented!
+% Retrieve format within a group so we don't clobber the outer state
+% but we have to use macros as storage as we cannot use & within the group
 \begingroup%
 \programAssemblySet{hex=#1, retrieveformat}%
-\xdef\@retep@temp@pat{\@programAssemblyValueOf{bitpattern}}
-\xdef\@retep@temp@len{\@programAssemblyValueOf{length}}
-\xdef\@retep@temp@hex{\@programAssemblyValueOf{hexformat}}
-% The first column whilst we have the data - not in list as we don't want a & prefix
+\xdef\@retep@temp@len{\@programAssemblyValueOf{length}}%
+\xdef\@retep@temp@hex{\@programAssemblyValueOf{hexformat}}%
+\xdef\@retep@temp@pat{\@programAssemblyValueOf{bitpattern}}%
+% The first column can be inside the group so we can bypass macros here
 \small\ttfamily\@programAssemblyValueOf{op} \@programAssemblyValueOf{mode}%
 \endgroup%
-& \letcs\temp{@retep@temp@pat}
-\expandafter\expandafter\expandafter\expandafter
-
-\programBitField
-{\@retep@temp@len}{\temp}
-% \small\ttfamily
-%\typeout{XXXX \csuse{@retep@temp@pat}}
-%\def\temp##1{\programBitField##1}
-%\temp{\@retep@temp@len}\@retep@temp@pat/
-%\programBitField{\@retep@temp@len}{\@retep@temp@pat/}
-%\@retep@temp@font\letcs\temp{@retep@temp@pat}\programBitField{\@retep@temp@len}{11001001/}
 & \small\ttfamily
-\small\ttfamily\@retep@temp@hex\\
+% We need to tokenize the string into tokens so that bitpattern can parse it
+\StrExpand[4]{\@retep@temp@pat}{\temp}\programBitField\@retep@temp@len\temp
+& \small\ttfamily\@retep@temp@hex\\
 }
-\def\@prog@asm@formattable@cell#1{#1}
 
 \def\@programAssembly@formattable@caption{\caption{\@programAssembly@op\xspace bit patterns}}
 
