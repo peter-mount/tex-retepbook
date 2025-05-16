@@ -138,6 +138,8 @@
 	after={\endgroup},
 }
 
+\newcommand{\programAssemblySink}[1][]{}
+
 %----------------------------------------------------------------------------------------
 %	Assembly language definition Public API		Mostly used by 6502 & Z80 but reusable
 %
@@ -159,24 +161,19 @@
 \def\@programAssemblySet#1{\pgfqkeys{/retep/asm}{#1}}
 \def\@programAssemblyValue#1#2{\pgfkeysgetvalue{/retep/asm/#1}{#2}}
 \def\@programAssemblyValueOf#1{\pgfkeysvalueof{/retep/asm/#1}}
+\def\@programAssemblyIfDefined#1{\pgfkeysifdefined{/retep/asm/#1}}
 %----------------------------------------------------------------------------------------
 % Initial key definitions
 \programAssemblySet{
-	proc/.store in=\@programAssembly@proc,				% The processor, 6502, Z80 etc
-	hex/.store in=\@programAssembly@hex,				% Hex code of the instruction
-	op/.store in=\@programAssembly@op,					% Opcode, LDA, STA etc (6502)
-	mode/.store in=\@programAssembly@mode,				% Instruction mode, e.g. A,(HL) in LD A,(HL) (Z80)
+	proc/.initial={},
+	hex/.initial={},
+	op/.initial={},
 	mode/.initial={},
-	length/.store in=\@programAssembly@length,			% Length in bytes
 	length/.initial=,
-	cycles/.store in=\@programAssembly@cycles,			% Cycle count
 	cycles/.initial=,
-	ticks/.store in=\@programAssembly@ticks,			% Tick count, defaults to cycles, used to break down cycles
 	ticks/.initial={},
 	ticks/.default={},
-	hexformat/.store in=\@programAssembly@hexformat,	% Hex to use on bit patterns, defaults to hex/
 	hexformat/.initial=,
-	bitpattern/.store in=\@programAssembly@bitpattern,	% The bit pattern for this instruction
 	bitpattern/.initial={},
 }
 
@@ -189,37 +186,37 @@
 % \@programAssembly@define@label@{key}{logvalue}{storevalue} used when log needs {} but store does not
 \def\@programAssembly@define@label#1#2{\@programAssembly@define@label@{#1}{#2}{#2}}
 \def\@programAssembly@define@label@#1#2#3{
-	\appto{\@retep@temp@conf}{#1=#2,}
+	\appto{\@retep@temp@conf}{#1=#2,} % Uncomment to persist to log
 	\listcsadd{@retep@tmplist}{{#1}{#3}}
 }
 
 \def\@programAssembly@define{
-	\retepHexToDecimalString{\@programAssembly@dec}{\@programAssembly@hex}
+	\retepHexToDecimalString{\@programAssembly@dec}{\@programAssemblyValueOf{hex}}
 	
 	% Add to the list used for the alphabetical list, indexed by dec for now
-	\edef\tmp{@prog@asm@\@programAssembly@proc\expandafter\gobble{}@op}
+	\edef\tmp{@prog@asm@\@programAssemblyValueOf{proc}@op}
 	\listcseaddifabsent{\tmp}{\@programAssembly@dec}
 	\retepSaveList{\tmp}
 
 	% Add to the list for the op for rendering the pages
-	\edef\tmp{@prog@asm@\@programAssembly@proc\expandafter\gobble{}@op@\@programAssembly@op}
-	\listcseaddifabsent{\tmp}{\@programAssembly@hex}
-	\retepSaveList{\tmp}
+	\edef\tmp{@prog@asm@\@programAssemblyValueOf{proc}@op@\@programAssemblyValueOf{op}}
+	\listcseaddifabsent{\tmp}{\@programAssemblyValueOf{hex}}
+	%\retepSaveList{\tmp}
 	
 	% Persist in our aux file so it can be reloaded automatically on the next run
 	\csundef{@retep@tmplist}
-	\def\@retep@temp@conf{}
-	\@programAssembly@define@label{proc}{\@programAssembly@proc}
-	\@programAssembly@define@label{hex}{\@programAssembly@hex}
-	\@programAssembly@define@label{op}{\@programAssembly@op}
-	\pgfkeysifdefined{mode}{\@programAssembly@define@label@{mode}{{\@programAssembly@mode}}{\@programAssembly@mode}}{}	% Note {} we need as its a compount value
-	\pgfkeysifdefined{/retep/asm/length}{\@programAssembly@define@label{length}{\@programAssembly@length}}{}
-	\pgfkeysifdefined{/retep/asm/cycles}{\@programAssembly@define@label{cycles}{\@programAssembly@cycles}}{}
-	\pgfkeysifdefined{/retep/asm/ticks}{\@programAssembly@define@label{ticks}{{\@programAssembly@ticks}}}{}	% Note {} we need as its a compount value
-	\retepWrite{\string\programAssembly[\@retep@temp@conf]}
+	\def\@retep@temp@conf{} % Uncomment to persist to log
+	\@programAssembly@define@label{proc}{\@programAssemblyValueOf{proc}}
+	\@programAssembly@define@label{hex}{\@programAssemblyValueOf{hex}}
+	\@programAssembly@define@label{op}{\@programAssemblyValueOf{op}}
+	\pgfkeysifdefined{/retep/asm/mode}{\@programAssembly@define@label@{mode}{{\@programAssemblyValueOf{mode}}}{\@programAssemblyValueOf{mode}}}{}	% Note {} we need as its a compount value
+	\@programAssemblyIfDefined{length}{\@programAssembly@define@label{length}{\@programAssemblyValueOf{length}}}{}
+	\@programAssemblyIfDefined{cycles}{\@programAssembly@define@label{cycles}{\@programAssemblyValueOf{cycles}}}{}
+	\@programAssemblyIfDefined{ticks}{\@programAssembly@define@label{ticks}{{\@programAssemblyValueOf{ticks}}}}{}	% Note {} we need as its a compount value
+	\retepWrite{\string\programAssemblySink[\@retep@temp@conf]} % Uncomment to persist to log
 	
 	% Store by dec
-	\csxdef{@prog@asm@data@op@\@programAssembly@proc\expandafter\gobble{}@\@programAssembly@hex}{\@retep@tmplist}
+	\csxdef{@prog@asm@data@op@\@programAssemblyValueOf{proc}@\@programAssemblyValueOf{hex}}{\@retep@tmplist}
 }
 
 % Retrieve an opcode by it's hex
@@ -228,7 +225,7 @@
 % Run through list of {key}{value} and set that key
 \def\tolabel##1##2{\pgfkeyssetvalue{/retep/asm/##1}{##2}}%
 \def\temp##1{\tolabel##1}%
-\forlistcsloop{\temp}{@prog@asm@data@op@\@programAssembly@proc\expandafter\gobble{}@\@programAssembly@hex}%
+\forlistcsloop{\temp}{@prog@asm@data@op@\@programAssemblyValueOf{proc}@\@programAssemblyValueOf{hex}}%
 }
 
 %----------------------------------------------------------------------------------------
@@ -236,32 +233,32 @@
 %----------------------------------------------------------------------------------------
 \@programAssemblySet{defineformat/.code=\@progAsm@deffmt, defineformat/.value forbidden}
 \def\@progAsm@deffmt{
-	\retepHexToDecimalString{\@programAssembly@dec}{\@programAssembly@hex}
+	\retepHexToDecimalString{\@programAssembly@dec}{\@programAssemblyValueOf{hex}}
 
 	% Index of formats by dec
-	\edef\tmp{@prog@asm@\@programAssembly@proc\expandafter\gobble{}@fmt}
+	\edef\tmp{@prog@asm@\@programAssemblyValueOf{proc}@fmt}
 	\listcseaddifabsent{\tmp}{\@programAssembly@dec}
 	\retepSaveList{\tmp}
 
 	% Formats by op	
-	\edef\tmp{@prog@asm@\@programAssembly@proc\expandafter\gobble{}@fmt@\@programAssembly@op}
-	\listcseaddifabsent{\tmp}{\@programAssembly@hex}
+	\edef\tmp{@prog@asm@\@programAssemblyValueOf{proc}@fmt@\@programAssemblyValueOf{op}}
+	\listcseaddifabsent{\tmp}{\@programAssemblyValueOf{hex}}
 	\retepSaveList{\tmp}
 
 	% Persist in our aux file so it can be reloaded automatically on the next run
 	\csundef{@retep@tmplist}
 	\def\@retep@temp@conf{}
-	\@programAssembly@define@label{proc}{\@programAssembly@proc}
-	\@programAssembly@define@label{hex}{\@programAssembly@hex}
-	\@programAssembly@define@label{op}{\@programAssembly@op}
-	\@programAssembly@define@label@{mode}{{\@programAssembly@mode}}{\@programAssembly@mode} % {} required on label
-	\@programAssembly@define@label{length}{\@programAssembly@length}
-	\@programAssembly@define@label{hexformat}{\@programAssembly@hexformat}
-	\@programAssembly@define@label@{bitpattern}{{\@programAssembly@bitpattern}}{\@programAssembly@bitpattern} % {} required on label
-	\retepWrite{\string\programAssembly[\@retep@temp@conf]}
+	\@programAssembly@define@label{proc}{\@programAssemblyValueOf{proc}}
+	\@programAssembly@define@label{hex}{\@programAssemblyValueOf{hex}}
+	\@programAssembly@define@label{op}{\@programAssemblyValueOf{op}}
+	\@programAssembly@define@label@{mode}{{\@programAssemblyValueOf{mode}}}{\@programAssemblyValueOf{mode}} % {} required on label
+	\@programAssembly@define@label{length}{\@programAssemblyValueOf{length}}
+	\@programAssembly@define@label{hexformat}{\@programAssemblyValueOf{hexformat}}
+	\@programAssembly@define@label@{bitpattern}{{\@programAssemblyValueOf{bitpattern}}}{\@programAssemblyValueOf{bitpattern}} % {} required on label
+	\retepWrite{\string\programAssemblySink[\@retep@temp@conf]}
 	
 	% Store by dec
-	\csxdef{@prog@asm@data@fmt@\@programAssembly@proc\expandafter\gobble{}@\@programAssembly@hex}{\@retep@tmplist}
+	\csxdef{@prog@asm@data@fmt@\@programAssemblyValueOf{proc}@\@programAssemblyValueOf{hex}}{\@retep@tmplist}
 }
 
 % Retrieve a format by it's hex
@@ -270,7 +267,7 @@
 % Run through list of {key}{value} and set that key
 \def\tolabel##1##2{\pgfkeyssetvalue{/retep/asm/##1}{##2}}%
 \def\temp##1{\tolabel##1}%
-\forlistcsloop{\temp}{@prog@asm@data@fmt@\@programAssembly@proc\expandafter\gobble{}@\@programAssembly@hex}%
+\forlistcsloop{\temp}{@prog@asm@data@fmt@\@programAssemblyValueOf{proc}@\@programAssemblyValueOf{hex}}%
 }
 
 %----------------------------------------------------------------------------------------
@@ -311,7 +308,7 @@
 	\retepCommonTable{/retep/asm/optable}{
 		\@programAssembly@table@tabular
 % Be extremely careful here not to add any spacing as this causes the first column of the first row to be indented!
-	}{\forlistcsloop{\@prog@asm@optable@row}{@prog@asm@\@programAssembly@proc\expandafter\gobble{}@op@\@programAssembly@op}}
+	}{\forlistcsloop{\@prog@asm@optable@row}{@prog@asm@\@programAssemblyValueOf{proc}@op@\@programAssemblyValueOf{op}}}
 }
 \def\@prog@asm@optable@row#1{%
 % Be extremely careful here not to add any spacing as this causes the first column of the first row to be indented!
@@ -328,7 +325,7 @@
 \def\@prog@asm@optable@cell#1{ & \ttfamily#1}
 \def\@prog@asm@optable@head#1{\listcsxadd{@retep@temp@row}{\@programAssemblyValueOf{#1}}}
 % Default caption
-\def\@programAssembly@table@caption{\caption{\@programAssembly@op\xspace opcodes}}
+\def\@programAssembly@table@caption{\caption{\@programAssemblyValueOf{op}\xspace opcodes}}
 
 % Load the headers into the @programAssembly@table@headings list and the number 
 
@@ -372,7 +369,7 @@
 	\retepCommonTable{/retep/asm/formattable}{
 		%\@programAssembly@table@tabular
 		% Be extremely careful here not to add any spacing as this causes the first column of the first row to be indented!
-	}{\forlistcsloop{\@prog@asm@formattable@row}{@prog@asm@\@programAssembly@proc\expandafter\gobble{}@fmt@\@programAssembly@op}}
+	}{\forlistcsloop{\@prog@asm@formattable@row}{@prog@asm@\@programAssemblyValueOf{proc}@fmt@\@programAssemblyValueOf{op}}}
 }
 
 \def\@prog@asm@formattable@row#1{%
@@ -393,7 +390,7 @@
 & \small\ttfamily\@retep@temp@hex\\
 }
 
-\def\@programAssembly@formattable@caption{\caption{\@programAssembly@op\xspace bit patterns}}
+\def\@programAssembly@formattable@caption{\caption{\@programAssemblyValueOf{op}\xspace bit patterns}}
 
 \def\@programAssembly@formattable@head{\toprule Opcode & Bit Pattern & Hex \\ \midrule}
 
