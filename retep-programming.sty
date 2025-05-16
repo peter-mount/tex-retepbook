@@ -166,11 +166,18 @@
 	hex/.store in=\@programAssembly@hex,				% Hex code of the instruction
 	op/.store in=\@programAssembly@op,					% Opcode, LDA, STA etc (6502)
 	mode/.store in=\@programAssembly@mode,				% Instruction mode, e.g. A,(HL) in LD A,(HL) (Z80)
+	mode/.initial={},
 	length/.store in=\@programAssembly@length,			% Length in bytes
+	length/.initial=,
 	cycles/.store in=\@programAssembly@cycles,			% Cycle count
+	cycles/.initial=,
 	ticks/.store in=\@programAssembly@ticks,			% Tick count, defaults to cycles, used to break down cycles
+	ticks/.initial={},
+	ticks/.default={},
 	hexformat/.store in=\@programAssembly@hexformat,	% Hex to use on bit patterns, defaults to hex/
+	hexformat/.initial=,
 	bitpattern/.store in=\@programAssembly@bitpattern,	% The bit pattern for this instruction
+	bitpattern/.initial={},
 }
 
 %----------------------------------------------------------------------------------------
@@ -205,10 +212,10 @@
 	\@programAssembly@define@label{proc}{\@programAssembly@proc}
 	\@programAssembly@define@label{hex}{\@programAssembly@hex}
 	\@programAssembly@define@label{op}{\@programAssembly@op}
-	\@programAssembly@define@label@{mode}{{\@programAssembly@mode}}{\@programAssembly@mode}		% Note {} we need as its a compount value
-	\@programAssembly@define@label{length}{\@programAssembly@length}
-	\@programAssembly@define@label{cycles}{\@programAssembly@cycles}
-	\@programAssembly@define@label{ticks}{{\@programAssembly@ticks}}	% Note {} we need as its a compount value
+	\pgfkeysifdefined{mode}{\@programAssembly@define@label@{mode}{{\@programAssembly@mode}}{\@programAssembly@mode}}{}	% Note {} we need as its a compount value
+	\pgfkeysifdefined{length}{\@programAssembly@define@label{length}{\@programAssembly@length}}{}
+	\pgfkeysifdefined{cycles}{\@programAssembly@define@label{cycles}{\@programAssembly@cycles}}{}
+	\pgfkeysifdefined{ticks}{\@programAssembly@define@label{ticks}{{\@programAssembly@ticks}}}{}	% Note {} we need as its a compount value
 	\retepWrite{\string\programAssembly[\@retep@temp@conf]}
 	
 	% Store by dec
