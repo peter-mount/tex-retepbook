@@ -89,6 +89,14 @@
 \def\@retepCommon@value#1{\pgfkeysvalueof{\@retepCommon@prefix/#1}}
 
 %----------------------------------------------------------------------------------------
+% pgfkeys handler ..print to log which writes the current value to the log
+%----------------------------------------------------------------------------------------
+\pgfkeysdef{/handlers/.print to log}{%
+	\pgfkeysgetvalue{\pgfkeyscurrentpath}{\temp}%
+	\typeout{XXXX \pgfkeyscurrentpath = \temp}% XXXX is a rare prefix in the log, so can be grepped
+}
+
+%----------------------------------------------------------------------------------------
 %	\retepCommonTableInit{prefix}		Sets up the table keys with the required config
 %----------------------------------------------------------------------------------------
 % For some reason cannot use boolean keys as, for me, you cannot change the falue.
@@ -105,12 +113,18 @@
 		header/.initial={},			% Code to generate the table headings
 		footer/.initial={},			% Code to generate the table footer (long tables)
 		tabular/.initial={c},		% Format for tabular
+		type/.initial=0,
+		type/.is choice,% type is a choice and we define 4 options, but these store the enum in type
+		type/normal/.code={\pgfkeyssetvalue{#1/type}{0}},
+		type/wide/.code={\pgfkeyssetvalue{#1/type}{1}},
+		type/long/.code={\pgfkeyssetvalue{#1/type}{2}},
+		type/long wide/.code={\pgfkeyssetvalue{#1/type}{3}},
 	}
+
 	% assign a unique id for the table
 	\advance\@retep@tableid by 1
-	\retepDecimalToString{\temp}{\@retep@tableid}
-	\pgfkeyssetevalue{#1/priv/id/.initial}{\temp}
-	%\pgfkeyssetevalue{#1/priv/id}{\temp}
+	\retepDecimalToString{\@retep@table@id}{\@retep@tableid}
+	\pgfkeyssetevalue{#1/priv/id/.initial}{\@retep@table@id}
 }
 
 \def\retepCommonTableId#1{%
@@ -132,14 +146,19 @@
 		\@retepCommon@get{header}{\@retep@temp@header}%
 		\@retepCommon@get{footer}{\@retep@temp@footer}%
 		\@retepCommon@get{tabular}{\@retep@temp@tabular}%
-		#2
-		%todo figure out how to select type, no method seems to work
-		\@retepCommon@normalTable%
+		#2%
+		% Select the table type
+		\expandafter\ifcase\@retepCommon@value{type}%
+		\@retep@common@table@normal\or%
+		\@retep@common@table@wide\or%
+		\@retep@common@table@long@normal\or%todo implement
+		\@retep@common@table@long@wide%todo implement
+		\fi%
 	}
 }
 
 % Wrappers around the supported table types
-\def\@retepCommon@normalTable{
+\def\@retep@common@table@normal{
 	\begin{table}[ht]
 		\@retepCommon@value{label}%
 		\@retepCommon@value{caption}%
@@ -150,11 +169,14 @@
 		\endretepTabular
 	\end{table}
 }
-\def\@retepCommonWideTable{
+\def\@retep@common@table@wide{
 	\begin{table*}[h!]
-		\@retepCommon@exec{label}
-		\@retepCommon@exec{caption}
-		\@retepCommon@exec{header}
-		\@retepCommon@exec{footer}
+		\@retepCommon@value{label}%
+		\@retepCommon@value{caption}%
+		\retepTabular{\@retep@temp@tabular}
+			\@retep@temp@header
+			\@retepCommon@arg
+			\@retep@temp@footer
+		\endretepTabular
 	\end{table*}
 }
