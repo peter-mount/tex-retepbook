@@ -213,9 +213,9 @@
 	\@programAssembly@define@label{hex}{\@programAssembly@hex}
 	\@programAssembly@define@label{op}{\@programAssembly@op}
 	\pgfkeysifdefined{mode}{\@programAssembly@define@label@{mode}{{\@programAssembly@mode}}{\@programAssembly@mode}}{}	% Note {} we need as its a compount value
-	\pgfkeysifdefined{length}{\@programAssembly@define@label{length}{\@programAssembly@length}}{}
-	\pgfkeysifdefined{cycles}{\@programAssembly@define@label{cycles}{\@programAssembly@cycles}}{}
-	\pgfkeysifdefined{ticks}{\@programAssembly@define@label{ticks}{{\@programAssembly@ticks}}}{}	% Note {} we need as its a compount value
+	\pgfkeysifdefined{/retep/asm/length}{\@programAssembly@define@label{length}{\@programAssembly@length}}{}
+	\pgfkeysifdefined{/retep/asm/cycles}{\@programAssembly@define@label{cycles}{\@programAssembly@cycles}}{}
+	\pgfkeysifdefined{/retep/asm/ticks}{\@programAssembly@define@label{ticks}{{\@programAssembly@ticks}}}{}	% Note {} we need as its a compount value
 	\retepWrite{\string\programAssembly[\@retep@temp@conf]}
 	
 	% Store by dec
