@@ -103,11 +103,9 @@
 % e.g. had it set with key called wide, but setting it to false says it needs to be true
 % or false. Something must be broken on my setup
 %
-\newcount\@retep@tableid
 \def\retepCommonTableInit#1{
 	\pgfkeys{
 		#1/.cd,
-		type/.initial=normal,		% type of table
 		caption/.initial={},		% Caption, optional
 		label/.initial={},			% Label, optional
 		header/.initial={},			% Code to generate the table headings
@@ -120,17 +118,8 @@
 		type/long/.code={\pgfkeyssetvalue{#1/type}{2}},
 		type/long wide/.code={\pgfkeyssetvalue{#1/type}{3}},
 	}
-
-	% assign a unique id for the table
-	\advance\@retep@tableid by 1
-	\retepDecimalToString{\@retep@table@id}{\@retep@tableid}
-	\pgfkeyssetevalue{#1/priv/id/.initial}{\@retep@table@id}
 }
 
-\def\retepCommonTableId#1{%
-	\pgfkeysgetvalue{#1/priv/id}{\temp}%
-	\expandonce{\temp}%
-}
 %----------------------------------------------------------------------------------------
 %	\retepCommonTable{prefix}{before}{code}		Starts a table based on keys
 %
