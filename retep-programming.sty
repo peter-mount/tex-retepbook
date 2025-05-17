@@ -212,7 +212,7 @@
 	% Add to the list used for the alphabetical list, indexed by dec for now
 	\edef\tmp{@prog@asm@\@programAssemblyValueOf{proc}@op}
 	\listcseaddifabsent{\tmp}{\@programAssembly@dec}
-	\retepSaveList{\tmp}
+	%\retepSaveList{\tmp}
 
 	% Add to the list for the op for rendering the pages
 	\edef\tmp{@prog@asm@\@programAssemblyValueOf{proc}@op@\@programAssemblyValueOf{op}}
@@ -256,12 +256,12 @@
 	% Index of formats by dec
 	\edef\tmp{@prog@asm@\@programAssemblyValueOf{proc}@fmt}
 	\listcseaddifabsent{\tmp}{\@programAssembly@dec}
-	\retepSaveList{\tmp}
+	%\retepSaveList{\tmp}
 
 	% Formats by op	
 	\edef\tmp{@prog@asm@\@programAssemblyValueOf{proc}@fmt@\@programAssemblyValueOf{op}}
 	\listcseaddifabsent{\tmp}{\@programAssemblyValueOf{hex}}
-	\retepSaveList{\tmp}
+	%\retepSaveList{\tmp}
 
 	\csundef{@retep@tmplist}
 	\@programAssemblySet{defineformat/persist}
