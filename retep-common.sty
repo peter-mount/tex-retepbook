@@ -113,8 +113,8 @@
 }
 % NB: look at varioref.txt and you see this in action but returning ?? or a warning etc
 % so bypassing that means we can have nothing rather than a warning - handy in ref tables
-\def\vrefifdefined#1{\ifcsdef{r@#1}{\vref#1}{}}%
-
+\def\vrefifdefined#1{\ifvrefdefined{#1}{\vref#1}{}}%
+\def\ifvrefdefined#1{\ifcsdef{r@#1}}
 %----------------------------------------------------------------------------------------
 %	\retepCommonTableInit{prefix}		Sets up the table keys with the required config
 %----------------------------------------------------------------------------------------

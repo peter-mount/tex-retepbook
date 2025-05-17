@@ -397,7 +397,7 @@
 % We need to tokenize the string into tokens so that bitpattern can parse it
 \StrExpand[4]{\@retep@temp@pat}{\temp}\programBitField\@retep@temp@len\temp
 & \small\ttfamily\@retep@temp@hex
-& \small\vrefifdefined\@retep@temp@patref
+& \small\ifvrefdefined\@retep@temp@patref{Table \vref\@retep@temp@patref}{}
 \\
 }
 
