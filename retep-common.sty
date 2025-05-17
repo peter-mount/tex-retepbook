@@ -97,6 +97,25 @@
 }
 
 %----------------------------------------------------------------------------------------
+% Simple handler which returns the current value
+%----------------------------------------------------------------------------------------
+\pgfkeysdef{/handlers/.value of}{\pgfkeysvalueof{\pgfkeyscurrentpath}}
+
+%----------------------------------------------------------------------------------------
+% /.vref			Passes the value to vref for output.
+% 					If the reference does not exist then it returns nothing.
+%
+% \vrefifdefined	As above but as a command
+%----------------------------------------------------------------------------------------
+\pgfkeysdef{/handlers/.vref}{%
+	\pgfkeysgetvalue{\pgfkeyscurrentpath}{\temp}%
+	\ifcsdef{r@\temp}{\vref\temp}{}%
+}
+% NB: look at varioref.txt and you see this in action but returning ?? or a warning etc
+% so bypassing that means we can have nothing rather than a warning - handy in ref tables
+\def\vrefifdefined#1{\ifcsdef{r@#1}{\vref#1}{}}%
+
+%----------------------------------------------------------------------------------------
 %	\retepCommonTableInit{prefix}		Sets up the table keys with the required config
 %----------------------------------------------------------------------------------------
 % For some reason cannot use boolean keys as, for me, you cannot change the falue.
