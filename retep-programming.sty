@@ -161,7 +161,8 @@
 \def\@programAssemblySet#1{\pgfqkeys{/retep/asm}{#1}}
 \def\@programAssemblyValue#1#2{\pgfkeysgetvalue{/retep/asm/#1}{#2}}
 \def\@programAssemblyValueOf#1{\pgfkeysvalueof{/retep/asm/#1}}
-\def\@programAssemblyIfDefined#1{\pgfkeysifdefined{/retep/asm/#1}}
+%\def\@programAssemblyIfDefined#1{\pgfkeysifdefined{/retep/asm/#1}}
+\def\@programAssemblyIfDefined#1#2#3{\pgfkeysgetvalue{/retep/asm/#1}{\temp@zaphod}\ifthenelse{\equal{\temp@zaphod}{\relax}}{#3}{#2}}
 %----------------------------------------------------------------------------------------
 % Initial key definitions
 
@@ -179,6 +180,7 @@
 	ticks/.default={},
 	hexformat/.initial=,
 	bitpattern/.initial={},
+	bitreference/.initial=ZZnPzA,
 }
 
 %----------------------------------------------------------------------------------------
@@ -248,6 +250,7 @@
 		\programAssemblyPersist{length}
 		\programAssemblyPersist{hexformat}
 		\programAssemblyPersist{bitpattern}
+		\programAssemblyPersist{bitreference}
 	},
 }
 \def\@progAsm@deffmt{
@@ -368,7 +371,7 @@
 	formattable/caption={\@programAssembly@formattable@caption},
 	formattable/header={\@programAssembly@formattable@head},
 	formattable/footer={\bottomrule},
-	formattable/tabular={lll},
+	formattable/tabular={llll},
 	formattable/type=wide,
 }
 
@@ -382,24 +385,25 @@
 \def\@prog@asm@formattable@row#1{%
 % Be extremely careful here not to add any spacing as this causes the first column of the first row to be indented!
 % Retrieve format within a group so we don't clobber the outer state
-% but we have to use macros as storage as we cannot use & within the group
-\begingroup%
+% but we have to use macros as storage as we cannot use & within the group that is cell 1
 \programAssemblySet{hex=#1, retrieveformat}%
 \xdef\@retep@temp@len{\@programAssemblyValueOf{length}}%
 \xdef\@retep@temp@hex{\@programAssemblyValueOf{hexformat}}%
 \xdef\@retep@temp@pat{\@programAssemblyValueOf{bitpattern}}%
+\xdef\@retep@temp@patref{\@programAssemblyValueOf{bitreference}}%
 % The first column can be inside the group so we can bypass macros here
 \small\ttfamily\@programAssemblyValueOf{op} \@programAssemblyValueOf{mode}%
-\endgroup%
 & \small\ttfamily
 % We need to tokenize the string into tokens so that bitpattern can parse it
 \StrExpand[4]{\@retep@temp@pat}{\temp}\programBitField\@retep@temp@len\temp
-& \small\ttfamily\@retep@temp@hex\\
+& \small\ttfamily\@retep@temp@hex
+& \small\vrefifdefined\@retep@temp@patref
+\\
 }
 
 \def\@programAssembly@formattable@caption{\caption{\@programAssemblyValueOf{op}\xspace bit patterns}}
 
-\def\@programAssembly@formattable@head{\toprule Opcode & Bit Pattern & Hex \\ \midrule}
+\def\@programAssembly@formattable@head{\toprule Opcode & Bit Pattern & Hex &\\ \midrule}
 
 % =======================================================================================
 % Deprecated from this point - all of these are replaced by programSynopsys
