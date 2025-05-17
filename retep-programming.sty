@@ -392,12 +392,12 @@
 \xdef\@retep@temp@pat{\@programAssemblyValueOf{bitpattern}}%
 \xdef\@retep@temp@patref{\@programAssemblyValueOf{bitreference}}%
 % The first column can be inside the group so we can bypass macros here
-\small\ttfamily\@programAssemblyValueOf{op} \@programAssemblyValueOf{mode}%
-& \small\ttfamily
+\scriptsize\ttfamily\@programAssemblyValueOf{op} \@programAssemblyValueOf{mode}%
+& \scriptsize\ttfamily
 % We need to tokenize the string into tokens so that bitpattern can parse it
 \StrExpand[4]{\@retep@temp@pat}{\temp}\programBitField\@retep@temp@len\temp
-& \small\ttfamily\@retep@temp@hex
-& \small\ifvrefdefined\@retep@temp@patref{Table \vref\@retep@temp@patref}{}
+& \scriptsize\ttfamily\@retep@temp@hex
+& \scriptsize\ifvrefdefined\@retep@temp@patref{Table \vref\@retep@temp@patref}{}
 \\
 }
 
