@@ -180,7 +180,7 @@
 	ticks/.default={},
 	hexformat/.initial=,
 	bitpattern/.initial={},
-	bitreference/.initial=ZZnPzA,
+	bitreference/.initial={},
 }
 
 %----------------------------------------------------------------------------------------
@@ -306,6 +306,7 @@
 	optable/heading/ticks/align/.initial=l,
 	% Table handlers
 	optable/caption={\@programAssembly@table@caption},
+	optable/label={\@programAssembly@table@label},
 	optable/header={\@programAssembly@table@head},
 	optable/footer={\bottomrule},
 	% Column selection
@@ -336,7 +337,8 @@
 \def\@prog@asm@optable@head#1{\listcsxadd{@retep@temp@row}{\@programAssemblyValueOf{#1}}}
 % Default caption
 \def\@programAssembly@table@caption{\caption{\@programAssemblyValueOf{op}\xspace opcodes}}
-
+% Default label
+\def\@programAssembly@table@label{\label{\@programAssemblyValueOf{proc}:op:\@programAssemblyValueOf{op}:optable}}
 % Load the headers into the @programAssembly@table@headings list and the number 
 
 % Creates the tabular format based on our columns
@@ -369,6 +371,7 @@
 	formattable/.value forbidden,
 	% Table handlers
 	formattable/caption={\@programAssembly@formattable@caption},
+	formattable/label={\@programAssembly@formattable@label},
 	formattable/header={\@programAssembly@formattable@head},
 	formattable/footer={\bottomrule},
 	formattable/tabular={llll},
@@ -402,6 +405,8 @@
 }
 
 \def\@programAssembly@formattable@caption{\caption{\@programAssemblyValueOf{op}\xspace bit patterns}}
+
+\def\@programAssembly@formattable@label{\label{\@programAssemblyValueOf{proc}:op:\@programAssemblyValueOf{op}:formattable}}
 
 \def\@programAssembly@formattable@head{\toprule Opcode & Bit Pattern & Hex &\\ \midrule}
 

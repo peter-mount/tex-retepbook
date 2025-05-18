@@ -168,8 +168,8 @@
 % Wrappers around the supported table types
 \def\@retep@common@table@normal{
 	\begin{table}[ht]
-		\@retepCommon@value{label}%
 		\@retepCommon@value{caption}%
+		\@retepCommon@value{label}%
 		\retepTabular{\@retep@temp@tabular}
 			\@retep@temp@header
 			\@retepCommon@arg
@@ -179,8 +179,8 @@
 }
 \def\@retep@common@table@wide{
 	\begin{table*}[h!]
-		\@retepCommon@value{label}%
 		\@retepCommon@value{caption}%
+		\@retepCommon@value{label}%
 		\retepTabular{\@retep@temp@tabular}
 			\@retep@temp@header
 			\@retepCommon@arg
