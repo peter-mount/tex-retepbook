@@ -23,4 +23,7 @@ node("tex") {
   stage("Build") {
     sh 'make all'
   }
+  stage("archiveArtifacts") {
+    archiveArtifacts artifacts: 'build/*.pdf'
+  }
 }
