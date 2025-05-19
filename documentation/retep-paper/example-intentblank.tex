@@ -1,0 +1,37 @@
+\clearpage
+\subsection{Intentionally Blank Example}
+\label{retep:paper:intentblank}
+Here we define the classic \vrefSide{Intentionally Blank}{retep:paper:styles:intBlank} text, located at the center of the blank page.
+
+
+Figure \vref{retep:paper:intentblank:example} shows the definition for this example:
+\begin{itemize}
+	\item[\ref{retep:paper:intentblank:example:1}]	First we define the tikz pic, so we cd into it's branch of the key space
+	\item[\ref{retep:paper:intentblank:example:2}]	Here we define the .pic and call it \textbf{pageIntentionallyBlank}
+	\item[\ref{retep:paper:intentblank:example:3}]	Now we define the paper so we switch to the retep-paper branch
+	\item[\ref{retep:paper:intentblank:example:4}]	We create the new page style for KOMAScript. Here we use the one which has the origin at the page center.
+	\item[\ref{retep:paper:intentblank:example:5}]	We create a new style called \textbf{intentionally blank} which sets the page style to our newly created one.
+\end{itemize}
+
+Now, to use this new page style, all we need to do is use the following:
+\begin{reteplst}
+	\retepPaper{intentionally blank}
+\end{reteplst}
+Once this has been called, then any blank pages generated will show our "Intentionally Blank" message.
+
+\begin{figure}[hb]
+	\caption{Intentionally Blank Example}
+	\label{retep:paper:intentblank:example}
+	\begin{reteplst}[gobble=8]
+		\pgfkeys{
+			/tikz/.cd,(**\label{retep:paper:intentblank:example:1}*)
+			pageIntentionallyBlank/.pic={(**\label{retep:paper:intentblank:example:2}*)
+				\draw[color=black!50,font=\normalfont]
+				node (0,0) {Page intentionally blank};
+			},
+			/retep/paper/.cd,(**\label{retep:paper:intentblank:example:3}*)
+			newtikzcenterpagestyle={intentionallyBlank}{pageIntentionallyBlank},(**\label{retep:paper:intentblank:example:4}*)
+			intentionally blank/.style={cleardoublepage=intentionallyBlank},(**\label{retep:paper:intentblank:example:5}*)
+		}
+	\end{reteplst}
+\end{figure}

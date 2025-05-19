@@ -1,0 +1,66 @@
+\clearpage
+\subsection{Square Example}
+\label{retep:paper:square}
+Here we define the page style where we have a \vrefSide{square}{retep:paper:styles:square} drawn around the available area of the page.
+
+This square will be exactly 114mm x 180mm as specified in \vrefSide{available area}{retep:paper:available:area}.
+
+Unlike in the \vrefSide{Intentionally}{retep:paper:intentblank} blank example, here we are creating two styles.
+the first one the square takes the full area, whilst the second the square is lowered so that a title can be shown.
+
+Figure \vref{retep:paper:square:example} shows the definition for this example:
+\begin{itemize}
+	\item[\ref{retep:paper:square:example:1}]	This is the .pic definition for the first square taking up the entire page
+	\item[\ref{retep:paper:square:example:2}]	This is the .pic definiton for the second square.
+		This one is 1cm lower and includes the \textbf{notesTitle} pic.
+		This is a pic which renders some title text at the top left of the page.\marginnote{\textbf{notesTitle} is used by all of the standard page styles for rendering the text.}
+	\item[\ref{retep:paper:square:example:3}]	Define the KOMAScript page style for the first square.
+		This one the origin is at the bottom left of the page.
+	\item[\ref{retep:paper:square:example:4}]	The style for the first square
+	\item[\ref{retep:paper:square:example:5}]	Now we do the same for the second square, this is the same as for the first except for the title.
+	\item[\ref{retep:paper:square:example:6}]	Here we set the title to Notes.
+		This key is used by the \textbf{notesTitle} pic for the text to show.
+\end{itemize}
+
+Again once this has been done we can now use for the first square the following:
+\begin{reteplst}
+	\retepPaper{square}
+\end{reteplst}
+
+However for the second one with the title, we have the option to use either the default title which was set in line \ref{retep:paper:square:example:6} using:
+\begin{reteplst}
+	\retepPaper{square titled}
+\end{reteplst}
+\clearpage
+Alternatively we can set a new title using the following:
+\begin{reteplst}
+	\retepPaper{square titled, title={My Title}}
+\end{reteplst}
+Note the order is important here, select the page style which sets up the defaults then set the options required.
+
+\begin{figure}[hb]
+	\caption{Square Example}
+	\label{retep:paper:square:example}
+	\begin{reteplst}[gobble=8]
+		\pgfkeys{
+			/tikz/.cd,
+			notesSquare/.pic={(**\label{retep:paper:square:example:1}*)
+				\draw[color=graphpaperFine] (0,0) rectangle(11.4,18);
+			},
+			notesSquareTitled/.pic={(**\label{retep:paper:square:example:2}*)
+				\draw[draw=graphpaperFine] (0,0) rectangle(11.4,17);
+				\pic at (0,0) {notesTitle};
+			},
+			/retep/paper/.cd,
+			newtikzpagestyle={notes.square}{notesSquare},(**\label{retep:paper:square:example:3}*)
+			square/.style={(**\label{retep:paper:square:example:4}*)
+				cleardoublepage=notes.square,
+			},
+			newtikzpagestyle={notes.square.titled}{notesSquareTitled},(**\label{retep:paper:square:example:5}*)
+			square titled/.style={
+				title=Notes,(**\label{retep:paper:square:example:6}*)
+				cleardoublepage=notes.square.titled,
+			},
+		}
+	\end{reteplst}
+\end{figure}
