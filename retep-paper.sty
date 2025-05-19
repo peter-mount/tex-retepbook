@@ -84,6 +84,21 @@
 %----------------------------------------------------------------------------------------
 \def\newcodepagepicstyle#1#2{\newtikzpagestyle{#1}{\drawtikzpage#2}}
 
+% \retep@graphpaper{x1}{y1}{x2}{y2}{fs}{ms}{bs}
+% todo replace this with something better but for now it will do
+\def\retep@graphpaper#1#2#3#4#5#6#7{
+\draw[draw=graphpaperFine]
+	foreach \x in {#1,#5,...,#3} { (\x,#2) -- (\x,#4) }
+	foreach \y in {#2,#5,...,#4} { (#1,\y) -- (#3,\y) };
+\draw[draw=graphpaperMedium,semithick]
+	foreach \x in {#1,#6,...,#3} { (\x,#2) -- (\x,#4) }
+	foreach \y in {#2,#6,...,#4} { (#1,\y) -- (#3,\y) };
+\draw[draw=graphpaperBold,thick]
+	foreach \x in {#1,#7,...,#3} { (\x,#2) -- (\x,#4) }
+	foreach \y in {#2,#7,...,#4} { (#1,\y) -- (#3,\y) }
+	(#1,#2) rectangle(#3,#4);
+}
+
 %----------------------------------------------------------------------------------------
 % Some predefined page styles
 %
@@ -114,17 +129,16 @@
 	},
 	% Graph paper, full page, 2mm,1cm,2cm squares
 	% todo figure our a way to prevent duplicating this?
-	notesGraphX/.pic={
-		\draw[draw=graphpaperFine]
-			foreach \x in {0,0.2,...,11} { (\x,0) -- (\x,18) }
-			foreach \y in {0,0.2,...,18} { (0,\y) -- (11,\y) };
-		\draw[draw=graphpaperMedium,semithick]
-			foreach \x in {0,...,11} { (\x,0) -- (\x,18) }
-			foreach \y in {0,...,18} { (0,\y) -- (11,\y) };
-		\draw[draw=graphpaperBold,thick]
-			foreach \x in {0,2,...,11} { (\x,0) -- (\x,18) }
-			foreach \y in {0,2,...,18} { (0,\y) -- (11,\y) }
-			(0,0) rectangle(11,18);
+	notesGraphX/.pic={\retep@graphpaper{0}{0}{11}{18}{.2}{1}{2}},
+	notesGraphXTitled/.pic={
+		\retep@graphpaper{0}{0}{11}{17}{.2}{1}{2}
+		\pic at (0,0) {notesTitle};
+	},
+	% Graph paper like GraphX but with an 8x8 grid not 10x10 - i.e. for bitmap graphics
+	notesGraphVIII/.pic={\retep@graphpaper{0}{0}{11}{18}{.2}{.8}{1.6}},
+	notesGraphVIIITitled/.pic={
+		\retep@graphpaper{0}{0}{11}{17}{.2}{.8}{1.6}
+		\pic at (0,0) {notesTitle};
 	},
 }
 \newcodepagestyle{intentionallyBlank}{\drawtikzpagecenter{pageIntentionallyBlank}}
@@ -136,7 +150,10 @@
 \newcodepagestyle{notes.square.titled}{\drawtikzpage{notesSquareTitled}}
 
 \newcodepagestyle{notes.graphX}{\drawtikzpage{notesGraphX}}
-\newcodepagestyle{notes.graphX}{\drawtikzpage{notesGraphXTitled}}
+\newcodepagestyle{notes.graphX.titled}{\drawtikzpage{notesGraphXTitled}}
+
+\newcodepagestyle{notes.graphVIII}{\drawtikzpage{notesGraphVIII}}
+\newcodepagestyle{notes.graphVIII.titled}{\drawtikzpage{notesGraphVIIITitled}}
 
 % Our interleaf page style
 \tikzset{
