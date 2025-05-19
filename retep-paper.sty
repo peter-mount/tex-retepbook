@@ -5,6 +5,7 @@
 %					absolute position on the page - useful for note pages
 %----------------------------------------------------------------------------------------
 \ProvidesPackage{retep-paper}
+\usepackage{pgfkeys}
 %\RequirePackage{retep}
 %\usepackage{memory}
 %\usepackage{keycommand}
@@ -20,6 +21,40 @@
 \newcommand\retepTwoPages[1]{#1\clearpage#1}
 
 %----------------------------------------------------------------------------------------
+% \retepPaper	Primary api
+%----------------------------------------------------------------------------------------
+\newcommand{\retepPaper}[1][]{\pgfkeys{/retep/paper/.cd, #1}}
+
+\pgfkeys{
+	/retep/paper/.cd,
+	% Title string for pages with titles
+	title/.initial=Notes,
+	title/.default=Notes,
+	% Select the paper type for clearing double pages
+	cleardoublepage/.code={\KOMAoptions{cleardoublepage=#1}},
+	% Styles to set our types
+	graph paper/.style={cleardoublepage=notes.graphX},
+	graph paper titled/.style={cleardoublepage=notes.graphX.titled},
+	graph paper 8/.style={cleardoublepage=notes.graphVIII},
+	graph paper 8 titled/.style={cleardoublepage=notes.graphVIII.titled},
+	%
+	grid 1/.style={cleardoublepage=notes.grid1},
+	grid 1 titled/.style={cleardoublepage=notes.grid1.titled},
+	grid 2/.style={cleardoublepage=notes.grid2},
+	grid 2 titled/.style={cleardoublepage=notes.grid2.titled},
+	grid 3/.style={cleardoublepage=notes.grid3},
+	grid 3 titled/.style={cleardoublepage=notes.grid3.titled},
+	grid 4/.style={cleardoublepage=notes.grid4},
+	grid 4 titled/.style={cleardoublepage=notes.grid4.titled},
+	%
+	ruled/.style={cleardoublepage=notes.ruled},
+	ruled titled/.style={cleardoublepage=notes.ruled.titled},
+	%
+	square/.style={cleardoublepage=notes.square},
+	square titled/.style={cleardoublepage=notes.square.titled},
+	%
+	titled/.style={cleardoublepage=notes.ruled.titled},
+}
 
 %----------------------------------------------------------------------------------------
 % Page styles, based on kao but set here to ensure we keep them as we want them
@@ -116,7 +151,7 @@
 	%
 	% Show Notes at top left of page. Normally included as part of another pic
 	notesTitle/.pic={
-		\draw[draw=black] (0,17) node [anchor=south west,font=\normalfont\bfseries\Large] {Notes};
+		\draw[draw=black] (0,17) node [anchor=south west,font=\normalfont\bfseries\Large] {\pgfkeysvalueof{/retep/paper/title}};
 	},
 	% Page with a single square covering the content area
 	notesSquare/.pic={

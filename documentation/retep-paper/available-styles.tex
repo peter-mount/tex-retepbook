@@ -36,7 +36,8 @@ Table \vref{retep:paper:styles:list} lists the predefined styles which are descr
 %
 % \pageStyleExample{description}{style}{picName}{refid}{description}
 \def\pageStyleExample#1#2#3#4#5{
-\KOMAoptions{cleardoublepage=#2}
+%\KOMAoptions{cleardoublepage=#2}
+\retepPaper[cleardoublepage=#2]
 \cleardoubleoddpage
 \subsection[#1 (#2) page style]{#1\\(#2)}
 \label{#4}
