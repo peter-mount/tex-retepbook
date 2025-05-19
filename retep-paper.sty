@@ -5,11 +5,11 @@
 %					absolute position on the page - useful for note pages
 %----------------------------------------------------------------------------------------
 \ProvidesPackage{retep-paper}
-\RequirePackage{retep}
-\usepackage{memory}
-\usepackage{keycommand}
-\usetikzlibrary{math}
-\usetikzlibrary{fpu}
+%\RequirePackage{retep}
+%\usepackage{memory}
+%\usepackage{keycommand}
+%\usetikzlibrary{math}
+%\usetikzlibrary{fpu}
 
 %----------------------------------------------------------------------------------------
 % \retepTwoPages simply runs it's argument twice with a \clearpage in between.
@@ -18,6 +18,142 @@
 % which side it is on by checking \isodd{\thepage}
 %----------------------------------------------------------------------------------------
 \newcommand\retepTwoPages[1]{#1\clearpage#1}
+
+%----------------------------------------------------------------------------------------
+
+%----------------------------------------------------------------------------------------
+% Page styles, based on kao but set here to ensure we keep them as we want them
+%
+% koma-script/scrguide-en.pdf Page 453 on the format of these
+%----------------------------------------------------------------------------------------
+
+% \newcodepagestyle{style name}{code} will use code for the footer of each page
+\def\newcodepagestyle#1#2{\@newcodepagestyle\newpagestyle{#1}{#2}}
+\def\renewcodepagestyle#1#2{\@newcodepagestyle\renewpagestyle{#1}{#2}}
+\def\@newcodepagestyle#1#2#3{
+	#1{#2}{%
+		% Left hand side on odd pages in double sided documents?
+		{\smash{\hspace{-\headmarginparwidth}\hspace{-\headmarginparsep}\makebox[\headtotal][l]{%
+					\makebox[7\hscale][r]{\thepage}%
+					\makebox[3\hscale]{}\rule[-1mm]{0.5pt}{19\vscale-1mm}\makebox[3\hscale]{}%
+					\makebox[\headtextwidth][l]{\leftmark}}}}%
+		% Right hand side on odd pages in double sided documents
+		{\smash{\makebox[0pt][l]{\makebox[\headtotal][r]{%
+						\makebox[\headtextwidth][r]{\hfill\rightmark}%
+						\makebox[3\hscale]{}\rule[-1mm]{0.5pt}{19\vscale-1mm}\makebox[3\hscale]{}%
+						\makebox[7\hscale][l]{\thepage}}}}}%
+		% Right hand side on single sided documents
+		{\smash{\makebox[0pt][l]{\makebox[\headtotal][r]{%
+						\makebox[\headtextwidth][r]{\hfill\rightmark}%
+						\makebox[3\hscale]{}\rule[-1mm]{0.5pt}{19\vscale-1mm}\makebox[3\hscale]{}%
+						\makebox[7\hscale][l]{\thepage}}}}}%
+	}{%
+		{#3}{#3}{#3}%
+	}%
+}
+
+%----------------------------------------------------------------------------------------
+% \drawtikzpage draws a tikz pic with the origin at the lower left of the page.
+% This will be aligned in such a way that the origin will align with the page markings
+% on the left hand page.
+\def\drawtikzpage#1{%
+	\begin{tikzpicture}[remember picture, overlay,scale=1]%
+		\pic at (current page.south west) [xshift=1.74cm,yshift=1.5cm] {#1};%
+	\end{tikzpicture}%
+}
+\def\drawtikzpagecenter#1{%
+	\begin{tikzpicture}[remember picture, overlay,scale=1]%
+		\pic at (current page.center) {#1};%
+	\end{tikzpicture}%
+}
+
+%----------------------------------------------------------------------------------------
+% Interleaf page handling
+%
+% This is done with tikz pictures, so define a pic with tikzset with origin (0,0) at the
+% lower left.
+%
+% The boundaries will then be the rectangle (0,0)--(7,18).
+% This can be expanded as, for even pages, (-3,0)--(0,18) is the margin, whilst
+% for right pages, it's (8,0)=(11,18).
+%
+% To be precise, the text width is 11.7cm so there's 7mm extra to account for if you want
+% pages to align with the inner margin.
+%
+%	\newtikzpicstyle{pageStyle}{tikz pic name}
+%----------------------------------------------------------------------------------------
+\def\newcodepagepicstyle#1#2{\newtikzpagestyle{#1}{\drawtikzpage#2}}
+
+%----------------------------------------------------------------------------------------
+% Some predefined page styles
+%
+% intentionallyBlank			Shows Page intentionally blank at page center
+% draft						Shows Draft Content diagonally across the page center
+%----------------------------------------------------------------------------------------
+\tikzset{
+	pageIntentionallyBlank/.pic={
+		\draw[color=black!50,font=\normalfont] node (0,0) {Page intentionally blank};
+	},
+	pageDraft/.pic={
+		\draw[color=black!20,font=\cabin\HUMONGOUS] node[rotate=45] (0,0) {Draft Content};
+	},
+	% Various note page styles.
+	%
+	% Show Notes at top left of page. Normally included as part of another pic
+	notesTitle/.pic={
+		\draw[draw=black] (0,17) node [anchor=south west,font=\normalfont\bfseries\Large] {Notes};
+	},
+	% Page with a single square covering the content area
+	notesSquare/.pic={
+		\draw[color=graphpaperFine] (0,0) rectangle(11.4,18);
+	},
+	% Single square like notesSquare but reduced height by 1cm + notesTitle
+	notesSquareTitled/.pic={
+		\draw[draw=graphpaperFine] (0,0) rectangle(11.4,17);
+		\pic at (0,0) {notesTitle};
+	},
+	% Graph paper, full page, 2mm,1cm,2cm squares
+	% todo figure our a way to prevent duplicating this?
+	notesGraphX/.pic={
+		\draw[draw=graphpaperFine]
+			foreach \x in {0,0.2,...,11} { (\x,0) -- (\x,18) }
+			foreach \y in {0,0.2,...,18} { (0,\y) -- (11,\y) };
+		\draw[draw=graphpaperMedium,semithick]
+			foreach \x in {0,...,11} { (\x,0) -- (\x,18) }
+			foreach \y in {0,...,18} { (0,\y) -- (11,\y) };
+		\draw[draw=graphpaperBold,thick]
+			foreach \x in {0,2,...,11} { (\x,0) -- (\x,18) }
+			foreach \y in {0,2,...,18} { (0,\y) -- (11,\y) }
+			(0,0) rectangle(11,18);
+	},
+}
+\newcodepagestyle{intentionallyBlank}{\drawtikzpagecenter{pageIntentionallyBlank}}
+\newcodepagestyle{draft}{\drawtikzpagecenter{pageDraft}}
+
+\newcodepagestyle{notes.plain.titled}{\drawtikzpage{notesTitle}}
+
+\newcodepagestyle{notes.square}{\drawtikzpage{notesSquare}}
+\newcodepagestyle{notes.square.titled}{\drawtikzpage{notesSquareTitled}}
+
+\newcodepagestyle{notes.graphX}{\drawtikzpage{notesGraphX}}
+\newcodepagestyle{notes.graphX}{\drawtikzpage{notesGraphXTitled}}
+
+% Our interleaf page style
+\tikzset{
+	interleafGrid/.pic={
+		\draw[draw=graphpaperFine] (0,0) grid (12,18);
+	},
+}
+\newcodepagestyle{plain.interleaf}{%
+	\begin{tikzpicture}[remember picture, overlay,scale=1]%
+		\pic at (current page.south west) [xshift=1.74cm,yshift=1.5cm] {interleafGrid};%
+	\end{tikzpicture}%
+}
+
+%----------------------------------------------------------------------------------------
+% After this point is probably obsolete
+%----------------------------------------------------------------------------------------
+\endinput
 
 %----------------------------------------------------------------------------------------
 % registry to store paper types

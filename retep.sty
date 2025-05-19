@@ -13,6 +13,7 @@
 %----------------------------------------------------------------------------------------
 \RequirePackage{retep-kao}	% We base ourselves on kao
 \RequirePackage{retep-math}	% Math macros
+\RequirePackage{retep-paper}% Page backgrounds
 \RequirePackage{keycommand} % For keys
 %\usepackage{libertinus}
 \usepackage{cabin}			% Fonts
@@ -140,37 +141,15 @@
 \colorlet{graphpaperBold}{graphpaper!90}
 
 %----------------------------------------------------------------------------------------
-% Page styles, based on kao but set here to ensure we keep them as we want them
-%
-% koma-script/scrguide-en.pdf Page 453 on the format of these
-%----------------------------------------------------------------------------------------
-
 % Header style with chapter number, chapter title, and page in the header (used throughout the document)
-\renewpagestyle{scrheadings}{%
-% Left hand side on odd pages in double sided documents?
-	{\smash{\hspace{-\headmarginparwidth}\hspace{-\headmarginparsep}\makebox[\headtotal][l]{%
-				\makebox[7\hscale][r]{\thepage}%
-				\makebox[3\hscale]{}\rule[-1mm]{0.5pt}{19\vscale-1mm}\makebox[3\hscale]{}%
-				\makebox[\headtextwidth][l]{\leftmark}}}}%
-% Right hand side on odd pages in double sided documents
-	{\smash{\makebox[0pt][l]{\makebox[\headtotal][r]{%
-					\makebox[\headtextwidth][r]{\hfill\rightmark}%
-					\makebox[3\hscale]{}\rule[-1mm]{0.5pt}{19\vscale-1mm}\makebox[3\hscale]{}%
-					\makebox[7\hscale][l]{\thepage}}}}}%
-	% Right hand side on single sided documents
-	{\smash{\makebox[0pt][l]{\makebox[\headtotal][r]{%
-					\makebox[\headtextwidth][r]{\hfill\rightmark}%
-					\makebox[3\hscale]{}\rule[-1mm]{0.5pt}{19\vscale-1mm}\makebox[3\hscale]{}%
-					\makebox[7\hscale][l]{\thepage}}}}}%
-}{%
-	{}%
-	{}%
-	{}%
-}
+\renewcodepagestyle{scrheadings}{}
+
+% Header style for special pages - this is now the same as scrheadings
+\renewcodepagestyle{plain.scrheadings}{}
 
 % Header style with only the page number in the header. This then shows on the chapter pages
 % in the correct place with the other pages.
-% We reuse scrheadings but minus the text and rule - just the page number
+% Based on our standard headers but minus the text and rule - just the page number
 \renewpagestyle{pagenum.scrheadings}{%
 	{\smash{\hspace{-\headmarginparwidth}\hspace{-\headmarginparsep}\makebox[\headtotal][l]{%
 			\makebox[7\hscale][r]{\thepage}%
@@ -181,32 +160,9 @@
 				%\makebox[\headtextwidth][r]{\hfill\rightmark}%
 				%\makebox[3\hscale]{}\rule[-1mm]{0.5pt}{19\vscale-1mm}\makebox[3\hscale]{}%
 				\makebox[7\hscale][l]{\thepage}}}}}%
-{\smash{\makebox[0pt][l]{\makebox[\headtotal][r]{%
+	{\smash{\makebox[0pt][l]{\makebox[\headtotal][r]{%
 				%\makebox[\headtextwidth][r]{\hfill\rightmark}%
 				%\makebox[3\hscale]{}\rule[-1mm]{0.5pt}{19\vscale-1mm}\makebox[3\hscale]{}%
-				\makebox[7\hscale][l]{\thepage}}}}}%
-}{%
-	{}%
-	{}%
-	{}%
-}
-
-% Header style with neither header nor footer (used for special pages)
-\renewpagestyle{plain.scrheadings}{%
-% Left hand side on odd pages in double sided documents?
-	{\smash{\hspace{-\headmarginparwidth}\hspace{-\headmarginparsep}\makebox[\headtotal][l]{%
-			\makebox[7\hscale][r]{\thepage}%
-			\makebox[3\hscale]{}\rule[-1mm]{0.5pt}{19\vscale-1mm}\makebox[3\hscale]{}%
-			\makebox[\headtextwidth][l]{\leftmark}}}}%
-% Right hand side on odd pages in double sided documents
-{\smash{\makebox[0pt][l]{\makebox[\headtotal][r]{%
-				\makebox[\headtextwidth][r]{\hfill\rightmark}%
-				\makebox[3\hscale]{}\rule[-1mm]{0.5pt}{19\vscale-1mm}\makebox[3\hscale]{}%
-				\makebox[7\hscale][l]{\thepage}}}}}%
-	% Right hand side on single sided documents
-{\smash{\makebox[0pt][l]{\makebox[\headtotal][r]{%
-				\makebox[\headtextwidth][r]{\hfill\rightmark}%
-				\makebox[3\hscale]{}\rule[-1mm]{0.5pt}{19\vscale-1mm}\makebox[3\hscale]{}%
 				\makebox[7\hscale][l]{\thepage}}}}}%
 }{%
 	{}%
@@ -222,89 +178,6 @@
 	\null%
 	\thispagestyle{scrheadings}%
 	\newpage%
-}
-
-% \newtikzpagestyle{style name}{code} will use code for the footer of each page
-\def\newtikzpagestyle#1#2{
-	\newpagestyle{#1}{%
-		% Left hand side on odd pages in double sided documents?
-		{\smash{\hspace{-\headmarginparwidth}\hspace{-\headmarginparsep}\makebox[\headtotal][l]{%
-					\makebox[7\hscale][r]{\thepage}%
-					\makebox[3\hscale]{}\rule[-1mm]{0.5pt}{19\vscale-1mm}\makebox[3\hscale]{}%
-					\makebox[\headtextwidth][l]{\leftmark}}}}%
-		% Right hand side on odd pages in double sided documents
-		{\smash{\makebox[0pt][l]{\makebox[\headtotal][r]{%
-						\makebox[\headtextwidth][r]{\hfill\rightmark}%
-						\makebox[3\hscale]{}\rule[-1mm]{0.5pt}{19\vscale-1mm}\makebox[3\hscale]{}%
-						\makebox[7\hscale][l]{\thepage}}}}}%
-		% Right hand side on single sided documents
-		{\smash{\makebox[0pt][l]{\makebox[\headtotal][r]{%
-						\makebox[\headtextwidth][r]{\hfill\rightmark}%
-						\makebox[3\hscale]{}\rule[-1mm]{0.5pt}{19\vscale-1mm}\makebox[3\hscale]{}%
-						\makebox[7\hscale][l]{\thepage}}}}}%
-	}{%
-		{#2}{#2}{#2}%
-	}%
-}
-
-%----------------------------------------------------------------------------------------
-% \drawtikzpage draws a tikz pic with the origin at the lower left of the page.
-% This will be aligned in such a way that the origin will align with the page markings
-% on the left hand page.
-\def\drawtikzpage#1{%
-	\begin{tikzpicture}[remember picture, overlay,scale=1]%
-		\pic at (current page.south west) [xshift=1.74cm,yshift=1.5cm] {#1};%
-	\end{tikzpicture}%
-}
-\def\drawtikzpagecenter#1{%
-	\begin{tikzpicture}[remember picture, overlay,scale=1]%
-		\pic at (current page.center) {#1};%
-	\end{tikzpicture}%
-}
-
-%----------------------------------------------------------------------------------------
-% Interleaf page handling
-%
-% This is done with tikz pictures, so define a pic with tikzset with origin (0,0) at the
-% lower left.
-%
-% The boundaries will then be the rectangle (0,0)--(7,18).
-% This can be expanded as, for even pages, (-3,0)--(0,18) is the margin, whilst
-% for right pages, it's (8,0)=(11,18).
-%
-% To be precise, the text width is 11.7cm so there's 7mm extra to account for if you want
-% pages to align with the inner margin.
-%
-%	\newtikzpicstyle{pageStyle}{tikz pic name}
-%----------------------------------------------------------------------------------------
-\def\newtikzpagepicstyle#1#2{\newtikzpagestyle{#1}{\drawtikzpage#2}}
-
-%----------------------------------------------------------------------------------------
-% Some predefined page styles
-%
-% plain.intentionallyBlank			Shows Page intentionally blank at page center
-%----------------------------------------------------------------------------------------
-\tikzset{
-	pageIntentionallyBlank/.pic={
-		\draw[color=black!50,font=\normalfont] node (0,0) {Page intentionally blank};
-	},
-	pageDraft/.pic={
-	\draw[color=black!20,font=\cabin\HUMONGOUS] node[rotate=45] (0,0) {Draft Content};
-},
-}
-\newtikzpagestyle{plain.intentionallyBlank}{\drawtikzpagecenter{pageIntentionallyBlank}}
-\newtikzpagestyle{plain.draft}{\drawtikzpagecenter{pageDraft}}
-
-% Our interleaf page style
-\tikzset{
-	interleafGrid/.pic={
-		\draw[draw=graphpaperFine] (0,0) grid (12,18);
-	},
-}
-\newtikzpagestyle{plain.interleaf}{%
-	\begin{tikzpicture}[remember picture, overlay,scale=1]%
-		\pic at (current page.south west) [xshift=1.74cm,yshift=1.5cm] {interleafGrid};%
-	\end{tikzpicture}%
 }
 
 %\KOMAoptions{cleardoublepage=plain.interleaf}
