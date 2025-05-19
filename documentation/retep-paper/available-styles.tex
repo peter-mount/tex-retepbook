@@ -1,0 +1,88 @@
+\clearpage
+\section{Available Page Styles}
+Table \vref{retep:paper:styles:list} lists the predefined styles which are described later in this section.
+\begin{table*}[h!]
+	\caption{Default retep-paper styles}
+	\label{retep:paper:styles:list}
+	\small
+	\begin{tabular}{lll}
+		\toprule
+		Description                  & Page Style                   & Section                                         \\ \midrule
+		Intentionally Blank          & intentionallyBlank           & \vref{retep:paper:styles:intBlank}               \\
+		Draft Diagonal               & draft                        & \vref{retep:paper:styles:draft}                  \\
+		Plain, titled                & notes.plain.titled           & \vref{retep:paper:styles:notes:titled}           \\
+		Ruled                        & notes.ruled                  & \vref{retep:paper:styles:ruled}                  \\
+		Ruled Titled                 & notes.ruled.titled           & \vref{retep:paper:styles:ruled:titled}           \\
+		Ruled Landscape              & notes.ruled.landscape        & \vref{retep:paper:styles:ruled:landscape}        \\
+		Ruled Landscape Titled       & notes.ruled.landscape.titled & \vref{retep:paper:styles:ruled:landscape:titled} \\
+		Square                       & notes.square                 & \vref{retep:paper:styles:square}                 \\
+		Square Titled                & notes.square.titled          & \vref{retep:paper:styles:square:titled}          \\
+		Graph Paper 2x10x20mm        & notes.graphX                 & \vref{retep:paper:styles:graphX}                 \\
+		Graph Paper 2x10x20mm Titled & notes.graphX.titled          & \vref{retep:paper:styles:graphX:titled}          \\
+		Graph Paper 2x8x16mm         & notes.graphVIII              & \vref{retep:paper:styles:graphVIII}              \\
+		Graph Paper 2x8x16mm Titled  & notes.graphVIII.titled       & \vref{retep:paper:styles:graphVIII:titled}       \\
+		Grid 1cm                     & notes.gridI                  & \vref{retep:paper:styles:grid1}                  \\
+		Grid 1cm Titled              & notes.gridI.titled           & \vref{retep:paper:styles:grid2:titled}           \\
+		Grid 2cm                     & notes.gridII                 & \vref{retep:paper:styles:grid1}                  \\
+		Grid 2cm Titled              & notes.gridII.titled          & \vref{retep:paper:styles:grid2:titled}           \\
+		Grid 3cm                     & notes.gridIII                & \vref{retep:paper:styles:grid3}                  \\
+		Grid 3cm Titled              & notes.gridIII.titled         & \vref{retep:paper:styles:grid3:titled}           \\
+		Grid 6cm                     & notes.gridIV                 & \vref{retep:paper:styles:grid4}                  \\
+		Grid 6cm Titled              & notes.gridIV.titled          & \vref{retep:paper:styles:grid4:titled}           \\ \bottomrule
+	\end{tabular}
+\end{table*}
+
+% Macro to generate the common stub for the page styles
+%
+% \pageStyleExample{description}{style}{picName}{refid}{description}
+\def\pageStyleExample#1#2#3#4#5{
+\KOMAoptions{cleardoublepage=#2}
+\cleardoubleoddpage
+\subsection[#1 (#2) page style]{#1\\(#2)}
+\label{#4}
+\begin{programSynopsys}
+	\item[Style]	#1
+	\item[Style ID]	#2
+	\item[Tikz pic]	#3
+	\description	#5
+	\item[Usage]	\ttfamily\textbackslash KOMAoptions\{\\\hspace*{2em}cleardoublepage=#2\\\}
+	\example		The facing page should be shown with this page style
+
+\end{programSynopsys}
+
+% Show a "mini" example - commented as it doesn't scale text
+%\begin{figure}[hb]
+%	\caption{#2 page type}
+%	\label{#4:example}
+%	\begin{tikzpicture}[scale=0.4,main/.style={draw=black!80}]
+%		\draw[main] (0,0) rectangle (14.8,21);
+%		\pic[scale=0.4] at (1.74,1.5) {#3};
+%	\end{tikzpicture}
+%\end{figure}
+}
+
+\pageStyleExample{Intentionally Blank}{intentionallyBlank}{pageIntentionallyBlank}{retep:paper:styles:intBlank}{Show Intentionally Blank in the middle of the page}
+
+\pageStyleExample{Draft Diagonal}{draft}{pageDraft}{retep:paper:styles:draft}{Shows Draft diagonally across the page}
+
+\pageStyleExample{Plain, Titled}{notes.plain.titled}{notesTitle}{retep:paper:styles:notes:titled}{Blank page with a title}
+This one is here as it's actually used by all of the styles that display a title.
+
+It is an example of using one tikz picture within another.
+
+\pageStyleExample{Ruled}{notes.ruled}{notesRuled}{retep:paper:styles:ruled}{Ruled paper with lines every 8mm}
+
+\pageStyleExample{RuledTitled}{notes.ruled.titled}{notesRuledTitled}{retep:paper:styles:ruled:titled}{Ruled paper with lines every 8mm with titled text}
+
+\pageStyleExample{Ruled Landscape}{notes.ruled.landscape}{notesRuledLandscape}{retep:paper:styles:ruled:landscape}{Ruled paper with lines every 8mm, in Landscape orientation}
+
+\pageStyleExample{Ruled Landscape Titled}{notes.ruled.landscape.titled}{notesRuledLandscapeTitled}{retep:paper:styles:ruled:landscape:titled}{Ruled paper with lines every 8mm, in Landscape orientation}
+This one is only here for completeness.
+
+It's not that useful as the title is still in portrait whilst the main landscape rules could be used by the reader in either orientation.
+
+\pageStyleExample{Square}{notes.square}{notesSquare}{retep:paper:styles:square}{A simple square outlining the available area.}
+
+\pageStyleExample{Square Titled}{notes.square.titled}{notesSquareTitled}{retep:paper:styles:square:titled}{A simple square outlining the available area with title text at the top.}
+
+\KOMAoptions{cleardoublepage=scrheadings}

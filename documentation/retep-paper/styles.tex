@@ -8,7 +8,7 @@ These styles have the page number, chapter and curren section names in the heade
 However a hook is provided so that additional content can be added to the page at the same time the headers are rendered.
 
 \label{retep:paper:newcodepagestyle}
-\index{\textbackslash newcodepagestyle}
+\index{newcodepagestyle}
 \begin{programSynopsys}
 	\function		\textbackslash newcodepagestyle
 	\description	Create a new page style which will execute code on every page but show the standard page header
@@ -47,7 +47,6 @@ Both of them reference a predefined pic but renders them with the origin at spec
 	\syntax			\textbackslash drawtikzpagecenter\{\textit{tikz picture name}\}
 	
 \end{programSynopsys}
-This macro would be used for rendering text in large on the page list Draft or Classified etc.
 
 \label{retep:paper:drawtikzpage}
 \index{drawtikzpagecenter}
@@ -57,18 +56,47 @@ This macro would be used for rendering text in large on the page list Draft or C
 	\syntax			\textbackslash drawtikzpage\{\textit{tikz picture name}\}
 	
 \end{programSynopsys}
-With \textbackslash drawtikzpage the origin is set at a point which aligns with the lower left most point of the current page, either at the outer edge of the left margin for left hand pages or the left of the main text content of right hand pages.
-
-\clearpage
-\subsection{Available drawing area}
-With A5 paper this gives you the coordinate range of (0,0)--(11.4,18) which fits the area used by both the main content and the margin.
-
+%With \textbackslash drawtikzpage the origin is set at a point which aligns with the lower left most point of the current page.
+%, either at the outer edge of the left margin for left hand pages or the left of the main text content of right hand pages.
+\subsection{Creating a simple page picture}
 For example, to create a square which covers the main area of the page:
 \begin{reteplst}
 	\tikzset{
 		notesSquare/.pic={(**\marginnotelst{This is an actual definition covered in a following section}*)
-			\draw[color=graphpaperFine] (0,0) rectangle(11.4,18);
+			\draw (0,0) rectangle(11.4,18);
 		}
 	}
 	\newcodepagestyle{notes.square}{\drawtikzpage{notesSquare}}
 \end{reteplst}
+
+\clearpage
+\subsection{Available drawing area}
+With A5 paper this gives you the coordinate range of (0,0)--(11.4,18) which fits the area used by both the main content and the margin.
+\begin{figure}[hb]
+	\caption{Available area within a page}
+	\label{retep:paper:style:page:area}
+	\begin{tikzpicture}[
+		scale=0.4,
+		main/.style={draw=black!80},
+		avail/.style={draw=graphpaperFine},
+		outline/.style={draw=red!60!black},
+		rule/.style={outline,<->,font=\tiny},
+	]
+		% A5 dimensions
+		\draw[main] (0,0) rectangle (14.8,21);
+		\draw[rule] (0,21.5) -- node[sloped,above] {147mm} +(14.8,0);
+		\draw[rule] (15.5,0) --  node[sloped,below] {210mm} +(0,21);
+		% Inner usable area
+		%\pic[scale=0.3] at (1.74,1.5) {notesSquare};
+		\draw[avail] (1.74,1.5) rectangle +(11.4,18);
+		\draw[rule] (1.74,20)-- node[sloped,above] {114mm} +(11.4,0);
+		\draw[rule] (13.75,1.5) --  node[sloped,below] {180mm} +(0,18);
+		\node[color=graphpaperFine] at (7.44,10.5) {Available Area};
+		% Origin position
+		\draw[rule] (0,3) -- node[sloped,above] {17.4mm} (1.74,3);
+		\draw[rule] (3,0) -- node[sloped,below] {15mm} (3,1.5);
+		\draw[outline] (1.74, 1.5) circle [radius=0.25];
+	\end{tikzpicture}
+\end{figure}
+
+You can go outside of this area, just that you would be rendering in an area which could be clipped by a printer or caught within the documents binding.

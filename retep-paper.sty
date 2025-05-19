@@ -128,8 +128,8 @@
 		\pic at (0,0) {notesTitle};
 	},
 	% Lined/Ruled paper, 8mm per row which matches the paper I have here
-	notesRuled/.pic={
-		\draw[draw=graphpaperFine] foreach \y in {0,.8,...,18} { (0,\y) -- (11.4,\y) };
+	notesRuled/.pic={% Use 17 not 18 here as it looks better & not too close to the page number
+		\draw[draw=graphpaperFine] foreach \y in {0,.8,...,17} { (0,\y) -- (11.4,\y) };
 	},
 	notesRuledTitled/.pic={
 		\draw[draw=graphpaperFine] foreach \y in {0,.8,...,17} { (0,\y) -- (11.4,\y) };
