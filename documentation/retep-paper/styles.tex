@@ -1,0 +1,31 @@
+\clearpage
+\section{Page Styles}
+
+The following two macros are used to define new page styles within a book.
+
+These styles have the page number, chapter and curren section names in the header whilst the footer is unused.
+However a hook is provided so that additional content can be added to the page at the same time the headers are rendered.
+
+\index{\textbackslash newcodepagestyle}
+\begin{programSynopsys}
+	\function		\textbackslash newcodepagestyle
+	\description	Create a new page style which will execute code on every page but show the standard page header
+	\syntax			\textbackslash newcodepagestyle\{\textit{newname}\}\{\textit{code}\}
+	
+\end{programSynopsys}
+
+\index{renewcodepagestyle}
+\begin{programSynopsys}
+	\function		\textbackslash renewcodepagestyle
+	\description	Replace an existing page style with one that will execute code on every page but show the standard page header
+	\syntax			\textbackslash renewcodepagestyle\{\textit{newname}\}\{\textit{code}\}
+	
+\end{programSynopsys}
+
+The \textit{code} can be anything but is usually a tikz picture of some kind, as will be shown later.
+\subsection{Standard page styles}
+The standard page styles \textbf{scrheadings} and \textbf{plain.scrheadings} are actually redefined with the following code:
+\begin{reteplst}
+	\renewcodepagestyle{scrheadings}{}
+	\renewcodepagestyle{plain.scrheadings}{}
+\end{reteplst}
