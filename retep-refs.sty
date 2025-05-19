@@ -19,13 +19,39 @@
 %----------------------------------------------------------------------------------------
 % Reference extensions
 
+% \vpagerefsamepage{label}{true}{false} like \vpagerefnearby in varioref but for just
+% this page - varioref.pdf P35
+\DeclareRobustCommand\vpagerefsamepage[1]{%  label, TRUE, FALSE
+	\leavevmode
+	\@tempskipa\lastskip \unskip
+	\global\advance\c@vrcnt\tw@    % keep oddness to not disturb \vrefvario
+	\vref@label{\the\c@vrcnt @vn}%
+	\ifdim\@tempskipa=\z@ \else
+	\hskip\@tempskipa
+	\fi
+	\vref@pagenum\@tempa{\the\c@vrcnt @vn}%
+	\is@pos@number\@tempa
+	{%
+		\vrefpagenum\@tempb{#1}%
+		\is@pos@number\@tempb
+		{%
+			\ifnumequal\@tempa\@tempb\@firstoftwo\@secondoftwo%
+		}%
+		{\@secondoftwo}%
+	}%
+	{\@secondoftwo}%
+}
+
 % rewrite vreftab as the existing one in kaorefs.sty duplicates the word Table - 20250220
 %\renewcommand{\vreftab}[1]{\hyperref[tab:#1]{\vref{tab:#1}}}
 
 % Show reference in margin as either a sidenote or marginnote
 % Both take 2 args, first is before the : the other the reference key
-\newcommand{\vrefSide}[2]{{#1}\sidenote{{#1}: \vref{#2}}}
-\newcommand{\vrefMargin}[2]{{#1}\marginnote{{#1}: \vref{#2}}}
+% \vrefSide{text}{label}	Note will not show the reference in the margin if it's on the same page
+\newcommand{\vrefSide}[2]{{#1}\vpagerefsamepage{#2}{}{\sidenote{\raggedright{#1}: \vref{#2}}}}
+
+% \vrefMargin{text}{label}	Note will not show the reference in the margin if it's on the same page
+\newcommand{\vrefMargin}[2]{{#1}\vpagerefsamepage{#2}{}{\marginnote{\raggedright{#1}: \vref{#2}}}}
 
 %----------------------------------------------------------------------------------------
 % A simple named lookup table with various means of setting values
