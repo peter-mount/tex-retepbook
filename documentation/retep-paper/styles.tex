@@ -1,11 +1,13 @@
 \clearpage
 \section{Page Styles}
 
+\subsection{Creating new page styles}
 The following two macros are used to define new page styles within a book.
 
 These styles have the page number, chapter and curren section names in the header whilst the footer is unused.
 However a hook is provided so that additional content can be added to the page at the same time the headers are rendered.
 
+\label{retep:paper:newcodepagestyle}
 \index{\textbackslash newcodepagestyle}
 \begin{programSynopsys}
 	\function		\textbackslash newcodepagestyle
@@ -14,6 +16,7 @@ However a hook is provided so that additional content can be added to the page a
 	
 \end{programSynopsys}
 
+\label{retep:paper:renewcodepagestyle}
 \index{renewcodepagestyle}
 \begin{programSynopsys}
 	\function		\textbackslash renewcodepagestyle
@@ -28,4 +31,44 @@ The standard page styles \textbf{scrheadings} and \textbf{plain.scrheadings} are
 \begin{reteplst}
 	\renewcodepagestyle{scrheadings}{}
 	\renewcodepagestyle{plain.scrheadings}{}
+\end{reteplst}
+
+\subsection{Creating tikz page styles}
+The existing functions to create new page styles, but to make it easier to use tikzpicture's the following two macros
+can be used to make things easier.
+
+Both of them reference a predefined pic but renders them with the origin at specific locations.
+
+\label{retep:paper:drawtikzpagecenter}
+\index{drawtikzpagecenter}
+\begin{programSynopsys}
+	\function		\textbackslash drawtikzpagecenter
+	\description	Render a tikz picture with the origin at the center of the current page.
+	\syntax			\textbackslash drawtikzpagecenter\{\textit{tikz picture name}\}
+	
+\end{programSynopsys}
+This macro would be used for rendering text in large on the page list Draft or Classified etc.
+
+\label{retep:paper:drawtikzpage}
+\index{drawtikzpagecenter}
+\begin{programSynopsys}
+	\function		\textbackslash drawtikzpage
+	\description	Render a tikz picture with the origin at the lower left corner of the current page.
+	\syntax			\textbackslash drawtikzpage\{\textit{tikz picture name}\}
+	
+\end{programSynopsys}
+With \textbackslash drawtikzpage the origin is set at a point which aligns with the lower left most point of the current page, either at the outer edge of the left margin for left hand pages or the left of the main text content of right hand pages.
+
+\clearpage
+\subsection{Available drawing area}
+With A5 paper this gives you the coordinate range of (0,0)--(11.4,18) which fits the area used by both the main content and the margin.
+
+For example, to create a square which covers the main area of the page:
+\begin{reteplst}
+	\tikzset{
+		notesSquare/.pic={(**\marginnotelst{This is an actual definition covered in a following section}*)
+			\draw[color=graphpaperFine] (0,0) rectangle(11.4,18);
+		}
+	}
+	\newcodepagestyle{notes.square}{\drawtikzpage{notesSquare}}
 \end{reteplst}
