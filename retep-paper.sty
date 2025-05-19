@@ -33,27 +33,7 @@
 	% Select the paper type for clearing double pages
 	cleardoublepage/.code={\KOMAoptions{cleardoublepage=#1}},
 	% Styles to set our types
-	graph paper/.style={cleardoublepage=notes.graphX},
-	graph paper titled/.style={cleardoublepage=notes.graphX.titled},
-	graph paper 8/.style={cleardoublepage=notes.graphVIII},
-	graph paper 8 titled/.style={cleardoublepage=notes.graphVIII.titled},
-	%
-	grid 1/.style={cleardoublepage=notes.grid1},
-	grid 1 titled/.style={cleardoublepage=notes.grid1.titled},
-	grid 2/.style={cleardoublepage=notes.grid2},
-	grid 2 titled/.style={cleardoublepage=notes.grid2.titled},
-	grid 3/.style={cleardoublepage=notes.grid3},
-	grid 3 titled/.style={cleardoublepage=notes.grid3.titled},
-	grid 4/.style={cleardoublepage=notes.grid4},
-	grid 4 titled/.style={cleardoublepage=notes.grid4.titled},
-	%
-	ruled/.style={cleardoublepage=notes.ruled},
-	ruled titled/.style={cleardoublepage=notes.ruled.titled},
-	%
-	square/.style={cleardoublepage=notes.square},
-	square titled/.style={cleardoublepage=notes.square.titled},
-	%
-	titled/.style={cleardoublepage=notes.ruled.titled},
+	default/.style={cleardoublepage=scrheadings},
 }
 
 %----------------------------------------------------------------------------------------
@@ -62,6 +42,10 @@
 % koma-script/scrguide-en.pdf Page 453 on the format of these
 %----------------------------------------------------------------------------------------
 
+\pgfkeys{/retep/paper/.cd,
+	newcodepagestyle/.code 2 args={\newcodepagestyle{#1}{#2}},
+	renewcodepagestyle/.code 2 args={\renewcodepagestyle{#1}{#2}},
+}
 % \newcodepagestyle{style name}{code} will use code for the footer of each page
 \def\newcodepagestyle#1#2{\@newcodepagestyle\newpagestyle{#1}{#2}}
 \def\renewcodepagestyle#1#2{\@newcodepagestyle\renewpagestyle{#1}{#2}}
@@ -91,6 +75,11 @@
 % \drawtikzpage draws a tikz pic with the origin at the lower left of the page.
 % This will be aligned in such a way that the origin will align with the page markings
 % on the left hand page.
+\pgfkeys{
+	/retep/paper/.cd,
+	newtikzcenterpagestyle/.code 2 args={\newcodepagestyle{#1}{\drawtikzpagecenter{#2}}},
+	newtikzpagestyle/.code 2 args={\newcodepagestyle{#1}{\drawtikzpage{#2}}},
+}
 \def\drawtikzpage#1{%
 	\begin{tikzpicture}[remember picture, overlay,scale=1]%
 		\pic at (current page.south west) [xshift=1.74cm,yshift=1.5cm] {#1};%
@@ -136,326 +125,236 @@
 
 %----------------------------------------------------------------------------------------
 % Some predefined page styles
-%
-% intentionallyBlank			Shows Page intentionally blank at page center
+%----------------------------------------------------------------------------------------
+
+% intentionallyBlank		Shows Page intentionally blank at page center
+\pgfkeys{
+	/tikz/.cd,
+		pageIntentionallyBlank/.pic={
+			\draw[color=black!50,font=\normalfont] node (0,0) {Page intentionally blank};
+		},
+	/retep/paper/.cd,
+		newtikzcenterpagestyle={intentionallyBlank}{pageIntentionallyBlank},
+		intentionally blank/.style={cleardoublepage=intentionallyBlank},
+}
+
 % draft						Shows Draft Content diagonally across the page center
-%----------------------------------------------------------------------------------------
-\tikzset{
-	pageIntentionallyBlank/.pic={
-		\draw[color=black!50,font=\normalfont] node (0,0) {Page intentionally blank};
-	},
-	pageDraft/.pic={
-		\draw[color=black!20,font=\cabin\HUMONGOUS] node[rotate=45] (0,0) {Draft Content};
-	},
-	% Various note page styles.
-	%
-	% Show Notes at top left of page. Normally included as part of another pic
-	notesTitle/.pic={
-		\draw[draw=black] (0,17) node [anchor=south west,font=\normalfont\bfseries\Large] {\pgfkeysvalueof{/retep/paper/title}};
-	},
-	% Page with a single square covering the content area
-	notesSquare/.pic={
-		\draw[color=graphpaperFine] (0,0) rectangle(11.4,18);
-	},
-	% Single square like notesSquare but reduced height by 1cm + notesTitle
-	notesSquareTitled/.pic={
-		\draw[draw=graphpaperFine] (0,0) rectangle(11.4,17);
-		\pic at (0,0) {notesTitle};
-	},
-	% Lined/Ruled paper, 8mm per row which matches the paper I have here
-	notesRuled/.pic={% Use 17 not 18 here as it looks better & not too close to the page number
-		\draw[draw=graphpaperFine] foreach \y in {0,.8,...,17} { (0,\y) -- (11.4,\y) };
-	},
-	notesRuledTitled/.pic={
-		\draw[draw=graphpaperFine] foreach \y in {0,.8,...,17} { (0,\y) -- (11.4,\y) };
-		\pic at (0,0) {notesTitle};
-	},
-	notesRuledLandscape/.pic={
-		\draw[draw=graphpaperFine] foreach \x in {0,.8,...,11.4} { (\x,0) -- (\x,18) };
-	},
-	notesRuledLandscapeTitled/.pic={
-		\draw[draw=graphpaperFine] foreach \x in {0,.8,...,11.4} { (\x,0) -- (\x,17) };
-		\pic at (0,0) {notesTitle};
-	},
+\pgfkeys{
+	/tikz/.cd,
+		pageDraft/.pic={
+			\draw[color=black!20,font=\cabin\HUMONGOUS] node[rotate=45] (0,0) {Draft Content};
+		},
+	/retep/paper/.cd,
+		newtikzcenterpagestyle={draft}{pageDraft},
+		draft/.style={cleardoublepage=draft},
+}
+
+% notes.title				Actually used by all *title styles
+\pgfkeys{
+	/tikz/.cd,
+		notesTitle/.pic={
+			\draw[draw=black] (0,17) node [anchor=south west,font=\normalfont\bfseries\Large] {\pgfkeysvalueof{/retep/paper/title}};
+		},
+	/retep/paper/.cd,
+		newtikzpagestyle={plain.title}{notesTitle},
+		titled/.style={
+			title=Notes,
+			cleardoublepage=plain.title,
+		},
+}
+
+% Page with a single square covering the content area
+\pgfkeys{
+	/tikz/.cd,
+		notesSquare/.pic={
+			\draw[color=graphpaperFine] (0,0) rectangle(11.4,18);
+		},
+		notesSquareTitled/.pic={
+			\draw[draw=graphpaperFine] (0,0) rectangle(11.4,17);
+			\pic at (0,0) {notesTitle};
+		},
+	/retep/paper/.cd,
+		newtikzpagestyle={notes.square}{notesSquare},
+		square/.style={
+			cleardoublepage=notes.square,
+		},
+		newtikzpagestyle={notes.square.titled}{notesSquareTitled},
+		square titled/.style={
+			title=Notes,
+			cleardoublepage=notes.square.titled,
+		},
+}
+
+% Lined/Ruled paper, 8mm per row which matches the paper I have here
+\pgfkeys{
+	/tikz/.cd,
+		% notesRuled is used for both types
+		notesRuled/.pic={
+			\draw[draw=graphpaperFine] foreach \y in {0,.8,...,17} { (0,\y) -- (11.4,\y) };
+		},
+		notesRuledTitled/.pic={
+			\pic at (0,0) {notesRuled};
+			\pic at (0,0) {notesTitle};
+		},
+	/retep/paper/.cd,
+		newtikzpagestyle={notes.ruled}{notesRuled},
+		ruled/.style={
+			cleardoublepage=notes.ruled,
+		},
+		newtikzpagestyle={notes.ruled.titled}{notesRuledTitled},
+		ruled titled/.style={
+			title=Notes,
+			cleardoublepage=notes.ruled.titled,
+		},
+}
+
+%
+\pgfkeys{
+	/tikz/.cd,
+		notesRuledLandscape/.pic={
+			\draw[draw=graphpaperFine] foreach \x in {0,.8,...,11.4} { (\x,0) -- (\x,18) };
+		},
+		notesRuledLandscapeTitled/.pic={
+			\draw[draw=graphpaperFine] foreach \x in {0,.8,...,11.4} { (\x,0) -- (\x,17) };
+			\pic at (0,0) {notesTitle};
+		},
+	/retep/paper/.cd,
+		newtikzpagestyle={notes.ruled.landscape}{notesRuledLandscape},
+		ruled landscape/.style={
+			cleardoublepage=notes.ruled.landscape,
+		},
+		newtikzpagestyle={notes.ruled.landscape.titled}{notesRuledLandscapeTitled},
+		ruled landscape titled/.style={
+			title=Notes,
+			cleardoublepage=notes.ruled.landscape.titled,
+		},
+}
+
 	% Graph paper, full page, 2mm,1cm,2cm squares
-	notesGraphX/.pic={\retep@graphpaper{0}{0}{11}{18}{.2}{1}{2}},
-	notesGraphXTitled/.pic={
-		\retep@graphpaper{0}{0}{11}{17}{.2}{1}{2}
-		\pic at (0,0) {notesTitle};
-	},
-	% Graph paper like GraphX but with an 8x8 grid not 10x10 - i.e. for bitmap graphics
-	notesGraphVIII/.pic={\retep@graphpaper{0}{0}{11.2}{17.6}{.2}{.8}{1.6}},
-	notesGraphVIIITitled/.pic={
-		\retep@graphpaper{0}{0}{11.2}{16.8}{.2}{.8}{1.6}
-		\pic at (0,0) {notesTitle};
-	},
-	% Grid paper, e.g. 1x1cm or 2x2cm
-	notesGridI/.pic={
-		\draw[draw=graphpaperFine] (0,0) grid(11,18);
-	},
-	notesGridITitled/.pic={
-		\draw[draw=graphpaperFine] (0,0) grid(11,17);
-		\pic at (0,0) {notesTitle};
-	},
-	notesGridII/.pic={
-		\draw[draw=graphpaperFine, step=2] (0,0) grid(10,18);
-	},
-	notesGridIITitled/.pic={
-		\draw[draw=graphpaperFine, step=2] (0,0) grid(10,16);
-		\pic at (0,0) {notesTitle};
-	},
-	notesGridIII/.pic={
-		\draw[draw=graphpaperFine, step=2.85] (0,0) grid(11.4,17.1);
-	},
-	notesGridIIITitled/.pic={
-		\draw[draw=graphpaperFine, step=2.85] (0,0) grid(11.4,17.1);
-		\pic at (0,0.1) {notesTitle};
-	},
-	notesGridIV/.pic={
-		\draw[draw=graphpaperFine, step=5.7] (0,0) grid(11.4,17.1);
-	},
-	notesGridIVTitled/.pic={
-		\draw[draw=graphpaperFine, step=5.7] (0,0) grid(11.4,17.1);
-		\pic at (0,0.1) {notesTitle};
-	},
-}
-\newcodepagestyle{intentionallyBlank}{\drawtikzpagecenter{pageIntentionallyBlank}}
-\newcodepagestyle{draft}{\drawtikzpagecenter{pageDraft}}
-
-\newcodepagestyle{notes.plain.titled}{\drawtikzpage{notesTitle}}
-
-\newcodepagestyle{notes.ruled}{\drawtikzpage{notesRuled}}
-\newcodepagestyle{notes.ruled.titled}{\drawtikzpage{notesRuledTitled}}
-
-\newcodepagestyle{notes.ruled.landscape}{\drawtikzpage{notesRuledLandscape}}
-\newcodepagestyle{notes.ruled.landscape.titled}{\drawtikzpage{notesRuledLandscapeTitled}}
-
-\newcodepagestyle{notes.square}{\drawtikzpage{notesSquare}}
-\newcodepagestyle{notes.square.titled}{\drawtikzpage{notesSquareTitled}}
-
-\newcodepagestyle{notes.graphX}{\drawtikzpage{notesGraphX}}
-\newcodepagestyle{notes.graphX.titled}{\drawtikzpage{notesGraphXTitled}}
-
-\newcodepagestyle{notes.graphVIII}{\drawtikzpage{notesGraphVIII}}
-\newcodepagestyle{notes.graphVIII.titled}{\drawtikzpage{notesGraphVIIITitled}}
-
-\newcodepagestyle{notes.gridI}{\drawtikzpage{notesGridI}}
-\newcodepagestyle{notes.gridI.titled}{\drawtikzpage{notesGridITitled}}
-
-\newcodepagestyle{notes.gridII}{\drawtikzpage{notesGridII}}
-\newcodepagestyle{notes.gridII.titled}{\drawtikzpage{notesGridIITitled}}
-
-\newcodepagestyle{notes.gridIII}{\drawtikzpage{notesGridIII}}
-\newcodepagestyle{notes.gridIII.titled}{\drawtikzpage{notesGridIIITitled}}
-
-\newcodepagestyle{notes.gridIV}{\drawtikzpage{notesGridIV}}
-\newcodepagestyle{notes.gridIV.titled}{\drawtikzpage{notesGridIVTitled}}
-
-% Our interleaf page style
-\tikzset{
-	interleafGrid/.pic={
-		\draw[draw=graphpaperFine] (0,0) grid (12,18);
-	},
-}
-\newcodepagestyle{plain.interleaf}{%
-	\begin{tikzpicture}[remember picture, overlay,scale=1]%
-		\pic at (current page.south west) [xshift=1.74cm,yshift=1.5cm] {interleafGrid};%
-	\end{tikzpicture}%
+\pgfkeys{
+	/tikz/.cd,
+		notesGraphX/.pic={\retep@graphpaper{0}{0}{11}{18}{.2}{1}{2}},
+		notesGraphXTitled/.pic={
+			\retep@graphpaper{0}{0}{11}{17}{.2}{1}{2}
+			\pic at (0,0) {notesTitle};
+		},
+	/retep/paper/.cd,
+		newtikzpagestyle={notes.graphX}{notesGraphX},
+		graphpaper/.style={
+			cleardoublepage=notes.graphX,
+		},
+		newtikzpagestyle={notes.graphX.titled}{notesGraphXTitled},
+		graphpaper titled/.style={
+			title=Notes,
+			cleardoublepage=notes.graphX.titled,
+		},
 }
 
-%----------------------------------------------------------------------------------------
-% After this point is probably obsolete
-%----------------------------------------------------------------------------------------
-\endinput
-
-%----------------------------------------------------------------------------------------
-% registry to store paper types
-\newdata*{reteppaper@registry}
-
-%----------------------------------------------------------------------------------------
-% \retepRegisterPaper	Register a paper
-\newkeycommand\retepRegisterPaper[%
-	% Name of paper to register
-	name=,%
-	% If set then draw it in an absolute position on the page
-	absolute=,%
-	% Anchor on page when absolute
-	anchor=south west,%
-	% Offset from anchor
-	xshift=1.5cm,%
-	yshift=1.5cm,%
-	% Code to place before the picture
-	before=,%
-	% Code to place after the picture
-	after=,%
-][1]{\reteppaper@registry[\commandkey{name}]={
-\commandkey{before}
-\ifthenelse{\equal{\commandkey{absolute}}{}}{
-\begin{tikzpicture}#1\end{tikzpicture}
-}{
-\begin{tikzpicture}[remember picture, overlay,scale=1,inner sep=0pt, reteppaper/.pic={#1}]
-	\pic at (current page.\commandkey{anchor}) [xshift=\commandkey{xshift},yshift=\commandkey{yshift}] {reteppaper};
-\end{tikzpicture}}
-\commandkey{after}
-}}
-
-%----------------------------------------------------------------------------------------
-% \retepDrawPaper		Draw a registered paper
-%----------------------------------------------------------------------------------------
-\newcommand\retepDrawPaper[1]{\reteppaper@registry[#1]}
-
-%----------------------------------------------------------------------------------------
-% Generate a graph paper grid, for use with TiKz
-%----------------------------------------------------------------------------------------
-% \graphpaper@draw	generates the \draw statement
-% 					\graphpaper@draw{color,step,stepUnit,width,height}
-%\newcommand{\graphpaper@mult}[2]{\counter0=\number#1 \multiply\counter0 \number#2 \number\counter0}
-%
-% \graphpaper		generates the actual graphpaper commands based on config
-%
-\newkeycommand\graphpaper[%
-		%--------------------------------------------------------------------------------
-		% Mandatory options
-		%
-		% Width and Height of the fine grid in grid units
-		width=55,%
-		height=80,%
-		%
-		% Size of the fine grid, note size is a number and sizeUnit the unit of size
-		size=2,sizeUnit=mm,%
-		%
-		% Color of the grid
-		color=graphpaperFine,%
-		%--------------------------------------------------------------------------------
-		% medium grid options
-		%
-		% Show the medium grid, default none, set to show it
-		showMedium=,%
-		%
-		% Colour of the medium grid
-		mediumColor=graphpaperMedium,%
-		%
-		% Size of medium grid in grid units, default is 5
-		mediumSize=5,%
-		%
-		% If both of these are set then they override mediumSize and are used to step
-		% over different sizes on x and y axes. Ignored if either is blank.
-		%
-		% e.g. mediumSizeX=4,mediumSizeY=8,boldSize=8 will then show just a medium line on the Y axis
-		% to show a nibble in a byte.
-		%
-		mediumSizeX=,%
-		mediumSizeY=,%
-		%
-		% Width of medium grid lines, default semithick
-		mediumLineWidth=semithick,%
-		%
-		%--------------------------------------------------------------------------------
-		% bold grid options
-		%
-		% Show the bold grid, default none, set to show it
-		showBold=,%
-		% Colour of the bold grid, default is no bold grid
-		% Useful value is graph
-		boldColor=graphpaperBold,%
-		% Size of bold grid in grid units, default is 10
-		boldSize=10,%
-		% Width of bold grid lines, default thick
-		boldLineWidth=thick,%
-		%
-		%--------------------------------------------------------------------------------
-		% Macro to execute for each X or Y coordinate in each grid type
-		%
-		% Each one takes a macro to generate tikz code. As well as the variables in the
-		% tikzmath block at the start of this command, the macro has access to:
-		%
-		%	forX*:	\x	the "cell" number starting from 0
-		%			\xp	the distance in \sizeUnit from the origin
-		%
-		%	forY*:	\y	the "cell" number starting from 0
-		%			\yp	the distance in \sizeUnit from the origin
-		%
-		%	all:	coordinate (pt) with x and/or y set with the origin at the bottom left
-		%
-		forXfine=,
-		forYfine=,
-		forXmedium=,
-		forYmedium=,
-		forXbold=,
-		forYbold=,
-		%--------------------------------------------------------------------------------
-		% Macros to invoke before or after the graphic
-		before=,
-		after=,
-		%--------------------------------------------------------------------------------
-][0]{%
-% Bring in command keys into TikZ
-\tikzmath{
-	% width & height of grid in thin cell's
-	\width = \commandkey{width};
-	\height = \commandkey{height};
-	% Size of thin cell & unit
-	\size = \commandkey{size};
-	% mediumSize in thin cells
-	\mediumSize = \commandkey{mediumSize};
-	% mediumWidth of medium cell in sizeUnit's
-	\mediumWidth = \size*\mediumSize;
-	% number of medium cells in grid
-	\mediumCountX = \width/\mediumSize;
-	\mediumCountY = \height/\mediumSize;
-	% boldSize in thin cells
-	\boldSize = \commandkey{boldSize};
-	% boldWidth of bold cell in sizeUnit's
-	\boldWidth = \size*\boldSize;
-	% number of medium cells in grid
-	\boldCountX = \width/\boldSize;
-	\boldCountY = \height/\boldSize;
-	% text strings
-	let \sizeUnit = \commandkey{sizeUnit};
-	let \fineColor = \commandkey{color};
-	let \mediumColor = \commandkey{mediumColor};
-	let \mediumLineWidth = \commandkey{mediumLineWidth};
-	let \boldColor = \commandkey{boldColor};
-	let \boldLineWidth = \commandkey{boldLineWidth};
+% Graph paper like GraphX but with an 8x8 grid not 10x10 - i.e. for bitmap graphics
+\pgfkeys{
+	/tikz/.cd,
+		notesGraphVIII/.pic={\retep@graphpaper{0}{0}{11.2}{17.6}{.2}{.8}{1.6}},
+		notesGraphVIIITitled/.pic={
+			\retep@graphpaper{0}{0}{11.2}{16.8}{.2}{.8}{1.6}
+			\pic at (0,0) {notesTitle};
+		},
+	/retep/paper/.cd,
+		newtikzpagestyle={notes.graphVIII}{notesGraphVIII},
+		graphpaper 8/.style={
+			cleardoublepage=notes.graphVIII,
+		},
+		newtikzpagestyle={notes.graphVIII.titled}{notesGraphVIIITitled},
+		graphpaper 8 titled/.style={
+			title=Notes,
+			cleardoublepage=notes.graphVIII.titled,
+		},
 }
-\commandkey{before}
-% Coordinates of each corner of grid
-\coordinate (tl) at (0,\height*\size\sizeUnit);
-\coordinate (tr) at (\width*\size\sizeUnit,\height*\size\sizeUnit);
-\coordinate (bl) at (0,0);
-\coordinate (br) at (\width*\size\sizeUnit,0);
-% fine grid
-\draw [color=\fineColor,step=\size\sizeUnit] (bl) grid (tr);
-% medium grid
-\ifthenelse{\equal{\commandkey{showMedium}}{}}{}{%
-	\draw [color=\mediumColor, step=\mediumWidth\sizeUnit, \mediumLineWidth] (bl) grid (tr);
+
+% 1cm grid
+\pgfkeys{
+	/tikz/.cd,
+		notesGridI/.pic={
+			\draw[draw=graphpaperFine] (0,0) grid(11,18);
+		},
+		notesGridITitled/.pic={
+			\draw[draw=graphpaperFine] (0,0) grid(11,17);
+			\pic at (0,0) {notesTitle};
+		},
+	/retep/paper/.cd,
+		newtikzpagestyle={notes.gridI}{notesGridI},
+		grid 1/.style={
+			cleardoublepage=notes.gridI,
+		},
+		newtikzpagestyle={notes.gridI.titled}{notesGridITitled},
+		grid 1 titled/.style={
+			title=Notes,
+			cleardoublepage=notes.gridI.titled,
+		},
 }
-\ifthenelse{\equal{\commandkey{showBold}}{}}{}{%
-	\draw [color=\boldColor,step=\boldWidth\sizeUnit,\boldLineWidth] (bl) grid (tr);
+
+% 2cm grid
+\pgfkeys{
+	/tikz/.cd,
+		notesGridII/.pic={
+			\draw[draw=graphpaperFine, step=2] (0,0) grid(10,18);
+		},
+		notesGridIITitled/.pic={
+			\draw[draw=graphpaperFine, step=2] (0,0) grid(10,16);
+			\pic at (0,0) {notesTitle};
+		},
+	/retep/paper/.cd,
+		newtikzpagestyle={notes.gridII}{notesGridII},
+		grid 2/.style={
+			cleardoublepage=notes.gridII,
+		},
+		newtikzpagestyle={notes.gridII.titled}{notesGridIITitled},
+		grid 2 titled/.style={
+			title=Notes,
+			cleardoublepage=notes.gridII.titled,
+		},
 }
-% forXfine
-\ifthenelse{\equal{\commandkey{forXfine}}{}}{}{%
-	\foreach \x [evaluate=\x as \xp using \x*\size] in {0,1,...,\width} { \coordinate (pt) at (\xp\sizeUnit,0); \commandkey{forXfine} };
-}%
-% forYfine
-\ifthenelse{\equal{\commandkey{forYfine}}{}}{}{%
-	\foreach \y [evaluate=\y as \yp using \y*\size] in {0,1,...,\height} { \coordinate (pt) at (0,\yp\sizeUnit); \commandkey{forYfine} };
-}%
-% forXmedium
-\ifthenelse{\equal{\commandkey{forXmedium}}{}}{}{%
-	\foreach \x [evaluate=\x as \xp using \x*\mediumWidth] in {0,1,...,\mediumCountX} { \coordinate (pt) at (\xp\sizeUnit,0); \commandkey{forXmedium} };
-}%
-% forYmedium
-\ifthenelse{\equal{\commandkey{forYmedium}}{}}{}{%
-	\foreach \y [evaluate=\y as \yp using \y*\mediumWidth] in {0,1,...,\mediumCountY} { \coordinate (pt) at (0,\yp\sizeUnit); \commandkey{forYmedium} };
-}%
-% forXbold
-\ifthenelse{\equal{\commandkey{forXbold}}{}}{}{%
-	\foreach \x [evaluate=\x as \xp using \x*\boldWidth] in {0,1,...,\boldCountX} { \coordinate (pt) at (\xp\sizeUnit,0); \commandkey{forXbold} };
-}%
-% forYbold
-\ifthenelse{\equal{\commandkey{forYbold}}{}}{}{%
-	\foreach \y [evaluate=\y as \yp using \y*\boldWidth] in {0,1,...,\boldCountY} { \coordinate (pt) at (0,\yp\sizeUnit); \commandkey{forYbold} };
-}%
-\commandkey{after}
+
+% 3cm grid
+\pgfkeys{
+	/tikz/.cd,
+		notesGridIII/.pic={
+			\draw[draw=graphpaperFine, step=2.85] (0,0) grid(11.4,17.1);
+		},
+		notesGridIIITitled/.pic={
+			\draw[draw=graphpaperFine, step=2.85] (0,0) grid(11.4,17.1);
+			\pic at (0,0.1) {notesTitle};
+		},
+	/retep/paper/.cd,
+		newtikzpagestyle={notes.gridIII}{notesGridIII},
+		grid 3/.style={
+			cleardoublepage=notes.gridIII,
+		},
+		newtikzpagestyle={notes.gridIIII.titled}{notesGridIIITitled},
+		grid 3 titled/.style={
+			title=Notes,
+			cleardoublepage=notes.gridIII.titled,
+		},
 }
+
+% 6cm square grid
+\pgfkeys{
+	/tikz/.cd,
+		notesGridIV/.pic={
+			\draw[draw=graphpaperFine, step=5.7] (0,0) grid(11.4,17.1);
+		},
+		notesGridIVTitled/.pic={
+			\draw[draw=graphpaperFine, step=5.7] (0,0) grid(11.4,17.1);
+			\pic at (0,0.1) {notesTitle};
+		},
+	/retep/paper/.cd,
+		newtikzpagestyle={notes.gridIV}{notesGridIV},
+		grid 4/.style={
+			cleardoublepage=notes.gridIV,
+		},
+		newtikzpagestyle={notes.gridIV.titled}{notesGridIVTitled},
+		grid 4 titled/.style={
+			title=Notes,
+			cleardoublepage=notes.gridIV.titled,
+		},
+}
+
