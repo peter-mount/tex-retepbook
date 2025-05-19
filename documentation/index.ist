@@ -1,0 +1,25 @@
+% -----------------------------------------------------------------
+% style file for makeindex
+% -----------------------------------------------------------------
+% Don't include , between entry & first page number at all levels
+delim_0   "\\ \\ "
+delim_1   "\\ \\ "
+delim_2   "\\ \\ "
+% 
+% Align number next to definition with some spacing
+% delim_0   "\\ \\ "
+%
+% Original as above but \pfill is not defined
+% delim_2   "\\pfill\\ "
+%
+% Align numbers from end of line
+% delim_0   "\\hfill\\ "
+
+% -----------------------------------------------------------------
+% Headings by first character
+% here \\hfil centers the heading but we want it on the left
+%heading_prefix   "{\\bfseries\\hfil "
+heading_prefix   "{\\bfseries "
+heading_suffix   "\\hfil}\\nopagebreak\n"
+headings_flag       1
+% -----------------------------------------------------------------
