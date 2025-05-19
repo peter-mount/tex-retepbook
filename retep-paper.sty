@@ -127,8 +127,22 @@
 		\draw[draw=graphpaperFine] (0,0) rectangle(11.4,17);
 		\pic at (0,0) {notesTitle};
 	},
+	% Lined/Ruled paper, 8mm per row which matches the paper I have here
+	notesRuled/.pic={
+		\draw[draw=graphpaperFine] foreach \y in {0,.8,...,18} { (0,\y) -- (11.4,\y) };
+	},
+	notesRuledTitled/.pic={
+		\draw[draw=graphpaperFine] foreach \y in {0,.8,...,17} { (0,\y) -- (11.4,\y) };
+		\pic at (0,0) {notesTitle};
+	},
+	notesRuledLandscape/.pic={
+		\draw[draw=graphpaperFine] foreach \x in {0,.8,...,11.4} { (\x,0) -- (\x,18) };
+	},
+	notesRuledLandscapeTitled/.pic={
+		\draw[draw=graphpaperFine] foreach \x in {0,.8,...,11.4} { (\x,0) -- (\x,17) };
+		\pic at (0,0) {notesTitle};
+	},
 	% Graph paper, full page, 2mm,1cm,2cm squares
-	% todo figure our a way to prevent duplicating this?
 	notesGraphX/.pic={\retep@graphpaper{0}{0}{11}{18}{.2}{1}{2}},
 	notesGraphXTitled/.pic={
 		\retep@graphpaper{0}{0}{11}{17}{.2}{1}{2}
@@ -145,6 +159,12 @@
 \newcodepagestyle{draft}{\drawtikzpagecenter{pageDraft}}
 
 \newcodepagestyle{notes.plain.titled}{\drawtikzpage{notesTitle}}
+
+\newcodepagestyle{notes.ruled}{\drawtikzpage{notesRuled}}
+\newcodepagestyle{notes.ruled.titled}{\drawtikzpage{notesRuledTitled}}
+
+\newcodepagestyle{notes.ruled.landscape}{\drawtikzpage{notesRuledLandscape}}
+\newcodepagestyle{notes.ruled.landscape.titled}{\drawtikzpage{notesRuledLandscapeTitled}}
 
 \newcodepagestyle{notes.square}{\drawtikzpage{notesSquare}}
 \newcodepagestyle{notes.square.titled}{\drawtikzpage{notesSquareTitled}}
