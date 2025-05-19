@@ -20,7 +20,7 @@ node("tex") {
   stage("Clean") {
     sh 'make clean'
   }
-  stage("Volume 0") {
-    sh 'make vol0.pdf'
+  stage("Build") {
+    sh 'make all'
   }
 }

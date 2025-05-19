@@ -1,0 +1,45 @@
+\documentclass{retepbook}
+\usepackage{retep-listings}		% Generic listings
+\usepackage{retep-identifiers}	% Common idents like \Linux or \GoLang
+\usepackage{retep-covers}		% Cover pages
+
+\titlehead{The \texttt{retep} \LaTeX\xspace Package}
+\title{The \texttt{retep} \LaTeX\xspace Package}
+\subtitle{Base class for all of my \LaTeX\xspace documents}
+%\subject{Use this document as a template}
+\author[Peter Mount]{Peter Mount}
+\date{\today}
+\publishers{Project Area51}
+
+\retepcoverpage[%
+%type=graph,
+%begin={
+%	\draw [color=cornflower!30, step=0.25in] (current page.south west) grid (current page.north east);
+%	\draw [color=cornflower!50, step=1in, thick] (current page.south west) grid (current page.north east);
+%},
+org={
+	\Large\textbf{Project Area51}\\[0.15cm]
+	\large Self publishing department\\[0.13cm]
+	\today
+},
+%title={\Large This is a title},
+logo={\coverLogo},
+]
+
+\begin{document}
+	\frontmatter
+	
+	\mainmatter				% The start of the main book content
+
+	\input{overview.tex}
+	\input{retep_sty.tex}
+	\chapter{retepbook.cls}
+	
+	
+	\chapter{reteprefs.sty}
+	\chapter{reteplistings.sty}
+	\chapter{retepconsole.sty}
+	\chapter{retepidentifiers.sty}
+	\chapter{retepcovers.sty}
+	\backmatter				% End of the books content
+\end{document}
