@@ -154,6 +154,35 @@
 		\retep@graphpaper{0}{0}{11}{17}{.2}{.8}{1.6}
 		\pic at (0,0) {notesTitle};
 	},
+	% Grid paper, e.g. 1x1cm or 2x2cm
+	notesGridI/.pic={
+		\draw[draw=graphpaperFine] (0,0) grid(11,18);
+	},
+	notesGridITitled/.pic={
+		\draw[draw=graphpaperFine] (0,0) grid(11,17);
+		\pic at (0,0) {notesTitle};
+	},
+	notesGridII/.pic={
+		\draw[draw=graphpaperFine, step=2] (0,0) grid(10,18);
+	},
+	notesGridIITitled/.pic={
+		\draw[draw=graphpaperFine, step=2] (0,0) grid(10,16);
+		\pic at (0,0) {notesTitle};
+	},
+	notesGridIII/.pic={
+		\draw[draw=graphpaperFine, step=2.85] (0,0) grid(11.4,17.1);
+	},
+	notesGridIIITitled/.pic={
+		\draw[draw=graphpaperFine, step=2.85] (0,0) grid(11.4,17.1);
+		\pic at (0,0.1) {notesTitle};
+	},
+	notesGridIV/.pic={
+		\draw[draw=graphpaperFine, step=5.7] (0,0) grid(11.4,17.1);
+	},
+	notesGridIVTitled/.pic={
+		\draw[draw=graphpaperFine, step=5.7] (0,0) grid(11.4,17.1);
+		\pic at (0,0.1) {notesTitle};
+	},
 }
 \newcodepagestyle{intentionallyBlank}{\drawtikzpagecenter{pageIntentionallyBlank}}
 \newcodepagestyle{draft}{\drawtikzpagecenter{pageDraft}}
@@ -174,6 +203,18 @@
 
 \newcodepagestyle{notes.graphVIII}{\drawtikzpage{notesGraphVIII}}
 \newcodepagestyle{notes.graphVIII.titled}{\drawtikzpage{notesGraphVIIITitled}}
+
+\newcodepagestyle{notes.gridI}{\drawtikzpage{notesGridI}}
+\newcodepagestyle{notes.gridI.titled}{\drawtikzpage{notesGridITitled}}
+
+\newcodepagestyle{notes.gridII}{\drawtikzpage{notesGridII}}
+\newcodepagestyle{notes.gridII.titled}{\drawtikzpage{notesGridIITitled}}
+
+\newcodepagestyle{notes.gridIII}{\drawtikzpage{notesGridIII}}
+\newcodepagestyle{notes.gridIII.titled}{\drawtikzpage{notesGridIIITitled}}
+
+\newcodepagestyle{notes.gridIV}{\drawtikzpage{notesGridIV}}
+\newcodepagestyle{notes.gridIV.titled}{\drawtikzpage{notesGridIVTitled}}
 
 % Our interleaf page style
 \tikzset{
