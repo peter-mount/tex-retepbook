@@ -1,3 +1,4 @@
+\clearpage
 \section{Creating new page styles}
 
 Page styles consist of content, usually a tikzpicture anchored to the page, that is included along with the existing page headers.
@@ -13,72 +14,44 @@ Creating a new style is as simple as:
 
 \input{retep-paper/example-intentblank.tex}
 \input{retep-paper/example-square.tex}
-\input{retep-paper/available-area.tex}
 
-The following two macros are used to define new page styles within a book.
+\clearpage
+\subsection{The notesTitle picture}
+\label{retep:paper:notesTitle}
+The \vrefSide{notesTitle}{retep:paper:styles:notes:titled} pic is a simple tikz picture which displays some text in a bold large font, located at the top left of the page.
 
-These styles have the page number, chapter and curren section names in the header whilst the footer is unused.
-However a hook is provided so that additional content can be added to the page at the same time the headers are rendered.
+It's used by various page styles to display a configurable title to pages.
+As it's a pic it is also usable as a page style in it's own right.
 
-\label{retep:paper:newcodepagestyle}
-\index{newcodepagestyle}
-\begin{programSynopsys}
-	\function		\textbackslash newcodepagestyle
-	\description	Create a new page style which will execute code on every page but show the standard page header
-	\syntax			\textbackslash newcodepagestyle\{\textit{newname}\}\{\textit{code}\}
-	
-\end{programSynopsys}
+Figure \vref{retep:paper:notesTitle:example} shows the source for notesTitle:
+\begin{itemize}
+	\item[\ref{retep:paper:notesTitle:example:1}]	This defines the pic
+	\item[\ref{retep:paper:notesTitle:example:2}]	Get the requested title from the title key
+	\item[\ref{retep:paper:notesTitle:example:3}]	This defines the standalone page style
+	\item[\ref{retep:paper:notesTitle:example:4}]	Style setting the default title
+\end{itemize}
 
-\label{retep:paper:renewcodepagestyle}
-\index{renewcodepagestyle}
-\begin{programSynopsys}
-	\function		\textbackslash renewcodepagestyle
-	\description	Replace an existing page style with one that will execute code on every page but show the standard page header
-	\syntax			\textbackslash renewcodepagestyle\{\textit{newname}\}\{\textit{code}\}
-	
-\end{programSynopsys}
+The magic here is in line \ref{retep:paper:notesTitle:example:2} which enables us to use any title we want on the title line.
 
-The \textit{code} can be anything but is usually a tikz picture of some kind, as will be shown later.
-\subsection{Standard page styles}
-The standard page styles \textbf{scrheadings} and \textbf{plain.scrheadings} are actually redefined with the following code:
-\begin{reteplst}
-	\renewcodepagestyle{scrheadings}{}
-	\renewcodepagestyle{plain.scrheadings}{}
-\end{reteplst}
+Now any stylesheet that uses this pic, including pics which use it, they should include line \ref{retep:paper:notesTitle:example:4} so that the title is reset to the default.
 
-\subsection{Creating tikz page styles}
-The existing functions to create new page styles, but to make it easier to use tikzpicture's the following two macros
-can be used to make things easier.
+Then, if a user doesn't set a title, they will always get the default, regardless what the previous one was.
 
-Both of them reference a predefined pic but renders them with the origin at specific locations.
-
-\label{retep:paper:drawtikzpagecenter}
-\index{drawtikzpagecenter}
-\begin{programSynopsys}
-	\function		\textbackslash drawtikzpagecenter
-	\description	Render a tikz picture with the origin at the center of the current page.
-	\syntax			\textbackslash drawtikzpagecenter\{\textit{tikz picture name}\}
-	
-\end{programSynopsys}
-
-\label{retep:paper:drawtikzpage}
-\index{drawtikzpagecenter}
-\begin{programSynopsys}
-	\function		\textbackslash drawtikzpage
-	\description	Render a tikz picture with the origin at the lower left corner of the current page.
-	\syntax			\textbackslash drawtikzpage\{\textit{tikz picture name}\}
-	
-\end{programSynopsys}
-%With \textbackslash drawtikzpage the origin is set at a point which aligns with the lower left most point of the current page.
-%, either at the outer edge of the left margin for left hand pages or the left of the main text content of right hand pages.
-\subsection{Creating a simple page picture}
-For example, to create a square which covers the main area of the page:
-\begin{reteplst}
-	\tikzset{
-		notesSquare/.pic={(**\marginnotelst{This is an actual definition covered in a following section}*)
-			\draw (0,0) rectangle(11.4,18);
+\begin{figure}[hb]
+	\caption{notesTitle source}
+	\label{retep:paper:notesTitle:example}
+	\begin{reteplst}[gobble=8]
+		\pgfkeys{
+			/tikz/.cd,
+			notesTitle/.pic={(**\label{retep:paper:notesTitle:example:1}*)
+				\draw[draw=black] (0,17) node [anchor=south west,font=\normalfont\bfseries\Large] {\pgfkeysvalueof{/retep/paper/title}};(**\label{retep:paper:notesTitle:example:2}*)
+			},
+			/retep/paper/.cd,
+			newtikzpagestyle={plain.title}{notesTitle},(**\label{retep:paper:notesTitle:example:3}*)
+			titled/.style={
+				title=Notes,(**\label{retep:paper:notesTitle:example:4}*)
+				cleardoublepage=plain.title,
+			},
 		}
-	}
-	\newcodepagestyle{notes.square}{\drawtikzpage{notesSquare}}
-\end{reteplst}
-
+	\end{reteplst}
+\end{figure}
