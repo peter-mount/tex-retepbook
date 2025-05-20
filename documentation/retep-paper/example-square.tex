@@ -26,6 +26,7 @@ Alternatively we can set a new title using the following:
 \end{reteplst}
 Note the order is important here, select the page style which sets up the defaults then set the options required.
 
+\clearpage
 \begin{figure}[hb]
 	\caption{Square Example}
 	\label{retep:paper:square:example}
@@ -51,19 +52,19 @@ Note the order is important here, select the page style which sets up the defaul
 			},
 		}
 	\end{reteplst}
-
-	\begin{itemize}
-		\item[Line]
-		\item[\ref{retep:paper:square:example:1}]	This is the .pic definition for the first square taking up the entire page
-		\item[\ref{retep:paper:square:example:2}]	This is the .pic definiton for the second square.
-		This one is 1cm lower and includes the \textbf{notesTitle} pic.
-		This is a pic which renders some title text at the top left of the page.
-		\textbf{notesTitle} is used by all of the standard page styles for rendering the text.
-		\item[\ref{retep:paper:square:example:3}]	Define the KOMAScript page style for the first square.
-		This one the origin is at the bottom left of the page.
-		\item[\ref{retep:paper:square:example:4}]	The style for the first square
-		\item[\ref{retep:paper:square:example:5}]	Now we do the same for the second square, this is the same as for the first except for the title.
-		\item[\ref{retep:paper:square:example:6}]	Here we set the title to Notes.
-		This key is used by the \textbf{notesTitle} pic for the text to show.
-	\end{itemize}
 \end{figure}
+
+\begin{itemize}
+	\item[Line]
+	\item[\ref{retep:paper:square:example:1}]	This is the .pic definition for the first square taking up the entire page
+	\item[\ref{retep:paper:square:example:2}]	This is the .pic definiton for the second square.
+	This one is 1cm lower and includes the \textbf{notesTitle} pic.
+	This is a pic which renders some title text at the top left of the page.
+	\textbf{notesTitle} is used by all of the standard page styles for rendering the text.
+	\item[\ref{retep:paper:square:example:3}]	Define the KOMAScript page style for the first square.
+	This one the origin is at the bottom left of the page.
+	\item[\ref{retep:paper:square:example:4}]	The style for the first square
+	\item[\ref{retep:paper:square:example:5}]	Now we do the same for the second square, this is the same as for the first except for the title.
+	\item[\ref{retep:paper:square:example:6}]	Here we set the title to Notes.
+	This key is used by the \textbf{notesTitle} pic for the text to show.
+\end{itemize}
