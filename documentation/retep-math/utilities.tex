@@ -1,0 +1,35 @@
+\section{Utilities}
+
+\input{retep-math/lhToDec.tex}
+
+\subsection{\textbackslash retepPrefixMacro}
+\label{retep:math:retepPrefixMacro}
+\index{\textbackslash retepPrefixMacro|indexdefinition}
+\index{retep-math!\textbackslash retepPrefixMacro|indexdefinition}
+\begin{programSynopsys}
+	\name			\textbackslash retepPrefixMacro
+	\syntax			\textbackslash retepPrefixMacro\{macro\}\{code\}
+	\description	Redefine a macro so that it's replacement text contains code before it's original code.
+	
+\end{programSynopsys}
+This is similar to the etoolbox \textbackslash preto macro except that here code could be text.
+\textbackslash preto blows up when we use plain text as it expects a macro.
+
+This macro is used extensively within this package when forming strings from numbers.
+
+\subsection{\textbackslash retepSuffixMacro}
+\label{retep:math:retepSuffixMacro}
+\index{\textbackslash retepSuffixMacro|indexdefinition}
+\index{retep-math!\textbackslash retepSuffixMacro|indexdefinition}
+\begin{programSynopsys}
+	\name			\textbackslash retepSuffixMacro
+	\syntax			\textbackslash retepSuffixMacro\{macro\}\{code\}
+	\description	Redefine a macro so that it's replacement text contains code after it's original code.
+	
+\end{programSynopsys}
+This is similar to the etoolbox \textbackslash appto macro except that here code could be text.
+\textbackslash appto blows up when we use plain text as it expects a macro.
+
+This macro is used whenever we need to append text to an existing string.
+
+It's defined in this package as it's the compliment of \vrefSide{\textbackslash retepPrefixMacro}{retep:math:retepPrefixMacro}.
