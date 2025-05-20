@@ -346,22 +346,22 @@
 % 6cm square grid
 \pgfkeys{
 	/tikz/.cd,
-		notesGridIV/.pic={
+		notesGridVI/.pic={
 			\draw[draw=graphpaperFine, step=5.7] (0,0) grid(11.4,17.1);
 		},
-		notesGridIVTitled/.pic={
+		notesGridVITitled/.pic={
 			\draw[draw=graphpaperFine, step=5.7] (0,0) grid(11.4,17.1);
 			\pic at (0,0.1) {notesTitle};
 		},
 	/retep/paper/.cd,
-		newtikzpagestyle={notes.gridIV}{notesGridIV},
-		grid 4/.style={
-			cleardoublepage=notes.gridIV,
+		newtikzpagestyle={notes.gridVI}{notesGridVI},
+		grid 6/.style={
+			cleardoublepage=notes.gridVI,
 		},
-		newtikzpagestyle={notes.gridIV.titled}{notesGridIVTitled},
-		grid 4 titled/.style={
+		newtikzpagestyle={notes.gridVI.titled}{notesGridVITitled},
+		grid 6 titled/.style={
 			title=Notes,
-			cleardoublepage=notes.gridIV.titled,
+			cleardoublepage=notes.gridVI.titled,
 		},
 }
 
