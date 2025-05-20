@@ -1,0 +1,42 @@
+\clearpage
+\subsection{The notesTitle picture}
+\label{retep:paper:notesTitle}
+The \vrefSide{notesTitle}{retep:paper:styles:notes:titled} pic is a simple tikz picture which displays some text in a bold large font, located at the top left of the page.
+
+It's used by various page styles to display a configurable title to pages.
+As it's a pic it is also usable as a page style in it's own right.
+
+Figure \vref{retep:paper:notesTitle:example} shows the source for notesTitle.
+
+The magic here is in line \ref{retep:paper:notesTitle:example:2} which enables us to use any title we want on the title line.
+
+Now any stylesheet that uses this pic, including pics which use it, they should include line \ref{retep:paper:notesTitle:example:4} so that the title is reset to the default.
+
+Then, if a user doesn't set a title, they will always get the default, regardless what the previous one was.
+
+\begin{figure}[hb]
+	\caption{notesTitle source}
+	\label{retep:paper:notesTitle:example}
+	\begin{reteplst}[gobble=8]
+		\pgfkeys{
+			/tikz/.cd,
+			notesTitle/.pic={(**\label{retep:paper:notesTitle:example:1}*)
+				\draw[draw=black] (0,17) node [anchor=south west,font=\normalfont\bfseries\Large] {\pgfkeysvalueof{/retep/paper/title}};(**\label{retep:paper:notesTitle:example:2}*)
+			},
+			/retep/paper/.cd,
+			newtikzpagestyle={plain.title}{notesTitle},(**\label{retep:paper:notesTitle:example:3}*)
+			titled/.style={
+				title=Notes,(**\label{retep:paper:notesTitle:example:4}*)
+				cleardoublepage=plain.title,
+			},
+		}
+	\end{reteplst}
+
+	\begin{itemize}
+		\item[Line]
+		\item[\ref{retep:paper:notesTitle:example:1}]	This defines the pic
+		\item[\ref{retep:paper:notesTitle:example:2}]	Get the requested title from the title key
+		\item[\ref{retep:paper:notesTitle:example:3}]	This defines the standalone page style
+		\item[\ref{retep:paper:notesTitle:example:4}]	Style setting the default title
+	\end{itemize}
+\end{figure}
