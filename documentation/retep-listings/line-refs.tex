@@ -1,0 +1,22 @@
+%\clearpage
+\section{Referencing line numbers}
+\label{retep:listings:line:refs}
+If you need to reference a line number in a listing outside of the listing you can simply create a label within the \LaTeX\ escape. The reference generated will be that of the line number within that listing.
+
+For example:
+\begin{reteplst}
+	% This is an example listing
+	% where the following line will get a label
+	make clean all(**\label{retep:listings:line:refs:makeline}*)
+	% A note should be in the margin
+\end{reteplst}
+
+Line \ref{retep:listings:line:refs:makeline} is the line that was labelled and is used with:
+\begin{reteplstplain}[escapeinside=]
+	\ref{retep:listings:line:refs:makeline}
+\end{reteplstplain}
+
+The label itself was created with the following escape:
+\begin{reteplstplain}[escapeinside=]
+	make clean all(**\label{retep:listings:line:refs:makeline}*)
+\end{reteplstplain}

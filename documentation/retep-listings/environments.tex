@@ -1,0 +1,66 @@
+\section{Listing environments}
+\label{retep:listings:environments}
+To go along side the new listing styles there are two listing environments.
+
+As these extend those by the \textbf{listings} package all of the parameters you can pass to that package can be used here.
+
+In fact these are actually defined with the following code:
+\begin{reteplst}
+	% reteplst environment using reteplst gobbling first 4 chars
+	\lstnewenvironment{reteplst}[1][]{
+		\lstset{style=reteplst,gobble=4,#1}
+	}{}
+	% reteplstplain environment using reteplstplain gobbling first 4 chars
+	\lstnewenvironment{reteplstplain}[1][]{
+		\lstset{style=reteplstplain,gobble=4,#1}
+	}{}
+\end{reteplst}
+
+For example, if you have code double indented, \eg inside a figure so it's 8 characters not 4 at the start then you can change the gobble value to 8:
+\begin{reteplst}
+	(**\textbackslash*)begin{reteplst}[gobble=8]
+	(**\textbackslash*)end{reteplst}
+\end{reteplst}
+
+\clearpage
+\subsection{reteplst}
+\label{retep:listings:environments:reteplst}
+\index{retep-listings!reteplst|indexdefinition}
+\index{reteplst|indexdefinition}
+This is the standard listing format providing line numbers
+
+\begin{reteplst}
+	% An example of a listing comment
+	\clearpage
+	\chapter{Hello world}
+	% Begin a simple list
+	(**\textbackslash*)begin{reteplst}
+		ls -l *.pdf
+		evince mydoc.pdf
+	(**\textbackslash*)end{reteplst}
+\end{reteplst}
+
+\subsection{reteplstplain}
+\label{retep:listings:environments:reteplstplain}
+\index{retep-listings!reteplstplain|indexdefinition}
+\index{reteplstplain|indexdefinition}
+Like the reteplst environment but without any line numbers
+\begin{reteplstplain}
+	% An example of a listing comment
+	\clearpage
+	\chapter{Hello world}
+	% Begin a simple list
+	(**\textbackslash*)begin{reteplst}
+		ls -l *.pdf
+		evince mydoc.pdf
+	(**\textbackslash*)end{reteplst}
+\end{reteplstplain}
+
+\subsection{\textbackslash retepinputlisting}
+\label{retep:listings:environments:retepinputlisting}
+\index{retep-listings!\textbackslash retepinputlisting|indexdefinition}
+\index{\textbackslash retepinputlisting|indexdefinition}
+This macro takes a file name and pass this to the \textbf{listings} package with our styling and \LaTeX\xspace macros enabled.
+\begin{reteplst}
+	\retepinputlisting{examples/myfile.txt}
+\end{reteplst}

@@ -1,0 +1,23 @@
+\section{Listing styles}
+\label{retep:listings:styles}
+Two new styles are added to \textbf{listings}:
+\begin{description}
+	\item[reteplst] Listing with line numbers
+	\item[reteplstplain] Listing with no line numbers
+\end{description}
+Both have common features:
+\begin{description}
+	\item[comments] {\color{listingcomments}\itshape Comments}
+	\item[keywords] {\color{listingkeywords}\bfseries Keywords}
+	\item[numbers] {\scriptsize\color{listingnumbers}\ttfamily 3.14159}
+	\item[strings] {\color{listingstrings} "strings"}
+	\item[identifiers] {\color{listingidentifiers} identifiers}
+	\item[tabs] set to every 4 characters
+	\item[escapes] You can escape to \LaTeX\xspace using the prefix \texttt{(**} and suffix \texttt{*)}
+\end{description}
+
+\subsection{\LaTeX\xspace escapes}
+\label{retep:listings:styles:escapes}
+We use the \texttt{(**}\textit{\dots code\dots}\texttt{*)} format as it's unlikely to exist in source code.
+
+If we had used \texttt{(*} as the prefix this would fail as that pattern is common in C and Go etc.

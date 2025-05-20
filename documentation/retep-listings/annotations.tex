@@ -1,0 +1,39 @@
+\clearpage
+\section{Margin notes with line reference}
+\label{retep:listings:marginnotelst}
+\index{\textbackslash marginnotelst|indexdefinition}
+\index{retep-listings!\textbackslash marginnotelst|indexdefinition}
+\marginnote{Note: this only works for listings in the main body.}
+\marginnote{Listings in the margin or in a float like a figure cannot be annotated this way}
+Listings can be annotated with notes which appear in the margin.
+
+This note will then appear in the margin along with the line number it's mentioning.
+
+This is done by using the \textbf{\textbackslash marginnotelst} macro within a \LaTeX\xspace escape.
+
+\begin{reteplst}
+	% This is an example listing
+	% where the following line has a margin note
+	make clean all(**\marginnotelst{Clean and build everything}*)
+	% A note should be in the margin
+\end{reteplst}
+
+In the above listing, it was written as:
+\begin{reteplst}[escapeinside=]
+	make clean all(**\marginnotelst{Clean and build everything}*)
+\end{reteplst}}
+
+Note: as long as the escape is on the line you want to reference then it will pick up the correct line number.
+Specifically the escape should either start or end on the line.
+Line breaks within the escape will be ignored.
+
+\subsection{Margin note on the first line}
+One issue with annotating the first line of the listing is that the note can overlap that of the caption.
+If this happens then just add \texttt{[\textbackslash ]} to the start of the note.
+The space is important here!
+
+\eg
+\begin{reteplst}[escapeinside=]
+	make clean all(**\marginnotelst[\ ]{Clean and build everything}*)
+\end{reteplst}}
+
