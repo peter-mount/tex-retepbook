@@ -9,19 +9,23 @@ JOBNAME="$1"
 shift
 COMMAND="$@"
 
-# The number of builds to perform before checking the log file to see if another build is required
-MINBUILDS=2
-
 LOGFILE="${BUILD}/${JOBNAME}.log"
 
 # Log entry that indicates we should run again
 LOGCHANGED="^LaTeX Warning: Label(s) may have changed"
 
+# The number of builds to perform before checking the log file to see if another build is required
+MINBUILDS=2
+
 # The maximum number of times to run the command.
 # Local builds are limited to 3 as we are probably waiting to look
 # but CI builds can take as long as needed so we limit those to 10
+# and increase the minimum builds to 4
 ATTEMPTS=3
-if [[ -n "${CI}" ]]; then ATTEMPTS=10; fi
+if [[ -n "${CI}" ]]; then
+  ATTEMPTS=10
+  MINBUILDS=4
+fi
 
 # Now run the command ATTEMPTS times
 for i in $(seq 1 $ATTEMPTS)
