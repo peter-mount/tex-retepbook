@@ -1,0 +1,103 @@
+\clearpage
+\section{Tables}
+\label{retep:common:tables}
+The table functionality described here provides an extensible and reusable mechanism for adding tabular content to keys managed by pgfkeys.
+
+An example of this is \vrefSide{\textbackslash programAssembly}{retep:programming:programAssembly} which uses these tables to provide tabular representations of assembly language instructions.
+
+\subsection{Creating a table}
+\label{retep:common:tables:create}
+\index{\textbackslash retepCommonTableInit|indexdefinition}
+\index{\textbackslash retep-common!retepCommonTableInit|indexdefinition}
+The first thing to do is to create a new table key.
+
+To do this you use the \textbf{\textbackslash retepCommonTableInit} macro passing it the full key name for the table.
+\begin{programSynopsys}
+	\name			\textbackslash retepCommonTableInit
+	\syntax			\textbackslash retepCommonTableInit\{key\}
+	\description	Create table config under the supplied key
+	
+\end{programSynopsys}
+This will then create the keys listed in Table \vref{retep:common:tables:keys} as subkeys to that key.
+
+\begin{table}[ht]
+	\caption{Keys available in a table}
+	\label{retep:common:tables:keys}
+	\begin{tabular}{ll}
+		\toprule
+		Key     & Description                          \\ \midrule
+		caption & Macro to generate the caption        \\
+		label   & Macro to generate the label          \\
+		header  & Macro to generate the table headings \\
+		footer  & Macro to generate the table footer   \\
+		tabular & The column definitions for the table \\
+		type    & The type of table                    \\ \bottomrule
+	\end{tabular}
+\end{table}
+
+The value of the type key is one of the following listed in Table \vref{retep:common:tables:types}.
+\begin{table}[ht]
+	\caption{Types of table}
+	\label{retep:common:tables:types}
+	\begin{tabular}{ll}
+		\toprule
+		Key       & Description                              \\ \midrule
+		normal    & table using the normal page area         \\
+		wide      & table using the entire width of the page \\
+		long      & normal table with multiple pages         \\
+		long wide & wide table with multiple pages           \\ \bottomrule
+	\end{tabular}
+\end{table}
+
+\subsection{Configuring a table}
+\label{retep:common:tables:config}
+Listing \vref{retep:common:tables:config:lst} shows an example of creating and configuring a table:
+\begin{reteplst}[caption={Example creating a table}, label={retep:common:tables:config:lst}]
+	\retepCommonTableInit{/retep/temp/mytable}(**\marginnotelst[\ ]{Create the table}*)
+	
+	\pgfkeys{
+		/retep/temp/mytable/.cd,(**\marginnotelst{Point to the table}*)
+		caption={\myCaption},(**\marginnotelst{Macro to create caption}*)
+		label={\myLabel},(**\marginnotelst{Macro to create label}*)
+		header={\myHeader},(**\marginnotelst{Macro to create header}*)
+		footer={\bottomrule},(**\marginnotelst{Macro to create footer}*)
+		tabular={c c},(**\marginnotelst{Tabular config}*)
+	}
+	
+	% \myCaption generates the actual caption
+	\def\myCaption{\caption{My Table}}
+	
+	% \myLabel generates the actual label
+	\def\myLabel{\label{example:mytable}}
+	
+	% \myHeader generates the header of the table
+	\def\myHeader{\toprule Col1 & Col2\\ \midrule}
+\end{reteplst}
+
+\clearpage
+\subsection{Using a table}
+\label{retep:common:tables:using}
+\index{\textbackslash retepCommonTable|indexdefinition}
+\index{\textbackslash retep-common!retepCommonTable|indexdefinition}
+To use a table you call the \textbf{\textbackslash retepCommonTable} macro.
+\begin{programSynopsys}
+	\name			\textbackslash retepCommonTable
+	\syntax			\textbackslash retepCommonTable\{key\}\{before}\{code\}
+	\description	Use table config to typeset a table
+	
+\end{programSynopsys}
+Here it takes three parameters.
+\begin{itemize}
+	\item[key]		The full path to the table config
+	\item[before]	Code to execute before the table is created
+	\item[code]		Code to generate the row data
+\end{itemize}
+Normally, the before hook is used to retrieve data from some store, whilst the code hook loops through that data and generate the rows for tabular.
+
+With pgfkeys, calling this macro is usually done from within a handler.
+So with \vrefSide{\textbackslash programAssembly}{retep:programming:programAssembly} it's optable and reftable commands actually call this macro behind the scenes to generate their output.
+
+\subsection{Issues}
+\label{retep:common:tables:issues}
+Currently only normal and wide tables are implemented.
+The long versions are awaiting development.
