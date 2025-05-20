@@ -55,29 +55,33 @@
 	]%
 }
 
+% Setup our paper
+\retepPaper{%
+	ruled titled,
+	copy to part reverse,
+	intentionally blank
+}
 % This affects all blank pages before the main matter
-\retepPaper{intentionally blank}
+%\retepPaper{intentionally blank}
 
 \begin{document}
 	\frontmatter
 	\mainmatter
-	% default blank page
+	% default blank page for main content
 	\retepPaper{intentionally blank}
+
 	\input{overview.tex}
 
-	\retepPaper{ruled titled,title=Notes}
 	\addpart{Books}
-	%\retepPaper{intentionally blank}
 
-	\retepPaper{ruled titled,title=Notes}
 	\addpart{Utilities}
-	%\retepPaper{intentionally blank}
 	
 	\input{retep-common/content.tex}
 	\input{retep-listings/content.tex}
 	\input{retep-math/content.tex}
 	\input{retep-paper/content.tex}
 	\input{retep-refs/content.tex}
+	
 	% Add note paper for blank pages in the back matter
 	\retepPaper{ruled titled,title=Notes}
 	\backmatter

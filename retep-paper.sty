@@ -23,7 +23,7 @@
 %----------------------------------------------------------------------------------------
 % \retepPaper	Primary api
 %----------------------------------------------------------------------------------------
-\newcommand{\retepPaper}[1]{\pgfkeys{/retep/paper/.cd, #1}}
+\long\def\retepPaper#1{\pgfkeys{/retep/paper/.cd, #1}}
 
 \pgfkeys{
 	/retep/paper/.cd,
@@ -31,7 +31,11 @@
 	title/.initial=Notes,
 	title/.default=Notes,
 	% Select the paper type for clearing double pages
-	cleardoublepage/.code={\KOMAoptions{cleardoublepage=#1}},
+	cleardoublepage/.code={
+		\pgfkeyssetvalue{/retep/paper/int/pagestyle}{#1}
+		\KOMAoptions{cleardoublepage=#1}
+	},
+	int/pagestyle/.initial={scrheadings},
 	% Styles to set our types
 	default/.style={cleardoublepage=scrheadings},
 	% various clear pages
@@ -373,3 +377,36 @@
 		},
 }
 
+%----------------------------------------------------------------------------------------
+% Patch \partheademptypage in scrbook to handle our page style.
+% This then means the reverse of a part page on a two sided document gets a page number
+% and then any page style we wish.
+\pgfkeys{
+	/retep/paper/.cd,
+	int/partstyle/.initial={scrheadings},
+	int/partrevstyle/.initial={scrheadings},
+	% Copy the current page style to the part pages
+	copy to part/.code={%
+		% Note setevalue as we must expand else this key will automatically follow pagestyle
+		% which we do not want
+		\pgfkeyssetevalue{/retep/paper/int/partstyle}{\pgfkeysvalueof{/retep/paper/int/pagestyle}}%
+	},
+	% Copy the current page style to the reverse of part pages
+	copy to part reverse/.code={
+		% Note setevalue as we must expand else this key will automatically follow pagestyle
+		% which we do not want
+		\pgfkeyssetevalue{/retep/paper/int/partrevstyle}{\pgfkeysvalueof{/retep/paper/int/pagestyle}}%
+	},
+}
+
+% Now make the parts follow our styles
+\renewcommand*{\partpagestyle}{\pgfkeysvalueof{/retep/paper/int/partstyle}}
+\renewcommand*{\partheademptypage}{%
+	\if@twoside\if@openright
+	\null%
+	\thispagestyle{\pgfkeysvalueof{/retep/paper/int/partrevstyle}}%
+	\newpage
+	\fi\fi
+}
+
+%----------------------------------------------------------------------------------------
