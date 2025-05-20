@@ -39,8 +39,16 @@
 	clear page/.code={\clearpage},
 	% Clear to next odd page - e.g. the right hand side
 	clear odd page/.code={\cleardoubleoddpage},
-	% repeat paper twice with a clear page between
+	% repeat command twice with a clear page between
 	repeat twice/.code={\retepTwoPages{#1}},
+	% repeat command n times with a clear page between
+	% e.g. repeat={3}{Hello} will run Hello 3 times on 3 separate pages
+	repeat/.code 2 args={%
+		\foreach \iteration in {1,...,#1} {%
+			\ifthenelse{\equal{\iteration}{1}}{}{\clearpage}%
+			{#2}%
+		}%
+	},
 }
 
 %----------------------------------------------------------------------------------------
