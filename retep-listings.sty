@@ -123,7 +123,8 @@
 %----------------------------------------------------------------------------------------
 \newcommand{\retepinputlisting}[1]{%
 	\lstinputlisting[
-	escapeinside={(**}{*)},breaklines=true,% enable embedding latex in the included file
+		style=reteplst,% use our styling
+		escapeinside={(**}{*)},breaklines=true,% enable embedding latex in the included file
 	]{#1}%
 }
 %----------------------------------------------------------------------------------------
