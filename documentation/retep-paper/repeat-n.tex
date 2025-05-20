@@ -1,6 +1,8 @@
 %\clearpage
 \subsection{repeat n}
 \label{retep:paper:repeat:n}
+\index{repeat n|indexdefinition}
+\index{retep-paper!repeat n|indexdefinition}
 This command allows for a macro to be executed \emph{n} times, each time on a separate page.
 
 It is similar to \vrefSide{repeat twice}{retep:paper:repeat:twice} except that this repeats for a customizable number of times and it exposes the iteration number in the \textbf{\textbackslash iteration} macro.
@@ -15,7 +17,7 @@ Figure \vref{retep:paper:repeat:n:example} shows the code we will use.
 	\ifnumless{\iteration}{3}{
 		
 		The rest of this page is blank
-		\ifnumgreater{\iteration}{1}{ as part of the example in Figure \vref{retep:paper:repeat:n:example}}{}
+		\ifnumgreater{\iteration}{1}{ as part of the example in Section \vref{retep:paper:repeat:n}}{}
 	}{}
 }
 \retepPaper{repeat={3}{\helloWorld}}
@@ -23,7 +25,7 @@ Figure \vref{retep:paper:repeat:n:example} shows the code we will use.
 As you can see, we can customise the output based on the value of \textbf{\textbackslash iteration} 
 
 \begin{figure}[hb]
-	\caption{repeat twice example}
+	\caption{repeat n example}
 	\label{retep:paper:repeat:n:example}
 	\begin{reteplst}[gobble=8]
 		\def\helloWorld{
@@ -33,7 +35,7 @@ As you can see, we can customise the output based on the value of \textbf{\textb
 			\ifnumless{\iteration}{3}{
 				
 				The rest of this page is blank
-				\ifnumgreater{\iteration}{1}{ as part of the example in Figure \vref{retep:paper:repeat:n:example}}{}
+				\ifnumgreater{\iteration}{1}{ as part of the example in Section \vref{retep:paper:repeat:n}}{}
 			}{}
 		}
 		\retepPaper{repeat={3}{\helloWorld}}
