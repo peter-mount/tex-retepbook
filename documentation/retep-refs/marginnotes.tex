@@ -1,0 +1,34 @@
+\clearpage% required as the example needs both on the same page!
+\section{\textbackslash vrefMargin}
+\label{retep:refs:vrefMargin}
+\index{retep-refs!\textbackslash vrefMargin|indexdefinition}
+\index{\textbackslash vrefMargin|indexdefinition}
+\begin{programSynopsys}
+	\name			\textbackslash vrefMargin
+	\syntax			\textbackslash vrefMargin\{text\}\{label\}
+	\description	Write text to the main content but then add a margin note which then references label.
+	
+\end{programSynopsys}
+If the label reference is on the same page then this does nothing other than write the text.
+\section{\textbackslash vrefSide}
+\label{retep:refs:vrefSide}
+\index{retep-refs!\textbackslash vrefSide|indexdefinition}
+\index{\textbackslash vrefSide|indexdefinition}
+\begin{programSynopsys}
+	\name			\textbackslash vrefSide
+	\syntax			\textbackslash vrefSide\{text\}\{label\}
+	\description	Write text to the main content but then add a side note which then references label.
+		
+\end{programSynopsys}
+If the label reference is on the same page then this does nothing other than write the text.
+
+For example, Listing \vref{retep:refs:vrefSide:example} should generate the following:
+
+Example referencing \vrefSide{retepDecimalToString}{retep:math:retepDecimalToString}.
+
+However this one should not include the side note as \vrefSide{vrefMargin}{retep:refs:vrefMargin} should be on the same page.
+\begin{reteplst}[caption={Example of \textbackslash vrefSide},label={retep:refs:vrefSide:example}]
+	Example referencing \vrefSide{retepDecimalToString} {retep:math:retepDecimalToString}.
+
+	However this one should not include the side note as \vrefSide{vrefMargin} {retep:refs:vrefMargin} should be on the same page.
+\end{reteplst}
