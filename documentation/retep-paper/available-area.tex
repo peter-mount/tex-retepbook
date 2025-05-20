@@ -1,11 +1,30 @@
 \clearpage
 \section{Available drawing area}
 \label{retep:paper:available:area}
-With A5 paper this gives you the coordinate range of (0,0)--(11.4,18) which fits the area used by both the main content and the margin.
+With A5 paper this gives you the coordinate range\sidenote{The default tikz coordinates without a unit are equivalent to centimetres} of (0,0)--(11.4,18) which fits the area used by both the main content and the margin.
 
 You can go outside of this area, just that you would be rendering in an area which could be clipped by a printer or caught within the documents binding or worse, overwrite the pages headers or footers.
 
-Figure \vref{retep:paper:style:page:area} shows the page layout.
+Figure \vref{retep:paper:style:page:area} shows the page layout, whilst Table \vref{retep:paper:style:page:area:table} lists the important measurements.
+
+\begin{table}[ht]
+	\caption{Available area within a page}
+	\label{retep:paper:style:page:area:table}
+	\begin{tabular}{rrl}
+		\toprule
+		   Dimension &        Length &                         \\ \midrule
+		  Page Width &    $147.0 mm$ & Standard A5 Paper       \\
+		      Height &    $210.0 mm$ &                         \\ \midrule
+		 Margin Left &     $17.4 mm$ & Origin for most styles  \\
+		      Bottom &     $15.0 mm$ &                         \\ \midrule
+		Usable Width &    $114.0 mm$ & The usable content area \\
+		      Height &    $180.0 mm$ & when no title used      \\
+		             &     $170.0mm$ & when notesTitle used    \\ \midrule
+		Usable Width & $\pm 57.0 mm$ & as above, coordinate    \\
+		      Height & $\pm 90.0 mm$ & range when the pic      \\
+		             &  $\pm 85.0mm$ & is centred on the page \\ \bottomrule
+	\end{tabular}
+\end{table}
 
 \begin{figure}[hb]
 	\caption{Available area within a page}
@@ -15,7 +34,7 @@ Figure \vref{retep:paper:style:page:area} shows the page layout.
 		main/.style={draw=black!80},
 		avail/.style={draw=graphpaperFine},
 		availText/.style={color=graphpaperFine},
-		headerText/.style={color=graphpaperFine,font=\scriptsize},
+		headerText/.style={color=graphpaperFine,font=\scriptsize\sc},
 		outline/.style={draw=red!60!black},
 		outlineTitle/.style={avail,dashed},
 		outlineText/.style={availText,font=\small},
