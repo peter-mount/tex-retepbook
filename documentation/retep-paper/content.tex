@@ -20,6 +20,36 @@ For example, the following lines are identical:
 	\pgfkeys{/retep/paper/title={Hello World}}
 \end{reteplst}
 
+Figure \vref{retep:paper:usage:example} shows some examples of how to use this package in a document.
+Section \vref{retep:paper:styles} lists the styles available by default whilst section \vref{retep:paper:newstyles} shows how to create new styles.
+
+\begin{figure}[hb]
+	\caption{Example retep-paper usage in a document}
+	\label{retep:paper:usage:example}
+	\begin{reteplst}[gobble=8]
+		\usepackage{retep-paper}
+		
+		\retepPaper{draft}(**\label{retep:paper:usage:example:1}*)
+		
+		\begin{document}
+			\frontmatter
+			\mainmatter
+			\retepPaper{intentionally blank}(**\label{retep:paper:usage:example:2}*)
+			
+			\input{retep-paper/content.tex}
+			
+			\retepPaper{default}(**\label{retep:paper:usage:example:3}*)
+			\backmatter
+		\end{document}
+	\end{reteplst}
+
+	\begin{itemize}
+		\item[Line]
+		\item[\vref{retep:paper:usage:example:1}]	If defined in the preamble this would affect any blank pages generated before the main content, e.g. before the Table of Contents, list of figures, listings etc.
+		\item[\vref{retep:paper:usage:example:2}]	This affects blank pages beyond this point in the document.
+		\item[\vref{retep:paper:usage:example:3}]	Reset to defaults (usually blank pages) before the backmatter begins
+	\end{itemize}
+\end{figure}
 
 \input{retep-paper/available-styles.tex}
 \input{retep-paper/styles.tex}

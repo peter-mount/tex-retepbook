@@ -9,6 +9,9 @@ JOBNAME="$1"
 shift
 COMMAND="$@"
 
+# The number of builds to perform before checking the log file to see if another build is required
+MINBUILDS=2
+
 LOGFILE="${BUILD}/${JOBNAME}.log"
 
 # Log entry that indicates we should run again
@@ -28,8 +31,11 @@ do
   echo
   # Run the command
   $COMMAND
-  # Stop if no hints in the log we need to rebuild
-  grep -q "${LOGCHANGED}" "${LOGFILE}" || exit 0
+  # Run a minimum number of attempts before checking the log
+  if [[ ${i} -ge ${MINBUILDS} ]]; then
+    # Stop if no hints in the log we need to rebuild
+    grep -q "${LOGCHANGED}" "${LOGFILE}" || exit 0
+  fi
 done
 
 # Print a warning if the log still shows changes
