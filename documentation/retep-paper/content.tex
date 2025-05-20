@@ -1,11 +1,30 @@
 \chapter{retep-paper}
 
+The \textbf{retep-paper} package provides functionality that manages whole pages, especially how they look with page numbering but also how to add content to automatically inserted pages or for any other custom full page graphics.
+
+The main macro involved here is \textbf{\textbackslash retepPaper} which takes a set of keys which either define new page styles or invoke actions against them.
+
+Note:
+\begin{reteplstplain}
+	\retepPaper[\#1]
+\end{reteplstplain}
+is identical to
+\begin{reteplstplain}
+	\pgfkeys{/retep/paper/.cd, #1}
+\end{reteplstplain}
+
+For example, the following lines are identical:
+\begin{reteplst}
+	\retepPaper[title={Hello World}]
+	\pgfkeys{/retep/paper/.cd, title={Hello World}}
+	\pgfkeys{/retep/paper/title={Hello World}}
+\end{reteplst}
+
+\clearpage
 \section{Page Styles}
 \input{retep-paper/available-styles.tex}
 \input{retep-paper/styles.tex}
 \input{retep-paper/available-area.tex}
 
-\section{Macros}
-This package provides various macros which deal with entire pages.
-
+\section{Utilities}
 \input{retep-paper/repeat.tex}

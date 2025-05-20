@@ -34,6 +34,13 @@
 	cleardoublepage/.code={\KOMAoptions{cleardoublepage=#1}},
 	% Styles to set our types
 	default/.style={cleardoublepage=scrheadings},
+	% various clear pages
+	% Clear to next page
+	clear page/.code={\clearpage},
+	% Clear to next odd page - e.g. the right hand side
+	clear odd page/.code={\cleardoubleoddpage},
+	% repeat paper twice with a clear page between
+	repeat twice/.code={\retepTwoPages{#1}},
 }
 
 %----------------------------------------------------------------------------------------
