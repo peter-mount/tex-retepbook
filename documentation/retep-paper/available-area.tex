@@ -2,8 +2,11 @@
 \section{Available drawing area}
 \label{retep:paper:available:area}
 With A5 paper this gives you the coordinate range of (0,0)--(11.4,18) which fits the area used by both the main content and the margin.
-\marginnote[14mm]{\raggedright Title is optional and takes the top \mbox{1 cm} as this then aligns with section titles on the main content}
-\marginnote[70mm]{\raggedright We don't usually use the footers but they are shown here in the event that we do use them at some point.}
+
+You can go outside of this area, just that you would be rendering in an area which could be clipped by a printer or caught within the documents binding or worse, overwrite the pages headers or footers.
+
+Figure \vref{retep:paper:style:page:area} shows the page layout.
+
 \begin{figure}[hb]
 	\caption{Available area within a page}
 	\label{retep:paper:style:page:area}
@@ -41,7 +44,10 @@ With A5 paper this gives you the coordinate range of (0,0)--(11.4,18) which fits
 		\draw[rule] (5,0) -- node[sloped,below] {15mm} +(0,1.5);
 		\draw[outline] (1.74, 1.5) circle [radius=0.25];
 	\end{tikzpicture}
+	\begin{itemize}
+		\item The origin for most pages is at the bottom left of the available area, marked with a $\circ$.
+		\item Page styles which are centered to the page will have their origin at that location.
+		\item The Title is optional and takes the top \mbox{1 cm} as this then aligns with section titles on the main content
+		\item We don't usually use the footers but they are shown here in the event that we do use them at some point.
+	\end{itemize}
 \end{figure}
-
-You can go outside of this area, just that you would be rendering in an area which could be clipped by a printer or caught within the documents binding or worse, overwrite the pages headers or footers.
-

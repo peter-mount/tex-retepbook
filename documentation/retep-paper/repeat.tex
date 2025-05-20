@@ -9,6 +9,11 @@ In this instance this is where \textbf{repeat twice} comes in to play.
 
 Figure \vref{retep:paper:repeat:twice:example} shows an example of a macro being repeated on two separate pages:
 
+You can see the effect here, where the same paragraph will be repeated on two separate pages:
+
+\def\helloWorld{\subsubsection{Hello World}Example of repeat twice}
+\retepPaper{repeat twice={\helloWorld}}
+
 \begin{figure}[hb]
 	\caption{repeat twice example}
 	\label{retep:paper:repeat:twice:example}
@@ -23,7 +28,3 @@ Figure \vref{retep:paper:repeat:twice:example} shows an example of a macro being
 		\pgfkeys{/retep/papet/repeat twice={\helloWorld}}
 	\end{reteplst}
 \end{figure}
-
-You can see the effect here, where the same paragraph will be repeated on two separate pages:
-\def\helloWorld{\subsubsection{Hello World}Example of repeat twice}
-\retepPaper{repeat twice={\helloWorld}}
