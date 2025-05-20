@@ -56,19 +56,7 @@
 }
 
 % This affects all blank pages before the main matter
-%\retepPaper{draft}
-\pgfkeys{
-	/tikz/.cd,
-	retepPaperAdvert/.pic={
-		\draw[color=black!20,font=\cabin\HUMONGOUS,align=center] node[rotate=45] (0,0) {
-			Take a look at\\ Chapter \vref{retep:paper}\\ on how this works!
-		};
-	},
-	/retep/paper/.cd,
-	newtikzcenterpagestyle={retepPaperAdvert}{retepPaperAdvert},
-	retepPaperAdvert/.style={cleardoublepage=retepPaperAdvert},
-	retepPaperAdvert,
-}
+\retepPaper{intentionally blank}
 
 \begin{document}
 	\frontmatter
@@ -76,7 +64,7 @@
 	% default blank page
 	\retepPaper{intentionally blank}
 	%\input{overview.tex}
-	%\input{retep-common/content.tex}
+	\input{retep-common/content.tex}
 	\input{retep-listings/content.tex}
 	\input{retep-math/content.tex}
 	\input{retep-paper/content.tex}

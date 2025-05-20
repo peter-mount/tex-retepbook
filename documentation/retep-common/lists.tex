@@ -1,0 +1,27 @@
+\section{Lists}
+\label{retep:common:lists}
+The following macros extend the lists in etoolbox
+
+\section{\textbackslash listlength}
+\label{retep:math:listlength}
+\index{\textbackslash listlength|indexdefinition}
+\index{retep-common!\textbackslash listlength|indexdefinition}
+\begin{programSynopsys}
+	\name			\textbackslash listlength
+	\syntax			\textbackslash listlength\{count\}\{macro\}
+	\description	Set the value of a count to the number of entries in a list
+	
+\end{programSynopsys}
+This is like \vrefSide{\textbackslash listcslength}{retep:math:listcslength} except it takes a macro for the list.
+
+\section{\textbackslash listcslength}
+\label{retep:math:listcslength}
+\index{\textbackslash listcslength|indexdefinition}
+\index{retep-common!\textbackslash listcslength|indexdefinition}
+\begin{programSynopsys}
+	\name			\textbackslash listcslength
+	\syntax			\textbackslash listcslength\{count\}\{csname\}
+	\description	Set the value of a count to the number of entries in a list.
+	
+\end{programSynopsys}
+This is like \vrefSide{\textbackslash listlength}{retep:math:listlength} except it takes a csname for the list.

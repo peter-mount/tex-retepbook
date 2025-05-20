@@ -1,0 +1,38 @@
+\clearpage
+\section{\textbackslash retepTabular}
+\label{retep:math:retepTabular}
+\index{\textbackslash retepTabular|indexdefinition}
+\index{retep-common!\textbackslash retepTabular|indexdefinition}
+\begin{programSynopsys}
+	\name			\textbackslash retepTabular
+	\syntax			\textbackslash retepTabular\{macro\}
+	\description	Begin a tabular environment taking the column definitions from a macro
+	
+\end{programSynopsys}
+This macro begins a tabular environment. However, the regular tabular cannot take it's column definitions from a macro so cannot be dynamic on it's config.
+
+This macro gets around this limitation by using a trick that I found in CircuiTikZ\sidesupercite{texliveCircuiTikZ}.
+
+Listing \vref{retep:math:retepTabular:src} shows the source with the trick:
+\begin{reteplst}[caption={retepTabular source},label={retep:math:retepTabular:src}]
+	\def\retepTabular#1{%
+		\def\@retep@temp@tabular@x{\tabular}%
+		\expandafter\@retep@temp@tabular@x\expandafter{#1}%
+	}
+	\def\endretepTabular{\endtabular}
+\end{reteplst}
+
+\subsection{Issues}
+Currently you can use this the old \TeX way with:
+\begin{reteplst}
+	\retepTabular{\macro}
+	% content
+	\endretepTabular
+\end{reteplst}
+
+However as an environment, the following does not currently work:
+\begin{reteplst}
+	(**\textbackslash*){retepTabular}{\macro}
+	% content
+	(**\textbackslash*)end{retepTabular}
+\end{reteplst}
