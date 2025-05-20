@@ -1,5 +1,7 @@
-%\clearpage
-\section{Available Page Styles}
+%This needs to be on an odd page for the examples following to work
+\cleardoublepage
+\section{Page Styles}
+The package provides numerous
 Table \vref{retep:paper:styles:list} lists the predefined styles which are described later in this section.
 \begin{table*}[h!]
 	\caption{Default retep-paper styles}
@@ -37,7 +39,7 @@ Table \vref{retep:paper:styles:list} lists the predefined styles which are descr
 % \pageStyleExample{description}{style}{refid}{description}
 \def\pageStyleExample#1#2#3#4{
 %\KOMAoptions{cleardoublepage=#2}
-\retepPaper[#2]
+\retepPaper{#2}
 \cleardoubleoddpage
 \subsection[#1 (#2) page style]{#1\\#2}
 \label{#3}
@@ -45,7 +47,7 @@ Table \vref{retep:paper:styles:list} lists the predefined styles which are descr
 	\item[Style]	#1
 	\item[Style ID]	#2
 	\description	#4
-	\item[Usage]	\ttfamily\textbackslash retepPaper[#2]
+	\item[Usage]	\ttfamily\textbackslash retepPaper\{#2\}
 	\item			\ttfamily\textbackslash pgfkeys\{/retep/paper/#2\}
 	\example		The facing page should be shown with this page style
 

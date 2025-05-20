@@ -6,7 +6,7 @@ The main macro involved here is \textbf{\textbackslash retepPaper} which takes a
 
 Note:
 \begin{reteplstplain}
-	\retepPaper[\#1]
+	\retepPaper{\#1}
 \end{reteplstplain}
 is identical to
 \begin{reteplstplain}
@@ -15,13 +15,12 @@ is identical to
 
 For example, the following lines are identical:
 \begin{reteplst}
-	\retepPaper[title={Hello World}]
+	\retepPaper{title={Hello World}}
 	\pgfkeys{/retep/paper/.cd, title={Hello World}}
 	\pgfkeys{/retep/paper/title={Hello World}}
 \end{reteplst}
 
-\clearpage
-\section{Page Styles}
+
 \input{retep-paper/available-styles.tex}
 \input{retep-paper/styles.tex}
 \input{retep-paper/available-area.tex}

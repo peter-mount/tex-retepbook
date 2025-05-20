@@ -55,9 +55,14 @@
 	]%
 }
 
+% This affects all blank pages before the main matter
+\retepPaper{draft}
+
 \begin{document}
 	\frontmatter
 	\mainmatter
+	% default blank page
+	\retepPaper{intentionally blank}
 	%\input{overview.tex}
 	\input{retep-paper/content.tex}
 	\backmatter
