@@ -1,7 +1,7 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % retepbook
 % LaTeX Class
-% Version 0.0.1 (2025/04/21)
+% Version 0.0.1 (2025/05/21)
 %
 % Authors:
 % Peter T Mount (peter@retep.org.uk)
@@ -11,20 +11,6 @@
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesClass{retepbook}[2025/04/21 v0.0.1 retepbook]
 \newcommand{\retepbook@baseclass}{retep-kaobook}
-
-%----------------------------------------------------------------------------------------
-% Document structure:
-%
-% \begin{document}
-	%	\frontmatter			% The books frontmatter content including TOC's etc
-	%	% optional content before mainmatter can go here, will go after the TOC's
-	%	\mainmatter				% The start of the main book content
-	%	\setchapterstyle{kao}	% Choose the default chapter heading style
-	%	% books content goes here
-	%	\backmatter				% End of the books content, generates the indices etc
-	% \end{document}
-%
-%----------------------------------------------------------------------------------------
 
 % Set the default options
 \PassOptionsToClass{a5paper}{\retepbook@baseclass}
@@ -48,12 +34,6 @@
 \RequirePackage{retep-refs}			% References
 \RequirePackage{retep-listings}		% Generic listings
 \RequirePackage{retep-console}		% Console listings
-
-%\usepackage[osf]{newpxtext} % osf for text, not math
-%\usepackage{cabin} % sans serif
-%\usepackage[varqu,varl]{inconsolata} % sans serif typewriter
-%\usepackage[bigdelims,vvarbb]{newpxmath} % bb from STIX
-%\usepackage[cal=boondoxo]{mathalfa} % mathcal
 
 % Choose the language
 \ifxetexorluatex
