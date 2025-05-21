@@ -475,6 +475,9 @@
 	\@retep@bm@index
 }
 
+% \@retep@bm@pad{number}{style} padd to number pages using style
+\def\@retep@bm@pad#1#2{\pgfqkeys{/retep/paper}{#2,pad pages multiple=#1}}
+
 \pgfkeys{/retep/book/back/.cd,
 	lof/.code={\@retep@bm@lof},
 	lol/.code={\@retep@bm@lof},
@@ -486,6 +489,9 @@
 	index/.code={\@retep@bm@index},
 	% Select a paper for the blank pages
 	blank pages/.code={\@retep@bm@backmatter\pgfqkeys{/retep/paper}{#1}},
+	% Pad pages with note paper
+	pad pages/.code={\@retep@bm@finish\@retep@bm@pad{4}{#1}},
+	pad pages multiple/.code 2 args={\@retep@bm@finish\@retep@bm@pad{#1}{#2}},
 	% Back cover
 	back cover/.code={\@retep@bm@finish{#1}},
 }

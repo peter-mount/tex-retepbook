@@ -1,0 +1,29 @@
+\clearpage
+\subsection{pad pages}
+\label{retep:paper:padpages}
+\index{pad pages|indexdefinition}
+\index{retep-paper!pad pages|indexdefinition}
+This command will generate blank pages so that after the end of the command, the number of pages consumed will be a multiple of 4.\marginnote{4 is the default here due to 1 A4 page can hold 4 A5 sides}
+
+\emph{IMPORTANT!} This is 4 physical pages and not 4 book pages.
+As the book is printed on both sides, each physical page consists of two book pages.
+
+Hence, if this command is issued on page 18, then pages 18\dots 20 will consist of blank pages using the current page style.
+
+\begin{reteplst}
+	% Generate blank ruled pages until the page number is a multiple of 4
+	\retepPaper{ruled, pad pages}
+\end{reteplst}
+
+\subsection{pad pages multiple}
+\label{retep:paper:padpages:mult}
+\index{pad pages multiple|indexdefinition}
+\index{retep-paper!pad pages multiple|indexdefinition}
+This command will generate blank pages so that after the end of the command, the number of physical pages consumed will be a multiple of the requested value.
+
+Note this is physical sheets of paper here, so 2 book pages = 1 sheet.
+
+\begin{reteplst}
+	% Generate blank ruled pages until the page number is a multiple of 8
+	\retepPaper{ruled, pad pages multiple=8}
+\end{reteplst}

@@ -41,6 +41,53 @@ Like the front matter, this provides an integration with the \vrefSide{\textbf{r
 
 This is limited to style names, so as long as a style has been declared within \textbf{retep-paper}\sidenote{\eg blank pages=ruled} then it can be used here.
 
+\subsection{pad pages}
+\label{retep:book:structure:backmatter:pp}
+Pad pages will add after all back matter content but before any back cover between 1\dots4 blank pages using the given page style.
+
+This will effectively pad out the page count to a multiple of 4 - useful if printing the A5 content on A4 paper, \eg printing in a booklet format.
+
+For example, here we have ruled titled paper for all blank pages and then we pad the document using the same page style:
+\begin{reteplst}
+	\backmatter[
+		% Use the standard order but any blank pages are ruled.
+		blank pages=ruled titled,
+		pad pages
+	]
+\end{reteplst}
+
+However here blank pages are ruled but the padding is using grid 1
+\begin{reteplst}
+	\backmatter[
+	% Use the standard order but any blank pages are ruled.
+	blank pages=ruled titled,
+	pad pages=grid 1,
+	]
+\end{reteplst}
+
+\subsection{pad pages multiple}
+\label{retep:book:structure:backmatter:ppm}
+This is the same as \vrefSide{pad pages}{retep:book:structure:backmatter:pp} but it takes an additional argument which is the number of pages to account for.
+This number should be a multiple of 2.\marginnote{pad pages is effectively pad pages multiple=4}
+
+For example, here we have ruled titled paper for all blank pages and then we pad the document using the same page style:
+\begin{reteplst}
+	\backmatter[
+	% Use the standard order but any blank pages are ruled.
+	blank pages=ruled titled,
+	pad pages multiple=8
+	]
+\end{reteplst}
+
+However here blank pages are ruled but the padding is using grid 1
+\begin{reteplst}
+	\backmatter[
+	% Use the standard order but any blank pages are ruled.
+	blank pages=ruled titled,
+	pad pages multiple={8}{grid 1},
+	]
+\end{reteplst}
+
 \subsection{back cover}
 \label{retep:book:structure:backmatter:backcover}
 If this command is issued then the backmatter will be completed then the code/macro provided to it will be executed.
@@ -51,17 +98,19 @@ This should then generate any pages needed at the very end of the document, usua
 	\label{retep:book:structure:backmatter:keys}
 	\begin{tabular}{ll}
 		\toprule
-		Key          & Description                                          \\ \midrule
-		lof          & Insert List of Figures                               \\
-		lol          & Insert List of Listings                              \\
-		lot          & Insert List of Tables                                \\
-		bibliography & Insert bibliography                                  \\
-		bib          & Alias for bibliography                               \\
-		glossary     & Insert glossary                                      \\
-		glos         & Alias for glossary                                   \\
-		index        & Insert Index                                         \\ \midrule
-		blank pages  & set blank pages to a paper type                      \\
-		back cover   & Finish the back matter and insert an additional page \\ \bottomrule
-		&
+		Key                & Description                       \\ \midrule
+		lof                & Insert List of Figures            \\
+		lol                & Insert List of Listings           \\
+		lot                & Insert List of Tables             \\
+		bibliography       & Insert bibliography               \\
+		bib                & Alias for bibliography            \\
+		glossary           & Insert glossary                   \\
+		glos               & Alias for glossary                \\
+		index              & Insert Index                      \\ \midrule
+		blank pages        & set blank pages to a paper type   \\
+		pad pages          & pad out pages before back cover   \\
+		pad pages multiple & pad out pages with custom value   \\
+		back cover         & Add pages at very end of document \\ \bottomrule
+		                   &
 	\end{tabular}
 \end{table*}

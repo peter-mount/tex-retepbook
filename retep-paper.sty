@@ -6,11 +6,8 @@
 %----------------------------------------------------------------------------------------
 \ProvidesPackage{retep-paper}
 \usepackage{pgfkeys}
-%\RequirePackage{retep}
-%\usepackage{memory}
-%\usepackage{keycommand}
+\usepackage{pgffor}
 \usetikzlibrary{math}
-%\usetikzlibrary{fpu}
 
 %----------------------------------------------------------------------------------------
 % \retepTwoPages simply runs it's argument twice with a \clearpage in between.
@@ -41,8 +38,13 @@
 	% various clear pages
 	% Clear to next page
 	clear page/.code={\clearpage},
+	%clear page/.value forbidden,
 	% Clear to next odd page - e.g. the right hand side
 	clear odd page/.code={\cleardoubleoddpage},
+	%clear odd page/.value forbidden,
+	% Clear to next even page - e.g. the left hand side
+	%clear even page/.code={\cleardoubleevenpage},
+	%clear even page/.value forbidden,
 	% repeat command twice with a clear page between
 	repeat twice/.code={\retepTwoPages{#1}},
 	% repeat command n times with a clear page between
@@ -407,6 +409,48 @@
 	\thispagestyle{\pgfkeysvalueof{/retep/paper/int/partrevstyle}}%
 	\newpage
 	\fi\fi
+}
+
+%----------------------------------------------------------------------------------------
+% blank pages		Generate a specified number of blank pages
+%----------------------------------------------------------------------------------------
+\pgfkeys{
+	/retep/paper/.cd,
+	blank pages/.code={\@retep@pap@blank{#1}},
+}
+\def\@retep@pap@blank#1{
+	\begingroup
+	\foreach \x in {1,...,#1} {
+		\newpage\mbox{}% mbox required to give the page content else the next newpage does nothing
+		\thispagestyle{\pgfkeysvalueof{/retep/paper/int/pagestyle}}%
+	}
+	\endgroup
+}
+
+%----------------------------------------------------------------------------------------
+% Pad pages		add 1 or more pages up to a multiple to a page based on the current page
+%				number. This will always do 1 but no more than multiple.
+%
+%				Remember this works on physical pages, not book pages, so it always uses
+%				up to multiple physical sheets.
+%----------------------------------------------------------------------------------------
+\pgfkeys{
+	/retep/paper/.cd,
+	% Pad pages to a multiple of 4
+	pad pages/.code={\pgfkeys{/retep/paper/pad pages multiple=4}},
+	%pad pages/.value forbidden,
+	% Pad pages to a provided multiple
+	pad pages multiple/.code={\@retep@pap@pad{#1}},
+}
+\def\@retep@pap@pad#1{
+	\begingroup
+	\tikzmath{
+		\factor = #1;
+		%\pageCount = 2*(\factor-mod(\thepage/2,\factor));
+		\pageCount = \factor-mod(\thepage,\factor));
+	}
+	\@retep@pap@blank\pageCount
+	\endgroup
 }
 
 %----------------------------------------------------------------------------------------
