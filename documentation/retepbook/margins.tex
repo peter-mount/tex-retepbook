@@ -3,72 +3,271 @@
 \label{retep:book:margins}
 Two page layouts are provided, margin and wide.
 
-\section{Margin Layout}
+\clearpage
+\subsection{Margin Layout}
 \label{retep:book:margins:margin}
-Figure \vref{retep:book:margins:margin:area} shows the layout of the page when using the default margin layout.
+Figure \vref{retep:book:margins:margin:area} shows the layout of the page when using the default margin layout, whilst Table \vref{retep:book:margins:margin:tab} shows the main measurements for both A5 and A4 paper sizes.
+
+\begin{table}[ht]
+	\caption{Dimensions within the margin layout}
+	\label{retep:book:margins:margin:tab}
+	\begin{tabular}{rrr}
+		\toprule
+		\multirow{2}{*}{Dimension} & \multicolumn{2}{c}{Paper Size mm} \\
+		                           &      A5 &                      A4 \\ \midrule
+		                     width &   $148$ &                   $210$ \\
+		                    height &   $210$ &                   $297$ \\ \midrule
+		                       top &  $19.3$ &                  $27.4$ \\
+		                    bottom &  $19.3$ &                  $27.4$ \\
+		                     inner &  $17.5$ &                  $24.8$ \\
+		                 textwidth &  $82.4$ &                 $117.0$ \\
+		                textheight & $171.4$ &                 $242.2$ \\
+		              marginparsep &   $4.4$ &                   $6.2$ \\
+		            marginparwidth &  $33.6$ &                  $47.7$ \\ \bottomrule
+	\end{tabular}
+\end{table}
 
 \begin{figure*}[h!]
-	\caption{Available areas within the margin layout}
+	\caption{Available areas within the margin layout for the standard A5 paper}
 	\label{retep:book:margins:margin:area}
 	\begin{tikzpicture}[
-		scale=0.4,
+		scale=0.3,
 		main/.style={draw=black!80},
 		avail/.style={draw=graphpaperFine},
 		availText/.style={color=graphpaperFine},
 		availTextR/.style={availText,align=center,font=\small},
-		headerText/.style={color=graphpaperFine,font=\scriptsize\scshape},
+		headerText/.style={color=black!80,font=\tiny\scshape,inner sep=1mm},
 		outline/.style={draw=red!60!black},
 		outlineTitle/.style={avail,dashed},
 		outlineText/.style={availText,font=\small},
 		rule/.style={outline,<->,font=\tiny},
-		% Set as a pic as we can share this
-		a5dualPaper/.pic={
-		% A5 dimensions
-			\draw[main] (0,0) rectangle +(14.8,21); % left even page
-			\draw[main] (15,0) rectangle +(14.8,21); % right odd page
-			\draw[rule] (0,21.5) -- node[midway,sloped,above] {147mm} +(14.8,0);
-			\draw[rule] (-0.5,0) -- node[midway,sloped,above] {210mm} +(0,21);
-		},
-		% Page headers
-		a5dualHeaders/.pic={
-			% Represent the page headers
-			\node[headerText] at (0,21) [anchor=north west] {Left Header};
-			\node[headerText] at (14.8,21) [anchor=north east] {Right Header};
-			%\node[headerText] at (0,0) [anchor=south west] {Left Footer};
-			%\node[headerText] at (14.8,0) [anchor=south east] {Right Footer};
-		},
 		]
-		\pic at (0,0) [scale=0.4] {a5dualPaper};
-		\pic at (0,0) [scale=0.4] {a5dualHeaders};
 		\tikzmath{% We prefix with our so we don't screw up the actual current values in use!
 			\ourScale=0.704; 									% Scale to convert A4 to A5
+			\ourPageWidth = 14.8;						% A5 page size
+			\ourPageHeight = 21.0;
+			%
 			\ourTopMargin = 2.74*\ourScale;						% From \marginlayout but in cm not mm
 			\ourBottomMargin = 2.74*\ourScale;
 			\ourInnerMargin = 2.48*\ourScale;					% Margin between binding and text area
 			\ourTextWidth = 11.7*\ourScale;						% width of text area
 			\ourMarginSep = 0.62*\ourScale;						% Gap between margin & text
 			\ourMarginWidth = 4.77*\ourScale;					% width of margin area
-			\ourTextHeight = 21-\ourTopMargin-\ourBottomMargin;	% Calculate the text height, also for margin
+			\ourTextHeight = \ourPageHeight-\ourTopMargin-\ourBottomMargin;	% Calculate the text/margin height
 			\ourTextWidthH = \ourTextWidth*.5;					% Needed for center of each area
 			\ourTextHeightH = \ourTextHeight*.5;
 			\ourMarginWidthH = \ourMarginWidth*.5;
+			%
+			\leftPageLX = 0; % X coord of lhs of left page
+			\leftPageRX = \ourPageWidth;	% X coord of rhs of left page
+			\ourLeftTextX = \leftPageRX-\ourInnerMargin-\ourTextWidth;
+			\ourLeftMarginX = \leftPageRX-\ourInnerMargin-\ourTextWidth-\ourMarginSep-\ourMarginWidth;
+			%
+			\rightPageLX = \ourPageWidth+0.2; % X coord of lhs of right page
+			\rightPageRX = \rightPageLX + \ourPageWidth;
+			\ourRightTextX = \rightPageLX+\ourInnerMargin;
+			\ourRightMarginX = \rightPageLX+\ourInnerMargin+\ourTextWidth+\ourMarginSep;
+			\ourRightMarginXi = \ourRightMarginX+\ourMarginWidth;
+			%
+			\ourTextY = \ourBottomMargin+\ourTextHeight-1.5; % Used for rules
+			% Work out the left and right page numbers using the actual one this figure is on
+			\leftPageNo = 2*int(\thepage/2);
+			\rightPageNo = \leftPageNo+1;
 		}
+		% --------------------------------------------------
+		% A5 dimensions
+		% left even page
+		\draw[main] (\leftPageLX,0) rectangle +(\ourPageWidth,\ourPageHeight);
+		% right odd page
+		\draw[main] (\rightPageLX,0) rectangle +(\ourPageWidth,\ourPageHeight);
+		% --------------------------------------------------
 		% Left text area
-		\draw[avail] (14.8-\ourInnerMargin-\ourTextWidth,\ourBottomMargin)
-			rectangle +(\ourTextWidth,\ourTextHeight);
-		\node[availText] at (14.8-\ourInnerMargin-\ourTextWidthH,\ourBottomMargin+\ourTextHeightH) {Text Area};
+		\draw[avail] (\ourLeftTextX,\ourBottomMargin) rectangle +(\ourTextWidth,\ourTextHeight);
+		\node[availText] at (\ourLeftTextX+\ourTextWidthH,\ourBottomMargin+\ourTextHeightH) {Text Area};
 		% Left margin area
-		\draw[avail] (14.8-\ourInnerMargin-\ourTextWidth-\ourMarginSep-\ourMarginWidth,\ourBottomMargin)
-			rectangle +(\ourMarginWidth,\ourTextHeight);
-		\node[availTextR] at (14.8-\ourInnerMargin-\ourTextWidth-\ourMarginSep-\ourMarginWidthH,\ourBottomMargin+\ourTextHeightH) {Margin\\notes};
+		\draw[avail] (\ourLeftMarginX,\ourBottomMargin) rectangle +(\ourMarginWidth,\ourTextHeight);
+		\node[availTextR] at (\ourLeftMarginX+\ourMarginWidthH,\ourBottomMargin+\ourTextHeightH) {Margin\\notes};
+		% left page headers
+		\retepDecimalToString{\temp}{\leftPageNo}
+		\node[headerText] (LP) at (\ourLeftMarginX,20.5) [anchor=east] {\temp};
+		\node[headerText] (LT) at (\ourLeftMarginX,20.5) [anchor=west] {\leftmark};
+		% --------------------------------------------------
 		% Right text area
-		\draw[avail] (15+\ourInnerMargin,\ourBottomMargin)
-			rectangle +(\ourTextWidth,\ourTextHeight);
-		\node[availText] at (15+\ourInnerMargin+\ourTextWidthH,\ourBottomMargin+\ourTextHeightH) {Text Area};
+		\draw[avail] (\ourRightTextX,\ourBottomMargin) rectangle +(\ourTextWidth,\ourTextHeight);
+		\node[availText] at (\ourRightTextX+\ourTextWidthH,\ourBottomMargin+\ourTextHeightH) {Text Area};
 		% Right margin area
-		\draw[avail] (15+\ourInnerMargin+\ourTextWidth+\ourMarginSep,\ourBottomMargin)
-			rectangle +(\ourMarginWidth,\ourTextHeight);
-		\node[availTextR] at (15+\ourInnerMargin+\ourTextWidth+\ourMarginSep+\ourMarginWidthH,\ourBottomMargin+\ourTextHeightH) {Margin\\notes};
+		\draw[avail] (\ourRightMarginX,\ourBottomMargin) rectangle +(\ourMarginWidth,\ourTextHeight);
+		\node[availTextR] at (\ourRightMarginX+\ourMarginWidthH,\ourBottomMargin+\ourTextHeightH) {Margin\\notes};
+		% Right page headers
+		\retepDecimalToString{\temp}{\rightPageNo}
+		\node[headerText] (LP) at (\ourRightMarginXi,20.5) [anchor=west] {\temp};
+		\node[headerText] (LT) at (\ourRightMarginXi,20.5) [anchor=east] {\rightmark};
+		% The vertical rules in the header
+		\draw[main] (\ourLeftMarginX,20) -- +(0,1) (\ourRightMarginXi,20) -- +(0,1);
+		% --------------------------------------------------
+		% The "Binding" - so for effect ring binding holes
+		\foreach \y in {0.75,2.05,...,21} {
+			\draw[main]
+				(\leftPageRX-0.75,\y) circle[radius=0.25]
+				(\rightPageLX+0.75,\y) circle[radius=0.25]
+			;
+		};
+		% --------------------------------------------------
+		% Draw the various dimensions - here so they are on top of everything else
+		% A5 dimensions
+		\draw[rule] (0,\ourPageHeight+.5) -- node[midway,sloped,above] {147} +(14.8,0);
+		\draw[rule] (-0.5,0) -- node[midway,sloped,above] {210} +(0,21);
+		% area widths
+		\draw[rule] (\ourLeftTextX,\ourTextY)-- node[sloped,above] {82.4} +(\ourTextWidth,0);
+		\draw[rule] (\ourLeftMarginX,\ourTextY)-- node[sloped,above] {33.6} +(\ourMarginWidth,0);
+		% Inner margin
+		\draw[rule] (\leftPageRX-\ourInnerMargin,\ourTextY-3.75) -- node[sloped,above] {17.5} +(\ourInnerMargin,0);
+		\draw[rule] (\rightPageLX,\ourTextY-3.75) -- node[sloped,above] {17.5} +(\ourInnerMargin,0);
+		% Outer margin
+		\draw[rule] (\leftPageLX,\ourTextY-3.75) -- node[sloped,above] {9.1} +(.91,0);
+		\draw[rule] (\rightPageRX-.91,\ourTextY-3.75) -- node[sloped,above] {9.1} +(.91,0);
+		% Between text and margin
+		\draw[rule] (\ourLeftTextX-.44,\ourTextY-3.75) -- node[sloped,above] {4.4} +(.44,0);
+		\draw[rule] (\ourRightMarginX-.44,\ourTextY-3.75) -- node[sloped,above] {4.4} +(.44,0);
+		% area height
+		\draw[rule] (\ourRightTextX+\ourTextWidthH,0)-- node[sloped,above] {19.3} +(0,\ourBottomMargin);
+		\draw[rule] (\ourRightTextX+\ourTextWidthH,\ourPageHeight)-- node[sloped,above] {19.3} +(0,-\ourTopMargin);
+		\draw[rule] (\ourRightTextX+1.5,\ourBottomMargin)-- node[sloped,above] {171.4} +(0,\ourTextHeight);
+		%\draw[rule] (1.74,20)-- node[sloped,above] {114mm} +(11.4,0);
+		%\draw[rule] (13.75,1.5) --  node[sloped,below] {180mm} +(0,18);
+	\end{tikzpicture}
+\end{figure*}
+
+\clearpage
+\subsection{Wide Layout}
+\label{retep:book:margins:wide}
+Figure \vref{retep:book:margins:wide:area} shows the layout of the page when using the alternate wide layout, whilst Table \vref{retep:book:margins:wide:tab} shows the main measurements for both A5 and A4 paper sizes.
+
+\begin{table}[ht]
+	\caption{Dimensions within the margin layout}
+	\label{retep:book:margins:wide:tab}
+	\begin{tabular}{rrr}
+		\toprule
+		\multirow{2}{*}{Dimension} & \multicolumn{2}{c}{Paper Size mm} \\
+		                           &      A5 &                      A4 \\ \midrule
+		                     width &   $148$ &                   $210$ \\
+		                    height &   $210$ &                   $297$ \\ \midrule
+		                       top &  $19.3$ &                  $27.4$ \\
+		                    bottom &  $19.3$ &                  $27.4$ \\
+		                     inner &  $17.5$ &                  $24.8$ \\
+		                 textwidth & $120.3$ &                 $170.9$ \\
+		                textheight & $171.4$ &                 $242.2$ \\
+		              marginparsep &   $0.0$ &                   $0.0$ \\
+		            marginparwidth &   $0.0$ &                   $0.0$ \\ \bottomrule
+	\end{tabular}
+\end{table}
+
+\begin{figure*}[h!]
+	\caption{Available areas within the margin layout for the standard A5 paper}
+	\label{retep:book:margins:wide:area}
+	\begin{tikzpicture}[
+		scale=0.3,
+		main/.style={draw=black!80},
+		avail/.style={draw=graphpaperFine},
+		availText/.style={color=graphpaperFine},
+		availTextR/.style={availText,align=center,font=\small},
+		headerText/.style={color=black!80,font=\tiny\scshape,inner sep=1mm},
+		outline/.style={draw=red!60!black},
+		outlineTitle/.style={avail,dashed},
+		outlineText/.style={availText,font=\small},
+		rule/.style={outline,<->,font=\tiny},
+		]
+		\tikzmath{% We prefix with our so we don't screw up the actual current values in use!
+			\ourScale=0.704; 									% Scale to convert A4 to A5
+			\ourPageWidth = 14.8;						% A5 page size
+			\ourPageHeight = 21.0;
+			%
+			\ourTopMargin = 2.74*\ourScale;						% From \marginlayout but in cm not mm
+			\ourBottomMargin = 2.74*\ourScale;
+			\ourInnerMargin = 2.48*\ourScale;					% Margin between binding and text area
+			\ourTextWidth = 17.09*\ourScale;						% width of text area
+			\ourMarginSep = 0;						% Gap between margin & text
+			\ourMarginWidth = 0;					% width of margin area
+			\ourTextHeight = \ourPageHeight-\ourTopMargin-\ourBottomMargin;	% Calculate the text/margin height
+			\ourTextWidthH = \ourTextWidth*.5;					% Needed for center of each area
+			\ourTextHeightH = \ourTextHeight*.5;
+			\ourMarginWidthH = \ourMarginWidth*.5;
+			%
+			\leftPageLX = 0; % X coord of lhs of left page
+			\leftPageRX = \ourPageWidth;	% X coord of rhs of left page
+			\ourLeftTextX = \leftPageRX-\ourInnerMargin-\ourTextWidth;
+			\ourLeftMarginX = \leftPageRX-\ourInnerMargin-\ourTextWidth-\ourMarginSep-\ourMarginWidth;
+			%
+			\rightPageLX = \ourPageWidth+0.2; % X coord of lhs of right page
+			\rightPageRX = \rightPageLX + \ourPageWidth;
+			\ourRightTextX = \rightPageLX+\ourInnerMargin;
+			\ourRightMarginX = \rightPageLX+\ourInnerMargin+\ourTextWidth+\ourMarginSep;
+			\ourRightMarginXi = \ourRightMarginX+\ourMarginWidth;
+			%
+			\ourTextY = \ourBottomMargin+\ourTextHeight-1.5; % Used for rules
+			% Work out the left and right page numbers using the actual one this figure is on
+			\leftPageNo = 2*int(\thepage/2);
+			\rightPageNo = \leftPageNo+1;
+		}
+		% --------------------------------------------------
+		% A5 dimensions
+		% left even page
+		\draw[main] (\leftPageLX,0) rectangle +(\ourPageWidth,\ourPageHeight);
+		% right odd page
+		\draw[main] (\rightPageLX,0) rectangle +(\ourPageWidth,\ourPageHeight);
+		% --------------------------------------------------
+		% Left text area
+		\draw[avail] (\ourLeftTextX,\ourBottomMargin) rectangle +(\ourTextWidth,\ourTextHeight);
+		\node[availText] at (\ourLeftTextX+\ourTextWidthH,\ourBottomMargin+\ourTextHeightH) {Text Area};
+		% Left margin area
+		%\draw[avail] (\ourLeftMarginX,\ourBottomMargin) rectangle +(\ourMarginWidth,\ourTextHeight);
+		%\node[availTextR] at (\ourLeftMarginX+\ourMarginWidthH,\ourBottomMargin+\ourTextHeightH) {Margin\\notes};
+		% left page headers
+		\retepDecimalToString{\temp}{\leftPageNo}
+		\node[headerText] (LP) at (\ourLeftMarginX,20.5) [anchor=east] {\temp};
+		\node[headerText] (LT) at (\ourLeftMarginX,20.5) [anchor=west] {\leftmark};
+		% --------------------------------------------------
+		% Right text area
+		\draw[avail] (\ourRightTextX,\ourBottomMargin) rectangle +(\ourTextWidth,\ourTextHeight);
+		\node[availText] at (\ourRightTextX+\ourTextWidthH,\ourBottomMargin+\ourTextHeightH) {Text Area};
+		% Right margin area
+		%\draw[avail] (\ourRightMarginX,\ourBottomMargin) rectangle +(\ourMarginWidth,\ourTextHeight);
+		%\node[availTextR] at (\ourRightMarginX+\ourMarginWidthH,\ourBottomMargin+\ourTextHeightH) {Margin\\notes};
+		% Right page headers
+		\retepDecimalToString{\temp}{\rightPageNo}
+		\node[headerText] (LP) at (\ourRightMarginXi,20.5) [anchor=west] {\temp};
+		\node[headerText] (LT) at (\ourRightMarginXi,20.5) [anchor=east] {\rightmark};
+		% The vertical rules in the header
+		\draw[main] (\ourLeftMarginX,20) -- +(0,1) (\ourRightMarginXi,20) -- +(0,1);
+		% --------------------------------------------------
+		% The "Binding" - so for effect ring binding holes
+		\foreach \y in {0.75,2.05,...,21} {
+			\draw[main]
+			(\leftPageRX-0.75,\y) circle[radius=0.25]
+			(\rightPageLX+0.75,\y) circle[radius=0.25]
+			;
+		};
+		% --------------------------------------------------
+		% Draw the various dimensions - here so they are on top of everything else
+		% A5 dimensions
+		\draw[rule] (0,\ourPageHeight+.5) -- node[midway,sloped,above] {147} +(14.8,0);
+		\draw[rule] (-0.5,0) -- node[midway,sloped,above] {210} +(0,21);
+		% area widths
+		\draw[rule] (\ourLeftTextX,\ourTextY)-- node[sloped,above] {120.3} +(\ourTextWidth,0);
+		%\draw[rule] (\ourLeftMarginX,\ourTextY)-- node[sloped,above] {33.6} +(\ourMarginWidth,0);
+		% Inner margin
+		\draw[rule] (\leftPageRX-\ourInnerMargin,\ourTextY-3.75) -- node[sloped,above] {17.5} +(\ourInnerMargin,0);
+		\draw[rule] (\rightPageLX,\ourTextY-3.75) -- node[sloped,above] {17.5} +(\ourInnerMargin,0);
+		% Outer margin
+		\draw[rule] (\leftPageLX,\ourTextY-3.75) -- node[sloped,above] {9.1} +(.91,0);
+		\draw[rule] (\rightPageRX-.91,\ourTextY-3.75) -- node[sloped,above] {9.1} +(.91,0);
+		% Between text and margin
+		%\draw[rule] (\ourLeftTextX-.44,\ourTextY-3.75) -- node[sloped,above] {4.4} +(.44,0);
+		%\draw[rule] (\ourRightMarginX-.44,\ourTextY-3.75) -- node[sloped,above] {4.4} +(.44,0);
+		% area height
+		\draw[rule] (\ourRightTextX+\ourTextWidthH,0)-- node[sloped,above] {19.3} +(0,\ourBottomMargin);
+		\draw[rule] (\ourRightTextX+\ourTextWidthH,\ourPageHeight)-- node[sloped,above] {19.3} +(0,-\ourTopMargin);
+		\draw[rule] (\ourRightTextX+1.5,\ourBottomMargin)-- node[sloped,above] {171.4} +(0,\ourTextHeight);
 		%\draw[rule] (1.74,20)-- node[sloped,above] {114mm} +(11.4,0);
 		%\draw[rule] (13.75,1.5) --  node[sloped,below] {180mm} +(0,18);
 	\end{tikzpicture}
