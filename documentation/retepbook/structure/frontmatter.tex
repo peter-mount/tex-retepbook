@@ -98,6 +98,39 @@ This provides an integration with the \vrefSide{\textbf{retep-paper}}{retep:pape
 
 This is limited to style names, so as long as a style has been declared within \textbf{retep-paper}\sidenote{\eg blank pages=ruled} then it can be used here.
 
+\clearpage
+\subsection{Example}
+\label{retep:book:structure:frontmatter:exam}
+Listing \vref{retep:book:structure:frontmatter:example} shows a fairly complex example showing multiple features of frontmatter in action.
+
+\begin{reteplst}[
+	caption={Example of \textbackslash frontmatter with keys},
+	label={retep:book:structure:frontmatter:example}]
+	\frontmatter[
+	title={The \texttt{retep} \LaTeX\xspace Package},
+	subtitle={Base class for all of my \LaTeX\xspace documents},
+	author={Peter Mount},
+	publishers={Project Area51},
+	date={\today},
+	extratitle={\retepBookCover[
+		org={\Large\textbf{Project Area51}\\[0.15\vscale]
+			\large Self publishing department\\[0.13\vscale]
+			\today},
+		]},
+	frontispiece={\retepPlainCover[background=titleborderfill]},
+	% Macros for the title back content
+	uppertitleback={\showUpperTitle},
+	lowertitleback={\showCopyright},
+	% Simple dedication
+	dedication={\large Some dedication text.\\Second line.\\
+		\flushright -- Attribution},
+	% Message on blank pages
+	blank pages=intentionally blank,
+	% Include the toc - not necessary just as an example
+	toc,
+	]
+\end{reteplst}
+
 \begin{table*}[h!]
 	\caption{List of keys for \textbackslash frontmatter}
 	\label{retep:book:structure:frontmatter:keys}
@@ -128,37 +161,3 @@ This is limited to style names, so as long as a style has been declared within \
 		                         &
 	\end{tabular}
 \end{table*}
-
-\subsection{Example}
-\label{retep:book:structure:frontmatter:exam}
-Figure \vref{retep:book:structure:frontmatter:example} shows a fairly complex example showing multiple features of frontmatter in action.
-
-\begin{figure*}
-	\caption{Example of \textbackslash frontmatter with keys}
-	\label{retep:book:structure:frontmatter:example}
-	\begin{reteplst}[gobble=8]
-		\frontmatter[
-			title={The \texttt{retep} \LaTeX\xspace Package},
-			subtitle={Base class for all of my \LaTeX\xspace documents},
-			author={Peter Mount},
-			publishers={Project Area51},
-			date={\today},
-			extratitle={\retepBookCover[
-				org={\Large\textbf{Project Area51}\\[0.15\vscale]
-					\large Self publishing department\\[0.13\vscale]
-					\today},
-			]},
-			frontispiece={\retepPlainCover[background=titleborderfill]},
-			% Macros for the title back content
-			uppertitleback={\showUpperTitle},
-			lowertitleback={\showCopyright},
-			% Simple dedication
-			dedication={\large Some dedication text.\\Second line.\\
-				\flushright -- Attribution},
-			% Message on blank pages
-			blank pages=intentionally blank,
-			% Include the toc - not necessary just as an example
-			toc,
-		]
-	\end{reteplst}
-\end{figure*}

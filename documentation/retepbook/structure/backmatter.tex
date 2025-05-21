@@ -3,3 +3,65 @@
 \label{retep:book:structure:backmatter}
 \index{retepbook!\textbackslash backmatter|indexdefinition}
 \index{\textbackslash backmatter|indexdefinition}
+
+Similar to \vrefSide{\textbf{\textbackslash frontmatter}}{retep:book:structure:frontmatter}, the back matter accepts an optional set of keys to determine what is to be included, or the order they appear within the backmatter.
+
+Table \vref{retep:book:structure:backmatter:keys} lists the available keys, whilst Listing \vref{retep:book:structure:backmatter:example} shows a simple example of the backmatter.
+These keys are split into two sections.
+
+\begin{reteplst}[caption={Example of \textbackslash backmatter with keys},
+	label={retep:book:structure:backmatter:example}]
+	\backmatter[
+	% Use the standard order but any blank pages are ruled.
+	blank pages=ruled titled,
+	]
+\end{reteplst}
+
+%\clearpage
+\subsection{Commands}
+\label{retep:book:structure:backmatter:com}
+The first section consists of simple commands which cause something to be inserted into the back matter.
+These can only be executed once, so if they are repeated the subsequent invocations will do nothing.
+
+If a command is requested but the required information is not available then the command also does nothing.
+
+When the back matter completes, it will ensure that any of the following commands are run, if they have not already been used, in the following order:
+\begin{itemize}
+	\item[lof] List of Figures
+	\item[lol] List of Listings
+	\item[lot] List of Tables
+	\item[bib] Bibliography
+	\item[glos] Glossary
+	\item[index] Main Index
+\end{itemize}
+
+\subsection{blank pages}
+\label{retep:book:structure:backmatter:bp}
+Like the front matter, this provides an integration with the \vrefSide{\textbf{retep-paper}}{retep:paper} package and declares the page style to use for any blank pages within the back matter.
+
+This is limited to style names, so as long as a style has been declared within \textbf{retep-paper}\sidenote{\eg blank pages=ruled} then it can be used here.
+
+\subsection{back cover}
+\label{retep:book:structure:backmatter:backcover}
+If this command is issued then the backmatter will be completed then the code/macro provided to it will be executed.
+This should then generate any pages needed at the very end of the document, usually the back cover on a PDF document.
+
+\begin{table*}[h!]
+	\caption{List of keys for \textbackslash backmatter}
+	\label{retep:book:structure:backmatter:keys}
+	\begin{tabular}{ll}
+		\toprule
+		Key          & Description                                          \\ \midrule
+		lof          & Insert List of Figures                               \\
+		lol          & Insert List of Listings                              \\
+		lot          & Insert List of Tables                                \\
+		bibliography & Insert bibliography                                  \\
+		bib          & Alias for bibliography                               \\
+		glossary     & Insert glossary                                      \\
+		glos         & Alias for glossary                                   \\
+		index        & Insert Index                                         \\ \midrule
+		blank pages  & set blank pages to a paper type                      \\
+		back cover   & Finish the back matter and insert an additional page \\ \bottomrule
+		&
+	\end{tabular}
+\end{table*}
