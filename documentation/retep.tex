@@ -29,7 +29,7 @@
 %\retepPaper{intentionally blank}
 
 \begin{document}
-	\frontmatter{
+	\frontmatter[
 		subject={Use this document as a template},
 		titlehead={The \texttt{retep} \LaTeX\xspace Package},
 		title={The \texttt{retep} \LaTeX\xspace Package},
@@ -83,7 +83,7 @@
 		},
 		blank pages=intentionally blank,
 		toc,
-	}
+	]
 	\mainmatter
 	% default blank page for main content
 	\retepPaper{intentionally blank}
@@ -102,7 +102,7 @@
 	\input{retep-paper/content.tex}
 	\input{retep-refs/content.tex}
 	
-	% Add note paper for blank pages in the back matter
-	\retepPaper{ruled titled,title=Notes}
-	\backmatter
+	\backmatter[
+		blank pages=ruled titled,
+	]
 \end{document}

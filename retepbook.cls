@@ -361,7 +361,7 @@
 	nomenclature/label width={2cm},
 }
 
-\renewcommand{\frontmatter}[1]{%
+\renewcommand{\frontmatter}[1][]{%
 	\pgfqkeys{/retep/book/front}{#1}%
 	\@retep@fm@frontmatter% In case we haven't yet run
 	\@retep@fm@maketitle% Again if not yet run
@@ -380,84 +380,119 @@
 	\chapterstyleretep%
 }
 
-%----------------------------------------------------------------------------------------
-% backmatter
-%
-% This will generate the following in this order:
-%
-% Bibliography
-%
-% Glossary
-%
-% Index
-%
-% Back cover if backcover.tex exists
-%----------------------------------------------------------------------------------------
-\let\retep@oldbackmatter\backmatter% store old command
-\renewcommand{\backmatter}{
-	\retep@oldbackmatter
-	\pagestyle{scrheadings}
-	\chapterstyleretep% Choose the default chapter heading style
-	%----------------------------------------------------------------------------------------
-	% Page number on chapter pages
-	% https://github.com/fmarotta/kaobook/issues/131#issuecomment-825535103
-	%----------------------------------------------------------------------------------------
-	%\renewcommand{\chapterpagestyle}{pagenum.scrheadings}%
-	%\setchapterstyle{plain} % Output plain chapters from this point onwards
-	%----------------------------------------------------------------------------------------
-	% Now the TOC, list of figures/tables
+\gdef\@retep@bm@end{}
+\gdef\@retep@bm@start{\@retep@bm@start@b}
+\gdef\@retep@bm@start@b{
+	\gdef\@retep@bm@start{}
+	\gdef\@retep@bm@end{
+		\gdef\@retep@bm@end{}
+		\endgroup
+		\gdef\@retep@bm@start{\@retep@bm@start@b}
+	}
 	\begingroup % Local scope for the following commands
 	% Define the style for the TOC, LOF, and LOT
-	%\setstretch{1} % Uncomment to modify line spacing in the ToC
-	%\hypersetup{linkcolor=blue} % Uncomment to set the colour of links in the ToC
 	% Manually adjust the height of the ToC pages
 	\setlength{\textheight}{230\hscale}%
 	% Turn on compatibility mode for the etoc package
 	\etocstandarddisplaystyle % "toc display" as if etoc was not loaded
 	\etocstandardlines % "toc lines as if etoc was not loaded
-	%-------------------------------------------------------------------
+}
+
+% used by lof,lol etc to inhibit double pages
+\gdef\@retep@bm@start@a{
+	\gdef\@retep@bm@start@a{}
+	\@retep@bm@start
 	% see below but this forces pages to follow without blanks
 	\let\cleardoublepage\clearpage%
-	%
-	% LOF, LOT and LOL are now in the back matter
-	% Output the list of figures
-	\listoffigures%
-	% Output the list of tables
-	\listoftables%
-	% Output the list of listings
-	\listoflstlistings%
-	%
-	\endgroup%
-	%----------------------------------------------------------------------------------------
-	%	BIBLIOGRAPHY
-	%----------------------------------------------------------------------------------------
-	%	
-	% The bibliography needs to be compiled with biber using your LaTeX editor, or on the command line with 'biber main' from the template directory
-	%
+}
+
+\gdef\@retep@bm@lof{\gdef\@retep@bm@lof{}\@retep@bm@start\listoffigures}
+\gdef\@retep@bm@lot{\gdef\@retep@bm@lot{}\@retep@bm@start\listoftables}
+\gdef\@retep@bm@lol{\gdef\@retep@bm@lol{}\@retep@bm@start\listoflstlistings}
+
+\let\@retep@oldbackmatter\backmatter% store old command
+\gdef\@retep@bm@backmatter{
+	\gdef\@retep@bm@backmatter{}
+	\@retep@oldbackmatter
+	\pagestyle{scrheadings}% set normal page style
+	\chapterstyleretep% chapter styles
+	\pgfqkeys{/retep/paper}{default}% default paper
+}
+
+\gdef\@retep@bm@lof{
+	\gdef\@retep@bm@lof{}
+	\@retep@bm@start@a
+	\listoffigures
+}
+
+\gdef\@retep@bm@lol{
+	\gdef\@retep@bm@lol{}
+	\@retep@bm@start@a
+	\listoflstlistings
+}
+
+\gdef\@retep@bm@lot{
+	\gdef\@retep@bm@lot{}
+	\@retep@bm@start@a
+	\listoftables
+}
+
+\gdef\@retep@bm@bib{
+	\gdef\@retep@bm@bib{}
+	\@retep@bm@end
 	% Prepend this text to the bibliography
 	\defbibnote{bibnote}{Here are the references in citation order.\par\bigskip}%
 	% Add the bibliography heading to the ToC, set the title of the bibliography and output the bibliography note
 	\printbibliography[heading=bibintoc, title=Bibliography, prenote=bibnote]%
-	%----------------------------------------------------------------------------------------
-	%	GLOSSARY
-	%----------------------------------------------------------------------------------------
-	% The glossary needs to be compiled on the command line with 'makeglossaries main' from the template directory
-	%
+}
+
+\gdef\@retep@bm@glos{
+	\gdef\@retep@bm@glos{}
+	\@retep@bm@end
 	% Set the style of the glossary (see https://en.wikibooks.org/wiki/LaTeX/Glossary for a reference)
 	\setglossarystyle{listgroup}%
 	% Output the glossary, 'title' is the chapter heading for the glossary, toctitle is the table of contents heading
 	\printglossary[title=Special Terms, toctitle=List of Terms]%
-	%
-	%----------------------------------------------------------------------------------------
-	%	INDEX
-	%----------------------------------------------------------------------------------------
-	% The index needs to be compiled on the command line with 'makeindex main' from the template directory
+}
+
+\gdef\@retep@bm@index{
+	\gdef\@retep@bm@index{}
+	\@retep@bm@end
 	\indexprologue{Entries in \retep@indexdefformat{\color{\retep@indexdefcolor}\retep@indexdefkey} show where an entry is defined.}
 	\printindex % Output the index
-	%----------------------------------------------------------------------------------------
-	%	BACK COVER in backcover.tex
-	%----------------------------------------------------------------------------------------
-	\IfFileExists{backcover.tex}{\input{backcover.tex}}{}
+}
+
+% The default order of the backmatter. This is run in a couple of places to ensure we keep things in the
+% correct order
+\def\@retep@bm@finish{
+	% Incase none got run, run the defaults
+	\@retep@bm@backmatter
+	\@retep@bm@lof
+	\@retep@bm@lot
+	\@retep@bm@lol
+	\@retep@bm@bib
+	\@retep@bm@glos
+	\@retep@bm@index
+}
+
+\pgfkeys{/retep/book/back/.cd,
+	lof/.code={\@retep@bm@lof},
+	lol/.code={\@retep@bm@lof},
+	lot/.code={\@retep@bm@lof},
+	bibliography/.code={\@retep@bm@bib},
+	bib/.code={\@retep@bm@bib},
+	glossary/.code={\@retep@bm@gloss},
+	glos/.code={\@retep@bm@gloss},
+	index/.code={\@retep@bm@index},
+	% Select a paper for the blank pages
+	blank pages/.code={\@retep@bm@backmatter\pgfqkeys{/retep/paper}{#1}},
+	% Back cover
+	back cover/.code={\@retep@bm@finish{#1}},
+}
+
+\renewcommand{\backmatter}[1][]{
+	\pgfqkeys{/retep/book/back}{#1}
+	\@retep@bm@finish% cleanup
 }
 
 %----------------------------------------------------------------------------------------
