@@ -1,7 +1,22 @@
 \clearpage
 \section{Margins}
 \label{retep:book:margins}
-Two page layouts are provided, margin and wide.
+Two page layouts are provided, the standard \vrefSide{Margin Layout}{retep:book:margins:margin} and the alternate \vrefSide{Wide Layout}{retep:book:margins:wide}.
+
+By default, the book will be using the Margin layout.
+
+Some features like tables, figures and listings can be told to use the wide layout if they require the extra room whilst the content stays within the normal layout.
+
+However there are times when you might want the content itself to use the wide layout.
+This is accomplished with the \textbf{\textbackslash pagelayout} macro.
+
+Listing \vref{retep:book:margins:lst1} shows how this can be accomplished.
+
+\begin{reteplst}[caption={Switching to wide layout},label={retep:book:margins:lst1}]
+	\pagelayout{wide} % No margins
+	\addpart{Design and Additional Features}
+	\pagelayout{margin} % Restore margins
+\end{reteplst}
 
 \clearpage
 \subsection{Margin Layout}
