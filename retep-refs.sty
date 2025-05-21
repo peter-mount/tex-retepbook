@@ -20,6 +20,13 @@
 \usepackage{retep-kaobiblio}
 
 %----------------------------------------------------------------------------------------
+% Mark index entry as the primary definition by rendering it in bold green:
+%
+% \index{keyname|indexdefinition}
+%----------------------------------------------------------------------------------------
+\newcommand{\indexdefinition}[1]{\retep@indexdefformat{\hypersetup{linkcolor=\retep@indexdefcolor}#1}}
+
+%----------------------------------------------------------------------------------------
 % Change the ordering so it's title, author (year)
 \RenewDocumentCommand{\formatmargincitation}{m}{% The parameter is a single citation key
 	\parencite{#1}: \citefield{#1}[emph]{title}, \citeauthor*{#1} (\iffieldundef{year}{\bibsstring{nodate}}{\printfield{year}})%

@@ -435,13 +435,6 @@
 }
 
 %----------------------------------------------------------------------------------------
-% Mark index entry as the primary definition by rendering it in bold green:
-%
-% \index{keyname|indexdefinition}
-%----------------------------------------------------------------------------------------
-\newcommand{\indexdefinition}[1]{\retep@indexdefformat{\hypersetup{linkcolor=\retep@indexdefcolor}#1}}
-
-%----------------------------------------------------------------------------------------
 % Page numbering
 %----------------------------------------------------------------------------------------
 
