@@ -143,32 +143,21 @@ Figure \vref{retep:book:structure:frontmatter:example} shows a fairly complex ex
 			author={Peter Mount},
 			publishers={Project Area51},
 			date={\today},
-			extratitle={\retepBookCover[scale=0.704,
+			extratitle={\retepBookCover[
 				org={\Large\textbf{Project Area51}\\[0.15\vscale]
 					\large Self publishing department\\[0.13\vscale]
 					\today},
 			]},
-			frontispiece={\retepPlainCover[scale=0.704,
-				background=titleborderfill,
-				overlay={\draw
-					(current page.south west) +(2.5,2.5) node[anchor=south west, text width=130\vscale] {\ifblank{\docVersion}{}{Book version \docVersion}}
-					(current page.north west) +(2.5,-4) node[anchor=north west,text width=130\vscale] {
-						\large\textbf{\docSubject}\\[0.5cm]
-						\begin{tabular}{r l}
-							Volume & Title \\ \midrule
-							1 & 6502 Assembly Language \\
-							2 & Z80 Assembly Language \\
-						\end{tabular}
-					};
-				},]%
-			},
-			uppertitleback={\showUpperTitle},% Call macro for upper title back content
-			lowertitleback={\showCopyright},% Call macro for copyright content
-			dedication={\large Some dedication text.\\
-				Second line.\\
-				\flushright -- Attribution
-			},
+			frontispiece={\retepPlainCover[background=titleborderfill]},
+			% Macros for the title back content
+			uppertitleback={\showUpperTitle},
+			lowertitleback={\showCopyright},
+			% Simple dedication
+			dedication={\large Some dedication text.\\Second line.\\
+				\flushright -- Attribution},
+			% Message on blank pages
 			blank pages=intentionally blank,
+			% Include the toc - not necessary just as an example
 			toc,
 		]
 	\end{reteplst}
