@@ -1,14 +1,10 @@
 \chapter{retepbook}
 \label{retep:book}
-
-\section{Acknowledgements}
-\label{retep:book:acknowledgements}
-
-This class is based on the KaoBook\sidesupercite{kaobook} class by Federico Marotta and provides the book class used for most of my documents including this one.
-
-It takes several of it's design features although some others have been replaced by my own or has been replaced by features within the other packages in this suite.
+This document class defines the main book format, which is the one in use generating this documentation.
+It defines the main layout for the book style.
+All other features common to all book formats are in the base \vrefSide{retep}{retep:retep} package.
  
-It defines a common look and feel for the document including:
+This class defines a common look and feel for the document including:
 \begin{itemize}
 	\item A5 page size as standard
 	\item double sided
@@ -18,5 +14,12 @@ It defines a common look and feel for the document including:
 	\item Loosely based on the KaoBook class
 \end{itemize}
 
-\input{retepbook/design/content.tex}
+\section{Acknowledgements}
+\label{retep:book:acknowledgements}
 
+This class is loosely based on the KaoBook\sidesupercite{kaobook} class by Federico Marotta and provides the book class used for most of my documents including this one.
+
+It takes several of it's design features although some others have been replaced by my own or has been replaced by features within the other packages in this suite.
+
+\input{retepbook/margins.tex}
+\input{retepbook/design/content.tex}
