@@ -84,9 +84,10 @@
 		blank pages=intentionally blank,
 		toc,
 	]
-	\mainmatter
-	% default blank page for main content
-	\retepPaper{intentionally blank}
+	\mainmatter[
+		intentionally blank,
+		copy to part reverse
+	]
 
 	\input{overview.tex}
 

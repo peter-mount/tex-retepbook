@@ -3,3 +3,16 @@
 \label{retep:book:structure:mainmatter}
 \index{retepbook!\textbackslash mainmatter|indexdefinition}
 \index{\textbackslash mainmatter|indexdefinition}
+Main matter simply configures the book ready for your main content.
+
+The \textbf{\textbackslash mainmatter} macro does accept options, but these are simply passed on to \vrefSide{\textbf{retep-paper}}{retep:paper} so you can configure the page options.
+
+Listing \vref{retep:book:structure:mainmatter:example} shows \textbf{\textbackslash mainmatter} configuring blank pages to be intentionally blank, including those on part's.
+
+\begin{reteplst}[caption={Example of \textbackslash mainmatter with keys},
+	label={retep:book:structure:mainmatter:example}]
+	\mainmatter[
+		intentionally blank,
+		copy to part reverse
+	]
+\end{reteplst}

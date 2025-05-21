@@ -374,10 +374,12 @@
 %
 % This ensures we have our specific styles configured before the content
 %----------------------------------------------------------------------------------------
+% mainmatter doesn't need keys so we just pass any to retepPaper
 \let\retep@oldmainmatter\mainmatter
-\renewcommand{\mainmatter}{
+\renewcommand{\mainmatter}[1][]{
 	\retep@oldmainmatter% run old command
 	\chapterstyleretep%
+	\pgfqkeys{/retep/paper}{#1}% any paper config
 }
 
 \gdef\@retep@bm@end{}
