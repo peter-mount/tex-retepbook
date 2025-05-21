@@ -41,7 +41,10 @@
 
 \LoadClass{\retepbook@baseclass} % Load the base class
 
-\RequirePackage{retep}			% Load the code common to all classes
+\RequirePackage{retep}				% Load the code common to all classes
+\RequirePackage{pgfkeys}			% key support
+\RequirePackage{retep-common}		% Common support
+\RequirePackage{retep-paper}		% Common support
 \RequirePackage{retep-refs}			% References
 \RequirePackage{retep-listings}		% Generic listings
 \RequirePackage{retep-console}		% Console listings
@@ -255,48 +258,40 @@
 %
 %	makeindex main.nlo -s nomencl.ist -o main.nls
 %----------------------------------------------------------------------------------------
-% default titlepage if titlepage.tex exists
-\newcommand{\retep@titlepage}{%
-	% titlepage.tex if present is the extratitle shown at the very start of the document, before the title page
-	\IfFileExists{./titlepage.tex}{\extratitle{\input{./titlepage.tex}}}{}%
-}
-% frontispiece goes behind the title page aka extratitle
-\newcommand{\retep@frontispiece}{%
-	\IfFileExists{./frontispiece.tex}{\frontispiece{\input{./frontispiece.tex}}}{}%
+
+\def\@retep@fm@dedi#1{\dedication{\addcontentsline{toc}{chapter}{Dedication}{#1}}}
+\def\@retep@fm@preface#1{#1}
+
+% Same but for the original \frontmatter
+\let\retep@fm@oldfrontmatter\frontmatter % Store the old command
+\gdef\@retep@fm@frontmatter{
+	\gdef\@retep@fm@frontmatter{}
+	\retep@fm@oldfrontmatter
 }
 
-\let\retep@oldfrontmatter\frontmatter % Store the old command
-\renewcommand{\frontmatter}{%
-	\IfFileExists{./metadata.tex}{\input{./metadata.tex}}{}%
-	% frontmatter.text should hold the title page details
-	\IfFileExists{./frontmatter.tex}{\input{./frontmatter}}{}%
-	% run old frontmatter command, Denotes the start of the pre-document content, uses roman numerals
-	\retep@oldfrontmatter%
-	% Title page generation, either by file or override
-	\retep@titlepage\retep@frontispiece%
-	% copyright.tex the copyright page
-	\IfFileExists{./copyright.tex}{%
-		\uppertitleback{\@titlehead} % Header
-		\lowertitleback{\input{./copyright.tex}}% Copyright at bottom of page
-	}{}%
-	% dedication.tex the dedication page
-	\IfFileExists{./dedication.tex}{\dedication{
-			\addcontentsline{toc}{chapter}{Dedication}
-			\input{./dedication.tex}
-	}}{}%
-	% Output all pages to this point
+% \@retep@fm@maketitle make titles and configure chapters but only once
+\gdef\@retep@fm@maketitle{%
+	\gdef\@retep@fm@maketitle{}%
+	\@retep@fm@frontmatter% If not yet run
 	\maketitle%
-	% Default chapter heading style
-	%\setchapterstyle{kao}%
 	\chapterstyleretep%
 	%----------------------------------------------------------------------------------------
 	% Page number on chapter pages
 	% https://github.com/fmarotta/kaobook/issues/131#issuecomment-825535103
 	%----------------------------------------------------------------------------------------
 	\renewcommand{\chapterpagestyle}{pagenum.scrheadings}%
-	% Optional preface is next
-	\IfFileExists{./preface.tex}{\input{./preface.tex}}{}%
-	% Now the TOC, list of figures/tables
+}
+
+% Handle the toc's
+\gdef\@retep@fm@endIndex{}
+\gdef\@retep@fm@startIndex{
+	% get endIndex to close this group but only once
+	\gdef\@retep@fm@endIndex{
+		\gdef\@retep@fm@endIndex{}
+		\endgroup
+	}
+	\gdef\@retep@fm@startIndex{}
+	\@retep@fm@maketitle
 	\begingroup % Local scope for the following commands
 	% Define the style for the TOC, LOF, and LOT
 	%\setstretch{1} % Uncomment to modify line spacing in the ToC
@@ -306,40 +301,72 @@
 	% Turn on compatibility mode for the etoc package
 	\etocstandarddisplaystyle % "toc display" as if etoc was not loaded
 	\etocstandardlines % "toc lines as if etoc was not loaded
-	% Output the table of contents
-	\tableofcontents%
-	%-------------------------------------------------------------------
-	% see below but this forces pages to follow without blanks
+}
+\gdef\@retep@fm@startIndex@a{
+	\gdef\@retep@fm@startIndex@a{}
+	\@retep@fm@startIndex%
+	% Forces pages to follow without blanks
 	\let\cleardoublepage\clearpage%
-	%
-	% LOF, LOT and LOL are now in the back matter
-	% Output the list of figures
-	%\listoffigures%
-	%\addcontentsline{toc}{chapter}{\listtablename}
-	% Output the list of tables
-	%\listoftables%
-	% Output the list of listings
- 	%\listoflstlistings%
-	%-------------------------------------------------------------------
-	% Nomenclature
-	%
-	% I prefer the nomenclature to be at the start of the books
-	%
-	% The nomenclature needs to be compiled on the command line with:
-	%	makeindex main.nlo -s nomencl.ist -o main.nls
-	% from the template directory
-	%
-	%\nomenclature{$c$}{Speed of light in a vacuum inertial frame}
-	%\nomenclature{$h$}{Planck constant}
-	% Rename the default 'Nomenclature'
-	\renewcommand{\nomname}{Notation}%
-	% Prepend this text to the nomenclature
-	\renewcommand{\nompreamble}{The next list describes the symbols that will be later used within the body of the book.}%
-	% This defaults to 1cm for the symbols but we need more room so double it
-	\renewcommand{\nomlabelwidth}{2cm}%
-	\printnomenclature%
-	%
-	\endgroup%
+}
+
+% TOC run only once
+\gdef\@retep@fm@toc{
+	\gdef\@retep@fm@toc{}
+	\@retep@fm@startIndex
+	\tableofcontents
+}
+% Same for nomenclature
+\gdef\@retep@fm@nom{
+	\gdef\@retep@fm@nom{}
+	\@retep@fm@startIndex@a
+	\printnomenclature
+}
+\def\@retep@fm@nom@name##1{\renewcommand{\nomname}{##1}}
+\def\@retep@fm@nom@preamble##1{\renewcommand{\nompreamble}{##1}}
+\def\@retep@fm@nom@labelWidth##1{\renewcommand{\nomlabelwidth}{##1}}
+
+\pgfkeys{/retep/book/front/.cd,
+	% Document settings
+	subject/.code={\subject{#1}},
+	titlehead/.code={\titlehead{#1}},
+	title/.code={\title{#1}},
+	subtitle/.code={\subtitle{#1}},
+	author/.code={\author{#1}},
+	%author2/.code 2 args={\author[#1]{#2}},
+	date/.code={\date{#1}},
+	publishers/.code={\publishers{#1}},
+	edition/.code={\edition{#1}},
+	volume/.code={\volume{#1}},
+	% Front matter handlers
+	extratitle/.code={\@retep@fm@frontmatter\extratitle{#1}},
+	frontispiece/.code={\@retep@fm@frontmatter\frontispiece{#1}},
+	lowertitleback/.code={\@retep@fm@frontmatter\lowertitleback{#1}},
+	uppertitleback/.code={\@retep@fm@frontmatter\uppertitleback{#1}},
+	dedication/.code={\@retep@fm@frontmatter\@retep@fm@dedi{#1}},
+	preface/.code={\@retep@fm@maketitle\@retep@fm@preface{#1}},
+	% Front matter index handlers
+	toc/.code={\@retep@fm@toc},
+	nomenclature/.code={\@retep@fm@nom},
+	nomenclature/name/.code={\@retep@fm@nom@name{#1}},
+	nomenclature/preamble/.code={\@retep@fm@nom@preamble{#1}},
+	nomenclature/label width/.code={\@retep@fm@nom@labelWidth{#1}},
+	% Select a paper for the blank pages
+	blank pages/.code={\pgfqkeys{/retep/paper}{#1}},
+}
+
+% Setup default config AFTER we have defined the keys
+\pgfkeys{/retep/book/front/.cd,
+	nomenclature/name={Notation},
+	nomenclature/preamble={The next list describes the symbols that will be later used within the body of the book.},
+	nomenclature/label width={2cm},
+}
+
+\renewcommand{\frontmatter}[1]{%
+	\pgfqkeys{/retep/book/front}{#1}%
+	\@retep@fm@frontmatter% In case we haven't yet run
+	\@retep@fm@maketitle% Again if not yet run
+	\@retep@fm@toc% Output the table of contents if not yet done
+	\@retep@fm@endIndex%\endgroup created by toc or any other toc entries%
 }
 
 %----------------------------------------------------------------------------------------
@@ -350,7 +377,6 @@
 \let\retep@oldmainmatter\mainmatter
 \renewcommand{\mainmatter}{
 	\retep@oldmainmatter% run old command
-	%\setchapterstyle{kao}% Default chaper heading style
 	\chapterstyleretep%
 }
 

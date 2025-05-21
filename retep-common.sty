@@ -101,6 +101,12 @@
 %----------------------------------------------------------------------------------------
 \pgfkeysdef{/handlers/.value of}{\pgfkeysvalueof{\pgfkeyscurrentpath}}
 
+\pgfkeysdef{/handlers/.from file}{%
+	\IfFileExists{#1}{%
+		\pgfkeyssetvalue{\pgfkeyscurrentpath}{\input{#1}}%
+	}{}%
+}
+
 %----------------------------------------------------------------------------------------
 % /.vref			Passes the value to vref for output.
 % 					If the reference does not exist then it returns nothing.

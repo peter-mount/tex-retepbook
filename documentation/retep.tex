@@ -1,4 +1,4 @@
-\documentclass{retepbook}[a5paper]
+\documentclass{retepbook}%[a5paper]
 \usepackage{retep-listings}		% Generic listings
 \usepackage{retep-identifiers}	% Common idents like \Linux or \GoLang
 \usepackage{retep-covers}		% Cover pages
@@ -10,62 +10,80 @@
 \usetikzlibrary{graphs,shapes.misc,positioning,arrows.meta}
 
 %\titlehead{The \texttt{retep} \LaTeX\xspace Package}
-\title{The \texttt{retep} \LaTeX\xspace Package}
-\subtitle{Base class for all of my \LaTeX\xspace documents}
-\author[Peter Mount]{Peter Mount}
-\date{\today}
-\publishers{Project Area51}
+%\title{The \texttt{retep} \LaTeX\xspace Package}
+%\subtitle{Base class for all of my \LaTeX\xspace documents}
+%\author[Peter Mount]{Peter Mount}
+%\date{\today}
+%\publishers{Project Area51}
 %\edition{X}
 %\volume{Y}
-\subject{Use this document as a template}
-\retepCoverPage{%
-	\retepBookCover[%
-		scale=0.704,% For A5 paper use the scale 0.704 which matches retepbook/kaobook settings
-		org={
-			\Large\textbf{Project Area51}\\[0.15\vscale]
-			\large Self publishing department\\[0.13\vscale]
-			\today
-		},
-		% Our cover logo which is specific for each volume
-		%logo={\coverLogo},
-		%overlay={\draw (7,-7) node[anchor=north] {\coverLogo};},
-	]%
-}
-
-\retepBookFrontispiece{%
-	\retepPlainCover[%
-	scale=0.704,% See above, for A5
-	background=titleborderfill, % use same background as the cover's margin
-	overlay={
-		\draw
-		(current page.south west) +(2.5,2.5) node[anchor=south west, text width=130\vscale] {\ifblank{\docVersion}{}{Book version \docVersion}}
-		(current page.north west) +(2.5,-4) node[anchor=north west,text width=130\vscale] {
-			\large\textbf{\docSubject}\\[0.5cm]
-			\begin{tabular}{r l}
-				Volume & Title \\
-				\midrule
-				1 & 6502 Assembly Language \\
-				2 & Z80 Assembly Language \\
-				3 & BBC Micro family \\
-				4 & Sinclair Spectrum \\
-				5 & Commodore 64 \\
-			\end{tabular}
-		};
-	},%
-	]%
-}
+%\subject{Use this document as a template}
 
 % Setup our paper
-\retepPaper{%
-	ruled titled,
-	copy to part reverse,
-	intentionally blank
-}
+%\retepPaper{%
+%	ruled titled,
+%	copy to part reverse,
+%	intentionally blank
+%}
 % This affects all blank pages before the main matter
 %\retepPaper{intentionally blank}
 
 \begin{document}
-	\frontmatter
+	\frontmatter{
+		subject={Use this document as a template},
+		titlehead={The \texttt{retep} \LaTeX\xspace Package},
+		title={The \texttt{retep} \LaTeX\xspace Package},
+		subtitle={Base class for all of my \LaTeX\xspace documents},
+		%%author2[Peter Mount]{Peter Mount},
+		author={Peter Mount},
+		publishers={Project Area51},
+		date={\today},
+		extratitle={
+			\retepBookCover[%
+				scale=0.704,% For A5 paper use the scale 0.704 which matches retepbook/kaobook settings
+				org={
+					\Large\textbf{Project Area51}\\[0.15\vscale]
+					\large Self publishing department\\[0.13\vscale]
+					\today
+				},
+				% Our cover logo which is specific for each volume
+				%logo={\coverLogo},
+				%overlay={\draw (7,-7) node[anchor=north] {\coverLogo};},
+			]%
+		},
+		frontispiece={
+			\retepPlainCover[%
+				scale=0.704,% See above, for A5
+				background=titleborderfill, % use same background as the cover's margin
+				overlay={
+					\draw
+						(current page.south west) +(2.5,2.5) node[anchor=south west, text width=130\vscale] {\ifblank{\docVersion}{}{Book version \docVersion}}
+						(current page.north west) +(2.5,-4) node[anchor=north west,text width=130\vscale] {
+							\large\textbf{\docSubject}\\[0.5cm]
+							\begin{tabular}{r l}
+								Volume & Title \\ \midrule
+								1 & 6502 Assembly Language \\
+								2 & Z80 Assembly Language \\
+								3 & BBC Micro family \\
+								4 & Sinclair Spectrum \\
+								5 & Commodore 64 \\
+							\end{tabular}
+						};
+				},%
+			]%
+		},
+		uppertitleback={titlehead},
+		lowertitleback={Copyright},
+		dedication={\large I've seen things you people wouldn't believe.\\
+			Attack ships on fire off shoulder of Orion.\\
+			I watched C-beams glitter in the dark near the Tannh\"auser Gate.\\
+			All those moments will be lost in time, like tears in rain.\\
+			Time to die.
+			\flushright -- Roy Batty, Blade Runner
+		},
+		blank pages=intentionally blank,
+		toc,
+	}
 	\mainmatter
 	% default blank page for main content
 	\retepPaper{intentionally blank}
