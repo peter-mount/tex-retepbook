@@ -7,3 +7,169 @@ The front matter is everything before your main content, including the title pag
 
 With \textbf{retepbook}, the \textbf{\textbackslash frontmatter} macro sets everything up for you, so all you need to do is to provide extra details on what you want to be included in the front matter and it will handle it for you.
 
+These details are provided as a set of keys to the macro.
+
+Table \vref{retep:book:structure:frontmatter:keys} lists the available keys.
+These keys are split into four sections.
+
+\subsection{Document metadata}
+\label{retep:book:structure:frontmatter:meta}
+The first section just exposes the usual macros\sidenote{\textbackslash volume and \textbackslash edition are new to retepbook.} used in books as keys for completeness.
+
+\eg the key title simply sets the existing \textbf{\textbackslash title} macro.
+
+You don't need to use these keys, you can use the traditional method of setting them in the preamble if you wish.
+
+\subsubsection{edition}
+\label{retep:book:structure:frontmatter:meta:edition}
+This is new for \textbf{retepbook} and is used to convey the edition of the book.
+\eg Second edition
+
+\subsubsection{volume}
+\label{retep:book:structure:frontmatter:meta:volume}
+This is new for \textbf{retepbook} and is used to convey the volume number when a book is in multiple parts
+
+\clearpage
+\subsection{Front Matter Pages}
+\label{retep:book:structure:frontmatter:fm}
+The second section provides access to the optional pages that can be included in the front matter of the book.
+
+These settings take either content or a macro providing that content.
+However, you do not use the internal macro's for those pages, just the content as that is handled already internally.
+
+\subsubsection{extratitle}
+\label{retep:book:structure:frontmatter:fm:extratitle}
+This sets the extratitle page content.
+This page is the very first page of the document and usually contains a brief version of the title page.
+That said it's common for PDF books for this to be abused to show a true cover page.
+This is true for this book, the very first page looks like a cover page but it's actually the extra title page.
+
+\subsubsection{frontispiece}
+\label{retep:book:structure:frontmatter:fm:frontispiece}
+The frontispiece is the page behind the \vrefSide{extratitle}{retep:book:structure:frontmatter:fm:extratitle}.
+Like extratitle, it's sometimes abused to show the inside cover when in PDF documents.
+In this book it's used to show the git version of the repository.\marginnote{I sometimes include details of other books on the frontispiece}
+
+\subsubsection{uppertitleback and lowertitleback}
+\label{retep:book:structure:frontmatter:fm:titleback}
+These two provide content that appears behind the normal title page.
+This page is usually used to convey details about the book and copyright.
+\paragraph{uppertitleback} appears at the top left of the page.
+This normally contains details like publisher name, ISBN etc.
+\paragraph{lowertitleback} appears at the bottom left of the page.
+It's usually used to list the Author(s) and the Copyright details.
+
+\subsubsection{dedication}
+\label{retep:book:structure:frontmatter:fm:dedication}
+This key will generate a dedication page.
+The page will be included in the Table of Contents.
+
+\subsubsection{preface}
+\label{retep:book:structure:frontmatter:fm:preface}
+This key will generate a preface page.
+
+\subsection{Nomenclature}
+\label{retep:book:structure:frontmatter:nm}
+This section deals with the optional Nomenclature page.
+The three parameters allow for the name, preamble or the width of the label column to be changed from the default values.
+The nomenclature command will, if issued, insert the Nomenclature page into the front matter at that point.
+
+\paragraph{nomenclature/name} defaults to "Notation"
+\paragraph{nomenclature/preamble} defaults to "The next list describes the symbols that will be later used within the body of the book."
+\paragraph{nomenclature/label width} defaults to "2cm"
+
+\clearpage
+\subsection{Commands}
+\label{retep:book:structure:frontmatter:com}
+This section lists various additional commands that affect the front matter.
+
+\subsubsection{toc}
+\label{retep:book:structure:frontmatter:com:toc}
+This will insert the toc at the current point.
+If this isn't issued, the toc will be inserted at the end of the front matter automatically.
+This is present to allow for the order of entries to be manually defined.
+
+\eg You might want the preface after the toc, so you declare the toc before the preface.
+If you didn't then the toc will appear afterwards.
+
+\subsubsection{blank pages}
+\label{retep:book:structure:frontmatter:com:bp}
+This provides an integration with the \vrefSide{\textbf{retep-paper}}{retep:paper} package and declares the page style to use for any blank pages within the front matter.
+
+This is limited to style names, so as long as a style has been declared within \textbf{retep-paper}\sidenote{\eg blank pages=ruled} then it can be used here.
+
+\begin{table*}[h!]
+	\caption{List of keys for \textbackslash frontmatter}
+	\label{retep:book:structure:frontmatter:keys}
+	\begin{tabular}{ll}
+		\toprule
+		Key                      & Description                                \\ \midrule
+		subject                  & Set \textbackslash subject                 \\
+		titlehead                & Set \textbackslash titlehead               \\
+		title                    & Set \textbackslash title                   \\
+		subtitle                 & Set \textbackslash subtitle                \\
+		author                   & Set \textbackslash author                  \\
+		date                     & Set \textbackslash date                    \\
+		publishers               & Set \textbackslash publishers              \\
+		edition                  & Set \textbackslash edition                 \\
+		volume                   & Set \textbackslash volume                  \\ \midrule
+		extratitle               & extratitle page content                    \\
+		frontispiece             & frontispiece page content                  \\
+		uppertitleback           & upper content behind the title page        \\
+		lowertitleback           & lower content behind the title page        \\
+		dedication               & content for the dedication page            \\
+		preface                  & content for a preface page                 \\ \midrule
+		nomenclature             & command to include the nomenclature        \\
+		nomenclature/name        & set the name for the nomenclature page     \\
+		nomenclature/preamble    & set the preamble for the nomenclature page \\
+		nomenclature/label width & the label width, default is 2cm            \\ \midrule
+		toc                      & command to insert the toc                  \\
+		blank pages              & set blank pages to a paper type            \\ \bottomrule
+		                         &
+	\end{tabular}
+\end{table*}
+
+\subsection{Example}
+\label{retep:book:structure:frontmatter:exam}
+Figure \vref{retep:book:structure:frontmatter:example} shows a fairly complex example showing multiple features of frontmatter in action.
+
+\begin{figure*}
+	\caption{Example of \textbackslash frontmatter with keys}
+	\label{retep:book:structure:frontmatter:example}
+	\begin{reteplst}[gobble=8]
+		\frontmatter[
+			title={The \texttt{retep} \LaTeX\xspace Package},
+			subtitle={Base class for all of my \LaTeX\xspace documents},
+			author={Peter Mount},
+			publishers={Project Area51},
+			date={\today},
+			extratitle={\retepBookCover[scale=0.704,
+				org={\Large\textbf{Project Area51}\\[0.15\vscale]
+					\large Self publishing department\\[0.13\vscale]
+					\today},
+			]},
+			frontispiece={\retepPlainCover[scale=0.704,
+				background=titleborderfill,
+				overlay={\draw
+					(current page.south west) +(2.5,2.5) node[anchor=south west, text width=130\vscale] {\ifblank{\docVersion}{}{Book version \docVersion}}
+					(current page.north west) +(2.5,-4) node[anchor=north west,text width=130\vscale] {
+						\large\textbf{\docSubject}\\[0.5cm]
+						\begin{tabular}{r l}
+							Volume & Title \\ \midrule
+							1 & 6502 Assembly Language \\
+							2 & Z80 Assembly Language \\
+						\end{tabular}
+					};
+				},]%
+			},
+			uppertitleback={\showUpperTitle},% Call macro for upper title back content
+			lowertitleback={\showCopyright},% Call macro for copyright content
+			dedication={\large Some dedication text.\\
+				Second line.\\
+				\flushright -- Attribution
+			},
+			blank pages=intentionally blank,
+			toc,
+		]
+	\end{reteplst}
+\end{figure*}
