@@ -225,7 +225,6 @@
 %----------------------------------------------------------------------------------------
 
 \def\@retep@fm@dedi#1{\dedication{\addcontentsline{toc}{chapter}{Dedication}{#1}}}
-\def\@retep@fm@preface#1{#1}
 
 % Same but for the original \frontmatter
 \let\retep@fm@oldfrontmatter\frontmatter % Store the old command
@@ -285,7 +284,6 @@
 	\gdef\@retep@fm@nom{}
 	\@retep@fm@startIndex@a
 	\printnomenclature
-	\typeout{XXXX nom nom nom}
 }
 \def\@retep@fm@nom@name##1{\renewcommand{\nomname}{##1}}
 \def\@retep@fm@nom@preamble##1{\renewcommand{\nompreamble}{##1}}
@@ -309,7 +307,8 @@
 	lowertitleback/.code={\@retep@fm@frontmatter\lowertitleback{#1}},
 	uppertitleback/.code={\@retep@fm@frontmatter\uppertitleback{#1}},
 	dedication/.code={\@retep@fm@frontmatter\@retep@fm@dedi{#1}},
-	preface/.code={\@retep@fm@maketitle\@retep@fm@preface{#1}},
+	preface/.code={\@retep@fm@maketitle\addPreface{Preface}{#1}},
+	titled preface/.code 2 args={\@retep@fm@maketitle\addPreface{#1}{#2}},
 	% Front matter index handlers
 	toc/.code={\@retep@fm@toc},
 	% Nomenclature handlers
