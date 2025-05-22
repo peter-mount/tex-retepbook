@@ -121,10 +121,11 @@
 \lstnewenvironment{golisting}[1][]{\lstset{style=reteplst,gobble=4,language=Go,#1}}{}
 
 %----------------------------------------------------------------------------------------
-\newcommand{\retepinputlisting}[1]{%
+\newcommand{\retepinputlisting}[2][]{%
 	\lstinputlisting[
 		style=reteplst,% use our styling
 		escapeinside={(**}{*)},breaklines=true,% enable embedding latex in the included file
-	]{#1}%
+		#1,
+	]{#2}%
 }
 %----------------------------------------------------------------------------------------

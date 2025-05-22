@@ -10,6 +10,7 @@
 %----------------------------------------------------------------------------------------
 %\providecommand\@xxxxvipt{45.83}
 \def\lineprintff{\ttfamily\@setfontsize\HUGE\@viiipt{8}}
+%\def\lineprintlf{\@setfontsize\HUGE\@viiipt{8}}
 
 % counter to track line number
 \newcount\@retep@lp@lineno\@retep@lp@lineno=0
@@ -38,11 +39,12 @@
 }
 
 \def\@retep@lp@pl#1{
-	\node (ll) at (current page.north west) [xshift=13.5mm,yshift=-13.3mm-\y] {};%
+	%\node (ll) at (current page.north west) [xshift=13.5mm,yshift=-13.3mm-\y] {};%
 	%\node[lineno] (lr) at (current page.north east) [xshift=-13.5mm,yshift=-11.38mm-\linePrintY] {};% y-2.9mm here
 	%\ifnumodd{\@retep@lp@lineno}{
 		%\fill[fill=green!40] (ll.south west)[yshift=-0.35mm] rectangle (lr.north east);
 		%}{}
+	\node (ll) at (13.5mm,171.4mm-\y) {};%
 	\node[lp] at (ll.base east) [xshift=8pt] {#1};%
 	\tikzmath{\y=\y+8;}
 }
@@ -64,9 +66,53 @@
 	}{}
 }
 
+% Read lines from a file
+\newread\@retep@lp@inFile
+\newif\ifretep@lp@inCont
+\def\@retep@lp@input#1{
+	\begingroup
+	\immediate\openin\@retep@lp@inFile=#1
+	\ifeof\@retep@lp@inFile
+		\errmessage{Cannot find file #1 }
+	\else
+        \catcode`\%=12 %
+		\catcode`\|=12 %
+		\catcode`\{=12 %
+		\catcode`\}=12 %
+		\catcode`\ =12 %
+		\catcode`\\=12 %
+		\catcode`\_=12 %
+		\catcode`\$=12 %
+		\catcode`\#=12 %
+		\catcode`\^=12 %
+		\catcode`\^^K=12 %
+		\catcode`\^^A=12 %
+		\catcode`\~=12 %
+		\endlinechar-1\relax
+
+		\loop
+			\read\@retep@lp@inFile to \inLine
+			\ifeof\@retep@lp@inFile
+				\retep@lp@inContfalse
+			\else
+				\retep@lp@inConttrue
+				\ifx\inLine\empty % for empty lines
+					\@retep@lp@add{\^^M}
+				\else
+					\@retep@lp@add{\inLine}
+				\fi
+			\fi
+		\ifretep@lp@inCont
+		\repeat
+		\closein\@retep@lp@inFile
+	\fi
+	\endgroup
+}
+
 \pgfkeys{/retep/lineprint/.cd,
 	start line/.code={\@retep@lp@lineno=#1},
 	form feed/.code={\@retep@lp@ff},
+	input/.code={\@retep@lp@input{#1}},
 }
 \newenvironment{lineprinter}[1][]{
 	\begingroup
