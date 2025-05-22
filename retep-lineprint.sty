@@ -2,6 +2,7 @@
 % retep-lineprint package
 %----------------------------------------------------------------------------------------
 \ProvidesPackage{retep-lineprint}
+\usepackage{xstring}
 
 %----------------------------------------------------------------------------------------
 % 80 col simulated printer output
@@ -9,62 +10,7 @@
 % This uses 8pt tt font as that fits A5 in portrait
 %----------------------------------------------------------------------------------------
 %\providecommand\@xxxxvipt{45.83}
-\def\lineprintff{\ttfamily\@setfontsize\HUGE\@viiipt{8}}
-%\def\lineprintlf{\@setfontsize\HUGE\@viiipt{8}}
-
-% counter to track line number
-\newcount\@retep@lp@lineno\@retep@lp@lineno=0
-
-\def\@retep@lp@add#1{
-	\listcsxadd{@retep@lp@page}{#1}
-	\@retep@lp@lf
-}
-
-\def\lineprintline#1{\@retep@lp@add{#1}}
-
-% Form feed
-\def\@retep@lp@ff{
-	\@retep@lp@printpage
-	\clearpage
-	\global\@retep@lp@lineno=1
-}
-
-% Line feed, if we hit the bottom of the page the form feed
-\def\@retep@lp@lf{
-	\advance\@retep@lp@lineno by 1
-	\global\@retep@lp@lineno=\@retep@lp@lineno
-	\ifnumgreater{\@retep@lp@lineno}{66}{
-		\@retep@lp@ff
-	}{}
-}
-
-\def\@retep@lp@pl#1{
-	%\node (ll) at (current page.north west) [xshift=13.5mm,yshift=-13.3mm-\y] {};%
-	%\node[lineno] (lr) at (current page.north east) [xshift=-13.5mm,yshift=-11.38mm-\linePrintY] {};% y-2.9mm here
-	%\ifnumodd{\@retep@lp@lineno}{
-		%\fill[fill=green!40] (ll.south west)[yshift=-0.35mm] rectangle (lr.north east);
-		%}{}
-	\node (ll) at (13.5mm,171.4mm-\y) {};%
-	\node[lp] at (ll.base east) [xshift=8pt] {#1};%
-	\tikzmath{\y=\y+8;}
-}
-
-\def\@retep@lp@printpage{
-	\ifcsdef{@retep@lp@page}{
-		\begin{tikzpicture}[
-			remember picture, overlay,scale=1,
-			inner sep=0,
-			lp/.style={font=\lineprintff,color=black,align=flush left,anchor=base west},
-			printpage/.pic={
-				\tikzmath{\y=0;}
-				\forlistcsloop{\@retep@lp@pl}{@retep@lp@page}
-			},
-		]%
-		\pic at (current page.south west) [xshift=13.5mm, yshift=13.3mm] {printpage};
-		\end{tikzpicture}%
-		\csgundef{@retep@lp@page}
-	}{}
-}
+%\def\lineprintff{\ttfamily\@setfontsize\HUGE\@viiipt{8}}
 
 % Read lines from a file
 \newread\@retep@lp@inFile
@@ -97,9 +43,9 @@
 			\else
 				\retep@lp@inConttrue
 				\ifx\inLine\empty % for empty lines
-					\@retep@lp@add{\^^M}
+					\@retep@lp@crlf
 				\else
-					\@retep@lp@add{\inLine}
+					\@retep@lp@prln{\inLine}
 				\fi
 			\fi
 		\ifretep@lp@inCont
@@ -109,6 +55,89 @@
 	\endgroup
 }
 
+% counter to track line number
+\newcount\@retep@lp@lineno\@retep@lp@lineno=0
+% counter for x position
+\newcount\@retep@lp@colno\@retep@lp@colno=0
+
+\def\lpprintchr#1{\@retep@lp@ch{#1}}
+
+% Print a "character"
+\def\@retep@lp@ch#1{
+	\tikzmath{\y=8*\@retep@lp@lineno;\x=4*\@retep@lp@colno;}
+	\typeout{XXXX x=\x y=\y ch=#1}
+	\node[lp] at (current page.north west) [xshift=13.5mm+\x, yshift=-13.3mm-\y] {#1};
+	\advance\@retep@lp@colno by 1 \global\@retep@lp@colno=\@retep@lp@colno
+	\ifnumgreater{\@retep@lp@colno}{79}{\@retep@lp@cr\@retep@lp@colnolf}{}
+}
+
+% Forward 1 char
+\def\@retep@lp@fw{
+	\advance\@retep@lp@colno by 1 \global\@retep@lp@colno=\@retep@lp@colno
+	% Handle running off the rhs
+	\ifnumgreater{\@retep@lp@colno}{79}{\@retep@lp@cr\@retep@lp@colnolf}{}
+}
+
+% Carridge Return - move to start of current line
+\def\@retep@lp@cr{
+	\global\@retep@lp@colno=0
+}
+
+% Line feed - move down one line
+\def\@retep@lp@lf{
+	\advance\@retep@lp@lineno by 1 \global\@retep@lp@lineno=\@retep@lp@lineno
+	% Off the bottom then a new page and start at the top
+	\ifnumgreater{\@retep@lp@lineno}{65}{
+		\@retep@lp@newpage
+		\global\@retep@lp@lineno=0
+	}{}
+}
+
+% CRLF - convenience for starting a new line
+\def\@retep@lp@crlf{
+	\@retep@lp@cr\@retep@lp@lf
+}
+
+% Form Feed - start a new page and move to start of line
+\def\@retep@lp@ff{
+	\@retep@lp@newpage
+	\@retep@lp@cr
+}
+
+% new page - close the current one and start a new one.
+% set line to 0 (top of page) but do not change the column
+\def\@retep@lp@newpage{
+	\@retep@lp@endpage
+	\clearpage
+	\@retep@lp@startpage
+	\global\@retep@lp@lineno=0
+}
+
+\def\@retep@lp@prstr#1{
+	\StrLen{#1}[\@retep@lp@strlen]
+	\ifnumgreater{\@retep@lp@strlen}{0}{
+		\StrSplit{#1}{1}{\@retep@lp@nextchr}{\@retep@lp@line}
+		\@retep@lp@ch\@retep@lp@nextchr%
+		\lineprintstr\@retep@lp@line%
+	}{}
+}
+\def\@retep@lp@prln#1{\@retep@lp@prstr{#1}\@retep@lp@crlf}
+
+\def\lineprintstr#1{\@retep@lp@prstr{#1}}
+\def\lineprintline#1{\@retep@lp@prln{#1}}
+
+\def\@retep@lp@startpage{
+	\begin{tikzpicture}[
+	remember picture, overlay,scale=1,
+	inner sep=0,
+	lp/.style={font=\ttfamily\footnotesize,color=black,align=flush left,anchor=base west},
+]
+}
+
+\def\@retep@lp@endpage{
+	\end{tikzpicture}
+}
+
 \pgfkeys{/retep/lineprint/.cd,
 	start line/.code={\@retep@lp@lineno=#1},
 	form feed/.code={\@retep@lp@ff},
@@ -116,8 +145,10 @@
 }
 \newenvironment{lineprinter}[1][]{
 	\begingroup
+	\@retep@lp@startpage
+	\@retep@lp@lineno=0\@retep@lp@colno=0
 	\pgfqkeys{/retep/lineprint}{#1}
 }{
-	\@retep@lp@printpage% print anything we have in the queue
+	\@retep@lp@endpage
 	\endgroup
 }
