@@ -285,6 +285,7 @@
 	\gdef\@retep@fm@nom{}
 	\@retep@fm@startIndex@a
 	\printnomenclature
+	\typeout{XXXX nom nom nom}
 }
 \def\@retep@fm@nom@name##1{\renewcommand{\nomname}{##1}}
 \def\@retep@fm@nom@preamble##1{\renewcommand{\nompreamble}{##1}}

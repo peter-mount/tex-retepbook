@@ -5,8 +5,10 @@
 #Please refer to that volume on how this
 # Makefile works
 #
-BUILD=$(PWD)/build
-DIST=$(PWD)/dist
+#BUILD=$(PWD)/build
+#DIST=$(PWD)/dist
+BUILD=build
+DIST=dist
 
 PDFLATEX=pdflatex -interaction=batchmode -output-directory $(BUILD)
 PDFLATEX_DRAFT=$(PDFLATEX) -draftmode
@@ -54,19 +56,23 @@ $(BUILD)/%.pdf: %.tex
 	@- ./scripts/repeat.sh $(BUILD) $* $(PDFLATEX) $<
 
 # Run biber to build the bibliography for a root tex file
-$(BUILD)/%.bbl: %.tex main.bib
+.PHONY: $(BUILD)/%.bbl
+$(BUILD)/%.bbl:
 	@- biber -output-directory $(BUILD) $*
 
 # Build the nomenclature for a root tex file
-$(BUILD)/%.nls: %.tex
+.PHONY: $(BUILD)/%.nls
+$(BUILD)/%.nls:
 	- makeindex $(BUILD)/$*.nlo -s nomencl.ist -o $@
 
 # Build the index - usually \LaTeX does this internally so this doesn't get run
-$(BUILD)/%.idx: %.tex
+.PHONY: $(BUILD)/%.idx
+$(BUILD)/%.idx:
 	- makeindex $(BUILD)/$*.idx -s index.ist -o $@
 
 # Build the glossary for a root tex file
-$(BUILD)/%.glo: %.tex
+.PHONY: $(BUILD)/%.glo
+$(BUILD)/%.glo:
 	- makeglossaries $*
 
 # ================================================================================
