@@ -312,6 +312,7 @@
 	preface/.code={\@retep@fm@maketitle\@retep@fm@preface{#1}},
 	% Front matter index handlers
 	toc/.code={\@retep@fm@toc},
+	% Nomenclature handlers
 	nomenclature/.code={\@retep@fm@nom},
 	nomenclature/name/.code={\@retep@fm@nom@name{#1}},
 	nomenclature/preamble/.code={\@retep@fm@nom@preamble{#1}},
