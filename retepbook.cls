@@ -215,21 +215,6 @@
 %
 % This generates the front matter including the TOC's.
 %
-% If the following files exist then they are included at the correct positions:
-%
-% frontmatter.tex		Should exist, contains the document's title, subtitle, auther etc
-%
-% titlepage.tex			Optional, title page at the very start of the document,
-%						usually a pretty cover page.
-%						Alternatively retep-covers hooks in without the need of this file.
-%
-% copyright.tex			Copyright text on lower left of page after the title page
-%
-% dedication.tex		Optional dedication page
-%
-% preface.tex			Optional preface, shows as a normal chapter
-%
-%
 % The list of Figures, Tables, Listings and Nomenclature will appear if their respective
 % aux files exist.
 %
@@ -362,6 +347,14 @@
 	\pgfqkeys{/retep/paper}{#1}% any paper config
 }
 
+%----------------------------------------------------------------------------------------
+% Back matter
+%
+% This generates the back matter including the LOx's & Indices.
+%
+% The list of Figures, Tables, Listings and Index will appear if their respective
+% aux files exist.
+%----------------------------------------------------------------------------------------
 \gdef\@retep@bm@end{}
 \gdef\@retep@bm@start{\@retep@bm@start@b}
 \gdef\@retep@bm@start@b{
