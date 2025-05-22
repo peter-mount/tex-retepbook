@@ -31,7 +31,6 @@
 \begin{document}
 	\frontmatter[
 		subject={Use this document as a template},
-		titlehead={The \texttt{retep} \LaTeX\xspace Package},
 		title={The \texttt{retep} \LaTeX\xspace Package},
 		subtitle={Base class for all of my \LaTeX\xspace documents},
 		%%author2[Peter Mount]{Peter Mount},
@@ -40,8 +39,7 @@
 		date={\today},
 		extratitle={\input{front-cover-front.tex}},
 		frontispiece={\input{front-cover-back.tex}},
-		uppertitleback={titlehead},
-		lowertitleback={Copyright},
+		lowertitleback={\input{copyright.tex}},
 		dedication={\input{dedication.tex}},
 		blank pages=intentionally blank,
 		toc,
@@ -66,6 +64,9 @@
 	\input{retep-math/content.tex}
 	\input{retep-paper/content.tex}
 	\input{retep-refs/content.tex}
+	
+	\appendix
+	\chapter{hello}
 	
 	\backmatter[
 		blank pages=intentionally blank,
