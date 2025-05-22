@@ -1,0 +1,77 @@
+%----------------------------------------------------------------------------------------
+% retep-lineprint package
+%----------------------------------------------------------------------------------------
+\ProvidesPackage{retep-lineprint}
+
+%----------------------------------------------------------------------------------------
+% 80 col simulated printer output
+%
+% This uses 8pt tt font as that fits A5 in portrait
+%----------------------------------------------------------------------------------------
+%\providecommand\@xxxxvipt{45.83}
+\def\lineprintff{\ttfamily\@setfontsize\HUGE\@viiipt{8}}
+
+% counter to track line number
+\newcount\@retep@lp@lineno\@retep@lp@lineno=0
+
+\def\@retep@lp@add#1{
+	\listcsxadd{@retep@lp@page}{#1}
+	\@retep@lp@lf
+}
+
+\def\lineprintline#1{\@retep@lp@add{#1}}
+
+% Form feed
+\def\@retep@lp@ff{
+	\@retep@lp@printpage
+	\clearpage
+	\global\@retep@lp@lineno=1
+}
+
+% Line feed, if we hit the bottom of the page the form feed
+\def\@retep@lp@lf{
+	\advance\@retep@lp@lineno by 1
+	\global\@retep@lp@lineno=\@retep@lp@lineno
+	\ifnumgreater{\@retep@lp@lineno}{66}{
+		\@retep@lp@ff
+	}{}
+}
+
+\def\@retep@lp@pl#1{
+	\node (ll) at (current page.north west) [xshift=13.5mm,yshift=-13.3mm-\y] {};%
+	%\node[lineno] (lr) at (current page.north east) [xshift=-13.5mm,yshift=-11.38mm-\linePrintY] {};% y-2.9mm here
+	%\ifnumodd{\@retep@lp@lineno}{
+		%\fill[fill=green!40] (ll.south west)[yshift=-0.35mm] rectangle (lr.north east);
+		%}{}
+	\node[lp] at (ll.base east) [xshift=8pt] {#1};%
+	\tikzmath{\y=\y+8;}
+}
+
+\def\@retep@lp@printpage{
+	\ifcsdef{@retep@lp@page}{
+		\begin{tikzpicture}[
+			remember picture, overlay,scale=1,
+			inner sep=0,
+			lp/.style={font=\lineprintff,color=black,align=flush left,anchor=base west},
+			printpage/.pic={
+				\tikzmath{\y=0;}
+				\forlistcsloop{\@retep@lp@pl}{@retep@lp@page}
+			},
+		]%
+		\pic at (current page.south west) [xshift=13.5mm, yshift=13.3mm] {printpage};
+		\end{tikzpicture}%
+		\csgundef{@retep@lp@page}
+	}{}
+}
+
+\pgfkeys{/retep/lineprint/.cd,
+	start line/.code={\@retep@lp@lineno=#1},
+	form feed/.code={\@retep@lp@ff},
+}
+\newenvironment{lineprinter}[1][]{
+	\begingroup
+	\pgfqkeys{/retep/lineprint}{#1}
+}{
+	\@retep@lp@printpage% print anything we have in the queue
+	\endgroup
+}
