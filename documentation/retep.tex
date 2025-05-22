@@ -38,49 +38,11 @@
 		author={Peter Mount},
 		publishers={Project Area51},
 		date={\today},
-		extratitle={
-			\retepBookCover[%
-				scale=0.704,% For A5 paper use the scale 0.704 which matches retepbook/kaobook settings
-				org={
-					\Large\textbf{Project Area51}\\[0.15\vscale]
-					\large Self publishing department\\[0.13\vscale]
-					\today
-				},
-				% Our cover logo which is specific for each volume
-				%logo={\coverLogo},
-				%overlay={\draw (7,-7) node[anchor=north] {\coverLogo};},
-			]%
-		},
-		frontispiece={
-			\retepPlainCover[%
-				scale=0.704,% See above, for A5
-				background=titleborderfill, % use same background as the cover's margin
-				overlay={
-					\draw
-						(current page.south west) +(2.5,2.5) node[anchor=south west, text width=130\vscale] {\ifblank{\docVersion}{}{Book version \docVersion}}
-						(current page.north west) +(2.5,-4) node[anchor=north west,text width=130\vscale] {
-							\large\textbf{\docSubject}\\[0.5cm]
-							\begin{tabular}{r l}
-								Volume & Title \\ \midrule
-								1 & 6502 Assembly Language \\
-								2 & Z80 Assembly Language \\
-								3 & BBC Micro family \\
-								4 & Sinclair Spectrum \\
-								5 & Commodore 64 \\
-							\end{tabular}
-						};
-				},%
-			]%
-		},
+		extratitle={\input{front-cover-front.tex}},
+		frontispiece={\input{front-cover-back.tex}},
 		uppertitleback={titlehead},
 		lowertitleback={Copyright},
-		dedication={\large I've seen things you people wouldn't believe.\\
-			Attack ships on fire off shoulder of Orion.\\
-			I watched C-beams glitter in the dark near the Tannh\"auser Gate.\\
-			All those moments will be lost in time, like tears in rain.\\
-			Time to die.
-			\flushright -- Roy Batty, Blade Runner
-		},
+		dedication={\input{dedication.tex}},
 		blank pages=intentionally blank,
 		toc,
 		nomenclature,
