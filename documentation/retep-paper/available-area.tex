@@ -2,43 +2,18 @@
 \section{Available drawing area}
 \label{retep:paper:available:area}
 With A5 paper this gives you the coordinate range\sidenote{The default tikz coordinates without a unit are equivalent to centimetres} of (0,0)--(11.4,18) which fits the area used by both the main content and the margin.
-
+\marginnote{
 You can go outside of this area, just that you would be rendering in an area which could be clipped by a printer or caught within the documents binding or worse, overwrite the pages headers or footers.
+}
 
-Figure \vref{retep:paper:style:page:area} shows the page layout, whilst Table \vref{retep:paper:style:page:area:table} lists the important measurements.
+Figure \vref{retep:paper:style:page:area} shows the overall page layout, whilst Table \vref{retep:book:margins:wide:tab} lists the important measurements for the \vrefSide{wide layout}{retep:book:margins:wide} which also applies here.
 
-\begin{table}[ht]
-	\caption{Available area within a page}
-	\label{retep:paper:style:page:area:table}
-	\begin{tabular}{rrl}
-		\toprule
-		   Dimension &        Length &                         \\ \midrule
-		  Page Width &    $147.0 mm$ & Standard A5 Paper       \\
-		      Height &    $210.0 mm$ &                         \\ \midrule
-		 Margin Left &     $17.4 mm$ & Origin for most styles  \\
-		      Bottom &     $15.0 mm$ &                         \\ \midrule
-		Usable Width &    $114.0 mm$ & The usable content area \\
-		      Height &    $180.0 mm$ & when no title used      \\
-		             &     $170.0mm$ & when notesTitle used    \\ \midrule
-		Usable Width & $\pm 57.0 mm$ & as above, coordinate    \\
-		      Height & $\pm 90.0 mm$ & range when the pic      \\
-		             &  $\pm 85.0mm$ & is centred on the page \\ \bottomrule
-	\end{tabular}
-\end{table}
-
-\paragraph{Notes for Figure \vref{retep:paper:style:page:area}}
-\begin{itemize}
-	\item The origin for most pages is at the bottom left of the available area, marked with a $\circ$.
-	\item Page styles which are centered to the page will have their origin at that location.
-	\item The Title is optional and takes the top \mbox{1 cm} as this then aligns with section titles on the main content
-	\item We don't usually use the footers but they are shown here in the event that we do use them at some point.
-\end{itemize}
-
+You might also want to look at \vrefSide{Margin Layout}{retep:book:margins:margin} for the margin layout dimensions.
 \begin{figure}[hb]
 	\caption{Available area within a page}
 	\label{retep:paper:style:page:area}
 	\begin{tikzpicture}[
-		scale=0.4,
+		scale=0.3,
 		main/.style={draw=black!80},
 		avail/.style={draw=graphpaperFine},
 		availText/.style={color=graphpaperFine},
@@ -72,3 +47,10 @@ Figure \vref{retep:paper:style:page:area} shows the page layout, whilst Table \v
 		\draw[outline] (1.74, 1.5) circle [radius=0.25];
 	\end{tikzpicture}
 \end{figure}
+%\paragraph{Notes for Figure \vref{retep:paper:style:page:area}}
+\begin{itemize}
+	\item The origin for most pages is at the bottom left of the available area, marked with a $\circ$.
+	\item Page styles which are centered to the page will have their origin at that location.
+	\item The Title is optional and takes the top \mbox{1 cm} as this then aligns with section titles on the main content
+\end{itemize}
+\clearpage
