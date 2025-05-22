@@ -5,11 +5,14 @@
 #Please refer to that volume on how this
 # Makefile works
 #
-#BUILD=$(PWD)/build
-#DIST=$(PWD)/dist
+# Do not use $(PWD) here as that causes makeindex etc to fail
+# as they cannot tell if the directory is a child of the current
+# one so fail safe with it's security policies.
+#
 BUILD=build
 DIST=dist
 
+# pdflatex command lines for normal and draft modes
 PDFLATEX=pdflatex -interaction=batchmode -output-directory $(BUILD)
 PDFLATEX_DRAFT=$(PDFLATEX) -draftmode
 
@@ -18,13 +21,13 @@ DISTRO=retep
 DISTRO_DIR=$(BUILD)/$(DISTRO)
 
 # Used to generate tar & zip files
-TAR	= @mkdir -p $(DIST);\
-	  echo "TAR $(subst .pdf,.tgz,$(subst $(DIST)/, , $1))";\
-	  cd $(BUILD);tar -cvzpf $(subst .pdf,.tgz,$1) $(subst $(BUILD)/,,$2)
+TAR	= mkdir -p $(DIST);\
+	  cd $(BUILD);\
+	  tar -cvzpf $(subst .pdf,.tgz,$1) $(subst $(BUILD)/,,$2)
 
-ZIP	= @mkdir -p $(DIST);\
-	  echo "ZIP $(subst .pdf,.zip,$(subst $(DIST)/, , $1))";\
-	  cd $(BUILD);zip -r $(subst .pdf,.zip,$1) $(subst $(BUILD)/,,$2)
+ZIP	= mkdir -p $(DIST);\
+	  cd $(BUILD);\
+	  zip -r $(subst .pdf,.zip,$1) $(subst $(BUILD)/,,$2)
 
 .PHONY: all clean init
 
@@ -44,21 +47,21 @@ retep: $(BUILD)/retep.pdf
 
 # Rule to build pdf files from a root tex file
 $(BUILD)/%.pdf: %.tex
-	@mkdir -pv $(BUILD)
-	@./scripts/genmetadata.sh
-	@./scripts/applyhacks.sh $(BUILD) $*
-	@- $(PDFLATEX_DRAFT) $<
-	@make -s $(BUILD)/$*.nls
-	@make -s $(BUILD)/$*.idx
-	@make -s $(BUILD)/$*.bbl
-	@make -s $(BUILD)/$*.glo
-	@- $(PDFLATEX_DRAFT) $<
-	@- ./scripts/repeat.sh $(BUILD) $* $(PDFLATEX) $<
+	mkdir -pv $(BUILD)
+	./scripts/genmetadata.sh
+	./scripts/applyhacks.sh $(BUILD) $*
+	- $(PDFLATEX_DRAFT) $<
+	make -s $(BUILD)/$*.nls
+	make -s $(BUILD)/$*.idx
+	make -s $(BUILD)/$*.bbl
+	make -s $(BUILD)/$*.glo
+	- $(PDFLATEX_DRAFT) $<
+	- ./scripts/repeat.sh $(BUILD) $* $(PDFLATEX) $<
 
 # Run biber to build the bibliography for a root tex file
 .PHONY: $(BUILD)/%.bbl
 $(BUILD)/%.bbl:
-	@- biber -output-directory $(BUILD) $*
+	- biber -output-directory $(BUILD) $*
 
 # Build the nomenclature for a root tex file
 .PHONY: $(BUILD)/%.nls
@@ -84,33 +87,19 @@ $(BUILD)/%.glo:
 # The others in the root directory is just to clean up third party tools not
 # knowing we build in a subdirectory. These include TeXstudio
 clean:
-	@#(**\marginnotelst{Remove our generated tex files}*)
-	@$(RM)	metadata.tex \
-		vol0/figure-index.tex \
-		vol0/picture-index.tex
-	@#(**\marginnotelst{Generated files by make build}*)
-	@$(RM) -rf $(BUILD) $(DIST)
-	@#(**\marginnotelst{Remove generated pdf and standard aux files when built via TeXstudio etc}*)
-	@$(RM)  *.pdf *.retep \
-		*.log *.aux *.spl \
-		*.cfg *.glo *.idx *.toc \
-		*.ilg *.ind *.out *.lof \
-		*.lol *.run.xml *.glg *.synctex* \
-		*.lot *.bbl *.blg *.gls \
-		*.dvi *.ps *.hd *.rpi *.notes \
-		*.nls \
-		*.xdy *.mw *.nlo *.bcf
+	$(RM)	metadata.tex
+	$(RM) -rf $(BUILD) $(DIST)
 
 # ================================================================================
 # Distribution - used only by Jenkinsfile, not for normal use
 # ================================================================================
 # Rule to build a final PDF under $(DIST)
 $(DIST)/$(DISTRO)-%.pdf: $(DISTRO_DIR)/$(DISTRO)-%.pdf
-	@mkdir -pv $(DIST)
-	@cp -pv $< $@
+	mkdir -pv $(DIST)
+	cp -pv $< $@
 
 $(DISTRO_DIR)/$(DISTRO)-%.pdf: $(BUILD)/%.pdf
-	@mkdir -pv $(DISTRO_DIR)
-	@echo "Generating $(subst $(DIST)/, , $@)"
-	@cp -p $< $@
+	mkdir -pv $(DISTRO_DIR)
+	echo "Generating $(subst $(DIST)/, , $@)"
+	cp -p $< $@
 
