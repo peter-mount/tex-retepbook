@@ -4,129 +4,208 @@
 \ProvidesPackage{retep-lineprint}
 \usepackage{xstring}
 
+% Guard against reading twice
+\ifx\@retep@lp@loaded\undefined
+	\let\@retep@lp@loaded=\relax
+	\typeout{retep-lineprinter installed}
+\else
+	\typeout{retep-lineprinter already installed}
+	\expandafter\endinput
+\fi
+
 %----------------------------------------------------------------------------------------
 % 80 col simulated printer output
 %
 % This uses 8pt tt font as that fits A5 in portrait
 %----------------------------------------------------------------------------------------
-%\providecommand\@xxxxvipt{45.83}
-%\def\lineprintff{\ttfamily\@setfontsize\HUGE\@viiipt{8}}
 
-% Read lines from a file
-\newread\@retep@lp@inFile
-\newif\ifretep@lp@inCont
-\def\@retep@lp@input#1{
-	\begingroup
-	\immediate\openin\@retep@lp@inFile=#1
-	\ifeof\@retep@lp@inFile
-		\errmessage{Cannot find file #1 }
+\newcount\@retep@lp@x%								X position of printer "head"
+\newcount\@retep@lp@y%								Y/Line number of printer "head"
+\newcount\@retep@lp@strpos%							Position within a string
+\newread\@retep@lp@inFile%							File for reading
+\newif\ifretep@lp@inCont%							if for continuing reading
+
+\def\@retep@lp@input#1{%							Read lines from a file
+	\typeout{XXXX lineprinter open #1}
+	\immediate\openin\@retep@lp@inFile=#1\relax%	Open requested file
+	\ifeof\@retep@lp@inFile%						EOF here means file doesn't exist
+		\errmessage{Cannot find file #1 }%			Report error
 	\else
-        \catcode`\%=12 %
-		\catcode`\|=12 %
-		\catcode`\{=12 %
-		\catcode`\}=12 %
-		\catcode`\ =12 %
-		\catcode`\\=12 %
-		\catcode`\_=12 %
-		\catcode`\$=12 %
-		\catcode`\#=12 %
-		\catcode`\^=12 %
-		\catcode`\^^K=12 %
-		\catcode`\^^A=12 %
-		\catcode`\~=12 %
-		\endlinechar-1\relax
-
-		\loop
-			\read\@retep@lp@inFile to \inLine
-			\ifeof\@retep@lp@inFile
-				\retep@lp@inContfalse
-			\else
-				\retep@lp@inConttrue
-				\ifx\inLine\empty % for empty lines
-					\@retep@lp@crlf
-				\else
-					\@retep@lp@prln{\inLine}
-				\fi
-			\fi
-		\ifretep@lp@inCont
-		\repeat
-		\closein\@retep@lp@inFile
+		\begingroup%								Group as we'll change catcodes
+		\@retep@lp@input@a%							Read and print the file
+		\endgroup%									Restore the catcodes etc
 	\fi
-	\endgroup
+	\immediate\closein\@retep@lp@inFile%			Close the file
 }
 
-% counter to track line number
-\newcount\@retep@lp@lineno\@retep@lp@lineno=0
-% counter for x position
-\newcount\@retep@lp@colno\@retep@lp@colno=0
+\def\@retep@lp@input@a{%							Internal read from open file and print it
+    \catcode`\%=12 %								Change catcodes of control chars to "Other"
+	\catcode`\|=12 %
+	\catcode`\{=12 %
+	\catcode`\}=12 %
+	\catcode`\ =12 %								This one important else we loose spaces
+	\catcode`\\=12 %
+	\catcode`\_=12 %
+	\catcode`\$=12 %
+	\catcode`\#=12 %
+	\catcode`\^=12 %
+	\catcode`\^^K=12 %
+	\catcode`\^^A=12 %
+	%
+	\catcode`\{=12 %
+	\catcode`\(=12 %
+	\catcode`\)=12 %
+	\catcode`\}=12 %
+	\catcode`\-=12 %
+	%
+	\catcode`\^^H=12 % bs
+	\catcode`\^^I=12 % tab
+	\catcode`\^^J=12 % lf
+	\catcode`\^^K=12 % fw
+	\catcode`\^^L=12 % ff
+	\catcode`\~=12 %
 
-\def\lpprintchr#1{\@retep@lp@ch{#1}}
-
-% Print a "character"
-\def\@retep@lp@ch#1{
-	\tikzmath{\y=8*\@retep@lp@lineno;\x=4*\@retep@lp@colno;}
-	\typeout{XXXX x=\x y=\y ch=#1}
-	\node[lp] at (current page.north west) [xshift=13.5mm+\x, yshift=-13.3mm-\y] {#1};
-	\advance\@retep@lp@colno by 1 \global\@retep@lp@colno=\@retep@lp@colno
-	\ifnumgreater{\@retep@lp@colno}{79}{\@retep@lp@cr\@retep@lp@colnolf}{}
+	\loop\unless\ifeof\@retep@lp@inFile%			Loop until we have an EOF
+		\read\@retep@lp@inFile to \@retep@lp@s%		Read line from file
+		\unless\ifx\@retep@lp@s\empty%				Print the line if the string is not empty
+			\typeout{XXXX read \@retep@lp@s}
+			\@retep@lp@prstr{\@retep@lp@s}%			Otherwise print the line
+		\fi
+		\@retep@lp@crlf
+	\repeat
 }
 
-% Forward 1 char
-\def\@retep@lp@fw{
-	\advance\@retep@lp@colno by 1 \global\@retep@lp@colno=\@retep@lp@colno
-	% Handle running off the rhs
-	\ifnumgreater{\@retep@lp@colno}{79}{\@retep@lp@cr\@retep@lp@colnolf}{}
-}
-
-% Carridge Return - move to start of current line
-\def\@retep@lp@cr{
-	\global\@retep@lp@colno=0
-}
-
-% Line feed - move down one line
-\def\@retep@lp@lf{
-	\advance\@retep@lp@lineno by 1 \global\@retep@lp@lineno=\@retep@lp@lineno
-	% Off the bottom then a new page and start at the top
-	\ifnumgreater{\@retep@lp@lineno}{65}{
-		\@retep@lp@newpage
-		\global\@retep@lp@lineno=0
+\def\@retep@lp@fw{%									Forward 1 char
+	\advance\@retep@lp@x by 1%						increment x
+	\global\@retep@lp@x=\@retep@lp@x%				set x globally
+	\ifnumgreater{\@retep@lp@x}{79}{%				if off the right
+		\@retep@lp@crlf%							move to start next line
 	}{}
 }
 
-% CRLF - convenience for starting a new line
-\def\@retep@lp@crlf{
-	\@retep@lp@cr\@retep@lp@lf
+\def\@retep@lp@bs{%									Backspace 1 char
+	\advance\@retep@lp@x by -1%						decrement x
+	\global\@retep@lp@x=\@retep@lp@x%				set x globally
+	\ifnumless{\@retep@lp@x}{0}{%					if x off left edge
+		\@retep@lp@cr%								CR to move to start of current line
+	}{}
 }
 
-% Form Feed - start a new page and move to start of line
-\def\@retep@lp@ff{
-	\@retep@lp@newpage
+\def\@retep@lp@cr{%									Carridge Return - move to start of current line
+	\global\@retep@lp@x=0%							set x=0
+}
+
+\def\@retep@lp@crlf{%								CRLF - convenience for starting a new line
 	\@retep@lp@cr
+	\@retep@lp@lf
 }
 
-% new page - close the current one and start a new one.
-% set line to 0 (top of page) but do not change the column
-\def\@retep@lp@newpage{
-	\@retep@lp@endpage
-	\clearpage
-	\@retep@lp@startpage
-	\global\@retep@lp@lineno=0
-}
-
-\def\@retep@lp@prstr#1{
-	\StrLen{#1}[\@retep@lp@strlen]
-	\ifnumgreater{\@retep@lp@strlen}{0}{
-		\StrSplit{#1}{1}{\@retep@lp@nextchr}{\@retep@lp@line}
-		\@retep@lp@ch\@retep@lp@nextchr%
-		\lineprintstr\@retep@lp@line%
+\def\@retep@lp@lf{%									Line feed - move down one line
+	\advance\@retep@lp@y by 1%						increment y
+	\global\@retep@lp@y=\@retep@lp@y%				set global
+	\ifnumgreater{\@retep@lp@y}{65}{%				if off the bottom
+		\@retep@lp@newpage%							new page but keep X untouched!
 	}{}
 }
-\def\@retep@lp@prln#1{\@retep@lp@prstr{#1}\@retep@lp@crlf}
 
-\def\lineprintstr#1{\@retep@lp@prstr{#1}}
-\def\lineprintline#1{\@retep@lp@prln{#1}}
+\def\@retep@lp@ff{%									Form Feed - start a new page and move to start of line
+	\@retep@lp@newpage%								Finish this page, start a new one, sets Y=0
+	\@retep@lp@cr%									Set X=0
+}
 
-\def\@retep@lp@startpage{
+\def\@retep@lp@newpage{%							new page - close the current one and start a new one.
+	\@retep@lp@endpage%								close current page
+	\clearpage%										new physical page
+	\@retep@lp@startpage%							start new page
+	\global\@retep@lp@y=0%							Y=0, don't change X as we could be a LF not an FF getting here
+}
+
+\def\@retep@lp@prln#1{%								Print line
+	\@retep@lp@prstr{#1}%							Print string
+	\@retep@lp@crlf%								CR LF
+}
+
+\def\@retep@lp@prstr#1{%							Print string
+	\begingroup
+\catcode`\{=12 %
+\catcode`\(=12 %
+\catcode`\)=12 %
+\catcode`\}=12 %
+\catcode`\-=12 %
+\catcode`\ =12 %
+\catcode`\==12 %
+\catcode`1=12 %
+\catcode`9=12 %
+
+	\typeout{XXXX prstr #1}
+	%\edef\@retep@lp@arg{(#1\relax)}%					Form argument - DO NOT USE edef HERE!
+	%\def\@retep@lp@arg{(#1\relax)}%					Form argument - DO NOT USE edef HERE!
+	%\expandafter\@retep@lp@prstr@n\@retep@lp@arg%	Pass to recursive routine
+	%\expandafter\expandafter\expandafter
+	%\@retep@lp@prstr@a
+	%\expandafter(#1\relax)
+	\def\@retep@lp@arg{#1\relax}
+	\loop\unless\ifx\@retep@lp@arg\relax%
+		\@retep@lp@prstr@a(\@retep@lp@arg)
+	\repeat
+\endgroup
+}
+\def\@retep@lp@prstr@a(#1#2) {
+\@retep@lp@ch{#1}%								Print the first char
+\let\@retep@lp@arg{#2}% return #2
+}
+%\def\@retep@lp@prstr@a(#1){\@retep@lp@prstr@n(#1)}
+\def\@retep@lp@prstr@n(#1#2){%						This splits the first char and the remainder
+	\typeout{XXXX prstr.n #1}
+	\@retep@lp@ch{#1}%								Print the first char
+	\unless\ifx#2\relax\@retep@lp@prstr@n(#2)%		Recurse with the remainder
+}
+
+\def\@retep@lp@ch@b#1#2#3{%							If #1==#2 then run #3 and claim the character
+	\ifretep@lp@inCont%								If not claimed then do the tests
+		\IfStrEq*{#1}{#2}{%							Test if #1==#2 ignoring catcodes
+			#3%										True then run #3
+			\retep@lp@inContfalse%					and set flag false
+		}{}%										Nothing to do if false
+	\fi
+}
+\def\@retep@lp@ch@c#1#2{%							As \@retep@lp@ch@b but if #1==#2 then print #1
+	\@retep@lp@ch@b{#1}{#2}{
+		\@retep@lp@ch@a{#1}
+	}
+}
+\def\@retep@lp@ch#1{%								Print a character
+	\@retep@lp@ch@a{#1}%
+}
+\def\@retep@lp@ch@z#1{%								Print a character
+	\retep@lp@inConttrue%							Mark char as unclaimed
+	\@retep@lp@ch@b{\ }{#1}{%						If space
+		\@retep@lp@fw%								Move forward 1 char, no need to print
+	}
+	\@retep@lp@ch@c{-}{\char32}%
+	\@retep@lp@ch@c{=}{\char32}%
+	%\@retep@lp@ch@c{\_}{#1}%						Underscore?
+	%\@retep@lp@ch@c{\{}{#1}%						\{?
+	%\@retep@lp@ch@c{\}}{#1}%						\}?
+	\ifretep@lp@inCont%								If not claimed then print it
+		\@retep@lp@ch@a{#1}%
+	\fi%
+}
+
+\def\@retep@lp@ch@a#1{%								Print a char direct to the page
+	%\typeout{XXXX @retep@lp@ch@a #1}
+	\edef\@retep@lp@ch@c{#1}
+	\tikzmath{
+		\y=8*\@retep@lp@y;%							TikZ Y = 8* lp line no
+		\x=4*\@retep@lp@x;%							TikZ X = 4* lp column no
+	}
+	\node[lp] at (current page.north west)%			page anchored to north west
+		[xshift=13.5mm+\x, yshift=-13.3mm-\y]%		offset to top left of the "printer" page
+		{#1};%										Character to write
+	\@retep@lp@fw
+}
+
+\def\@retep@lp@startpage{%						Start new page
 	\begin{tikzpicture}[
 	remember picture, overlay,scale=1,
 	inner sep=0,
@@ -134,21 +213,26 @@
 ]
 }
 
-\def\@retep@lp@endpage{
+\def\@retep@lp@endpage{%						End current page
 	\end{tikzpicture}
 }
 
 \pgfkeys{/retep/lineprint/.cd,
-	start line/.code={\@retep@lp@lineno=#1},
+	start line/.code={\@retep@lp@y=#1},
 	form feed/.code={\@retep@lp@ff},
 	input/.code={\@retep@lp@input{#1}},
 }
+
 \newenvironment{lineprinter}[1][]{
 	\begingroup
 	\@retep@lp@startpage
-	\@retep@lp@lineno=0\@retep@lp@colno=0
+	\@retep@lp@y=0\@retep@lp@x=0
 	\pgfqkeys{/retep/lineprint}{#1}
 }{
 	\@retep@lp@endpage
 	\endgroup
 }
+
+\def\lpprintchr#1{\@retep@lp@ch{#1}}%				Public API to ch
+\def\lineprintstr#1{\@retep@lp@prstr{#1}}%			Public API to prstr
+\def\lineprintline#1{\@retep@lp@prln{#1}}%			Public API to prln
