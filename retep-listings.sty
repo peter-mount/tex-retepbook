@@ -100,6 +100,13 @@
 % reteplstplain environment using reteplstplain gobbling first 4 chars
 \lstnewenvironment{reteplstplain}[1][]{\lstset{style=reteplstplain,gobble=4,#1}}{}
 
+%----------------------------------------------------------------------------------------
+% retepasmlst environment is intended for handling assembly listings.
+% For now this is identical to reteplst but will change
+\lstnewenvironment{retepasmlst}[1][]{\lstset{style=reteplst,gobble=4,#1}}{}
+
+%----------------------------------------------------------------------------------------
+
 % Use the fancy style by default for lstlisting
 \lstset{style=reteplst}
 
