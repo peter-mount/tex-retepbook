@@ -340,12 +340,19 @@
 %
 % This ensures we have our specific styles configured before the content
 %----------------------------------------------------------------------------------------
+
+\pgfkeys{/retep/book/main/.cd,
+	% Select a paper for the blank pages
+	blank pages/.code={\pgfqkeys{/retep/paper}{#1}},
+	copy to part reverse/.forward to=/retep/paper/copy to part reverse,
+}
+
 % mainmatter doesn't need keys so we just pass any to retepPaper
 \let\retep@oldmainmatter\mainmatter
 \renewcommand{\mainmatter}[1][]{
 	\retep@oldmainmatter% run old command
 	\chapterstyleretep%
-	\pgfqkeys{/retep/paper}{#1}% any paper config
+	\pgfqkeys{/retep/book/main}{#1}% any paper config
 }
 
 %----------------------------------------------------------------------------------------
