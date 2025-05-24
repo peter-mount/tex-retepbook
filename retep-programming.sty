@@ -417,6 +417,16 @@
 %----------------------------------------------------------------------------------------
 % bitPatternModern			TikZ version of bit pattern
 %----------------------------------------------------------------------------------------
+% If label with key #1/#2 exists then use it, otherwise nothing
+\def\@retep@prog@bp@label#1#2{%
+	\pgfkeysifdefined{/retep/prog/bitpattern/label/#1/#2}{%
+		\pgfkeysvalueof{/retep/prog/bitpattern/label/#1/#2}%
+	}{}%
+}
+% Handle left and right labels
+\def\@retep@prog@bp@leftlabel#1{\@retep@prog@bp@label{#1}{left}}
+\def\@retep@prog@bp@rightlabel#1{\@retep@prog@bp@label{#1}{right}}
+
 \pgfkeys{/retep/prog/bitpattern/.cd,
 	bit width/.initial=7.5mm,%				Width of bits
 	bit height/.initial=5mm,%				Height of rows
@@ -432,8 +442,8 @@
 	center heading/.initial={},%			center heading above bit numbers
 	right heading/.initial={},%				right heading on bit numbers line
 	%
-	left label/.initial={},%				macro for left label on each row
-	right label/.initial={},%				macro for right label on each row
+	left label/.code={\@retep@prog@bp@leftlabel{#1}},%		macro for left label on each row
+	right label/.code={\@retep@prog@bp@rightlabel{#1}},%	macro for right label on each row
 	%
 	pattern/.initial={},%					Bit pattern spec
 	%
@@ -544,7 +554,12 @@
 		\node[bitLabel,w1] (BLE\b) [right=of BLE\bl.south east,anchor=south west] {\b};
 	}
 	\node[bitLabel] (BLER) [right=3pt of BLE\endBit.south east,anchor=south west] {\pgfkeysvalueof{/retep/prog/bitpattern/right heading}};
-	\node[bitCommon,right=of BLE\startBit.north west,anchor=south west,minimum width=\bitFullWidth pt] {\pgfkeysvalueof{/retep/prog/bitpattern/center heading}};
+	
+	% Top heading if defined
+	\pgfkeysifdefined{/retep/prog/bitpattern/center heading}{
+		\node[bitCommon,right=of BLE\startBit.north west,anchor=south west,minimum width=\bitFullWidth pt]
+			{\pgfkeysvalueof{/retep/prog/bitpattern/center heading}};
+	}{}
 	
 	\pgfkeysgetvalue{/retep/prog/bitpattern/pattern}{\pattern}
 	\foreach \rowPattern [count=\row,remember=\row as \lastRow (initially L),expand list=true]
@@ -564,16 +579,16 @@
 
 			% Anchor node
 			\node[bitRowLeftLabel] (B\row EL) [below=of B\lastRow EL.south east, anchor=north east] {};
-			% Label against anchor
+			% Left Label against anchor
 			\node[bitRowLeftLabel] [left=3pt of B\row EL.south east, anchor=south east]
-				{\pgfkeys{/retep/prog/bitpattern/left label}};
+				{\pgfkeys{/retep/prog/bitpattern/left label=\row}};
 				
 			\foreach \text/\width/\style [count=\cell,remember=\cell as \lastCell (initially L)] in \rowPattern {
 				\node[bitRow, minimum width=\bitWidth*\width,\style] (B\row E\cell) [right=of B\row E\lastCell] {\text};
 			}
 			
 			\node[bitRowRightLabel] (B\row ER) [below=of B\lastRow ER.south west, anchor=north west]
-				{\pgfkeys{/retep/prog/bitpattern/right label}};
+				{\pgfkeys{/retep/prog/bitpattern/right label=\row}};
 						
 			% Ticks, last so they draw over the row
 			\draw[tick] (B\row EL.south east) foreach \b in {\startBit,...,\endBit}
