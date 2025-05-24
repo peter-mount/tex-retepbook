@@ -418,24 +418,28 @@
 % bitPatternModern			TikZ version of bit pattern
 %----------------------------------------------------------------------------------------
 \pgfkeys{/retep/prog/bitpattern/.cd,
-	bit width/.initial=7.5mm,%			Width of bits
-	bit height/.initial=5mm,%			Height of rows
-	tick length/.initial=1mm,%			Length of bit ticks
+	bit width/.initial=7.5mm,%				Width of bits
+	bit height/.initial=5mm,%				Height of rows
+	tick length/.initial=1mm,%				Length of bit ticks
 	heading font/.initial=\ttfamily\tiny,%	Font for bit heading row
-	bit font/.initial=\cabin\small,%	Font to use for bits
-	label font/.initial=\cabin\small,%	Font for row labels
+	bit font/.initial=\cabin\small,%		Font to use for bits
+	label font/.initial=\cabin\small,%		Font for row labels
 	%
-	start bit/.initial=7,%				Start bit on left
-	end bit/.initial=0,%				End bit on right
+	start bit/.initial=7,%					Start bit on left
+	end bit/.initial=0,%					End bit on right
 	%
-	left heading/.initial={},%			left hading on bit numbers line
-	center heading/.initial={},%		center heading above bit numbers
-	right heading/.initial={},%			right heading on bit numbers line
+	left heading/.initial={},%				left hading on bit numbers line
+	center heading/.initial={},%			center heading above bit numbers
+	right heading/.initial={},%				right heading on bit numbers line
 	%
-	left label/.initial={},%			macro for left label on each row
-	right label/.initial={},%			macro for right label on each row
+	left label/.initial={},%				macro for left label on each row
+	right label/.initial={},%				macro for right label on each row
 	%
 	pattern/.initial={},%					Bit pattern spec
+	%
+	legend font/.initial=\normalfont,%		Font of the legend
+	legend title/.initial=Legend,%			Legend Title
+	legend/.initial={},%					The Legend
 }
 
 \newif\ifretep@prog@haveList
@@ -486,18 +490,42 @@
 			anchor=base west,
 			align=flush left,
 		},
+		% Legend
+		legendCommon/.style={
+			font=\pgfkeysvalueof{/retep/prog/bitpattern/legend font},
+		},
+		legendKey/.style={
+			legendCommon,
+			anchor=base east,
+			align=flush right,
+		},
+		legendValue/.style={
+			legendCommon,
+			minimum width=\bitFullWidth pt,
+			text width=\bitFullWidth pt,
+			anchor=base west,
+			align=flush left,
+		},
+		legendHeader/.style={
+			legendValue,
+			anchor=north west,
+			align=center,
+			h1,
+		},
 		%
 	]
 	\tikzmath{
 		\startBit = \pgfkeysvalueof{/retep/prog/bitpattern/start bit};
 		\endBit = \pgfkeysvalueof{/retep/prog/bitpattern/end bit};
 		\numBits = \startBit-\endBit+1;% todo account for start<end
+		\rowCount = 1; % counter for legend to know where to go
 		% IMPORTANT pgfmath converts these into TeX pt unit and sets
 		% these as a float, so use pt as a unit when using these!
 		% e.g +(\bitWidth pt,0)
 		\bitWidth = \pgfkeysvalueof{/retep/prog/bitpattern/bit width};
 		\bitHeight = \pgfkeysvalueof{/retep/prog/bitpattern/bit height};
 		\tickLength = \pgfkeysvalueof{/retep/prog/bitpattern/tick length};
+		\bitFullWidth = \bitWidth*\numBits;
 	}
 	% Node names follow the pattern ByEx where:
 	%		y	row number, L for the top bit labels
@@ -522,17 +550,24 @@
 		\node[bitLabel,w1] (BLE\b) [right=of BLE\bl.south east,anchor=south west] {\b};
 	}
 	\node[bitLabel] (BLER) [right=of BLE\endBit.south east,anchor=south west] {\pgfkeysvalueof{/retep/prog/bitpattern/right heading}};
-	\node[bitCommon,right=of BLE\startBit.north west,anchor=south west,minimum width=\bitWidth*\numBits] {\pgfkeysvalueof{/retep/prog/bitpattern/center heading}};
+	\node[bitCommon,right=of BLE\startBit.north west,anchor=south west,minimum width=\bitFullWidth pt] {\pgfkeysvalueof{/retep/prog/bitpattern/center heading}};
 	
 	\pgfkeysgetvalue{/retep/prog/bitpattern/pattern}{\pattern}
 	\foreach \rowPattern [count=\row,remember=\row as \lastRow (initially L),expand list=true]
 	in {\pattern} {
 		% If an empty pattern is encountered then stop processing any patterns
 		% This works by setting the flag to false, then to true if the pattern has an element in it.
+		%
+		% This is required as foreach is too helpful by expanding a single element list into it's elements
+		% so we have to do this to get around that, and also remember to put a , at the end of the element
 		\global\retep@prog@haveListfalse
 		\foreach \p in \rowPattern{\global\retep@prog@haveListtrue\breakforeach}
 		% Then if the flag is true we render it
 		\ifretep@prog@haveList
+			% Keep a copy of \lastRow in a global for the legend
+			\tikzmath{ \rowCount=\rowCount+1;}
+			\global\let\@retep@prg@bp@lastRowId=\rowCount
+
 			\node[bitRowLeftLabel] (B\row EL) [below=of B\lastRow EL.south east, anchor=north east]
 				{\pgfkeys{/retep/prog/bitpattern/left label}};
 				
@@ -550,6 +585,15 @@
 			% This stops processing any more after the blank
 			\breakforeach
 		\fi
+	}
+
+	\typeout{XXXX \@retep@prg@bp@lastRowId}
+	\pgfkeysgetvalue{/retep/prog/bitpattern/legend}{\legend}
+	\node[legendHeader] (L0V) at (0,-\bitHeight*\@retep@prg@bp@lastRowId pt)
+		{\pgfkeysvalueof{/retep/prog/bitpattern/legend title}}; % Legend Label, if any
+	\foreach \key/\value [count=\legendId, remember=\legendId as \lastLegendId (initial 0)] in \legend {
+		\node[legendValue] (L\legendId V) [below=of L\lastLegendId V.south west, anchor=north west, yshift=-1pt] {\value};
+		\node[legendKey] [below=of L\legendId V.north west, anchor=north east] {\key};
 	}
 
 	\end{tikzpicture}
