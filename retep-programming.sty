@@ -422,6 +422,14 @@
 \def\@retep@prog@bp@valueof#1{\pgfkeysvalueof{/retep/prog/bitpattern/#1}}
 \def\@retep@prog@bp@getvalue#1#2{\pgfkeysgetvalue{/retep/prog/bitpattern/#1}{#2}}
 \def\@retep@prog@bp@keys#1{\pgfkeys{/retep/prog/bitpattern/#1}}
+
+% If list has keys \retep@prog@haveListtrue else \retep@prog@haveListfalse, for use with \ifretep@prog@haveList
+% arg1 optional passed to \foreach, arg2 the list to test
+\newcommand{\retep@prog@haveList@test}[2][]{%
+	\global\retep@prog@haveListfalse%
+	\foreach \p [#1] in {#2} {\global\retep@prog@haveListtrue\breakforeach}%
+}
+
 % If label with key #1/#2 exists then use it, otherwise nothing
 \def\@retep@prog@bp@label#1#2{%
 	\@retep@prog@bp@keyexists{label/#1/#2}{%
@@ -444,7 +452,6 @@
 	end bit/.initial=0,%					End bit on right
 	%
 	left heading/.initial={},%				left hading on bit numbers line
-	center heading/.initial={},%			center heading above bit numbers
 	right heading/.initial={},%				right heading on bit numbers line
 	%
 	left label/.code={\@retep@prog@bp@leftlabel{#1}},%		macro for left label on each row
@@ -559,7 +566,6 @@
 		\node[bitLabel,w1] (BLE\b) [right=of BLE\bl.south east,anchor=south west] {\b};
 	}
 	\node[bitLabel] (BLER) [right=3pt of BLE\endBit.south east,anchor=south west] {\@retep@prog@bp@valueof{right heading}};
-	
 	% Top heading if defined
 	\@retep@prog@bp@keyexists{center heading}{
 		\node[bitCommon,right=of BLE\startBit.north west,anchor=south west,minimum width=\bitFullWidth pt]
@@ -574,9 +580,7 @@
 		%
 		% This is required as foreach is too helpful by expanding a single element list into it's elements
 		% so we have to do this to get around that, and also remember to put a , at the end of the element
-		\global\retep@prog@haveListfalse
-		\foreach \p in \rowPattern{\global\retep@prog@haveListtrue\breakforeach}
-		% Then if the flag is true we render it
+		\retep@prog@haveList@test{\rowPattern}
 		\ifretep@prog@haveList
 			% Keep a copy of \lastRow in a global for the legend
 			\tikzmath{ \rowCount=\rowCount+1;}
@@ -586,19 +590,16 @@
 			\node[bitRowLeftLabel] (B\row EL) [below=of B\lastRow EL.south east, anchor=north east] {};
 			
 			% Left Label against anchor
-			\@retep@prog@bp@keyexists{left label}{
-				\node[bitRowLeftLabel] [left=3pt of B\row EL.south east, anchor=south east]
-					{\@retep@prog@bp@keys{left label=\row}};
-			}{}
+			\node[bitRowLeftLabel] [left=3pt of B\row EL.south east, anchor=south east]
+				{\@retep@prog@bp@keys{left label=\row}};
 		
 			\foreach \text/\width/\style [count=\cell,remember=\cell as \lastCell (initially L)] in \rowPattern {
 				\node[bitRow, minimum width=\bitWidth*\width,\style] (B\row E\cell) [right=of B\row E\lastCell] {\text};
 			}
 			
-			\@retep@prog@bp@keyexists{left label}{
-				\node[bitRowRightLabel] (B\row ER) [below=of B\lastRow ER.south west, anchor=north west]
-					{\@retep@prog@bp@keys{right label=\row}};
-			}{}
+			\node[bitRowRightLabel] (B\row ER) [below=of B\lastRow ER.south west, anchor=north west]
+				{\@retep@prog@bp@keys{right label=\row}};
+
 			% Ticks, last so they draw over the row
 			\draw[tick] (B\row EL.south east) foreach \b in {\startBit,...,\endBit}
 				{++(\bitWidth pt,0) -- +(0,\tickLength pt) +(0,\bitHeight pt) -- +(0,\bitHeight-\tickLength pt)};
@@ -610,8 +611,7 @@
 
 	% Do we have a legend?
 	\@retep@prog@bp@getvalue{legend}{\legend}
-	\global\retep@prog@haveListfalse
-	\foreach \p [expand list=true] in {\legend} {\global\retep@prog@haveListtrue\breakforeach}
+	\retep@prog@haveList@test[expand list=true]{\legend}
 	\ifretep@prog@haveList
 		% Anchor
 		\node[legendValue] (L0V) at (0,-4pt-\bitHeight*\@retep@prg@bp@lastRowId pt) {};
