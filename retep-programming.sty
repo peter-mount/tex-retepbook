@@ -417,10 +417,15 @@
 %----------------------------------------------------------------------------------------
 % bitPatternModern			TikZ version of bit pattern
 %----------------------------------------------------------------------------------------
+% If key exists run #2 else #3
+\def\@retep@prog@bp@keyexists#1#2#3{\pgfkeysifdefined{/retep/prog/bitpattern/#1}{#2}{#3}}
+\def\@retep@prog@bp@valueof#1{\pgfkeysvalueof{/retep/prog/bitpattern/#1}}
+\def\@retep@prog@bp@getvalue#1#2{\pgfkeysgetvalue{/retep/prog/bitpattern/#1}{#2}}
+\def\@retep@prog@bp@keys#1{\pgfkeys{/retep/prog/bitpattern/#1}}
 % If label with key #1/#2 exists then use it, otherwise nothing
 \def\@retep@prog@bp@label#1#2{%
-	\pgfkeysifdefined{/retep/prog/bitpattern/label/#1/#2}{%
-		\pgfkeysvalueof{/retep/prog/bitpattern/label/#1/#2}%
+	\@retep@prog@bp@keyexists{label/#1/#2}{%
+		\@retep@prog@bp@valueof{label/#1/#2}%
 	}{}%
 }
 % Handle left and right labels
@@ -461,13 +466,13 @@
 		outer sep=0pt,
 		inner sep=1pt,
 		% Width & Height of 1 bit
-		h1/.style={minimum height=\pgfkeysvalueof{/retep/prog/bitpattern/bit height}},
-		w1/.style={minimum width=\pgfkeysvalueof{/retep/prog/bitpattern/bit width}},
+		h1/.style={minimum height=\@retep@prog@bp@valueof{bit height}},
+		w1/.style={minimum width=\@retep@prog@bp@valueof{bit width}},
 		% Ticks
 		tick/.style={draw=black},
 		% Bit number row
 		bitLabel/.style={
-			font=\pgfkeysvalueof{/retep/prog/bitpattern/heading font},
+			font=\@retep@prog@bp@valueof{heading font},
 			anchor=base south,
 			align=flush center,
 		 },
@@ -479,7 +484,7 @@
 		},
 		bitLabelCommon/.style={
 			bitCommon,
-			font=\pgfkeysvalueof{/retep/prog/bitpattern/label font},
+			font=\@retep@prog@bp@valueof{label font},
 		},
 		bitRowLeftLabel/.style={
 			bitLabelCommon,
@@ -488,7 +493,7 @@
 		},
 		bitRow/.style={
 			bitCommon,
-			font=\pgfkeysvalueof{/retep/prog/bitpattern/bit font},
+			font=\@retep@prog@bp@valueof{bit font},
 			draw=black,
 			rectangle,
 			anchor=base,
@@ -501,7 +506,7 @@
 		},
 		% Legend
 		legendCommon/.style={
-			font=\pgfkeysvalueof{/retep/prog/bitpattern/legend font},
+			font=\@retep@prog@bp@valueof{legend font},
 		},
 		legendKey/.style={
 			legendCommon,
@@ -518,16 +523,16 @@
 		%
 	]
 	\tikzmath{
-		\startBit = \pgfkeysvalueof{/retep/prog/bitpattern/start bit};
-		\endBit = \pgfkeysvalueof{/retep/prog/bitpattern/end bit};
+		\startBit = \@retep@prog@bp@valueof{start bit};
+		\endBit = \@retep@prog@bp@valueof{end bit};
 		\numBits = \startBit-\endBit+1;% todo account for start<end
 		\rowCount = 1; % counter for legend to know where to go
 		% IMPORTANT pgfmath converts these into TeX pt unit and sets
 		% these as a float, so use pt as a unit when using these!
 		% e.g +(\bitWidth pt,0)
-		\bitWidth = \pgfkeysvalueof{/retep/prog/bitpattern/bit width};
-		\bitHeight = \pgfkeysvalueof{/retep/prog/bitpattern/bit height};
-		\tickLength = \pgfkeysvalueof{/retep/prog/bitpattern/tick length};
+		\bitWidth = \@retep@prog@bp@valueof{bit width};
+		\bitHeight = \@retep@prog@bp@valueof{bit height};
+		\tickLength = \@retep@prog@bp@valueof{tick length};
 		\bitFullWidth = \bitWidth*\numBits;
 	}
 	% Node names follow the pattern ByEx where:
@@ -549,19 +554,19 @@
 	
 	% Bit numbers
 	\node[bitLabel] (BLEL) at (0,0) [anchor=south east] {};% Anchor against origin, label anchored against same point
-	\node[bitLabel] [left=3pt of BLEL.south east,anchor=south east] {\pgfkeysvalueof{/retep/prog/bitpattern/left heading}};
+	\node[bitLabel] [left=3pt of BLEL.south east,anchor=south east] {\@retep@prog@bp@valueof{left heading}};
 	\foreach \b [remember=\b as \bl (initially L)] in {\startBit,...,\endBit} {
 		\node[bitLabel,w1] (BLE\b) [right=of BLE\bl.south east,anchor=south west] {\b};
 	}
-	\node[bitLabel] (BLER) [right=3pt of BLE\endBit.south east,anchor=south west] {\pgfkeysvalueof{/retep/prog/bitpattern/right heading}};
+	\node[bitLabel] (BLER) [right=3pt of BLE\endBit.south east,anchor=south west] {\@retep@prog@bp@valueof{right heading}};
 	
 	% Top heading if defined
-	\pgfkeysifdefined{/retep/prog/bitpattern/center heading}{
+	\@retep@prog@bp@keyexists{center heading}{
 		\node[bitCommon,right=of BLE\startBit.north west,anchor=south west,minimum width=\bitFullWidth pt]
-			{\pgfkeysvalueof{/retep/prog/bitpattern/center heading}};
+			{\@retep@prog@bp@valueof{center heading}};
 	}{}
 	
-	\pgfkeysgetvalue{/retep/prog/bitpattern/pattern}{\pattern}
+	\@retep@prog@bp@getvalue{pattern}{\pattern}
 	\foreach \rowPattern [count=\row,remember=\row as \lastRow (initially L),expand list=true]
 	in {\pattern} {
 		% If an empty pattern is encountered then stop processing any patterns
@@ -579,17 +584,21 @@
 
 			% Anchor node
 			\node[bitRowLeftLabel] (B\row EL) [below=of B\lastRow EL.south east, anchor=north east] {};
+			
 			% Left Label against anchor
-			\node[bitRowLeftLabel] [left=3pt of B\row EL.south east, anchor=south east]
-				{\pgfkeys{/retep/prog/bitpattern/left label=\row}};
-				
+			\@retep@prog@bp@keyexists{left label}{
+				\node[bitRowLeftLabel] [left=3pt of B\row EL.south east, anchor=south east]
+					{\@retep@prog@bp@keys{left label=\row}};
+			}{}
+		
 			\foreach \text/\width/\style [count=\cell,remember=\cell as \lastCell (initially L)] in \rowPattern {
 				\node[bitRow, minimum width=\bitWidth*\width,\style] (B\row E\cell) [right=of B\row E\lastCell] {\text};
 			}
 			
-			\node[bitRowRightLabel] (B\row ER) [below=of B\lastRow ER.south west, anchor=north west]
-				{\pgfkeys{/retep/prog/bitpattern/right label=\row}};
-						
+			\@retep@prog@bp@keyexists{left label}{
+				\node[bitRowRightLabel] (B\row ER) [below=of B\lastRow ER.south west, anchor=north west]
+					{\@retep@prog@bp@keys{right label=\row}};
+			}{}
 			% Ticks, last so they draw over the row
 			\draw[tick] (B\row EL.south east) foreach \b in {\startBit,...,\endBit}
 				{++(\bitWidth pt,0) -- +(0,\tickLength pt) +(0,\bitHeight pt) -- +(0,\bitHeight-\tickLength pt)};
@@ -600,14 +609,14 @@
 	}
 
 	% Do we have a legend?
-	\pgfkeysgetvalue{/retep/prog/bitpattern/legend}{\legend}
+	\@retep@prog@bp@getvalue{legend}{\legend}
 	\global\retep@prog@haveListfalse
 	\foreach \p [expand list=true] in {\legend} {\global\retep@prog@haveListtrue\breakforeach}
 	\ifretep@prog@haveList
 		% Anchor
 		\node[legendValue] (L0V) at (0,-4pt-\bitHeight*\@retep@prg@bp@lastRowId pt) {};
 		
-		\pgfkeysgetvalue{/retep/prog/bitpattern/legend}{\legend}
+		\@retep@prog@bp@getvalue{legend}{\legend}
 		\def\lastLegendId{}% Needed to stop a fatal error - no idea why as this isn't needed in the 2 previous remember's earlier
 		\foreach \key/\value [count=\legendId, remember=\legendId as \lastLegendId (initially 0), expand list=true] in {\legend} {
 			\node[legendValue] (L\legendId V) [below=4pt of L\lastLegendId V.south west, anchor=north west] {\value};
