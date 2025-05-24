@@ -414,6 +414,127 @@
 
 \def\@programAssembly@formattable@head{\toprule Opcode & Bit Pattern & Hex &\\ \midrule}
 
+%----------------------------------------------------------------------------------------
+% bitPatternModern			TikZ version of bit pattern
+%----------------------------------------------------------------------------------------
+\pgfkeys{/retep/prog/bitpattern/.cd,
+	bit width/.initial=7.5mm,%			Width of bits
+	bit height/.initial=5mm,%			Height of rows
+	tick length/.initial=1mm,%			Length of bit ticks
+	heading font/.initial=\ttfamily\tiny,%	Font for bit heading row
+	bit font/.initial=\cabin\small,%	Font to use for bits
+	label font/.initial=\cabin\small,%	Font for row labels
+	%
+	start bit/.initial=7,%				Start bit on left
+	end bit/.initial=0,%				End bit on right
+	%
+	left heading/.initial={},%			left hading on bit numbers line
+	center heading/.initial={},%		center heading above bit numbers
+	right heading/.initial={},%			right heading on bit numbers line
+	%
+	left label/.initial={},%			macro for left label on each row
+	right label/.initial={},%			macro for right label on each row
+	%
+	pattern/.initial={},%					Bit pattern spec
+}
+
+\def\bitPatternModern#1{
+	\begingroup
+	\pgfqkeys{/retep/prog/bitpattern}{#1}
+	\begin{tikzpicture}[
+		font=\cabin,
+		node distance=0pt,
+		outer sep=0pt,
+		inner sep=1pt,
+		% Width & Height of 1 bit
+		h1/.style={minimum height=\pgfkeysvalueof{/retep/prog/bitpattern/bit height}},
+		w1/.style={minimum width=\pgfkeysvalueof{/retep/prog/bitpattern/bit width}},
+		% Ticks
+		tick/.style={draw=black},
+		% Bit number row
+		bitLabel/.style={
+			 font=\pgfkeysvalueof{/retep/prog/bitpattern/heading font},
+			 anchor=south,
+			 align=flush center,
+		 },
+		% Bit cells
+		bitCommon/.style={
+			%font=\ttfamily\small,
+			color=black,
+			h1,
+		},
+		bitLabelCommon/.style={
+			bitCommon,
+			font=\pgfkeysvalueof{/retep/prog/bitpattern/label font},
+		},
+		bitRowLeftLabel/.style={
+			bitLabelCommon,
+			anchor=base east,
+			align=flush right,
+		},
+		bitRow/.style={
+			bitCommon,
+			font=\pgfkeysvalueof{/retep/prog/bitpattern/bit font},
+			draw=black,
+			rectangle,
+			anchor=base,
+			align=flush center,
+		},
+		bitRowRightLabel/.style={
+			bitLabelCommon,
+			anchor=base west,
+			align=flush left,
+		},
+		%
+	]
+	\tikzmath{
+		\startBit = \pgfkeysvalueof{/retep/prog/bitpattern/start bit};
+		\endBit = \pgfkeysvalueof{/retep/prog/bitpattern/end bit};
+		\numBits = \startBit-\endBit+1;% todo account for start<end
+		% IMPORTANT pgfmath converts these into TeX pt unit and sets
+		% these as a float, so use pt as a unit when using these!
+		% e.g +(\bitWidth pt,0)
+		\bitWidth = \pgfkeysvalueof{/retep/prog/bitpattern/bit width};
+		\bitHeight = \pgfkeysvalueof{/retep/prog/bitpattern/bit height};
+		\tickLength = \pgfkeysvalueof{/retep/prog/bitpattern/tick length};
+	}
+	\typeout{XXXX \bitWidth h \bitHeight l \tickLength }
+	% Note on node names: Byx for BySx
+	%		x	is the bit number,
+	%		y=n	the bit row eg 0...n
+	%		y=L	The top bit label row
+	
+	% Bit numbers
+	\node[bitLabel] (BLEL) at (0,0) [anchor=south east] {\pgfkeysvalueof{/retep/prog/bitpattern/left heading}};
+	\foreach \b [remember=\b as \bl (initially L)] in {\startBit,...,\endBit} {
+		\node[bitLabel,w1] (BLE\b) [right=of BLE\bl] {\b};
+	}
+	\node[bitLabel] (BLER) [right=of BLE\endBit.south east,anchor=south west] {\pgfkeysvalueof{/retep/prog/bitpattern/right heading}};
+	\node[bitCommon,right=of BLE\startBit.north west,anchor=south west,minimum width=\bitWidth*\numBits] {\pgfkeysvalueof{/retep/prog/bitpattern/center heading}};
+	
+	\pgfkeysgetvalue{/retep/prog/bitpattern/pattern}{\pattern}
+	\foreach \rowPattern [count=\row,remember=\row as \lastRow (initially L),expand list=true]
+	in {\pattern} {
+		
+		\node[bitRowLeftLabel] (B\row EL) [below=of B\lastRow EL.south east, anchor=north east]
+			{\pgfkeys{/retep/prog/bitpattern/left label}};
+			
+		\foreach \text/\width [count=\cell,remember=\cell as \lastCell (initially L)] in \rowPattern {
+			\node[bitRow, minimum width=\bitWidth*\width] (B\row E\cell) [right=of B\row E\lastCell] {\text};
+		}
+		
+		\node[bitRowRightLabel] (B\row ER) [below=of B\lastRow ER.south west, anchor=north west]
+			{\pgfkeys{/retep/prog/bitpattern/right label}};
+					
+		% Ticks, last so they draw over the row
+		\draw[tick] (B\row EL.south east) \foreach \b in {\startBit,...,\endBit}
+			{++(\bitWidth pt,0) -- +(0,\tickLength pt) +(0,\bitHeight pt) -- +(0,\bitHeight-\tickLength pt)};
+	}
+
+	\end{tikzpicture}
+	\endgroup
+}
+
 % =======================================================================================
 % Deprecated from this point - all of these are replaced by programSynopsys
 % =======================================================================================
