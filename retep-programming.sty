@@ -438,6 +438,7 @@
 	pattern/.initial={},%					Bit pattern spec
 }
 
+\newif\ifretep@prog@haveList
 \def\bitPatternModern#1{
 	\begingroup
 	\pgfqkeys{/retep/prog/bitpattern}{#1}
@@ -454,7 +455,7 @@
 		% Bit number row
 		bitLabel/.style={
 			 font=\pgfkeysvalueof{/retep/prog/bitpattern/heading font},
-			 anchor=south,
+			 anchor=base south,
 			 align=flush center,
 		 },
 		% Bit cells
@@ -498,16 +499,27 @@
 		\bitHeight = \pgfkeysvalueof{/retep/prog/bitpattern/bit height};
 		\tickLength = \pgfkeysvalueof{/retep/prog/bitpattern/tick length};
 	}
-	\typeout{XXXX \bitWidth h \bitHeight l \tickLength }
-	% Note on node names: Byx for BySx
-	%		x	is the bit number,
-	%		y=n	the bit row eg 0...n
-	%		y=L	The top bit label row
+	% Node names follow the pattern ByEx where:
+	%		y	row number, L for the top bit labels
+	%		x	is the bit number, from startBit ... endBit
+	%			except: x=L for left label and R for right label
+	%
+	% examples:	BLEL	left header label
+	%			BLE7	bit header for bit 7
+	%			B1EL	row 1 left label
+	%			B1E7	row 1 bit 7 text
+	%			B1ER	row 1 right label
+	%
+	% Not all bits will have a node if they are part of a multi-bit row
+	% e.g.		B1E7	spans 3 cols so the next bit will be B1E4,
+	%					there will be no 5 or 6 as hidden by the span.
+	%
+	% Above assumes startBit=7 and endBit=0 hence decrease from right to left.
 	
 	% Bit numbers
 	\node[bitLabel] (BLEL) at (0,0) [anchor=south east] {\pgfkeysvalueof{/retep/prog/bitpattern/left heading}};
 	\foreach \b [remember=\b as \bl (initially L)] in {\startBit,...,\endBit} {
-		\node[bitLabel,w1] (BLE\b) [right=of BLE\bl] {\b};
+		\node[bitLabel,w1] (BLE\b) [right=of BLE\bl.south east,anchor=south west] {\b};
 	}
 	\node[bitLabel] (BLER) [right=of BLE\endBit.south east,anchor=south west] {\pgfkeysvalueof{/retep/prog/bitpattern/right heading}};
 	\node[bitCommon,right=of BLE\startBit.north west,anchor=south west,minimum width=\bitWidth*\numBits] {\pgfkeysvalueof{/retep/prog/bitpattern/center heading}};
@@ -515,20 +527,29 @@
 	\pgfkeysgetvalue{/retep/prog/bitpattern/pattern}{\pattern}
 	\foreach \rowPattern [count=\row,remember=\row as \lastRow (initially L),expand list=true]
 	in {\pattern} {
-		
-		\node[bitRowLeftLabel] (B\row EL) [below=of B\lastRow EL.south east, anchor=north east]
-			{\pgfkeys{/retep/prog/bitpattern/left label}};
+		% If an empty pattern is encountered then stop processing any patterns
+		% This works by setting the flag to false, then to true if the pattern has an element in it.
+		\global\retep@prog@haveListfalse
+		\foreach \p in \rowPattern{\global\retep@prog@haveListtrue\breakforeach}
+		% Then if the flag is true we render it
+		\ifretep@prog@haveList
+			\node[bitRowLeftLabel] (B\row EL) [below=of B\lastRow EL.south east, anchor=north east]
+				{\pgfkeys{/retep/prog/bitpattern/left label}};
+				
+			\foreach \text/\width/\style [count=\cell,remember=\cell as \lastCell (initially L)] in \rowPattern {
+				\node[bitRow, minimum width=\bitWidth*\width,\style] (B\row E\cell) [right=of B\row E\lastCell] {\text};
+			}
 			
-		\foreach \text/\width [count=\cell,remember=\cell as \lastCell (initially L)] in \rowPattern {
-			\node[bitRow, minimum width=\bitWidth*\width] (B\row E\cell) [right=of B\row E\lastCell] {\text};
-		}
-		
-		\node[bitRowRightLabel] (B\row ER) [below=of B\lastRow ER.south west, anchor=north west]
-			{\pgfkeys{/retep/prog/bitpattern/right label}};
-					
-		% Ticks, last so they draw over the row
-		\draw[tick] (B\row EL.south east) \foreach \b in {\startBit,...,\endBit}
-			{++(\bitWidth pt,0) -- +(0,\tickLength pt) +(0,\bitHeight pt) -- +(0,\bitHeight-\tickLength pt)};
+			\node[bitRowRightLabel] (B\row ER) [below=of B\lastRow ER.south west, anchor=north west]
+				{\pgfkeys{/retep/prog/bitpattern/right label}};
+						
+			% Ticks, last so they draw over the row
+			\draw[tick] (B\row EL.south east) foreach \b in {\startBit,...,\endBit}
+				{++(\bitWidth pt,0) -- +(0,\tickLength pt) +(0,\bitHeight pt) -- +(0,\bitHeight-\tickLength pt)};
+		\else
+			% This stops processing any more after the blank
+			\breakforeach
+		\fi
 	}
 
 	\end{tikzpicture}
