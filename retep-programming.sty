@@ -438,7 +438,6 @@
 	pattern/.initial={},%					Bit pattern spec
 	%
 	legend font/.initial=\normalfont,%		Font of the legend
-	legend title/.initial=Legend,%			Legend Title
 	legend/.initial={},%					The Legend
 }
 
@@ -454,13 +453,16 @@
 		% Width & Height of 1 bit
 		h1/.style={minimum height=\pgfkeysvalueof{/retep/prog/bitpattern/bit height}},
 		w1/.style={minimum width=\pgfkeysvalueof{/retep/prog/bitpattern/bit width}},
+		%
+		leftLabelCommon/.style={},%xshift=-4pt},
+		rightLabelCommon/.style={},%xshift=4pt},
 		% Ticks
 		tick/.style={draw=black},
 		% Bit number row
 		bitLabel/.style={
-			 font=\pgfkeysvalueof{/retep/prog/bitpattern/heading font},
-			 anchor=base south,
-			 align=flush center,
+			font=\pgfkeysvalueof{/retep/prog/bitpattern/heading font},
+			anchor=base south,
+			align=flush center,
 		 },
 		% Bit cells
 		bitCommon/.style={
@@ -506,12 +508,6 @@
 			anchor=base west,
 			align=flush left,
 		},
-		legendHeader/.style={
-			legendValue,
-			anchor=north west,
-			align=center,
-			h1,
-		},
 		%
 	]
 	\tikzmath{
@@ -545,11 +541,12 @@
 	% Above assumes startBit=7 and endBit=0 hence decrease from right to left.
 	
 	% Bit numbers
-	\node[bitLabel] (BLEL) at (0,0) [anchor=south east] {\pgfkeysvalueof{/retep/prog/bitpattern/left heading}};
+	\node[bitLabel] (BLEL) at (0,0) [anchor=south east] {};% Anchor against origin, label anchored against same point
+	\node[bitLabel] [left=3pt of BLEL.south east,anchor=south east] {\pgfkeysvalueof{/retep/prog/bitpattern/left heading}};
 	\foreach \b [remember=\b as \bl (initially L)] in {\startBit,...,\endBit} {
 		\node[bitLabel,w1] (BLE\b) [right=of BLE\bl.south east,anchor=south west] {\b};
 	}
-	\node[bitLabel] (BLER) [right=of BLE\endBit.south east,anchor=south west] {\pgfkeysvalueof{/retep/prog/bitpattern/right heading}};
+	\node[bitLabel] (BLER) [right=3pt of BLE\endBit.south east,anchor=south west] {\pgfkeysvalueof{/retep/prog/bitpattern/right heading}};
 	\node[bitCommon,right=of BLE\startBit.north west,anchor=south west,minimum width=\bitFullWidth pt] {\pgfkeysvalueof{/retep/prog/bitpattern/center heading}};
 	
 	\pgfkeysgetvalue{/retep/prog/bitpattern/pattern}{\pattern}
@@ -568,7 +565,10 @@
 			\tikzmath{ \rowCount=\rowCount+1;}
 			\global\let\@retep@prg@bp@lastRowId=\rowCount
 
-			\node[bitRowLeftLabel] (B\row EL) [below=of B\lastRow EL.south east, anchor=north east]
+			% Anchor node
+			\node[bitRowLeftLabel] (B\row EL) [below=of B\lastRow EL.south east, anchor=north east] {};
+			% Label against anchor
+			\node[bitRowLeftLabel] [left=3pt of B\row EL.south east, anchor=south east]
 				{\pgfkeys{/retep/prog/bitpattern/left label}};
 				
 			\foreach \text/\width/\style [count=\cell,remember=\cell as \lastCell (initially L)] in \rowPattern {
@@ -587,14 +587,21 @@
 		\fi
 	}
 
-	\typeout{XXXX \@retep@prg@bp@lastRowId}
+	% Do we have a legend?
 	\pgfkeysgetvalue{/retep/prog/bitpattern/legend}{\legend}
-	\node[legendHeader] (L0V) at (0,-\bitHeight*\@retep@prg@bp@lastRowId pt)
-		{\pgfkeysvalueof{/retep/prog/bitpattern/legend title}}; % Legend Label, if any
-	\foreach \key/\value [count=\legendId, remember=\legendId as \lastLegendId (initial 0)] in \legend {
-		\node[legendValue] (L\legendId V) [below=of L\lastLegendId V.south west, anchor=north west, yshift=-1pt] {\value};
-		\node[legendKey] [below=of L\legendId V.north west, anchor=north east] {\key};
-	}
+	\global\retep@prog@haveListfalse
+	\foreach \p [expand list=true] in {\legend} {\global\retep@prog@haveListtrue\breakforeach}
+	\ifretep@prog@haveList
+		% Anchor
+		\node[legendValue] (L0V) at (0,-4pt-\bitHeight*\@retep@prg@bp@lastRowId pt) {};
+		
+		\pgfkeysgetvalue{/retep/prog/bitpattern/legend}{\legend}
+		\def\lastLegendId{}% Needed to stop a fatal error - no idea why as this isn't needed in the 2 previous remember's earlier
+		\foreach \key/\value [count=\legendId, remember=\legendId as \lastLegendId (initially 0), expand list=true] in {\legend} {
+			\node[legendValue] (L\legendId V) [below=4pt of L\lastLegendId V.south west, anchor=north west] {\value};
+			\node[legendKey] [left=3pt of L\legendId V.north west, anchor=north east] {\key};
+		}
+	\fi
 
 	\end{tikzpicture}
 	\endgroup
