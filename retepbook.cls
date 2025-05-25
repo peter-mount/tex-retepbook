@@ -29,6 +29,10 @@
 
 \RequirePackage{retep}				% Load the code common to all classes
 \RequirePackage{pgfkeys}			% key support
+\RequirePackage{pgffor}
+\RequirePackage{tikz}
+\usetikzlibrary{math,graphs,shapes.misc,positioning,arrows.meta}
+
 \RequirePackage{retep-common}		% Common support
 \RequirePackage{retep-paper}		% Common support
 \RequirePackage{retep-refs}			% References
