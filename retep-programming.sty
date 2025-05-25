@@ -442,7 +442,7 @@
 
 \pgfkeys{/retep/prog/bitpattern/.cd,
 	bit width/.initial=7.5mm,%				Width of bits
-	bit height/.initial=5mm,%				Height of rows
+	bit height/.initial=6mm,%				Height of rows
 	tick length/.initial=1mm,%				Length of bit ticks
 	heading font/.initial=\ttfamily\tiny,%	Font for bit heading row
 	bit font/.initial=\cabin\small,%		Font to use for bits
@@ -561,11 +561,11 @@
 	
 	% Bit numbers
 	\node[bitLabel] (BLEL) at (0,0) [anchor=south east] {};% Anchor against origin, label anchored against same point
-	\node[bitLabel] [left=3pt of BLEL.south east,anchor=south east] {\@retep@prog@bp@valueof{left heading}};
+	\node[bitRowLeftLabel] [left=3pt of BLEL.south east,anchor=south east] {\@retep@prog@bp@valueof{left heading}};
 	\foreach \b [remember=\b as \bl (initially L)] in {\startBit,...,\endBit} {
 		\node[bitLabel,w1] (BLE\b) [right=of BLE\bl.south east,anchor=south west] {\b};
 	}
-	\node[bitLabel] (BLER) [right=3pt of BLE\endBit.south east,anchor=south west] {\@retep@prog@bp@valueof{right heading}};
+	\node[bitRowRightLabel] (BLER) [right=3pt of BLE\endBit.south east,anchor=south west] {\@retep@prog@bp@valueof{right heading}};
 	% Top heading if defined
 	\@retep@prog@bp@keyexists{center heading}{
 		\node[bitCommon,right=of BLE\startBit.north west,anchor=south west,minimum width=\bitFullWidth pt]
