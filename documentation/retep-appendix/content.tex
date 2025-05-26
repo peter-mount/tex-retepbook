@@ -6,30 +6,62 @@ The \textbf{retep-appendix} package provides enhanced apendices support for docu
 
 The package consists of just the \textbf{\textbackslash appendix} macro, which has been enhanced to accept an optional set of keys which define how it operates.
 
-When an appendix has been added to the document, when the backmatter is about to start
-
 \section{Adding an Appendix}
 \label{retep:appendix:add}
-To add an appendix to a document you invoke \textbf{\textbackslash appendix} with the append key.
+To add an appendix to a document you invoke \textbf{\textbackslash appendix} with the append key, passing the filename of the \TeX\ file containing the appendix.
 
-Listing \vref{retep:book:structure:appendices:example} shows how to add a simple appendix.
-Here the file some/path/appendix.tex gets added to the list of appendices.
+It is up to the author to ensure that the appendix is correct, e.g. starts with a \textbackslash chapter \etc.
+
+Listing \vref{retep:appendix:add:example} shows how to add a simple appendix.
+Here the file retep-paper/available-styles.tex gets added to the list of appendices.
+This is actually how Appendix \vref{retep:paper:styles} is included within this book.
 
 \begin{reteplst}[caption={Example of \textbackslash appendix},
-	label={retep:book:structure:appendices:example}]
-	\appendix[append={some/path/appendix.tex}]
+	label={retep:appendix:add:example}]
+	\appendix[append={retep-paper/available-styles.tex}]
 \end{reteplst}
 
-In normal use, you would use a macro to get the appendix.
-
-\section{Output appendencies to document}
+\clearpage
+\section{Output appendicies to document}
 \label{retep:appendix:insert}
+When you want to output the appendices, you issue the insert command within the macro.
+When you do this, the appendices are inserted at that point
+\begin{reteplst}[caption={Inserting the Appendices into the document},
+	label={retep:appendix:insert:example}]
+	\appendix[insert]
+\end{reteplst}
+
+Note: If you are using the \textbf{retepBook}\supersideref{retep:book} document class, then if you do not use this command it will be invoked for you just before the backmatter is executed.
 
 \section{Appendix Parts}
 \label{retep:appendix:part}
 
+By default, when the appendices are included in the document, then a part is included to separate the Appendices from the rest of the book.
+
+This can be disabled by setting \textbd{show part=false}:
+\begin{reteplst}[caption={Inserting the Appendices into the document},
+	label={retep:appendix:part:example}]
+	\appendix[show part=false]
+\end{reteplst}
+
+However, if you do want the part to be included but to change the title, then use \textbf{part title} instead.
+\begin{reteplst}[caption={Inserting the Appendices into the document},
+	label={retep:appendix:part:example:2}]
+	\appendix[part title={Appendices}]
+\end{reteplst}
+
+\clearpage
 \section{Appendix Groups}
 \label{retep:appendix:group}
+Appendices can be put into groups, so that when they are included into the document, related appendices are kept together.
+Like a normal append, they are included into the document in the order they are appended to the list.
+
+The groups themselves are ordered in a similar manner, with the first one declared being inserted first.
+
+In fact, appendices that are appended without a group name as in section \vref{retep:appendix:add} actually go into a group called \emph{main}.
+
+\section{Advanced usage}
+\label{retep:appendix:advanced}
 
 \section{Using \textbackslash appendix with no arguments}
 \label{retep:appendix:noarg}

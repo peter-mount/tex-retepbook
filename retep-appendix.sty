@@ -91,8 +91,4 @@
 }
 
 % renew the command with the new optional keys, default invokes the original code
-\renewcommand{\appendix}[1][int/noarg]{
-	\begingroup
-	\pgfqkeys{/retep/book/appendix}{#1}
-	\endgroup
-}
+\renewcommand{\appendix}[1][int/noarg]{\pgfqkeys{/retep/book/appendix}{#1}}
