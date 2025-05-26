@@ -10,7 +10,10 @@ The package consists of just the \textbf{\textbackslash appendix} macro, which h
 \label{retep:appendix:add}
 To add an appendix to a document you invoke \textbf{\textbackslash appendix} with the append key, passing the filename of the \TeX\ file containing the appendix.
 
-It is up to the author to ensure that the appendix is correct, e.g. starts with a \textbackslash chapter \etc.
+The file that is appended must contain a \textbackslash chapter macro to declare the Appendix title.
+If this is not done, then any sections will show an incorrect chapter label and the TOC will not be correct.
+
+The only exception to this is with Complex appendices described in section \vref{retep:appendix:complex}.
 
 Listing \vref{retep:appendix:add:example} shows how to add a simple appendix.
 Here the file retep-paper/available-styles.tex gets added to the list of appendices.
@@ -60,9 +63,90 @@ The groups themselves are ordered in a similar manner, with the first one declar
 
 In fact, appendices that are appended without a group name as in section \vref{retep:appendix:add} actually go into a group called \emph{main}.
 
-\section{Advanced usage}
-\label{retep:appendix:advanced}
+\subsection{Predeclaring groups}
+\label{retep:appendix:group:declare}
+In normal use, appendices are inserted into the document in the order they are declared, first by their group and then by their position within that group.
 
+If you want to ensure that a group, or groups are always first or in a specific order, you can do so with the declare group command, as shown in listing \vref{retep:appendixgroup:declare:example}.
+
+\begin{reteplst}[caption={Predeclaring an appendix group},
+	label={retep:appendixgroup:declare:example}]
+	\appendix[declare group=mygroup]
+\end{reteplst}
+
+What this does, is it implicitly ensures that the group exists, but empty, at that point in the document.
+This means that, any groups created after this will be inserted after this group, even if this group doesn't get appendices itself until later on.
+
+\clearpage
+\section{Complex Appendices}
+\label{retep:appendix:complex}
+Complex Appendices are appendices which span multiple source files distributed across multiple sections of the document.
+
+For example, you have a book describing a specific type of computer or electrical device.
+It has each feature within it's own chapter describing how the various connections or ports are wired up.
+However, you want an appendix to show diagrams of those ports in a single place.
+
+You cannot do this with a normal appendix so to implement this you use a combination of an \vrefSide{Appendix Group}l{retep:appendix:group} and multiple \vrefSide{Appendix}{retep:appendix:add} entries, one for each port.
+
+The trick is that, before you add the sub-entries, you create a header Appendix which contains the \textbf{\textbackslash chapter} macro with the appendix title and any content you want to start that appendix.
+\eg a description of what the appendix is about.
+
+Then, for each sub-appendix, you add it as before, but to this specific group, but instead of starting it with \textbf{\textbackslash chapter}, you start it with \textbf{\textbackslash section} instead.
+
+When this group gets inserted into the document, the Appendix is created but the subsequent entries get inserted in sequence as normal but appear as sections to the parent Appendix.
+
+\clearpage
+\section{Complex Appendix Example}
+\label{retep:appendix:complex:example}
+
+First, before any of our chapters which will contribute to this appendix, we create the parent Appendix.
+
+So say we have the file \texttt{bbcports/content.tex} which will contain our chapters, then we could have it something like the following:
+\begin{reteplst}
+	\appendix[group=bbcports,append={bbcports/appendix.tex}
+	\input{bbcports/rgb/content.tex}
+	\input{bbcports/rgb/appendix.tex}
+\end{reteplst}
+
+In the file \texttt{bbcports/appendix.tex} we then start the appendix with \textbf{\textbackslash chapter} setting the title and some introductory text.
+
+Now we have our chapters.
+
+\subsection{First chapter}
+The first chapter is about the RGB video port contained in the file \texttt{bbcports/rgb/content.tex}, so in that chapter, we add another appendix entry for the rgb port:
+
+\begin{reteplst}
+	\appendix[group=bbcports,append={bbcports/rgb/appendix.tex}
+\end{reteplst}
+
+Then the file \texttt{bbcports/rgb/appendix.tex} contains the details we want in the appendix.
+However, this file starts with \textbf{\textbackslash section}\sidenote{You can do a \textbackslash clearpage before \textbackslash section here if you need to start a blank page} instead.
+
+\clearpage
+\subsection{Second chapter}
+Now we have a second chapter about the serial port.
+This is in the file \texttt{bbcports/rs423/content.tex} and like RGB we start the chapter and then add the appendix for it:
+
+\begin{reteplst}
+	\appendix[group=bbcports,append={bbcports/rs423/appendix.tex}
+\end{reteplst}
+
+Then as before, the file \texttt{bbcports/rs423/appendix.tex} has the appendix content and it also starts with \textbf{\textbackslash section}.
+
+\subsection{Getting the result}
+When the bbcports content gets run by \LaTeX\ using something like the following:
+\begin{reteplst}
+	\input{bbcports/content.tex}
+\end{reteplst}
+it should then get both chapters inserted into the book.
+However, at the same time, the new complex appendix is also configured, so when it gets inserted, and lets say it becomes Appendix A, then we get in the TOC:
+\begin{itemize}
+	\item[A]	The header from \texttt{bbcports/appendix.tex} with the introductory text
+	\item[A.1]	From the first chapter
+	\item[A.2]	From the second chapter
+\end{itemize}
+
+\clearpage
 \section{Using \textbackslash appendix with no arguments}
 \label{retep:appendix:noarg}
 If \textbf{\textbackslash appendix} is invoked with no arguments then it operates exactly like the original \LaTeX\ appendix macro.

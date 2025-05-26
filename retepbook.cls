@@ -350,6 +350,9 @@
 	% Select a paper for the blank pages
 	blank pages/.code={\pgfqkeys{/retep/paper}{#1}},
 	copy to part reverse/.forward to=/retep/paper/copy to part reverse,
+	% Allows an appendix group to be pre-declared, defining the ordering of groups before
+	% they get defined
+	declare appendix group/.code={\@retep@appdx@declaregroup{#1}},
 }
 
 % mainmatter doesn't need keys so we just pass any to retepPaper

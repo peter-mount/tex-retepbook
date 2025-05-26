@@ -30,9 +30,12 @@
 	\ifaddappendix\listcsxadd{#1}{#2}\fi%
 }
 
-% \@retep@appdx@append{group}{name}{file}
+\def\@retep@appdx@declaregroup#1{
+	\typeout{XXXX declare group #1}
+	\@retep@appdx@addgrp{@retep@appdx@list}{#1}}
+
 \def\@retep@appdx@append#1#2#3{%
-	\@retep@appdx@addgrp{@retep@appdx@list}{#1}%						Ensure the group is in the master list
+	\@retep@appdx@declaregroup{#1}%										Ensure the group is in the master list
 	\@retep@appdx@addlst{@retep@appdx@list@#1}{#3}%						Add the file to the group, but only once
 	\listcsxadd{@retep@appdx@def}{group={#1},name={#2},append={#3}}%	Record as-is to the aux file
 }
@@ -82,6 +85,8 @@
 	insert/.code={\@retep@appdx@insert},
 	% group of the appendix
 	group/.initial={main},
+	% Allows a group to be pre-declared, defining the ordering
+	declare group/.code={\@retep@appdx@declaregroup},
 	% Name of the appendix, for sorting if required
 	name/.initial={},
 	% append an appendix to the group

@@ -7,6 +7,9 @@ Main matter simply configures the book ready for your main content.
 
 The \textbf{\textbackslash mainmatter} macro does accept options, but these are simply passed on to \vrefSide{\textbf{retep-paper}}{retep:paper} so you can configure the page options.
 
+\subsection{Setting blank pages}
+\label{retep:book:structure:mainmatter:blankpages}
+You can set the page style for blank pages within the \textbf{\textbackslash mainmatter} macro.
 Listing \vref{retep:book:structure:mainmatter:example} shows \textbf{\textbackslash mainmatter} configuring blank pages to be intentionally blank, including those on part's.
 
 \begin{reteplst}[caption={Example of \textbackslash mainmatter},
@@ -14,5 +17,23 @@ Listing \vref{retep:book:structure:mainmatter:example} shows \textbf{\textbacksl
 	\mainmatter[
 		blank pages=intentionally blank,
 		copy to part reverse,
+	]
+\end{reteplst}
+
+\subsection{Declaring Appendix Groups}
+\label{retep:book:structure:mainmatter:appendix:group}
+You can predeclare \vrefSide{Appendix groups}{retep:appendix:group} with the \textbg{declare appendix group} key, defining them to be first before any others.
+Listing \vref{retep:book:structure:mainmatter:appendix:group:example} shows a group being declared.
+
+As this is done in the \textbf{\textbackslash mainmatter} macro, this will declare these groups to be the very first as no groups will exist at this point.
+
+If you want to declare multiple groups, then just issue multiple \textbg{declare appendix group} key entries, they will be processed in sequence.
+
+\begin{reteplst}[caption={Example of \textbackslash mainmatter},
+	label={retep:book:structure:mainmatter:appendix:group:example}]
+	\mainmatter[
+		blank pages=intentionally blank,
+		copy to part reverse,
+		declare appendix group=bbcports,
 	]
 \end{reteplst}
