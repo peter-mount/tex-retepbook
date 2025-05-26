@@ -34,6 +34,7 @@
 \usetikzlibrary{math,graphs,shapes.misc,positioning,arrows.meta}
 
 \RequirePackage{retep-common}		% Common support
+\RequirePackage{retep-appendix}		% Appendix management
 \RequirePackage{retep-paper}		% Common support
 \RequirePackage{retep-refs}			% References
 \RequirePackage{retep-listings}		% Generic listings
@@ -497,43 +498,5 @@
 % cleardoublepage handles normal pages inserted before going to a right hand page e.g. chapter, index etc
 % default is plain, we'll use scrheadings
 \KOMAoptions{cleardoublepage=scrheadings}
-
-%----------------------------------------------------------------------------------------
-% Appendices		This replaces the original \appendix with optional keys
-%
-% See the docs but this enables us to append appendices so they appear automatically
-% at the end of the book when the backmatter starts
-%----------------------------------------------------------------------------------------
-\let\@retep@appdx@oldAppendix=\appendix% Copy original command
-
-% Add an appendix
-\def\@retep@appdx@add#1#2{\listcsadd{@retep@appdx@list}{{#1}{#2}}}
-\def\@retep@appdx@ex@a#1#2{\chapter{#1}\input{#2}}
-\def\@retep@appdx@ex#1{\@retep@appdx@ex@a#1}
-
-% Insert appendices - this can only be run once if an appendix is in the queue
-\gdef\@retep@appdx@insert{
-	\ifcsdef{@retep@appdx@list}{% run only if an appendix defined
-		\gdef\@retep@appdx@insert{}% run only once
-		\pgfkeys{/retep/book/appendix/showpart}% Add part for the appendices
-		\@retep@appdx@oldAppendix% call original /appendix
-		\forlistcsloop{\@retep@appdx@ex}{@retep@appdx@list}% loop and insert our appendices
-	}{}
-}
-
-\pgfkeys{/retep/book/appendix/.cd,
-	% Append an appendix until the backmatter
-	append/.code 2 args={\@retep@appdx@add{#1}{#2}},
-	% The title of the part containing the appendices
-	title/.initial={Appendices},
-	% Shows the part before the appendices - override to change the default
-	showpart/.code={\addpart{\pgfkeysvalueof{/retep/book/appendix/title}}},
-	% Insert the appendices here
-	insert/.code={\@retep@appdx@insert},
-	% Used internally so \appendix with no argument does the old command
-	int/noarg/.code={\@retep@appdx@oldAppendix},
-}
-
-\renewcommand{\appendix}[1][int/noarg]{\pgfqkeys{/retep/book/appendix}{#1}}
 
 %----------------------------------------------------------------------------------------

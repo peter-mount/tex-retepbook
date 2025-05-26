@@ -1,28 +1,8 @@
-\clearpage
+%\clearpage
 \section{Appendices}
 \label{retep:book:structure:appendices}
-\index{retepbook!\textbackslash appendix|indexdefinition}
-\index{\textbackslash appendix|indexdefinition}
+\index{retepbook!\textbackslash appendix}
+\index{\textbackslash appendix}
 Appendices can be added to the document with the \textbf{\textbackslash appendix} macro.
-This macro accepts an optional set of keys which define how it operates.
 
-When an appendix has been added to the document, when the backmatter is about to start
-
-\subsection{\textbackslash appendix with no arguments}
-If \textbf{\textbackslash appendix} is invoked with no arguments then it operates exactly like the original \LaTeX\ appendix macro.
-It will reset chapter numbering, changing the numbers to Uppercase letters.
-
-This mode is provided to keep the original implementation working.
-
-\subsection{Adding an Appendix}
-To add an appendix to a document you invoke \textbf{\textbackslash appendix} with the append key.
-
-Listing \vref{retep:book:structure:appendices:example} shows how to add a simple appendix.
-Here the appendix gets the title "Hello" and just says "Hello world!".
-
-\begin{reteplst}[caption={Example of \textbackslash appendix},
-	label={retep:book:structure:appendices:example}]
-	\appendix[append={Hello}{Hello world!}]
-\end{reteplst}
-
-In normal use, you would use a macro to get the appendix content.
+This was originally part of \textbf{retepbook} but it has been split off into it's own package, \textbf{retep-appendix} and is described in full in chapter \vref{retep:appendix}.

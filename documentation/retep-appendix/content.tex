@@ -1,0 +1,39 @@
+\chapter{retep-appendix}
+\label{retep:appendix}
+\index{retepbook!\textbackslash appendix|indexdefinition}
+\index{\textbackslash appendix|indexdefinition}
+The \textbf{retep-appendix} package provides enhanced apendices support for documents.
+
+The package consists of just the \textbf{\textbackslash appendix} macro, which has been enhanced to accept an optional set of keys which define how it operates.
+
+When an appendix has been added to the document, when the backmatter is about to start
+
+\section{Adding an Appendix}
+\label{retep:appendix:add}
+To add an appendix to a document you invoke \textbf{\textbackslash appendix} with the append key.
+
+Listing \vref{retep:book:structure:appendices:example} shows how to add a simple appendix.
+Here the file some/path/appendix.tex gets added to the list of appendices.
+
+\begin{reteplst}[caption={Example of \textbackslash appendix},
+	label={retep:book:structure:appendices:example}]
+	\appendix[append={some/path/appendix.tex}]
+\end{reteplst}
+
+In normal use, you would use a macro to get the appendix.
+
+\section{Output appendencies to document}
+\label{retep:appendix:insert}
+
+\section{Appendix Parts}
+\label{retep:appendix:part}
+
+\section{Appendix Groups}
+\label{retep:appendix:group}
+
+\section{Using \textbackslash appendix with no arguments}
+\label{retep:appendix:noarg}
+If \textbf{\textbackslash appendix} is invoked with no arguments then it operates exactly like the original \LaTeX\ appendix macro.
+It will reset chapter numbering, changing the numbers to Uppercase letters.
+
+This mode is provided to keep the original implementation working.

@@ -1,0 +1,98 @@
+%----------------------------------------------------------------------------------------
+% retep-appendix	Advanced Appendix management
+%----------------------------------------------------------------------------------------
+\ProvidesPackage{retep-appendix}
+\RequirePackage{etoolbox}
+\RequirePackage{pgfkeys}
+\RequirePackage{pgffor}
+
+%----------------------------------------------------------------------------------------
+% Appendices		This replaces the original \appendix with optional keys
+%
+% See the docs but this enables us to append appendices so they appear automatically
+% at the end of the book when the backmatter starts
+%----------------------------------------------------------------------------------------
+\let\@retep@appdx@oldAppendix=\appendix% Copy original command
+
+% if to determine if the part is required
+\newif\ifshowappendixpart \showappendixparttrue
+
+\newif\ifaddappendix \addappendixfalse
+
+% copy of \listcseaddifabsent from retep-xref so we don't include everything from that package
+\def\@retep@appdx@addgrp#1#2{\xifinlistcs{#2}{#1}{}{\listcsxadd{#1}{#2}}}
+
+% Oddly addgrp above only works for group. For the file names I have to use the following
+\def\@retep@appdx@addlst#1#2{%
+	\addappendixtrue%
+	\def\do##1{\ifstrequal{##1}{#2}{\addappendixfalse\listbreak}{}}%
+	\dolistcsloop{#1}%
+	\ifaddappendix\listcsxadd{#1}{#2}\fi%
+}
+
+% \@retep@appdx@append{group}{name}{file}
+\def\@retep@appdx@append#1#2#3{%
+	\@retep@appdx@addgrp{@retep@appdx@list}{#1}%						Ensure the group is in the master list
+	\@retep@appdx@addlst{@retep@appdx@list@#1}{#3}%						Add the file to the group, but only once
+	\listcsxadd{@retep@appdx@def}{group={#1},name={#2},append={#3}}%	Record as-is to the aux file
+}
+
+% Insert appendices - this can only be run once if an appendix is in the queue
+\gdef\@retep@appdx@insert{
+	\ifcsdef{@retep@appdx@list}{% 								run only if an appendix group exists
+		\gdef\@retep@appdx@insert{}% 							run only once
+		\ifshowappendixpart%									Start a part for appendices?
+			\pgfkeys{/retep/book/appendix/showpart}%			Add part for the appendices
+		\fi
+		\@retep@appdx@oldAppendix% 								call original /appendix
+		\forlistcsloop{\@retep@appdx@ex}{@retep@appdx@list}%	loop through each group in order added
+	}{}%
+}
+% Used by the loop in \@retep@appdx@insert to run though the given list.
+\def\@retep@appdx@ex#1{%
+	\forlistcsloop{\input}{@retep@appdx@list@#1}% loop and insert our appendices
+}
+
+% At the end of the document, if we have any appendices then write them out to an aux file.
+% Do nothing if no appendices exist.
+\newwrite\@retep@appendix@writeFile
+\AtEndDocument{
+	\ifcsdef{@retep@appdx@list}{% 											run only if an appendix group exists
+		\begingroup
+		\immediate\openout\@retep@appendix@writeFile=\jobname.appendices%	open an aux file
+		\forlistcsloop{\@retep@appendix@writeEntry}{@retep@appdx@def}%
+		\closeout\@retep@appendix@writeFile%								close the file
+		\endgroup
+	}{}%
+}
+\def\@retep@appendix@writeEntry#1{%
+	\immediate\write\@retep@appendix@writeFile{\string\appendix[#1]}%
+}
+
+\pgfkeys{/retep/book/appendix/.cd,
+	% Used internally so \appendix with no argument does the old command
+	int/noarg/.code={\@retep@appdx@oldAppendix},
+	% show part = set to true to call addpart before the appendices
+	show part/.is if=ifshowappendixpart,
+	% The title of the part containing the appendices if used
+	part title/.initial={Appendices},
+	% Shows the part before the appendices - override to change the default
+	showpart/.code={\addpart{\pgfkeysvalueof{/retep/book/appendix/part title}}},
+	% Insert the appendices here
+	insert/.code={\@retep@appdx@insert},
+	% group of the appendix
+	group/.initial={main},
+	% Name of the appendix, for sorting if required
+	name/.initial={},
+	% append an appendix to the group
+	append/.code={%
+		\@retep@appdx@append{\pgfkeysvalueof{/retep/book/appendix/group}}{\pgfkeysvalueof{/retep/book/appendix/name}}{#1}%
+	},
+}
+
+% renew the command with the new optional keys, default invokes the original code
+\renewcommand{\appendix}[1][int/noarg]{
+	\begingroup
+	\pgfqkeys{/retep/book/appendix}{#1}
+	\endgroup
+}
