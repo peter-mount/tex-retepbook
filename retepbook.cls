@@ -368,6 +368,7 @@
 % The list of Figures, Tables, Listings and Index will appear if their respective
 % aux files exist.
 %----------------------------------------------------------------------------------------
+\newif\ifindexrecursion\indexrecursionfalse% Undocumented, figure it out in the source ;-)
 \gdef\@retep@bm@end{}
 \gdef\@retep@bm@start{\@retep@bm@start@b}
 \gdef\@retep@bm@start@b{
@@ -401,7 +402,13 @@
 \let\@retep@oldbackmatter\backmatter% store old command
 \gdef\@retep@bm@backmatter{
 	\gdef\@retep@bm@backmatter{}
-	\@retep@appdx@insert% This inserts any appendices before the backmatter truely starts
+	% This inserts any appendices before the backmatter truely starts
+	\@retep@appdx@insert%
+	% recursion, see the index entry for recursion in the first edition of the
+	% C reference manual on what it does
+	% Must be on last page of content before backmatter starts
+	\ifindexrecursion\newcommand\recursionindex[1]{\thepage}\index{recursion|recursionindex}\fi%
+	%
 	\@retep@oldbackmatter% Run the original command
 	\pagestyle{scrheadings}% set normal page style
 	\chapterstyleretep% chapter styles
@@ -468,14 +475,20 @@
 \def\@retep@bm@pad#1#2{\pgfqkeys{/retep/paper}{#2,pad pages multiple=#1}}
 
 \pgfkeys{/retep/book/back/.cd,
+	% List of pages
 	lof/.code={\@retep@bm@lof},
 	lol/.code={\@retep@bm@lof},
 	lot/.code={\@retep@bm@lof},
+	% Bibliography
 	bibliography/.code={\@retep@bm@bib},
 	bib/.code={\@retep@bm@bib},
+	% Glossary
 	glossary/.code={\@retep@bm@gloss},
 	glos/.code={\@retep@bm@gloss},
+	% Indices
 	index/.code={\@retep@bm@index},
+	% Lets leave this one undocumented ;-) Look at the source for what it does...
+	recursion/.is if=indexrecursion,
 	% Select a paper for the blank pages
 	blank pages/.code={\@retep@bm@backmatter\pgfqkeys{/retep/paper}{#1}},
 	% Pad pages with note paper
