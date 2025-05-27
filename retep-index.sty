@@ -57,8 +57,8 @@
 }
 
 \pgfkeys{/retep/book/index/.cd,
-	% Append the named index
-	append index/.code={\@retep@idx@append{#1}},
+	% Add the named index
+	add index/.code={\@retep@idx@append{#1}},
 	% Print the indices
 	print index/.code={\@retep@idx@printindex},
 	%
@@ -66,11 +66,26 @@
 	make index/.code 2 args={\@retep@idx@makeindex{#1}{#2}},
 }
 
-%\pgfkeys{/retep/book/front/.cd,
-	% Patch \frontmatter to support indices
-%	make index/.code 2 args={\@retep@idx@makeindex{#1}{#2}},
-%}
-
 \newcommand\manageindex[1][]{\pgfkeys{/retep/book/index/.cd,#1}}
 
+%----------------------------------------------------------------------------------------
+\pgfkeys{/retep/book/index/env/.cd,
+	name/.estore in=\@retep@idx@env@name,
+	prefix/.estore in=\@retep@idx@env@prefix,
+}
+\newenvironment{indexing}[1][]{
+\begingroup
+	\let\@retep@tmp@index@old=\index
+	\pgfkeys{/retep/book/index/env/.cd,#1}
+	
+	% \mainIndex points to the parent scope
+	\def\mainIndex#1{\@retep@tmp@index@old{#1}}
+	
+	\renewcommand{\index}[2][]{
+		\@retep@tmp@index@old[\@retep@idx@env@name]{#2}
+		\@retep@tmp@index@old{\@retep@idx@env@prefix!#2}
+	}
+}{
+\endgroup
+}
 %----------------------------------------------------------------------------------------
