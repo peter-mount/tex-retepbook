@@ -30,9 +30,7 @@
 	\ifaddappendix\listcsxadd{#1}{#2}\fi%
 }
 
-\def\@retep@appdx@declaregroup#1{
-	\typeout{XXXX declare group #1}
-	\@retep@appdx@addgrp{@retep@appdx@list}{#1}}
+\def\@retep@appdx@declaregroup#1{\@retep@appdx@addgrp{@retep@appdx@list}{#1}}
 
 \def\@retep@appdx@append#1#2#3{%
 	\@retep@appdx@declaregroup{#1}%										Ensure the group is in the master list
@@ -93,6 +91,15 @@
 	append/.code={%
 		\@retep@appdx@append{\pgfkeysvalueof{/retep/book/appendix/group}}{\pgfkeysvalueof{/retep/book/appendix/name}}{#1}%
 	},
+}
+
+% This provides declare group within the /mainmatter macro.
+% Doing it here means we can add this functionality without even using that package
+% so if it's not in use this does nothing.
+%
+% A good example of how pgfkeys is so useful
+\pgfkeys{/retep/book/main/.cd,% Must be declared in it's own pgfkeys call
+	declare appendix group/.code={\@retep@appdx@declaregroup{#1}},
 }
 
 % renew the command with the new optional keys, default invokes the original code
