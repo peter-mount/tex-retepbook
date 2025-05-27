@@ -1,0 +1,76 @@
+%----------------------------------------------------------------------------------------
+% retep-index	Advanced Index management
+%----------------------------------------------------------------------------------------
+\ProvidesPackage{retep-index}
+\RequirePackage{etoolbox}
+\RequirePackage{pgfkeys}
+\RequirePackage{pgffor}
+% Main index packages
+\RequirePackage[splitindex]{imakeidx}
+\RequirePackage[xindy,toc,numberedsection=nameref]{glossaries}
+\RequirePackage[intoc]{nomencl}
+% KOMA_Script packages
+%\RequirePackage{tocbasic}%			Required to customise the TOC
+
+%----------------------------------------------------------------------------------------
+% Mark index entry as the primary definition by rendering it in bold green:
+%
+% \index{keyname|indexdefinition}
+%----------------------------------------------------------------------------------------
+\definecolor{indexdefinition}{rgb}{0.0, 0.5, 0.0}%		Green colour
+\def\@retep@idx@def@col{indexdefinition}%				default colour
+\def\@retep@idx@def@fmt{\textbf}%						definition defaults to bold
+\def\@retep@idx@def@key{bold}%							key name used in prologue
+\newcommand{\indexdefinition}[1]{\@retep@idx@def@fmt{\hypersetup{linkcolor=\@retep@idx@def@col}#1}}
+
+% Set \@retep@idx@def@prologue to the prologue as this is the first one.
+% Any other "extensions" after this point append their entries to this macro
+\def\@retep@idx@def@prologue{%
+	Page numbers in \@retep@idx@def@fmt{\color{\@retep@idx@def@col}\@retep@idx@def@key} show where the term is defined.%
+}
+
+%----------------------------------------------------------------------------------------
+% Make LaTeX produce the files required to compile the index.
+% options=-s index uses our index.ist file to configure how the index looks
+%
+% Note:	As we default to A5 then use a 2 column index - matches the style of book
+%		we are going for from the 1980's and makes sense as there's not as much room
+%		with A5 compared to A4 where 3 columns look better
+\makeindex[columns=2, title=Alphabetical Index, intoc, options=-s index]
+%----------------------------------------------------------------------------------------
+
+%----------------------------------------------------------------------------------------
+\def\@retep@idx@append#1{\listcseadd{@retep@idx@names}{#1}}
+
+\def\@retep@idx@printindex{%
+	\indexprologue{\@retep@idx@def@prologue}%		Set the Index Prologue
+	\ifcsdef{@retep@idx@names}{%
+		\forlistcsloop{\@retep@idx@printindex@i}{@retep@idx@names}%	Print each named index
+	}{}%
+	\printindex%									Print the main one last
+}
+\def\@retep@idx@printindex@i#1{\printindex[#1]}
+
+\def\@retep@idx@makeindex#1#2{%
+	\makeindex[name=#1, columns=2, title=#2, intoc, options=-s index]%
+	\@retep@idx@append{#1}%
+}
+
+\pgfkeys{/retep/book/index/.cd,
+	% Append the named index
+	append index/.code={\@retep@idx@append{#1}},
+	% Print the indices
+	print index/.code={\@retep@idx@printindex},
+	%
+	% make index but with common properties
+	make index/.code 2 args={\@retep@idx@makeindex{#1}{#2}},
+}
+
+%\pgfkeys{/retep/book/front/.cd,
+	% Patch \frontmatter to support indices
+%	make index/.code 2 args={\@retep@idx@makeindex{#1}{#2}},
+%}
+
+\newcommand\manageindex[1][]{\pgfkeys{/retep/book/index/.cd,#1}}
+
+%----------------------------------------------------------------------------------------

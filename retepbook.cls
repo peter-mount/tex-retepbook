@@ -35,6 +35,7 @@
 
 \RequirePackage{retep-common}		% Common support
 \RequirePackage{retep-appendix}		% Appendix management
+\RequirePackage{retep-index}		% Index management
 \RequirePackage{retep-paper}		% Common support
 \RequirePackage{retep-refs}			% References
 \RequirePackage{retep-listings}		% Generic listings
@@ -53,13 +54,14 @@
 % numprint forced into English as it default to German otherwise
 \usepackage{numprint}\npstyleenglish
 
+\RequirePackage{tocbasic} % Required to customise the TOC
+
 %----------------------------------------------------------------------------------------
 \addbibresource{main.bib} % Bibliography file
 
 %----------------------------------------------------------------------------------------
 %	TOC, LOF & LOT
 %----------------------------------------------------------------------------------------
-\RequirePackage{tocbasic} % Required to customise the TOC
 % Show an entry for the TOC's in the TOC
 \setuptoc{toc}{totoc}
 \setuptoc{lof}{totoc}
@@ -205,7 +207,7 @@
 % Note:	As we default to A5 then use a 2 column index - matches the style of book
 %		we are going for from the 1980's and makes sense as there's not as much room
 %		with A5 compared to A4 where 3 columns look better
-\makeindex[columns=2, title=Alphabetical Index, intoc, options=-s index]
+%\makeindex[columns=2, title=Alphabetical Index, intoc, options=-s index]
 
 \makeglossaries % Make LaTeX produce the files required to compile the glossary
 %\input{glossary.tex} % Include the glossary definitions
@@ -454,8 +456,8 @@
 \gdef\@retep@bm@index{
 	\gdef\@retep@bm@index{}
 	\@retep@bm@end
-	\indexprologue{Entries in \retep@indexdefformat{\color{\retep@indexdefcolor}\retep@indexdefkey} show where an entry is defined.}
-	\printindex % Output the index
+	%\printindex % Output the index
+	\pgfkeys{/retep/book/index/print index}
 }
 
 % The default order of the backmatter. This is run in a couple of places to ensure we keep things in the

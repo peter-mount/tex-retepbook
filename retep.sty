@@ -11,12 +11,13 @@
 %----------------------------------------------------------------------------------------
 % The packages we require
 %----------------------------------------------------------------------------------------
-\RequirePackage{retep-kao}	% We base ourselves on kao
-\RequirePackage{retep-math}	% Math macros
-\RequirePackage{retep-paper}% Page backgrounds
-\RequirePackage{keycommand} % For keys
+\RequirePackage{retep-kao}%		We base ourselves on kao
+\RequirePackage{retep-index}%	Index management
+\RequirePackage{retep-math}	%	Math macros
+\RequirePackage{retep-paper}%	Page backgrounds
+\RequirePackage{keycommand}%	For keys - deprecated
 %\usepackage{libertinus}
-\usepackage{cabin}			% Fonts
+\usepackage{cabin}%				Fonts
 
 %----------------------------------------------------------------------------------------
 % our options
@@ -31,14 +32,6 @@
 %----------------------------------------------------------------------------------------
 % Index, glossary and nomenclature
 %----------------------------------------------------------------------------------------
-\RequirePackage{imakeidx}
-\RequirePackage[xindy,toc,numberedsection=nameref]{glossaries}
-\RequirePackage[intoc]{nomencl}
-
-% Index definition formatting
-\DeclareStringOption[\textbf]{indexdefformat}			% Format for indexdefinition's
-\DeclareStringOption[bold]{indexdefkey}					% Key in indexprologue
-\DeclareStringOption[listingkeywords]{indexdefcolor}	% Colour for indexdefinition's
 
 \ProcessKeyvalOptions{retep}
 
