@@ -43,13 +43,16 @@
 \def\@retep@idx@append#1{\listcseadd{@retep@idx@names}{#1}}
 
 \def\@retep@idx@printindex{%
-	\indexprologue{\@retep@idx@def@prologue}%		Set the Index Prologue
 	\ifcsdef{@retep@idx@names}{%
 		\forlistcsloop{\@retep@idx@printindex@i}{@retep@idx@names}%	Print each named index
 	}{}%
+	\indexprologue{\@retep@idx@def@prologue}%		Set the Index Prologue, must be done per \printindex
 	\printindex%									Print the main one last
 }
-\def\@retep@idx@printindex@i#1{\printindex[#1]}
+\def\@retep@idx@printindex@i#1{
+	\indexprologue{\@retep@idx@def@prologue}%		Set the Index Prologue, must be done per \printindex
+	\printindex[#1]%
+}
 
 \def\@retep@idx@makeindex#1#2{%
 	\makeindex[name=#1, columns=2, title=#2, intoc, options=-s index]%
