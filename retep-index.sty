@@ -75,11 +75,13 @@
 }
 \newenvironment{indexing}[1][]{
 \begingroup
+	% Copy of original \index, we'll use this but expose it with another let for users
+	% to break
 	\let\@retep@tmp@index@old=\index
 	\pgfkeys{/retep/book/index/env/.cd,#1}
 	
-	% \mainIndex points to the parent scope
-	\def\mainIndex#1{\@retep@tmp@index@old{#1}}
+	% \mainIndex also points to the original command
+	\let\mainIndex=\index
 	
 	\renewcommand{\index}[2][]{
 		\@retep@tmp@index@old[\@retep@idx@env@name]{#2}
