@@ -75,7 +75,7 @@
 \def\@retep@appdx@showpart{%
 	\beginPart{
 		part type=wide,
-		content type/\pgfkeysvalueof{/retep/book/appendix/int/content type},
+		content type/margin,
 		title=\pgfkeysvalueof{/retep/book/appendix/part title},
 	}%
 }
@@ -101,11 +101,6 @@
 	append/.code={%
 		\@retep@appdx@append{\pgfkeysvalueof{/retep/book/appendix/group}}{\pgfkeysvalueof{/retep/book/appendix/name}}{#1}%
 	},
-	% Appendix content type
-	int/content type/.initial={margin},
-	content type/.is choice,
-	content type/wide/.code={\pgfkeyssetvalue{/retep/book/appendix/int/content type}{wide}},
-	content type/margin/.code={\pgfkeyssetvalue{/retep/book/appendix/int/content type}{margin}},
 }
 
 % This provides declare group within the /mainmatter macro.
