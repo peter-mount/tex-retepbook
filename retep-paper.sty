@@ -66,6 +66,10 @@
 	chapter/.code={\chapter{#1}},
 	section/.code={\clearpage\section{#1}},
 	subsection/.code={\clearpage\subsection{#1}},
+	% Content type
+	layout/.is choice,
+	layout/wide/.code={\pagelayout{wide}},
+	layout/margin/.code={\pagelayout{margin}},
 }
 
 %----------------------------------------------------------------------------------------
