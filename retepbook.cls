@@ -34,6 +34,7 @@
 \usetikzlibrary{math,graphs,shapes.misc,positioning,arrows.meta}
 
 \RequirePackage{retep-common}		% Common support
+\RequirePackage{retep-part}			% Part management
 \RequirePackage{retep-appendix}		% Appendix management
 \RequirePackage{retep-index}		% Index management
 \RequirePackage{retep-paper}		% Common support

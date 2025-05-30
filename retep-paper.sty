@@ -5,6 +5,8 @@
 %					absolute position on the page - useful for note pages
 %----------------------------------------------------------------------------------------
 \ProvidesPackage{retep-paper}
+\usepackage{retep-common}
+\usepackage{retep-part}
 \usepackage{pgfkeys}
 \usepackage{pgffor}
 \usepackage{tikz}
@@ -36,16 +38,6 @@
 	int/pagestyle/.initial={scrheadings},
 	% Styles to set our types
 	default/.style={cleardoublepage=scrheadings},
-	% various clear pages
-	% Clear to next page
-	clear page/.code={\clearpage},
-	%clear page/.value forbidden,
-	% Clear to next odd page - e.g. the right hand side
-	clear odd page/.code={\cleardoubleoddpage},
-	%clear odd page/.value forbidden,
-	% Clear to next even page - e.g. the left hand side
-	%clear even page/.code={\cleardoubleevenpage},
-	%clear even page/.value forbidden,
 	% repeat command twice with a clear page between
 	repeat twice/.code={\retepTwoPages{#1}},
 	% repeat command n times with a clear page between
@@ -56,6 +48,24 @@
 			{#2}%
 		}%
 	},
+	%
+	% various clear pages
+	% Clear to next page
+	clear page/.code={\clearpage},
+	clear page/.value forbidden,
+	% Clear to next double page (right/odd page)
+	clear double page/.code={\cleardoublepage},
+	clear double page/.value forbidden,
+	% Clear to next odd page - e.g. the right hand side
+	clear odd page/.code={\cleardoubleoddpage},
+	clear odd page/.value forbidden,
+	% Clear to next even page - e.g. the left hand side
+	clear even page/.code={\cleardoubleevenpage},
+	clear even page/.value forbidden,
+	%
+	chapter/.code={\chapter{#1}},
+	section/.code={\clearpage\section{#1}},
+	subsection/.code={\clearpage\subsection{#1}},
 }
 
 %----------------------------------------------------------------------------------------

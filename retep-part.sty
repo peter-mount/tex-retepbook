@@ -1,0 +1,38 @@
+%----------------------------------------------------------------------------------------
+% retep-part		Advanced part management
+%----------------------------------------------------------------------------------------
+\ProvidesPackage{retep-part}
+\RequirePackage{etoolbox}
+\RequirePackage{pgfkeys}
+\RequirePackage{pgffor}
+\RequirePackage{retep-common}
+
+\def\@retep@part@set#1#2{\pgfkeyssetvalue{/retep/book/part/#1}{#2}}
+\def\@retep@part@valueof#1{\pgfkeysvalueof{/retep/book/part/#1}}
+
+%----------------------------------------------------------------------------------------
+%	\beginPart		Start a part with \addPart but with additional configuration options
+%----------------------------------------------------------------------------------------
+\pgfkeys{/retep/book/part/.cd,%
+	int/part type/.initial={wide},
+	int/content type/.initial={margin},
+	% Part page type
+	part type/.is choice,
+	part type/wide/.code={\@retep@part@set{int/part type}{wide}},
+	part type/margin/.code={\@retep@part@set{int/part type}{margin}},
+	% Part content type
+	content type/.is choice,
+	content type/wide/.code={\@retep@part@set{int/content type}{wide}},
+	content type/margin/.code={\@retep@part@set{int/content type}{margin}},
+	% Title of the part
+	title/.initial={Part},
+}
+
+\def\beginPart#1{
+	\begingroup%
+	\pgfqkeys{/retep/book/part}{#1}%
+	\pagelayout{\@retep@part@valueof{int/part type}}%
+	\addpart{\@retep@part@valueof{title}}%
+	\pagelayout{\@retep@part@valueof{int/content type}}%
+	\endgroup%
+}
