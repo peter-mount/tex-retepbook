@@ -113,6 +113,29 @@
 	\widelayouttrue%
 }
 
+%----------------------------------------------------------------------------------------
+% widecontent environment which enables a temporary wide area of content.
+% Unlike setting widelayout, this environment does not require a new page to be started.
+%----------------------------------------------------------------------------------------
+\newenvironment{widecontent}[1][
+	top=27.4\vscale,
+	bottom=27.4\vscale,
+	inner=24.8\hscale,
+	%outer=24.8\hscale,		% Removed as causes everything to indent
+	textwidth=170.9\hscale, % = 117 + 47.7 + 6.2 from marginlayout
+	marginparsep=0mm,
+	marginparwidth=0mm,
+]{
+	\begingroup%							env uses group to save existing layout
+	\let\@retep@book@origCP=\clearpage%		save current \clearpage
+	\def\clearpage{}%						disable clear page so newgeometry doesn't start new page
+	\newgeometry{#1}%						set the geometry
+	\def\clearpage{\@retep@book@origCP}%	restore \clearpage for content
+	\recalchead%							Recalculate our headers
+	\widelayouttrue%						Tell ourselves we are in widelayout
+}{
+	\endgroup%								restore to original layout and settings
+}
 
 %----------------------------------------------------------------------------------------
 % Our chapter style based on The Kao style.
