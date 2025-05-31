@@ -77,6 +77,9 @@
 % start a fresh page.
 %
 % see margincontent and widecontent
+%
+% Note:	This differs to the layout's as here we clear the page AFTER the content whilst
+%		the layouts clear the page before the content.
 %----------------------------------------------------------------------------------------
 \newenvironment{@retep@book@content}[1]{%
 	\begingroup%							env uses group to save existing layout
@@ -85,6 +88,7 @@
 	#1%										set the geometry
 	\def\clearpage{\@retep@book@origCP}%	restore \clearpage for content
 }{%
+	\clearpage%								Clear the current page - needed else left pages with longtable do not align
 	\endgroup%								restore to original layout and settings
 }
 

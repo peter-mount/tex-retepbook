@@ -6,6 +6,19 @@ By default, the book will be using the Margin layout.
 
 Some features like tables, figures and listings can be told to use the wide layout if they require the extra room whilst the content stays within the normal layout.
 
+\section{Select page layout}
+
+There are two options for selecting the page layout.
+\begin{itemize}
+	\item \vrefSide{\textbf{\textbackslash pagelayout}}{retep:book:margins:layout:pagelayout} to select the primary layout of content
+	\item \vrefSide{\textbf{widecontent}}{retep:book:margins:content:widecontent} environment for wide content within content in another layout.
+	\item \vrefSide{\textbf{margincontent}}{retep:book:margins:content:margincontent} environment for margin content within content in another layout.
+\end{itemize}
+
+\subsection{\textbackslash pagelayout macro}
+\label{retep:book:margins:layout:pagelayout}
+\index{retepbook!\textbackslash pagelayout|indexdefinition}
+\index{page layout!\textbackslash pagelayout|indexdefinition}
 However there are times when you might want the content itself to use the wide layout.
 This is accomplished with the \textbf{\textbackslash pagelayout} macro.
 
@@ -18,6 +31,65 @@ Listing \vref{retep:book:margins:lst1} shows how this can be accomplished.
 	\addpart{Design and Additional Features}
 	\pagelayout{margin} % Restore margins
 \end{reteplst}
+
+\clearpage
+\subsection{widecontent environment}
+\label{retep:book:margins:content:widecontent}
+\index{retepbook!widecontent|indexdefinition}
+\index{page layout!widecontent|indexdefinition}
+\index{widecontent|indexdefinition}
+One issue with setting the layout with \vrefSide{\textbf{\textbackslash pagelayout}}{retep:book:margins:layout:pagelayout} is that it forces a blank page before the layout change.
+In some instances this is not preferable.
+
+For example an Appendix which contains some text in margin layout followed by a longtable which needs to be in wide layout.
+
+Using \textbf{\textbackslash pagelayout} there would be a page break between them, but in most cases you want both to be on the same page.
+
+To accomplish this is the \mbox{\textbf{widecontent}} and \mbox{\textbf{margincontent}} environments exist.
+Listing \vref{retep:book:margins:content:lst1} shows this in action, in this case an appendix containing a long table
+
+\begin{reteplst}[caption={widecontent environment},label={retep:book:margins:content:lst1}]
+	\chapter{OSBYTE call summary}
+	\label{retep:book:margins:content:lst1:label}
+	The following table lists all of the OSBYTE calls available.
+	
+	\begin{widecontent}
+		\begin{longtable}{rrl}
+			% content here
+		\end{longtable}
+	\end{widecontent}
+\end{reteplst}
+
+\subsection{margincontent environment}
+\label{retep:book:margins:content:margincontent}
+\index{retepbook!margincontent|indexdefinition}
+\index{page layout!margincontent|indexdefinition}
+\index{margincontent|indexdefinition}
+The \textbf{margincontent} environment is the compliment to \vrefSide{\textbf{widecontent}}{retep:book:margins:content:widecontent} where it enables content with margins inside a wide page layout.
+
+\clearpage
+\subsection{Differences between the two}
+\label{retep:book:margins:content:diffs}
+The differences between using the \textbf{\textbackslash pagelayout} macro or the \textbf{widecontent} environment are:
+\begin{itemize}
+	\item \textbf{\textbackslash pagelayout}
+	\begin{itemize}
+		 \item Primarily used for setting the layout for entire sections of the document.
+		 \item Causes a new page to start before any following content
+		 \item Not suitable if there is a little or no content between a chapter/section header and the layout change
+	\end{itemize}
+	\item \textbf{widecontent} environment
+	\begin{itemize}
+		\item Used when wide content is required to follow margin content on the same page
+		\item Works well with Appendices and long tables
+		\item Causes a new page\sidenote{Without this long tables do not align on the left/even pages if it also ends on that page} to start after it's content
+		\item Works with longtable on two-sided documents. Before longtable did not typeset well on the left/even pages.
+	\end{itemize}
+	\item \textbf{margincontent} environment
+	\begin{itemize}
+		\item The \textbf{margincontent} environment is the compliment to \textbf{widecontent} and has the same behaviour.
+	\end{itemize}
+\end{itemize}
 
 \clearpage
 \section{Margin Layout}
