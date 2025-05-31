@@ -73,6 +73,22 @@
 \setcounter{tocdepth}{\subsectiontocdepth}
 
 %----------------------------------------------------------------------------------------
+% Environment which can temporarily switch to an alternate layout without having to
+% start a fresh page.
+%
+% see margincontent and widecontent
+%----------------------------------------------------------------------------------------
+\newenvironment{@retep@book@content}[1]{%
+	\begingroup%							env uses group to save existing layout
+	\let\@retep@book@origCP=\clearpage%		save current \clearpage
+	\def\clearpage{}%						disable clear page so newgeometry doesn't start new page
+	#1%										set the geometry
+	\def\clearpage{\@retep@book@origCP}%	restore \clearpage for content
+}{%
+	\endgroup%								restore to original layout and settings
+}
+
+%----------------------------------------------------------------------------------------
 % Reduce margins by 1cm to give us a bit more room for content with A5 paper
 %
 % We were able to add 10mm to textwidth pushing the unchanged margin towards the outer
@@ -90,6 +106,10 @@
 	\recalchead%
 	\widelayoutfalse%
 }
+
+% margincontent environment
+\def\margincontent{\@retep@book@content{\marginlayout}}
+\def\endmargincontent{\end@retep@book@content}
 
 %----------------------------------------------------------------------------------------
 % Update widelayout to fix positioning of header/footer so they match the updated
@@ -113,29 +133,9 @@
 	\widelayouttrue%
 }
 
-%----------------------------------------------------------------------------------------
-% widecontent environment which enables a temporary wide area of content.
-% Unlike setting widelayout, this environment does not require a new page to be started.
-%----------------------------------------------------------------------------------------
-\newenvironment{widecontent}[1][
-	top=27.4\vscale,
-	bottom=27.4\vscale,
-	inner=24.8\hscale,
-	%outer=24.8\hscale,		% Removed as causes everything to indent
-	textwidth=170.9\hscale, % = 117 + 47.7 + 6.2 from marginlayout
-	marginparsep=0mm,
-	marginparwidth=0mm,
-]{
-	\begingroup%							env uses group to save existing layout
-	\let\@retep@book@origCP=\clearpage%		save current \clearpage
-	\def\clearpage{}%						disable clear page so newgeometry doesn't start new page
-	\newgeometry{#1}%						set the geometry
-	\def\clearpage{\@retep@book@origCP}%	restore \clearpage for content
-	\recalchead%							Recalculate our headers
-	\widelayouttrue%						Tell ourselves we are in widelayout
-}{
-	\endgroup%								restore to original layout and settings
-}
+% widecontent environment
+\def\widecontent{\@retep@book@content{\widelayout}}
+\def\endwidecontent{\end@retep@book@content}
 
 %----------------------------------------------------------------------------------------
 % Our chapter style based on The Kao style.
