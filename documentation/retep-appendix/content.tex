@@ -34,14 +34,14 @@ When you do this, the appendices are inserted at that point
 	\appendix[insert]
 \end{reteplst}
 
-Note: If you are using the \textbf{retepBook}\supersideref{retep:book} document class, then if you do not use this command it will be invoked for you just before the backmatter is executed.
+Note: If you are using the \vrefSide{\textbf{retepBook}}{retep:book} document class, then if you do not use this command it will be invoked for you just before the backmatter is executed.
 
 \section{Appendix Parts}
 \label{retep:appendix:part}
 
 By default, when the appendices are included in the document, then a part is included to separate the Appendices from the rest of the book.
 
-This can be disabled by setting \textbd{show part=false}:
+This can be disabled by setting \textbf{show part=false}:
 \begin{reteplst}[caption={Inserting the Appendices into the document},
 	label={retep:appendix:part:example}]
 	\appendix[show part=false]

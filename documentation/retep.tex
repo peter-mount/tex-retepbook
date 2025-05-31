@@ -10,24 +10,7 @@
 \usepackage{tikz}
 \usetikzlibrary{graphs,shapes.misc,positioning,arrows.meta}
 
-%\titlehead{The \texttt{retep} \LaTeX\xspace Package}
-%\title{The \texttt{retep} \LaTeX\xspace Package}
-%\subtitle{Base class for all of my \LaTeX\xspace documents}
-%\author[Peter Mount]{Peter Mount}
-%\date{\today}
-%\publishers{Project Area51}
-%\edition{X}
-%\volume{Y}
-%\subject{Use this document as a template}
-
-% Setup our paper
-%\retepPaper{%
-%	ruled titled,
-%	copy to part reverse,
-%	intentionally blank
-%}
-% This affects all blank pages before the main matter
-%\retepPaper{intentionally blank}
+\manageindex
 
 \begin{document}
 	\frontmatter[
@@ -54,11 +37,11 @@
 
 	\input{overview.tex}
 
-	\addpart{Books}
+	\beginPart{title=Books}
 	\input{retepbook/content.tex}
 	\input{retep/content.tex}
 
-	\addpart{Utilities}
+	\beginPart{title=Utilities}
 	
 	\input{retep-appendix/content.tex}
 	\input{retep-common/content.tex}
@@ -66,7 +49,6 @@
 	\input{retep-math/content.tex}
 	\input{retep-paper/content.tex}
 	\input{retep-refs/content.tex}
-	
 	
 	\backmatter[
 		blank pages=intentionally blank,
