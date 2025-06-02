@@ -30,6 +30,92 @@
 }
 
 %----------------------------------------------------------------------------------------
+% One thing we need to do is patch the index so that when we use \see or \seealso, then
+% the second entry will be on a new line.
+%
+% e.g. for a normal index with multiple \see's we could have one of the following examples:
+%
+% *ACCESS see Acorn DFS, see Sprow LANMANFS
+% *BYE see Sprow *BYE
+% *CAT 29, 96, see Acorn DFS
+% *ENABLE see AcornDFS, see Sprow LANMANFS
+%
+% Now with a single column the first & third ones look bad as the latter see is split.
+% e.g. something similar to:
+%
+% *ACCESS see Acorn DFS, see 
+%      Sprow LANMANFS
+% *BYE see Sprow *BYE
+% *CAT 29, 96, see Acorn DFS
+% *ENABLE see AcornDFS, see
+%      Sprow LANMANFS
+%
+% Here, we split the see's so that, unless they are the first one, it gets put onto it's
+% own line. Any line breaks after this is down to the entry being too long ;-)
+%
+% e.g.
+%
+% *ACCESS see Acorn DFS,
+%      see  Sprow LANMANFS
+% *BYE see Sprow *BYE
+% *CAT 29, 96,
+%      see Acorn DFS
+% *ENABLE see AcornDFS,
+%      see Sprow LANMANFS
+%
+% todo see if I can force the first entry in the list to split if the header is too long...
+%
+% e.g.
+%
+% *ASSEMBLE see Lancaster
+%      Assembler
+%
+% to:
+%
+% *ASSEMBLE
+%      see Lancaster Assembler
+%
+% No urgency and probably not that doable I think...
+%----------------------------------------------------------------------------------------
+% If for our sep state
+\newif\ifretep@idx@sep \retep@idx@sepfalse
+% Override @idxitem to reset our state first
+\let\@retep@idx@origitem=\@idxitem%									save original macro
+\gdef\@idxitem{\global\retep@idx@sepfalse\@retep@idx@origitem}%		reset our state then call original macro
+%----------------------------------------------------------------------------------------
+% Typeset , separator but then force a linebreak if we are expecting one
+% This is referenced in the index.ist file for demims
+%
+% e.g.
+%
+% % delim_0, 1 & 2 no , between entry and first page number/ref
+%
+% delim_0   "\\ \\ "
+% delim_1   "\\ \\ "
+% delim_2   "\\ \\ "
+%
+% % Instead of ",\ " use this so we can track the separator
+% delim_n   "\\retepIndexSep"
+%
+\def\retepIndexSep{%
+	\ifretep@idx@sep%									If we expect a linebreak
+		,\par\hskip\leftmargin\hskip0.5em%				Do one with appropriate indentation
+		\global\retep@idx@sepfalse%						Reset state
+	\else,\ \fi%										If not then normal separator
+}
+%----------------------------------------------------------------------------------------
+\def\@retep@idx@splitLine{%								If we should split the line on the next entry
+	\global\retep@idx@septrue%							so set the state so we do so
+}
+% Patch \see and \seealso to call \@retep@idx@splitLine first, which will split the line if necessary
+\let\@retep@idx@see=\see%								Save original \see
+\def\see{\@retep@idx@splitLine\@retep@idx@see}%			Call splitLine then original \see
+%
+\let\@retep@idx@seealso=\seealso%						Save original \see
+\def\seealso{\@retep@idx@splitLine\@retep@idx@seealso}%	Call splitLine then original \see
+%\gdef\seealso##1##2{\@retep@idx@splitLine\emph{\seename} ##1}%
+
+%----------------------------------------------------------------------------------------
 % Make LaTeX produce the files required to compile the index.
 % options=-s index uses our index.ist file to configure how the index looks
 %
