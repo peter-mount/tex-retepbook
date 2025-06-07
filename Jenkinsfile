@@ -18,10 +18,10 @@ node("tex") {
     checkout scm
   }
   stage("Clean") {
-    sh 'make clean'
+    sh 'make -C documentation clean'
   }
   stage("Build") {
-    sh 'make all'
+    sh 'make -C documentation all'
   }
   stage("archiveArtifacts") {
     archiveArtifacts artifacts: 'documentation/build/*.pdf'
