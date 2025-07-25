@@ -171,23 +171,35 @@
 		\vspace{3.5\vscale}%
 		\if@twoside%
 		\Ifthispageodd{%
+			% Odd/Right-hand side, normal location
 			\smash{\makebox[0pt][l]{% 117\hscale replacing \textwidth-6.2\hscale else chapter title is too far right
-					\parbox[b]{117\hscale}{\flushright{##3}}%
-					\if@mainmatter\makebox[6.2\hscale][c]{\rule[-2\vscale]{1pt}{27.4\vscale+\f@size mm}}\else\fi%
-					\parbox[b]{47.7\hscale}{##2}%
+				% Chapter title
+				\parbox[b]{117\hscale}{\flushright{##3}}%
+				% Rule when in mainmatter
+				\if@mainmatter\makebox[6.2\hscale][c]{\rule[-2\vscale]{1pt}{27.4\vscale+\f@size mm}}\else\fi%
+				% Chapter number
+				\parbox[b]{47.7\hscale}{##2}%
 			}}%
 		}{
+			% Even/Left-hand side, not used that often
 			\smash{\makebox[\textwidth][r]{% removed +6.2\hscale to fit on left
-					\parbox[b]{47.7\hscale + 6.2\hscale}{\flushright{##2}}%
-					\if@mainmatter\makebox[6.2\hscale][c]{\rule[-2\vscale]{1pt}{27.4\vscale+\f@size mm}}\else\fi%
-					\parbox[b]{117\hscale}{\flushleft{##3}}%
+				% Chapter number
+				\parbox[b]{47.7\hscale + 6.2\hscale}{\flushright{##2}}%
+				% Rule when in mainmatter
+				\if@mainmatter\makebox[6.2\hscale][c]{\rule[-2\vscale]{1pt}{27.4\vscale+\f@size mm}}\else\fi%
+				% Chapter title
+				\parbox[b]{117\hscale}{\flushleft{##3}}%
 			}}%
 		}
 		\else%
+		% Single sided docs, not used that often, shows the same as Odd above
 		\smash{\makebox[0pt][l]{%
-				\parbox[b]{117\hscale\hscale}{\flushright{##3}}%
-				\if@mainmatter\makebox[6.2\hscale][c]{\rule[-2\vscale]{1pt}{27.4\vscale+\f@size mm}}\else\fi%
-				\parbox[b]{47.7\hscale}{##2}%
+			% Chapter title
+			\parbox[b]{117\hscale\hscale}{\flushright{##3}}%
+			% Rule when in mainmatter
+			\if@mainmatter\makebox[6.2\hscale][c]{\rule[-2\vscale]{1pt}{27.4\vscale+\f@size mm}}\else\fi%
+			% Chapter number
+			\parbox[b]{47.7\hscale}{##2}%
 		}}%
 		\fi%
 	}%
@@ -196,26 +208,39 @@
 		\mbox{\chapappifchapterprefix{\nobreakspace}\scalebox{2.85}{\thechapter\autodot}}%
 	}%
 	\renewcommand\chapterlinesformat[3]{%
+		% Here param 2 is chapter number, param 3 title
 		\vspace{3.5\vscale}%
 		\if@twoside%
 		\Ifthispageodd{%
+			% Odd/Right-hand side, normal location
 			\smash{\makebox[0pt][l]{%
-					\parbox[b]{\textwidth}{\flushright{##3}}%
-					\if@mainmatter\makebox[\marginparsep][c]{\rule[-2\vscale]{1pt}{27.4\vscale+\f@size mm}}\else\fi%
-					\parbox[b]{\marginparwidth}{##2}%
+				% Chapter title
+				\parbox[b]{\textwidth}{\flushright{##3}}%
+				% Rule when in mainmatter
+				\if@mainmatter\makebox[\marginparsep][c]{\rule[-2\vscale]{1pt}{27.4\vscale+\f@size mm}}\else\fi%
+				% Chapter number
+				\parbox[b]{\marginparwidth}{##2}%
 			}}%
 		}{
+			% Even/Left-hand side, not used that often
 			\smash{\makebox[\textwidth][r]{%
-					\parbox[b]{\marginparwidth}{\flushright{##2}}%
-					\if@mainmatter\makebox[\marginparsep][c]{\rule[-2\vscale]{1pt}{27.4\vscale+\f@size mm}}\else\fi%
-					\parbox[b]{\textwidth}{\flushleft{##3}}%
+				% Chapter number
+				\parbox[b]{\marginparwidth}{\flushright{##2}}%
+				% Rule when in mainmatter
+				\if@mainmatter\makebox[\marginparsep][c]{\rule[-2\vscale]{1pt}{27.4\vscale+\f@size mm}}\else\fi%
+				% Chapter title
+				\parbox[b]{\textwidth}{\flushleft{##3}}%
 			}}%
 		}
 		\else%
+		% Single sided docs, not used that often, shows the same as Odd above
 		\smash{\makebox[0pt][l]{%
-				\parbox[b]{\textwidth}{\flushright{##3}}%
-				\if@mainmatter\makebox[\marginparsep][c]{\rule[-2\vscale]{1pt}{27.4\vscale+\f@size mm}}\else\fi%
-				\parbox[b]{\marginparwidth}{##2}%
+			% Chapter title
+			\parbox[b]{\textwidth}{\flushright{##3}}%
+			% Rule when in mainmatter
+			\if@mainmatter\makebox[\marginparsep][c]{\rule[-2\vscale]{1pt}{27.4\vscale+\f@size mm}}\else\fi%
+			% Chapter number
+			\parbox[b]{\marginparwidth}{##2}%
 		}}%
 		\fi%
 	}%
@@ -298,8 +323,10 @@
 	% Manually adjust the height of the ToC pages
 	\setlength{\textheight}{230\hscale}%
 	% Turn on compatibility mode for the etoc package
-	\etocstandarddisplaystyle % "toc display" as if etoc was not loaded
+	\etocclasstocstyle% "toc display" as if etoc was not loaded
+	% replaces \etocstandarddisplaystyle 
 	\etocstandardlines % "toc lines as if etoc was not loaded
+	% TODO look at \etocsetstyle{part} for changing color of part headings
 }
 \gdef\@retep@fm@startIndex@a{
 	\gdef\@retep@fm@startIndex@a{}

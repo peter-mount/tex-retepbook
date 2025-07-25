@@ -144,6 +144,50 @@
 \colorlet{graphpaperBold}{graphpaper!90}
 
 %----------------------------------------------------------------------------------------
+% Colours used for document features
+%----------------------------------------------------------------------------------------
+% 170,0,0	Dark red used for part, chapter, section titles
+\definecolor{retepheadingred}{RGB}{170,0,0}
+
+% 2,58,80	blue/teal colour used for paragraph and list labels
+\definecolor{reteptextblue}{RGB}{2, 58, 80}
+
+% 236,0,140	light pink colour used for hyperlinks
+\definecolor{reteplinkpink}{RGB}{236, 0, 140}
+
+%----------------------------------------------------------------------------------------
+%       FONTS AND STYLES
+%----------------------------------------------------------------------------------------
+
+% Page headings
+\colorlet{pagenumbercolor}{retepheadingred}
+
+% The default colours for each section
+\colorlet{partcolor}{retepheadingred}
+
+\colorlet{chaptercolor}{retepheadingred}
+
+\colorlet{sectioncolor}{retepheadingred}
+\colorlet{subsectioncolor}{retepheadingred}
+\colorlet{subsubsectioncolor}{retepheadingred}
+\colorlet{paragraphcolor}{reteptextblue}
+\colorlet{descriptionlabelcolor}{reteptextblue}
+
+% Set KOMA fonts for book-specific elements
+\addtokomafont{part}{\normalfont\scshape\bfseries\color{partcolor}}
+\addtokomafont{partentry}{\normalfont\scshape\bfseries}
+
+\addtokomafont{chapter}{\normalfont\bfseries\color{chaptercolor}}
+\addtokomafont{chapterentry}{\normalfont\bfseries}
+
+% Set KOMA fonts for elements common to all classes
+\addtokomafont{section}{\normalfont\bfseries\color{sectioncolor}}
+\addtokomafont{subsection}{\normalfont\bfseries\color{subsectioncolor}}
+\addtokomafont{subsubsection}{\normalfont\bfseries\color{subsubsectioncolor}}
+\addtokomafont{paragraph}{\normalfont\bfseries\color{paragraphcolor}}
+\setkomafont{descriptionlabel}{\normalfont\bfseries\color{descriptioncolor}}
+
+%----------------------------------------------------------------------------------------
 % Header style with chapter number, chapter title, and page in the header (used throughout the document)
 \renewcodepagestyle{scrheadings}{}
 
@@ -155,18 +199,18 @@
 % Based on our standard headers but minus the text and rule - just the page number
 \renewpagestyle{pagenum.scrheadings}{%
 	{\smash{\hspace{-\headmarginparwidth}\hspace{-\headmarginparsep}\makebox[\headtotal][l]{%
-			\makebox[7\hscale][r]{\thepage}%
+			\makebox[7\hscale][r]{\color{pagenumbercolor}\thepage}%
 			%\makebox[3\hscale]{}\rule[-1mm]{0.5pt}{19\vscale-1mm}\makebox[3\hscale]{}%
 			%\makebox[\headtextwidth][l]{\leftmark}%
 	}}}%
 	{\smash{\makebox[0pt][l]{\makebox[\headtotal][r]{%
 				%\makebox[\headtextwidth][r]{\hfill\rightmark}%
 				%\makebox[3\hscale]{}\rule[-1mm]{0.5pt}{19\vscale-1mm}\makebox[3\hscale]{}%
-				\makebox[7\hscale][l]{\thepage}}}}}%
+				\makebox[7\hscale][l]{\color{pagenumbercolor}\thepage}}}}}%
 	{\smash{\makebox[0pt][l]{\makebox[\headtotal][r]{%
 				%\makebox[\headtextwidth][r]{\hfill\rightmark}%
 				%\makebox[3\hscale]{}\rule[-1mm]{0.5pt}{19\vscale-1mm}\makebox[3\hscale]{}%
-				\makebox[7\hscale][l]{\thepage}}}}}%
+				\makebox[7\hscale][l]{\color{pagenumbercolor}\thepage}}}}}%
 }{%
 	{}%
 	{}%
