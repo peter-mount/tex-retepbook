@@ -55,7 +55,7 @@
 % numprint forced into English as it default to German otherwise
 \usepackage{numprint}\npstyleenglish
 
-\RequirePackage{tocbasic} % Required to customise the TOC
+\RequirePackage[disablepatch=caption]{tocbasic} % Required to customise the TOC
 
 %----------------------------------------------------------------------------------------
 \addbibresource{main.bib} % Bibliography file
@@ -248,6 +248,20 @@
 \RedeclareSectionCommand[beforeskip=0cm,afterskip=10\vscale]{chapter}%
 \setlength{\mtocshift}{-3.5\vscale}%
 }
+%----------------------------------------------------------------------------------------
+% Page footers
+%----------------------------------------------------------------------------------------
+\def\defaultpagefooter{
+	\if@twoside%
+	\Ifthispageodd{Odd \@subtitle%
+	}{Even \@subtitle%
+	}
+	\else%
+	% Single sided documents, same as Odd pages
+	\@subtitle%
+	\fi%
+}%
+
 %----------------------------------------------------------------------------------------
 % Load mathematical packages for theorems and related environments
 \usepackage[framed=true]{retep-kaotheorems}
