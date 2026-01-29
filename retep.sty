@@ -232,6 +232,21 @@
 %\KOMAoptions{cleardoublepage=plain.interleaf}
 
 %----------------------------------------------------------------------------------------
+% Set and retrieve metadata, usually passed from an external source like a Makefile
+%
+% e.g. in one Makefile I append the following to a .tex file
+%
+% \setretepmeta{vol3:asm:beebasm:dist}{developingmicro/extras/bbc/beebasm}
+% \setretepmeta{vol3:asm:lancs:dist}{developingmicro/extras/bbc/lancs}
+%
+% Then in a document I can reference them with \getretepmeta{vol3:asm:beebasm:dist}
+% which in this instance is the path to a specific directory which needs to be included
+% in the document but not hardcoded but defined by make.
+%
+\newcommand\setretepmeta[2]{\csdef{@retepmeta:#1}{#2}}
+\newcommand\getretepmeta[1]{\csuse{@retepmeta:#1}}
+
+%----------------------------------------------------------------------------------------
 %	\retepSaveFont		Save the current font
 %	\retepRestoreFont	Restore the current font
 %
