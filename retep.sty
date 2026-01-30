@@ -198,25 +198,22 @@
 
 % Header style with only the page number in the header. This then shows on the chapter pages
 % in the correct place with the other pages.
-% Based on our standard headers but minus the text and rule - just the page number
+% Based on our standard headers in retep-paper but minus the text and rule - just the page number
 \renewpagestyle{pagenum.scrheadings}{%
-	{\smash{\hspace{-\headmarginparwidth}\hspace{-\headmarginparsep}\makebox[\headtotal][l]{%
-			\makebox[7\hscale][r]{\color{pagenumbercolor}\thepage}%
-			%\makebox[3\hscale]{}\rule[-1mm]{0.5pt}{19\vscale-1mm}\makebox[3\hscale]{}%
-			%\makebox[\headtextwidth][l]{\leftmark}%
-	}}}%
-	{\smash{\makebox[0pt][l]{\makebox[\headtotal][r]{%
-				%\makebox[\headtextwidth][r]{\hfill\rightmark}%
-				%\makebox[3\hscale]{}\rule[-1mm]{0.5pt}{19\vscale-1mm}\makebox[3\hscale]{}%
-				\makebox[7\hscale][l]{\color{pagenumbercolor}\thepage}}}}}%
-	{\smash{\makebox[0pt][l]{\makebox[\headtotal][r]{%
-				%\makebox[\headtextwidth][r]{\hfill\rightmark}%
-				%\makebox[3\hscale]{}\rule[-1mm]{0.5pt}{19\vscale-1mm}\makebox[3\hscale]{}%
-				\makebox[7\hscale][l]{\color{pagenumbercolor}\thepage}}}}}%
+	% Left hand side on odd pages in double sided documents
+	{\reteppageheader{north west}{pagelayout/top/left/norule}}%
+	% Right hand side on odd pages in double sided documents
+	{\reteppageheader{north east}{pagelayout/top/right/norule}}%
+	% Right hand side on single sided documents
+	{\reteppageheader{north east}{pagelayout/top/right/norule}}%
 }{%
-	{}%
-	{}%
-	{}%
+	% Note: #3 required on each of the following to include the code within the page style
+	% Left hand side on odd pages in double sided documents
+	{\reteppageheader{south west}{pagelayout/bot/left}}%
+	% Right hand side on odd pages in double sided documents
+	{\reteppageheader{south east}{pagelayout/bot/right}}%
+	% Right hand side on single sided documents
+	{\reteppageheader{south east}{pagelayout/bot/right}}%
 }
 
 % Set the default page style

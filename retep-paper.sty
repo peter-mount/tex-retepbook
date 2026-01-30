@@ -97,44 +97,77 @@
 	renewcodepagestyle/.code 2 args={\renewcodepagestyle{#1}{#2}},
 }
 
+\tikzset {
+	pagelayout/num/.style={color=pagenumbercolor,font=\cabin},
+	pagelayout/mark/.style={color=headingmarkcolor,font=\cabin},
+	pagelayout/rule/.style={color=black,semithick},
+	% Top Left header with page number and leftmark
+	pagelayout/top/left/.pic={
+		\draw[pagelayout/rule] (17mm,-11.2mm)
+			node[pagelayout/num,anchor=south east,xshift=-1mm] {\thepage}
+			node[pagelayout/mark,anchor=south west,xshift=1mm] {\leftmark}
+			-- +(0, 11.5mm);
+	},
+	% Top left header minus the rule - used for chapter headings
+	pagelayout/top/left/nobar/.pic={
+		\draw (18mm,-11.2mm)
+			node[pagelayout/num,anchor=south east,xshift=-1mm] {\thepage}
+			node[pagelayout/mark,anchor=south west,xshift=1mm] {\leftmark};
+	},
+	% Top Right header with rightmark and page number
+	pagelayout/top/right/.pic={
+		\draw[pagelayout/rule] (-17mm,-11.2mm)
+			node[pagelayout/num,anchor=south west,xshift=1mm] {\thepage}
+			node[pagelayout/mark,anchor=south east,xshift=-1mm] {\rightmark}
+			-- +(0, 11.5mm);
+	},
+	% Top Right header minus the rule - used for chapter headings
+	pagelayout/top/right/norule/.pic={
+		\draw[pagelayout/rule] (-17mm,-11.2mm)
+			node[pagelayout/num,anchor=south west,xshift=1mm] {\thepage}
+			node[pagelayout/mark,anchor=south east,xshift=-1mm] {\rightmark};
+	},
+	% Bottom Left header
+	pagelayout/bot/left/.pic={
+		\draw[pagelayout/rule] (17mm,11.2mm)
+			node[pagelayout/num,anchor=north east,xshift=-1mm] {\leftPageFooterNumber}
+			node[pagelayout/mark,anchor=north west,xshift=1mm] {\leftPageFooterMark}
+			-- +(0, -11.5mm);
+	},
+	% Bottom Right Header
+	pagelayout/bot/right/.pic={
+		\draw[pagelayout/rule] (-17mm,11.2mm)
+			node[pagelayout/num,anchor=north west,xshift=1mm] {\rightPageFooterNumber}
+			node[pagelayout/mark,anchor=north east,xshift=-1mm] {\rightPageFooterMark}
+			-- +(0, -11.5mm);
+	}]
+}
+
+\def\reteppageheader#1#2{
+	\begin{tikzpicture}[remember picture, overlay, scale=1]
+		\pic at (current page.#1) {#2};
+	\end{tikzpicture}
+}
+
 % \newcodepagestyle{style name}{code} will use code for the footer of each page
 \def\newcodepagestyle#1#2{\@newcodepagestyle\newpagestyle{#1}{#2}}
 \def\renewcodepagestyle#1#2{\@newcodepagestyle\renewpagestyle{#1}{#2}}
 \def\@newcodepagestyle#1#2#3{
 	#1{#2}{%
 		% Left hand side on odd pages in double sided documents
-		{\smash{\hspace{-\headmarginparwidth}\hspace{-\headmarginparsep}\makebox[\headtotal][l]{%
-					\makebox[7\hscale][r]{\color{pagenumbercolor}\thepage}%
-					\makebox[3\hscale]{}\rule[-1mm]{0.5pt}{19\vscale-1mm}\makebox[3\hscale]{}%
-					\makebox[\headtextwidth][l]{\color{headingmarkcolor}\leftmark}}}}%
+		{\reteppageheader{north west}{pagelayout/top/left}}%
 		% Right hand side on odd pages in double sided documents
-		{\smash{\makebox[0pt][l]{\makebox[\headtotal][r]{%
-						\makebox[\headtextwidth][r]{\hfill\color{headingmarkcolor}\rightmark}%
-						\makebox[3\hscale]{}\rule[-1mm]{0.5pt}{19\vscale-1mm}\makebox[3\hscale]{}%
-						\makebox[7\hscale][l]{\color{pagenumbercolor}\thepage}}}}}%
+		{\reteppageheader{north east}{pagelayout/top/right}}%
 		% Right hand side on single sided documents
-		{\smash{\makebox[0pt][l]{\makebox[\headtotal][r]{%
-						\makebox[\headtextwidth][r]{\hfill\color{headingmarkcolor}\rightmark}%
-						\makebox[3\hscale]{}\rule[-1mm]{0.5pt}{19\vscale-1mm}\makebox[3\hscale]{}%
-						\makebox[7\hscale][l]{\color{pagenumbercolor}\thepage}}}}}%
+		{\reteppageheader{north east}{pagelayout/top/right}}%
 	}{%
 		% Note: #3 required on each of the following to include the code within the page style
 		% Left hand side on odd pages in double sided documents
-		{#3\smash{\hspace{-\headmarginparwidth}\hspace{-\headmarginparsep}\makebox[\headtotal][l]{%
-			\makebox[7\hscale][r]{\color{pagenumbercolor}\leftPageFooterNumber}%
-			\makebox[3\hscale]{}\rule[-9mm]{0.5pt}{19\vscale-1mm}\makebox[3\hscale]{}%
-			\makebox[\headtextwidth][l]{\color{footermarkcolor}\leftPageFooterMark}}}}%
+		{#3\reteppageheader{south west}{pagelayout/bot/left}}%
 		% Right hand side on odd pages in double sided documents
-		{#3\smash{\makebox[0pt][l]{\makebox[\headtotal][r]{%
-				\makebox[\headtextwidth][r]{\hfill\color{footermarkcolor}\rightPageFooterMark}%
-				\makebox[3\hscale]{}\rule[-9mm]{0.5pt}{19\vscale-0mm}\makebox[3\hscale]{}%
-				\makebox[7\hscale][l]{\color{pagenumbercolor}\rightPageFooterNumber}}}}}%
+		{#3\reteppageheader{south east}{pagelayout/bot/right}}%
 		% Right hand side on single sided documents
-		{#3\smash{\makebox[0pt][l]{\makebox[\headtotal][r]{%
-				\makebox[\headtextwidth][r]{\hfill\color{footermarkcolor}\defaultpagefooter}%
-				\makebox[3\hscale]{}\rule[-9mm]{0.5pt}{19\vscale-1mm}\makebox[3\hscale]{}%
-				\makebox[7\hscale][l]{\color{pagenumbercolor}\thepage}}}}}%
-%		{\defaultpagefooter#3}{\defaultpagefooter#3}{\defaultpagefooter#3}%
+		{#3\reteppageheader{south east}{pagelayout/bot/right}}%
 	}%
 }
 
