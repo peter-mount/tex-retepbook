@@ -78,15 +78,25 @@
 % koma-script/scrguide-en.pdf Page 453 on the format of these
 %----------------------------------------------------------------------------------------
 
-% \defaultpagefooter is included at the bottom of every page.
+% \defaultpagefooter is included at the bottom of every page next to the bind
 % The default is to do nothing but the retepbook class overrides this to show
 % content on the bottom of every page to fix the "kindle" bug/feature
 \def\defaultpagefooter{}
+
+% \leftPageFooterNumber | \leftPageFooterMark  ... |binding| ... \rightPageFooterMark | \rightPageFooterNumber
+% Page number on lower left of left (even) pages
+\def\leftPageFooterNumber{}
+% Page label next to page number, usually contains some text
+\def\leftPageFooterMark{}
+% Right (odd) page equivalents, default to the equivalent left (even) page values
+\def\rightPageFooterMark{\leftPageFooterMark}
+\def\rightPageFooterNumber{\leftPageFooterNumber}
 
 \pgfkeys{/retep/paper/.cd,
 	newcodepagestyle/.code 2 args={\newcodepagestyle{#1}{#2}},
 	renewcodepagestyle/.code 2 args={\renewcodepagestyle{#1}{#2}},
 }
+
 % \newcodepagestyle{style name}{code} will use code for the footer of each page
 \def\newcodepagestyle#1#2{\@newcodepagestyle\newpagestyle{#1}{#2}}
 \def\renewcodepagestyle#1#2{\@newcodepagestyle\renewpagestyle{#1}{#2}}
@@ -108,18 +118,19 @@
 						\makebox[3\hscale]{}\rule[-1mm]{0.5pt}{19\vscale-1mm}\makebox[3\hscale]{}%
 						\makebox[7\hscale][l]{\color{pagenumbercolor}\thepage}}}}}%
 	}{%
+		% Note: #3 required on each of the following to include the code within the page style
 		% Left hand side on odd pages in double sided documents
-		{\smash{\hspace{-\headmarginparwidth}\hspace{-\headmarginparsep}\makebox[\headtotal][l]{%
-			\makebox[7\hscale][r]{\color{pagenumbercolor}P\thepage}%
+		{#3\smash{\hspace{-\headmarginparwidth}\hspace{-\headmarginparsep}\makebox[\headtotal][l]{%
+			\makebox[7\hscale][r]{\color{pagenumbercolor}\leftPageFooterNumber}%
 			\makebox[3\hscale]{}\rule[-9mm]{0.5pt}{19\vscale-1mm}\makebox[3\hscale]{}%
-			\makebox[\headtextwidth][l]{\color{footermarkcolor}Left}}}}%
+			\makebox[\headtextwidth][l]{\color{footermarkcolor}\leftPageFooterMark}}}}%
 		% Right hand side on odd pages in double sided documents
-		{\smash{\makebox[0pt][l]{\makebox[\headtotal][r]{%
-				\makebox[\headtextwidth][r]{\hfill\color{footermarkcolor}Right}%
+		{#3\smash{\makebox[0pt][l]{\makebox[\headtotal][r]{%
+				\makebox[\headtextwidth][r]{\hfill\color{footermarkcolor}\rightPageFooterMark}%
 				\makebox[3\hscale]{}\rule[-9mm]{0.5pt}{19\vscale-0mm}\makebox[3\hscale]{}%
-				\makebox[7\hscale][l]{\color{pagenumbercolor}P\thepage}}}}}%
+				\makebox[7\hscale][l]{\color{pagenumbercolor}\rightPageFooterNumber}}}}}%
 		% Right hand side on single sided documents
-		{\smash{\makebox[0pt][l]{\makebox[\headtotal][r]{%
+		{#3\smash{\makebox[0pt][l]{\makebox[\headtotal][r]{%
 				\makebox[\headtextwidth][r]{\hfill\color{footermarkcolor}\defaultpagefooter}%
 				\makebox[3\hscale]{}\rule[-9mm]{0.5pt}{19\vscale-1mm}\makebox[3\hscale]{}%
 				\makebox[7\hscale][l]{\color{pagenumbercolor}\thepage}}}}}%
