@@ -141,7 +141,12 @@
 	pagelayout/header/left/nobar/.pic={
 		\draw (18mm,-11.2mm)
 			node[pagelayout/num,pagelayout/east/header] {\rightPageHeaderNumber}
-			node[pagelayout/mark,pagelayout/west/header] {\rightPageHeaderMark}
+			node[pagelayout/mark,pagelayout/west/header] {\rightPageHeaderMark};
+	},
+	% Top left header minus the rule and mark - used for chapter headings
+	pagelayout/header/left/chapter/.pic={
+		\draw (18mm,-11.2mm)
+			node[pagelayout/num,pagelayout/east/header] {\rightPageHeaderNumber};
 	},
 	% Top Right header with rightmark and page number
 	pagelayout/header/right/.pic={
@@ -153,8 +158,13 @@
 	% Top Right header minus the rule - used for chapter headings
 	pagelayout/header/right/norule/.pic={
 		\draw[pagelayout/header] (-17mm,-11.2mm)
-			node[pagelayout/mark,pagelayout/east/header] {\rightPageHeaderMark};
-			node[pagelayout/num,pagelayout/west/header] {\rightPageHeaderNumber}
+			node[pagelayout/mark,pagelayout/east/header] {\rightPageHeaderMark}
+			node[pagelayout/num,pagelayout/west/header] {\rightPageHeaderNumber};
+	},
+	% Top Right header minus the rule and mark - used for chapter headings
+	pagelayout/header/right/chapter/.pic={
+		\draw[pagelayout/header] (-17mm,-11.2mm)
+			node[pagelayout/num,pagelayout/west/header] {\rightPageHeaderNumber};
 	},
 	% Bottom Left header
 	pagelayout/footer/left/.pic={
