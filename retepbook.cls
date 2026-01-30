@@ -164,89 +164,121 @@
 %----------------------------------------------------------------------------------------
 \DeclareDocumentCommand{\chapterstyleretep}{}{%
     \IfWideLayout{%
-	\renewcommand*{\chapterformat}{%
-		\mbox{\chapappifchapterprefix{\nobreakspace}\scalebox{2.85}{\thechapter\autodot}}%
+    	% WIDE LAYOUT
+		\renewcommand*{\chapterformat}{%
+			\mbox{\chapappifchapterprefix{\nobreakspace}\scalebox{2.85}{\thechapter\autodot}}%
+		}%
+		\renewcommand\chapterlinesformat[3]{%
+			\vspace{3.5\vscale}%
+			\if@twoside%
+				\Ifthispageodd{%
+					% Odd/Right-hand side, normal location
+					\smash{\makebox[0pt][l]{% 117\hscale replacing \textwidth-6.2\hscale else chapter title is too far right
+						% Rule when in mainmatter
+						\if@mainmatter%
+							% Chapter title
+							\parbox[b]{117\hscale}{\flushright{##3}}%
+							\makebox[6.2\hscale][c]{\rule[-2\vscale]{1pt}{27.4\vscale+\f@size mm}}%
+							% Chapter number
+							\parbox[b]{47.7\hscale}{##2}%
+						\else%
+							% Chapter title
+							\parbox[b]{170\hscale}{\centering{##3}}%
+						\fi%
+					}}%
+				}{
+					% Even/Left-hand side, not used that often
+					\smash{\makebox[\textwidth][r]{% removed +6.2\hscale to fit on left
+						% Chapter number
+						\parbox[b]{47.7\hscale + 6.2\hscale}{\flushright{##2}}%
+						% Rule when in mainmatter
+						\if@mainmatter
+							%\makebox[6.2\hscale][c]{\rule[-2\vscale]{1pt}{27.4\vscale+\f@size mm}}%
+							% Chapter title
+							\parbox[b]{117\hscale}{\flushleft{##3}}%
+						\else%
+							% Chapter title
+							\parbox[b]{170\hscale}{\centering{##3}}%
+						\fi%
+					}}%
+				}
+			\else%
+				% Single sided docs, not used that often, shows the same as Odd above
+				\smash{\makebox[0pt][l]{%
+					% Rule when in mainmatter
+					\if@mainmatter
+						% Chapter title
+						\parbox[b]{117\hscale}{\flushright{##3}}%
+						%\makebox[6.2\hscale][c]{\rule[-2\vscale]{1pt}{27.4\vscale+\f@size mm}}%
+						% Chapter number
+						\parbox[b]{47.7\hscale}{##2}%
+					\else%
+						% Chapter title
+						\parbox[b]{170\hscale}{\centering{##3}}%
+					\fi%
+				}}%
+			\fi%
+		}%
+	}{%
+		% MARGIN LAYOUT
+		\renewcommand*{\chapterformat}{%
+			\mbox{\chapappifchapterprefix{\nobreakspace}\scalebox{2.85}{\thechapter\autodot}}%
+		}%
+		\renewcommand\chapterlinesformat[3]{%
+			% Here param 2 is chapter number, param 3 title
+			\vspace{3.5\vscale}%
+			\if@twoside%
+				\Ifthispageodd{%
+					% Odd/Right-hand side, normal location
+					\smash{\makebox[0pt][l]{%
+						% Rule when in mainmatter
+						\if@mainmatter%
+							% Chapter title
+							\parbox[b]{117\hscale}{\flushright{##3}}%
+							\makebox[\marginparsep][c]{\rule[-2\vscale]{1pt}{27.4\vscale+\f@size mm}}%
+							% Chapter number
+							\parbox[b]{\marginparwidth}{##2}%
+						\else%
+							% Chapter title
+							\parbox[b]{170\hscale}{\flushright{##3}}%
+						\fi%
+					}}%
+				}{
+					% Even/Left-hand side, not used that often
+					\smash{\makebox[\textwidth][r]{%
+						% Rule when in mainmatter
+						\if@mainmatter%
+							% Chapter number
+							\parbox[b]{\marginparwidth}{\flushright{##2}}%
+							\makebox[\marginparsep][c]{\rule[-2\vscale]{1pt}{27.4\vscale+\f@size mm}}%
+							% Chapter title
+							\parbox[b]{\textwidth}{\flushleft{##3}}%
+						\else%
+							% Chapter number
+							\parbox[b]{170\hscale}{\flushright{##2}}%
+						\fi%
+					}}%
+				}
+			\else%
+				% Single sided docs, not used that often, shows the same as Odd above
+				\smash{\makebox[0pt][l]{%
+					% Rule when in mainmatter
+					\if@mainmatter%
+						% Chapter title
+						\parbox[b]{117\hscale}{\flushright{##3}}%
+						\makebox[\marginparsep][c]{\rule[-2\vscale]{1pt}{27.4\vscale+\f@size mm}}%
+						% Chapter number
+						\parbox[b]{\marginparwidth}{##2}%
+					\else%
+						% Chapter title
+						\parbox[b]{170\hscale}{\flushright{##3}}%
+					\fi%
+				}}%
+			\fi%
+		}%
 	}%
-	\renewcommand\chapterlinesformat[3]{%
-		\vspace{3.5\vscale}%
-		\if@twoside%
-		\Ifthispageodd{%
-			% Odd/Right-hand side, normal location
-			\smash{\makebox[0pt][l]{% 117\hscale replacing \textwidth-6.2\hscale else chapter title is too far right
-				% Chapter title
-				\parbox[b]{117\hscale}{\flushright{##3}}%
-				% Rule when in mainmatter
-				\if@mainmatter\makebox[6.2\hscale][c]{\rule[-2\vscale]{1pt}{27.4\vscale+\f@size mm}}\else\fi%
-				% Chapter number
-				\parbox[b]{47.7\hscale}{##2}%
-			}}%
-		}{
-			% Even/Left-hand side, not used that often
-			\smash{\makebox[\textwidth][r]{% removed +6.2\hscale to fit on left
-				% Chapter number
-				\parbox[b]{47.7\hscale + 6.2\hscale}{\flushright{##2}}%
-				% Rule when in mainmatter
-				\if@mainmatter\makebox[6.2\hscale][c]{\rule[-2\vscale]{1pt}{27.4\vscale+\f@size mm}}\else\fi%
-				% Chapter title
-				\parbox[b]{117\hscale}{\flushleft{##3}}%
-			}}%
-		}
-		\else%
-		% Single sided docs, not used that often, shows the same as Odd above
-		\smash{\makebox[0pt][l]{%
-			% Chapter title
-			\parbox[b]{117\hscale\hscale}{\flushright{##3}}%
-			% Rule when in mainmatter
-			\if@mainmatter\makebox[6.2\hscale][c]{\rule[-2\vscale]{1pt}{27.4\vscale+\f@size mm}}\else\fi%
-			% Chapter number
-			\parbox[b]{47.7\hscale}{##2}%
-		}}%
-		\fi%
-	}%
-}{%
-	\renewcommand*{\chapterformat}{%
-		\mbox{\chapappifchapterprefix{\nobreakspace}\scalebox{2.85}{\thechapter\autodot}}%
-	}%
-	\renewcommand\chapterlinesformat[3]{%
-		% Here param 2 is chapter number, param 3 title
-		\vspace{3.5\vscale}%
-		\if@twoside%
-		\Ifthispageodd{%
-			% Odd/Right-hand side, normal location
-			\smash{\makebox[0pt][l]{%
-				% Chapter title
-				\parbox[b]{\textwidth}{\flushright{##3}}%
-				% Rule when in mainmatter
-				\if@mainmatter\makebox[\marginparsep][c]{\rule[-2\vscale]{1pt}{27.4\vscale+\f@size mm}}\else\fi%
-				% Chapter number
-				\parbox[b]{\marginparwidth}{##2}%
-			}}%
-		}{
-			% Even/Left-hand side, not used that often
-			\smash{\makebox[\textwidth][r]{%
-				% Chapter number
-				\parbox[b]{\marginparwidth}{\flushright{##2}}%
-				% Rule when in mainmatter
-				\if@mainmatter\makebox[\marginparsep][c]{\rule[-2\vscale]{1pt}{27.4\vscale+\f@size mm}}\else\fi%
-				% Chapter title
-				\parbox[b]{\textwidth}{\flushleft{##3}}%
-			}}%
-		}
-		\else%
-		% Single sided docs, not used that often, shows the same as Odd above
-		\smash{\makebox[0pt][l]{%
-			% Chapter title
-			\parbox[b]{\textwidth}{\flushright{##3}}%
-			% Rule when in mainmatter
-			\if@mainmatter\makebox[\marginparsep][c]{\rule[-2\vscale]{1pt}{27.4\vscale+\f@size mm}}\else\fi%
-			% Chapter number
-			\parbox[b]{\marginparwidth}{##2}%
-		}}%
-		\fi%
-	}%
-}%
-\RedeclareSectionCommand[beforeskip=0cm,afterskip=10\vscale]{chapter}%
-\setlength{\mtocshift}{-3.5\vscale}%
+	\RedeclareSectionCommand[beforeskip=0cm,afterskip=10\vscale]{chapter}%
+	\setlength{\mtocshift}{-3.5\vscale}%
 }
 %----------------------------------------------------------------------------------------
 % Page footers
