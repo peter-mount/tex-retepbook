@@ -83,11 +83,22 @@
 % content on the bottom of every page to fix the "kindle" bug/feature
 \def\defaultpagefooter{}
 
+% The left/even page number and mark for the header
+\def\leftPageHeaderNumber{\thepage}
+\def\leftPageHeaderMark{\leftmark}
+
+% The right/odd page number and mark for the header.
+% Note: \rightPageHeaderNumber defaults to \leftPageHeaderNumber so only
+%		the one needs to change for both, but it can still be manually changed
+\def\rightPageHeaderNumber{\leftPageHeaderNumber}
+\def\rightPageHeaderMark{\rightmark}
+
 % \leftPageFooterNumber | \leftPageFooterMark  ... |binding| ... \rightPageFooterMark | \rightPageFooterNumber
 % Page number on lower left of left (even) pages
 \def\leftPageFooterNumber{}
 % Page label next to page number, usually contains some text
 \def\leftPageFooterMark{}
+
 % Right (odd) page equivalents, default to the equivalent left (even) page values
 \def\rightPageFooterMark{\leftPageFooterMark}
 \def\rightPageFooterNumber{\leftPageFooterNumber}
@@ -98,51 +109,74 @@
 }
 
 \tikzset {
-	pagelayout/num/.style={color=pagenumbercolor,font=\cabin},
-	pagelayout/mark/.style={color=headingmarkcolor,font=\cabin},
+	% Font for both headers and footers
+	pagelayout/font/.style={font=\cabin\small},
+	% Rule style
 	pagelayout/rule/.style={color=black,semithick},
+	% Offsets for header/footer so that the baseline of the header
+	% is the same distance away from the inner end of the rule
+	% as from the top of capitals in the footer
+	pagelayout/header/.style={yshift=2mm},
+	pagelayout/footer/.style={yshift=-5mm},
+	% Offsets for nodes east/left of the rule
+	pagelayout/east/.style={anchor=base east,xshift=-1mm},
+	pagelayout/east/header/.style={pagelayout/east,pagelayout/header},
+	pagelayout/east/footer/.style={pagelayout/east,pagelayout/footer},
+	% Offsets for nodes west/right of the rule
+	pagelayout/west/.style={anchor=base west,xshift=1mm},
+	pagelayout/west/header/.style={pagelayout/west,pagelayout/header},
+	pagelayout/west/footer/.style={pagelayout/west,pagelayout/footer},
+	% Page number field for left and right pages
+	pagelayout/num/.style={pagelayout/font,color=pagenumbercolor},
+	% Mark field for left and right pages
+	pagelayout/mark/.style={pagelayout/font,color=headingmarkcolor},
 	% Top Left header with page number and leftmark
-	pagelayout/top/left/.pic={
+	pagelayout/header/left/.pic={
 		\draw[pagelayout/rule] (17mm,-11.2mm)
-			node[pagelayout/num,anchor=south east,xshift=-1mm] {\thepage}
-			node[pagelayout/mark,anchor=south west,xshift=1mm] {\leftmark}
+			node[pagelayout/num,pagelayout/east/header] {\leftPageHeaderNumber}
+			node[pagelayout/mark,pagelayout/west/header] {\leftPageHeaderMark}
 			-- +(0, 11.5mm);
 	},
 	% Top left header minus the rule - used for chapter headings
-	pagelayout/top/left/nobar/.pic={
+	pagelayout/header/left/nobar/.pic={
 		\draw (18mm,-11.2mm)
-			node[pagelayout/num,anchor=south east,xshift=-1mm] {\thepage}
-			node[pagelayout/mark,anchor=south west,xshift=1mm] {\leftmark};
+			node[pagelayout/num,pagelayout/east/header] {\rightPageHeaderNumber}
+			node[pagelayout/mark,pagelayout/west/header] {\rightPageHeaderMark}
 	},
 	% Top Right header with rightmark and page number
-	pagelayout/top/right/.pic={
+	pagelayout/header/right/.pic={
 		\draw[pagelayout/rule] (-17mm,-11.2mm)
-			node[pagelayout/num,anchor=south west,xshift=1mm] {\thepage}
-			node[pagelayout/mark,anchor=south east,xshift=-1mm] {\rightmark}
+			node[pagelayout/mark,pagelayout/east/header] {\rightPageHeaderMark}
+			node[pagelayout/num,pagelayout/west/header] {\rightPageHeaderNumber}
 			-- +(0, 11.5mm);
 	},
 	% Top Right header minus the rule - used for chapter headings
-	pagelayout/top/right/norule/.pic={
-		\draw[pagelayout/rule] (-17mm,-11.2mm)
-			node[pagelayout/num,anchor=south west,xshift=1mm] {\thepage}
-			node[pagelayout/mark,anchor=south east,xshift=-1mm] {\rightmark};
+	pagelayout/header/right/norule/.pic={
+		\draw[pagelayout/header] (-17mm,-11.2mm)
+			node[pagelayout/mark,pagelayout/east/header] {\rightPageHeaderMark};
+			node[pagelayout/num,pagelayout/west/header] {\rightPageHeaderNumber}
 	},
 	% Bottom Left header
-	pagelayout/bot/left/.pic={
+	pagelayout/footer/left/.pic={
 		\draw[pagelayout/rule] (17mm,11.2mm)
-			node[pagelayout/num,anchor=north east,xshift=-1mm] {\leftPageFooterNumber}
-			node[pagelayout/mark,anchor=north west,xshift=1mm] {\leftPageFooterMark}
+			node[pagelayout/num,pagelayout/east/footer] {\leftPageFooterNumber}
+			node[pagelayout/mark,pagelayout/west/footer] {\leftPageFooterMark}
 			-- +(0, -11.5mm);
 	},
 	% Bottom Right Header
-	pagelayout/bot/right/.pic={
+	pagelayout/footer/right/.pic={
 		\draw[pagelayout/rule] (-17mm,11.2mm)
-			node[pagelayout/num,anchor=north west,xshift=1mm] {\rightPageFooterNumber}
-			node[pagelayout/mark,anchor=north east,xshift=-1mm] {\rightPageFooterMark}
+			node[pagelayout/mark,pagelayout/east/footer] {\rightPageFooterMark}
+			node[pagelayout/num,pagelayout/west/footer] {\rightPageFooterNumber}
 			-- +(0, -11.5mm);
 	}]
 }
 
+% \reteppageheader{page anchor}{tikz pic id}
+%
+% e.g. \reteppageheader{north west}{pagelayout/header/left} will
+%		render the {pagelayout/header/left} tikz pic anchored to the
+%		pages north west corner.
 \def\reteppageheader#1#2{
 	\begin{tikzpicture}[remember picture, overlay, scale=1]
 		\pic at (current page.#1) {#2};
@@ -155,19 +189,20 @@
 \def\@newcodepagestyle#1#2#3{
 	#1{#2}{%
 		% Left hand side on odd pages in double sided documents
-		{\reteppageheader{north west}{pagelayout/top/left}}%
+		{\reteppageheader{north west}{pagelayout/header/left}}%
 		% Right hand side on odd pages in double sided documents
-		{\reteppageheader{north east}{pagelayout/top/right}}%
+		{\reteppageheader{north east}{pagelayout/header/right}}%
 		% Right hand side on single sided documents
-		{\reteppageheader{north east}{pagelayout/top/right}}%
+		{\reteppageheader{north east}{pagelayout/header/right}}%
 	}{%
-		% Note: #3 required on each of the following to include the code within the page style
+		% Note: #3 required on each of the following to include
+		% the code within the page style
 		% Left hand side on odd pages in double sided documents
-		{#3\reteppageheader{south west}{pagelayout/bot/left}}%
+		{#3\reteppageheader{south west}{pagelayout/footer/left}}%
 		% Right hand side on odd pages in double sided documents
-		{#3\reteppageheader{south east}{pagelayout/bot/right}}%
+		{#3\reteppageheader{south east}{pagelayout/footer/right}}%
 		% Right hand side on single sided documents
-		{#3\reteppageheader{south east}{pagelayout/bot/right}}%
+		{#3\reteppageheader{south east}{pagelayout/footer/right}}%
 	}%
 }
 

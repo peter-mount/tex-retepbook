@@ -201,19 +201,19 @@
 % Based on our standard headers in retep-paper but minus the text and rule - just the page number
 \renewpagestyle{pagenum.scrheadings}{%
 	% Left hand side on odd pages in double sided documents
-	{\reteppageheader{north west}{pagelayout/top/left/norule}}%
+	{\reteppageheader{north west}{pagelayout/header/left/norule}}%
 	% Right hand side on odd pages in double sided documents
-	{\reteppageheader{north east}{pagelayout/top/right/norule}}%
+	{\reteppageheader{north east}{pagelayout/header/right/norule}}%
 	% Right hand side on single sided documents
-	{\reteppageheader{north east}{pagelayout/top/right/norule}}%
+	{\reteppageheader{north east}{pagelayout/header/right/norule}}%
 }{%
 	% Note: #3 required on each of the following to include the code within the page style
 	% Left hand side on odd pages in double sided documents
-	{\reteppageheader{south west}{pagelayout/bot/left}}%
+	{\reteppageheader{south west}{pagelayout/footer/left}}%
 	% Right hand side on odd pages in double sided documents
-	{\reteppageheader{south east}{pagelayout/bot/right}}%
+	{\reteppageheader{south east}{pagelayout/footer/right}}%
 	% Right hand side on single sided documents
-	{\reteppageheader{south east}{pagelayout/bot/right}}%
+	{\reteppageheader{south east}{pagelayout/footerot/right}}%
 }
 
 % Set the default page style
