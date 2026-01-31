@@ -762,10 +762,10 @@
 }
 \def\@retep@pap@blank#1{
 	\begingroup
-	\foreach \x in {1,...,#1} {
-		\newpage\mbox{}% mbox required to give the page content else the next newpage does nothing
-		\thispagestyle{\pgfkeysvalueof{/retep/paper/int/pagestyle}}%
-	}
+		\foreach \x in {1,...,#1} {
+			\newpage\mbox{}% mbox required to give the page content else the next newpage does nothing
+			\thispagestyle{\pgfkeysvalueof{/retep/paper/int/pagestyle}}%
+		}
 	\endgroup
 }
 
@@ -784,22 +784,32 @@
 %				showing the paper style chosen - which is by design.
 %	
 %----------------------------------------------------------------------------------------
+
 \pgfkeys{
 	/retep/paper/.cd,
 	% Pad pages to a multiple of 4
-	pad pages/.code={\pgfkeys{/retep/paper/pad pages multiple=4}},
+	pad pages/.code={\@retep@pap@pad{4}},
 	% Pad pages to a provided multiple
-	pad pages multiple/.code={\@retep@pap@pad{#1}},
+	pad pages multiple/.code=\@retep@pap@pad,
 }
 
 \def\@retep@pap@pad#1{
 	\begingroup
-	\tikzmath{
-		\factor = #1;
-		%\pageCount = 2*(\factor-mod(\thepage/2,\factor));
-		\pageCount = \factor-mod(\thepage,\factor));
-	}
-	\@retep@pap@blank\pageCount
+		% As padding pages are outside the document, remove all page layout whilst in this group
+		\definePageLayout{blank}
+		% Calculate the number of pages to append
+		\tikzmath{
+			% From pgfkeys, factor usually 4
+			\factor = #1; 
+			% total number of pages so far, usually > thepage as that gets reset at various points
+			\totalPageCount = \value{totalpages};
+			% Number of pages to include, always: 1 <= \pageCount <= \factor
+			\pageCount = \factor-mod(\totalPageCount,\factor));
+		}
+		% Add the pages
+		\@retep@pap@blank\pageCount
+		% new page so the last one keeps our current page layout
+		\newpage
 	\endgroup
 }
 
