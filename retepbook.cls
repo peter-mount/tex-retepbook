@@ -330,17 +330,20 @@
 %	makeindex main.nlo -s nomencl.ist -o main.nls
 %----------------------------------------------------------------------------------------
 
+% Handles defining the dedication from pgfkeys, including it in the TOC
 \def\@retep@fm@dedi#1{\dedication{\addcontentsline{toc}{chapter}{Dedication}{#1}}}
 
-% Same but for the original \frontmatter
+% save the existing \frontmatter and add a hook so we only run it once
 \let\retep@fm@oldfrontmatter\frontmatter % Store the old command
 \gdef\@retep@fm@frontmatter{
+	% ensure we run only once
 	\gdef\@retep@fm@frontmatter{}
 	\retep@fm@oldfrontmatter
 }
 
 % \@retep@fm@maketitle make titles and configure chapters but only once
 \gdef\@retep@fm@maketitle{%
+	% ensure we run only once
 	\gdef\@retep@fm@maketitle{}%
 	\@retep@fm@frontmatter% If not yet run
 	\maketitle%
@@ -353,14 +356,18 @@
 }
 
 % Handle the toc's
-\gdef\@retep@fm@endIndex{}
+\gdef\@retep@fm@endIndex{}% Default do nothing if endIndex called
 \gdef\@retep@fm@startIndex{
 	% get endIndex to close this group but only once
 	\gdef\@retep@fm@endIndex{
+		% ensure we run only once
 		\gdef\@retep@fm@endIndex{}
+		% restore state
 		\endgroup
 	}
+	% ensure we run only once
 	\gdef\@retep@fm@startIndex{}
+	% run maketitle if not yet run
 	\@retep@fm@maketitle
 	\begingroup % Local scope for the following commands
 	% Define the style for the TOC, LOF, and LOT
@@ -374,6 +381,8 @@
 	\etocstandardlines % "toc lines as if etoc was not loaded
 	% TODO look at \etocsetstyle{part} for changing color of part headings
 }
+% \@retep@fm@startIndex@a calls \@retep@fm@startIndex but then ensures we have
+% no blank pages from this point until the end of the frontmatter
 \gdef\@retep@fm@startIndex@a{
 	\gdef\@retep@fm@startIndex@a{}
 	\@retep@fm@startIndex%
@@ -383,16 +392,22 @@
 
 % TOC run only once
 \gdef\@retep@fm@toc{
+	% ensure we run only once
 	\gdef\@retep@fm@toc{}
+	% Ensure startIndex has run
 	\@retep@fm@startIndex
 	\tableofcontents
 }
-% Same for nomenclature
+
+% Nomenclature run once
 \gdef\@retep@fm@nom{
+	% ensure we run only once
 	\gdef\@retep@fm@nom{}
+	% Ensure startIndex has run but also ensure pages follow with no blanks
 	\@retep@fm@startIndex@a
 	\printnomenclature
 }
+% Used by pgfkeys below to set the nomenclature config
 \def\@retep@fm@nom@name##1{\renewcommand{\nomname}{##1}}
 \def\@retep@fm@nom@preamble##1{\renewcommand{\nompreamble}{##1}}
 \def\@retep@fm@nom@labelWidth##1{\renewcommand{\nomlabelwidth}{##1}}
@@ -420,21 +435,22 @@
 	% Front matter index handlers
 	toc/.code={\@retep@fm@toc},
 	% Nomenclature handlers
-	nomenclature/.code={\@retep@fm@nom},
-	nomenclature/name/.code={\@retep@fm@nom@name{#1}},
-	nomenclature/preamble/.code={\@retep@fm@nom@preamble{#1}},
-	nomenclature/label width/.code={\@retep@fm@nom@labelWidth{#1}},
+	nomenclature/.code={\@retep@fm@nom},% Include the nomenclature at this point
+	nomenclature/name/.code={\@retep@fm@nom@name{#1}},% 				Set name
+	nomenclature/preamble/.code={\@retep@fm@nom@preamble{#1}},% 		Set preamble text
+	nomenclature/label width/.code={\@retep@fm@nom@labelWidth{#1}},%	Override label width
 	% Select a paper for the blank pages
 	blank pages/.code={\pgfqkeys{/retep/paper}{#1}},
 }
 
-% Setup default config AFTER we have defined the keys
+% Setup default config AFTER we have defined the keys above
 \pgfkeys{/retep/book/front/.cd,
 	nomenclature/name={Notation},
 	nomenclature/preamble={The next list describes the symbols that will be later used within the body of the book.},
 	nomenclature/label width={2cm},
 }
 
+% renew \frontmatter to run our version
 \renewcommand{\frontmatter}[1][]{%
 	\pgfqkeys{/retep/book/front}{#1}%
 	\@retep@fm@frontmatter% In case we haven't yet run
@@ -472,13 +488,20 @@
 % aux files exist.
 %----------------------------------------------------------------------------------------
 \newif\ifindexrecursion\indexrecursionfalse% Undocumented, figure it out in the source ;-)
+
+% \@retep@bm@start	starts the backmatter
+% \@retep@bm@end	ends the backmatter. Initially does nothing until \@retep@bm@start runs
 \gdef\@retep@bm@end{}
 \gdef\@retep@bm@start{\@retep@bm@start@b}
 \gdef\@retep@bm@start@b{
+	% Ensure we run only once and define \@retep@bm@end to end the backmatter
 	\gdef\@retep@bm@start{}
 	\gdef\@retep@bm@end{
+		% Ensure end runs just once
 		\gdef\@retep@bm@end{}
+		% clean up
 		\endgroup
+		% Restore start so it can run again
 		\gdef\@retep@bm@start{\@retep@bm@start@b}
 	}
 	\begingroup % Local scope for the following commands
@@ -498,12 +521,11 @@
 	\let\cleardoublepage\clearpage%
 }
 
-\gdef\@retep@bm@lof{\gdef\@retep@bm@lof{}\@retep@bm@start\listoffigures}
-\gdef\@retep@bm@lot{\gdef\@retep@bm@lot{}\@retep@bm@start\listoftables}
-\gdef\@retep@bm@lol{\gdef\@retep@bm@lol{}\@retep@bm@start\listoflstlistings}
-
+% \@retep@bm@backmatter is our implementation of \backmatter which we
+% will override later in this file
 \let\@retep@oldbackmatter\backmatter% store old command
 \gdef\@retep@bm@backmatter{
+	% clear \@retep@bm@backmatter so it will only run once
 	\gdef\@retep@bm@backmatter{}
 	% This inserts any appendices before the backmatter truely starts
 	\@retep@appdx@insert%
@@ -518,24 +540,32 @@
 	\pgfqkeys{/retep/paper}{default}% default paper
 }
 
+% \@retep@bm@lof runs \listoffigures just once, hence if in frontmatter then
+% it is not included in the backmatter.
 \gdef\@retep@bm@lof{
 	\gdef\@retep@bm@lof{}
 	\@retep@bm@start@a
 	\listoffigures
 }
 
+% \@retep@bm@lol runs \listoflstlistings just once, hence if in frontmatter then
+% it is not included in the backmatter.
 \gdef\@retep@bm@lol{
 	\gdef\@retep@bm@lol{}
 	\@retep@bm@start@a
 	\listoflstlistings
 }
 
+% \@retep@bm@lot runs \listoftables just once, hence if in frontmatter then
+% it is not included in the backmatter.
 \gdef\@retep@bm@lot{
 	\gdef\@retep@bm@lot{}
 	\@retep@bm@start@a
 	\listoftables
 }
 
+% \@retep@bm@bib handles the bibliography just once, hence if in frontmatter then
+% it is not included in the backmatter.
 \gdef\@retep@bm@bib{
 	\gdef\@retep@bm@bib{}
 	\@retep@bm@end
@@ -545,6 +575,8 @@
 	\printbibliography[heading=bibintoc, title=Bibliography, prenote=bibnote]%
 }
 
+% \@retep@bm@glos handles the glossary just once, hence if in frontmatter then
+% it is not included in the backmatter.
 \gdef\@retep@bm@glos{
 	\gdef\@retep@bm@glos{}
 	\@retep@bm@end
@@ -554,6 +586,7 @@
 	\printglossary[title=Special Terms, toctitle=List of Terms]%
 }
 
+% \@retep@bm@index handles the index just once.
 \gdef\@retep@bm@index{
 	\gdef\@retep@bm@index{}
 	\@retep@bm@end
@@ -561,34 +594,44 @@
 	\pgfkeys{/retep/book/index/print index}
 }
 
-% The default order of the backmatter. This is run in a couple of places to ensure we keep things in the
-% correct order
+% The default order of the backmatter. This is run in a couple of places to
+% ensure we keep things in the correct order
 \def\@retep@bm@finish{
 	% Incase none got run, run the defaults
 	\@retep@bm@backmatter
-	\@retep@bm@lof
-	\@retep@bm@lot
-	\@retep@bm@lol
-	\@retep@bm@bib
-	\@retep@bm@glos
-	\@retep@bm@index
+	% This is the default order. If any of these have already been run then
+	% they are ignored here but those not yet run will be handled now
+	\@retep@bm@lof%		1 List of Figures
+	\@retep@bm@lot%		2 List of Tables
+	\@retep@bm@lol%		3 List of Listings
+	\@retep@bm@bib%		4 Bibliography
+	\@retep@bm@glos%	5 Glossary
+	\@retep@bm@index%	6 Index(es)
 }
 
-% \@retep@bm@pad{number}{style} padd to number pages using style
+% \@retep@bm@pad{number}{style} pad to number pages using style
 \def\@retep@bm@pad#1#2{\pgfqkeys{/retep/paper}{#2,pad pages multiple=#1}}
 
 \pgfkeys{/retep/book/back/.cd,
-	% List of pages
+	% Include list of Figures at the point this is called
+	% instead of the default position in the backmatter
 	lof/.code={\@retep@bm@lof},
-	lol/.code={\@retep@bm@lof},
-	lot/.code={\@retep@bm@lof},
-	% Bibliography
+	% Include list of Listings at the point this is called
+	% instead of the default position in the backmatter
+	lol/.code={\@retep@bm@lol},
+	% Include list of Tables at the point this is called
+	% instead of the default position in the backmatter
+	lot/.code={\@retep@bm@lot},
+	% Include Bibliography at the point this is called
+	% instead of the default position in the backmatter
 	bibliography/.code={\@retep@bm@bib},
 	bib/.code={\@retep@bm@bib},
-	% Glossary
+	% Include Glossary at the point this is called
+	% instead of the default position in the backmatter
 	glossary/.code={\@retep@bm@gloss},
 	glos/.code={\@retep@bm@gloss},
-	% Indices
+	% Include Indices at the point this is called
+	% instead of the default position in the backmatter
 	index/.code={\@retep@bm@index},
 	% Lets leave this one undocumented ;-) Look at the source for what it does...
 	recursion/.is if=indexrecursion,
@@ -601,6 +644,7 @@
 	back cover/.code={\@retep@bm@finish{#1}},
 }
 
+% Renew \backmatter to handle our version
 \renewcommand{\backmatter}[1][]{
 	\pgfqkeys{/retep/book/back}{#1}
 	\@retep@bm@finish% cleanup

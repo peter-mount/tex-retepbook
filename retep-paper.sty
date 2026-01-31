@@ -36,8 +36,12 @@
 		\KOMAoptions{cleardoublepage=#1}
 	},
 	int/pagestyle/.initial={scrheadings},
-	% Styles to set our types
-	default/.style={cleardoublepage=scrheadings},
+	% Default page style
+	default/.style={/retep/paper/cleardoublepage=scrheadings},
+	% e,g, padding pages after the document so no page numbers required
+	blank page style/.style={
+		/retep/paper/int/pagestyle={reteppaper.plain},
+	},
 	% repeat command twice with a clear page between
 	repeat twice/.code={\retepTwoPages{#1}},
 	% repeat command n times with a clear page between
@@ -62,9 +66,11 @@
 	% Clear to next even page - e.g. the left hand side
 	clear even page/.code={\cleardoubleevenpage},
 	clear even page/.value forbidden,
-	%
+	% start new chapter, same as \chapter{}
 	chapter/.code={\chapter{#1}},
+	% start new section, same as \section{}
 	section/.code={\clearpage\section{#1}},
+	% start new subsection, same as \subsection{}
 	subsection/.code={\clearpage\subsection{#1}},
 	% Content type
 	layout/.is choice,
@@ -83,30 +89,236 @@
 % content on the bottom of every page to fix the "kindle" bug/feature
 \def\defaultpagefooter{}
 
-% The left/even page number and mark for the header
-\def\leftPageHeaderNumber{\thepage}
-\def\leftPageHeaderMark{\leftmark}
+% \definePageLayout defines the various page layouts
+\def\definePageLayout#1{\pgfkeys{/retep/paper/layout/.cd,#1}}
 
-% The right/odd page number and mark for the header.
-% Note: \rightPageHeaderNumber defaults to \leftPageHeaderNumber so only
-%		the one needs to change for both, but it can still be manually changed
-\def\rightPageHeaderNumber{\leftPageHeaderNumber}
-\def\rightPageHeaderMark{\rightmark}
-
-% \leftPageFooterNumber | \leftPageFooterMark  ... |binding| ... \rightPageFooterMark | \rightPageFooterNumber
-% Page number on lower left of left (even) pages
-\def\leftPageFooterNumber{}
-% Page label next to page number, usually contains some text
-\def\leftPageFooterMark{}
-
-% Right (odd) page equivalents, default to the equivalent left (even) page values
-\def\rightPageFooterMark{\leftPageFooterMark}
-\def\rightPageFooterNumber{\leftPageFooterNumber}
-
-\pgfkeys{/retep/paper/.cd,
-	newcodepagestyle/.code 2 args={\newcodepagestyle{#1}{#2}},
-	renewcodepagestyle/.code 2 args={\renewcodepagestyle{#1}{#2}},
+\pgfkeys{
+	/retep/paper/layout/.cd,
+	%
+	% Headers
+	%
+	% Header page number for left/even pages - left of the |
+	%
+	header/left/page/.store in=\@retep@header@left@page,
+	%
+	% Header mark for left/even pages - right of the |
+	%
+	header/left/mark/.store in=\@retep@header@left@mark,
+	%
+	% Header page number for right/odd pages - right of the |
+	%
+	header/right/page/.store in=\@retep@header@right@page,
+	%
+	% Header mark for right/odd pages - left of the |
+	%
+	header/right/mark/.store in=\@retep@header@right@mark,
+	%
+	% Set both header page fields to the same value
+	%
+	header/page/.style={
+		/retep/paper/layout/header/left/page={#1},
+		/retep/paper/layout/header/right/page={#1},
+	},
+	%
+	% Set both header mark fields to the same value
+	%
+	header/mark/.style={
+		/retep/paper/layout/header/left/mark={#1},
+		/retep/paper/layout/header/right/mark={#1},
+	},
+	%
+	% Footers
+	%
+	% Footer page number for left/even pages - left of the |
+	%
+	footer/left/page/.store in=\@retep@footer@left@page,
+	%
+	% Footer mark for left/even pages - right of the |
+	%
+	footer/left/mark/.store in=\@retep@footer@left@mark,
+	%
+	% Footer page number for right/odd pages - right of the |
+	%
+	footer/right/page/.store in=\@retep@footer@right@page,
+	%
+	% Footer mark for right/odd pages - left of the |
+	%
+	footer/right/mark/.store in=\@retep@footer@right@mark,
+	%
+	% Set both footer page fields to the same value
+	%
+	footer/page/.style={
+		/retep/paper/layout/footer/left/page={#1},
+		/retep/paper/layout/footer/right/page={#1},
+	},
+	%
+	% Set both footer mark fields to the same value
+	%
+	footer/mark/.style={
+		/retep/paper/layout/footer/left/mark={#1},
+		/retep/paper/layout/footer/right/mark={#1},
+	},
+	%
+	% Common mark types
+	%
+	% Document title
+	%
+	header/left/title/.style		= {/retep/paper/layout/header/left/mark={\docTitle}},
+	header/right/title/.style		= {/retep/paper/layout/header/right/mark={\docTitle}},
+	header/title/.style				= {
+		/retep/paper/layout/header/left/title,
+		/retep/paper/layout/header/right/title,
+	},
+	footer/left/title/.style		= {/retep/paper/layout/footer/left/mark={\docTitle}},
+	footer/right/title/.style		= {/retep/paper/layout/footer/right/mark={\docTitle}},
+	footer/title/.style				= {
+		/retep/paper/layout/footer/left/title,
+		/retep/paper/layout/footer/right/title,
+	},
+	%
+	% Document subject
+	%
+	header/left/subject/.style		= {/retep/paper/layout/header/left/mark={\docSubject}},
+	header/right/subject/.style		= {/retep/paper/layout/header/right/mark={\docSubject}},
+	header/subject/.style			= {
+		/retep/paper/layout/header/left/subject,
+		/retep/paper/layout/header/right/subject,
+	},
+	footer/left/subject/.style		= {/retep/paper/layout/footer/left/mark={\docSubject}},
+	footer/right/subject/.style		= {/retep/paper/layout/footer/right/mark={\docSubject}},
+	footer/subject/.style			= {
+		/retep/paper/layout/footer/left/subject,
+		/retep/paper/layout/footer/right/subject,
+	},
+	%
+	% Document subtitle
+	%
+	header/left/subtitle/.style		= {/retep/paper/layout/header/left/mark={\docSubtitle}},
+	header/right/subtitle/.style	= {/retep/paper/layout/header/right/mark={\docSubtitle}},
+	header/subtitle/.style			= {
+		/retep/paper/layout/header/left/subtitle,
+		/retep/paper/layout/header/right/subtitle,
+	},
+	footer/left/subtitle/.style		= {/retep/paper/layout/footer/left/mark={\docSubtitle}},
+	footer/right/subtitle/.style	= {/retep/paper/layout/footer/right/mark={\docSubtitle}},
+	footer/subtitle/.style			= {
+		/retep/paper/layout/footer/left/subtitle,
+		/retep/paper/layout/footer/right/subtitle,
+	},
+	%
+	% The pages leftmark and right mark fields appropriate for each page side.
+	%
+	% Usually this means that the left/even page has the current chapter title,
+	% whilst the right/odd pages have the current section title.
+	%
+	header/left/page mark/.style	= {/retep/paper/layout/header/left/mark={\leftmark}},
+	header/right/page mark/.style	= {/retep/paper/layout/header/right/mark={\rightmark}},
+	header/page mark/.style			= {
+		/retep/paper/layout/header/left/page mark,
+		/retep/paper/layout/header/right/page mark,
+	},
+	footer/left/page mark/.style	= {/retep/paper/layout/footer/left/mark={\leftmark}},
+	footer/right/page mark/.style	= {/retep/paper/layout/footer/right/mark={\rightmark}},
+	footer/page mark/.style			= {
+		/retep/paper/layout/footer/left/page mark,
+		/retep/paper/layout/footer/right/page mark,
+	},
+	%
+	% Common page types
+	%
+	% These are usually simpler than the marks as we usually set these for both sides
+	% at the same time
+	%
+	% The current page number
+	%
+	header/page number/.style={/retep/paper/layout/header/page={\thepage}},
+	footer/page number/.style={/retep/paper/layout/footer/page={\thepage}},
+	%
+	% Document Volume  with "Vol" prefixed
+	%
+	header/volume/.style={/retep/paper/layout/header/page={Vol \docVolume}},
+	footer/volume/.style={/retep/paper/layout/footer/page={Vol \docVolume}},
+	%
+	% Document Volume as is
+	%
+	header/volume plain/.style={/retep/paper/layout/header/page={\docVolume}},
+	footer/volume plain/.style={/retep/paper/layout/footer/page={\docVolume}},
+	%
+	% Header Defaults
+	%
+	% Here we have the page number on the outside and the page mark on the inside
+	%
+	header/default/.style={
+		/retep/paper/layout/header/page number,
+		/retep/paper/layout/header/page mark,
+	},
+	%
+	% Blank headers
+	%
+	header/left/blank/.style={
+		/retep/paper/layout/header/left/page={},
+		/retep/paper/layout/header/left/mark={},
+	},
+	header/right/blank/.style={
+		/retep/paper/layout/header/right/page={},
+		/retep/paper/layout/header/right/mark={},
+	},
+	header/blank/.style={
+		/retep/paper/layout/header/left/blank,
+		/retep/paper/layout/header/right/blank,
+	},
+	%
+	% Blank footers
+	%
+	footer/left/blank/.style={
+		/retep/paper/layout/footer/left/page={},
+		/retep/paper/layout/footer/left/mark={},
+	},
+	footer/right/blank/.style={
+		/retep/paper/layout/footer/right/page={},
+		/retep/paper/layout/footer/right/mark={},
+	},
+	footer/blank/.style={
+		/retep/paper/layout/footer/left/blank,
+		/retep/paper/layout/footer/right/blank,
+	},
+	%
+	% Footer Defaults
+	%
+	% These default to blank but written in a way so that they can be overwritten
+	%
+	footer/left/default/.style	= { /retep/paper/layout/footer/left/blank },
+	footer/right/default/.style	= { /retep/paper/layout/footer/right/blank },
+	footer/default/.style		= {
+		/retep/paper/layout/footer/left/default,
+		/retep/paper/layout/footer/right/default,
+	},
+	%
+	% Affect both headers and footers
+	%
+	% Default headers and footers
+	default/.style={
+		% Use absolute path here as this style could be called from anywhere
+		/retep/paper/layout/header/default,
+		/retep/paper/layout/footer/default,
+	},
+	% Blank headers and footers
+	blank/.style={
+		% Use absolute path here as this style could be called from anywhere
+		/retep/paper/layout/header/blank,
+		/retep/paper/layout/footer/blank,
+	},
 }
+
+\def\@retep@header@default{%
+	\gdef\leftPageHeaderNumber{\thepage}%
+	\def\leftPageHeaderMark{\leftmark}%
+	\gdef\rightPageHeaderNumber{\leftPageHeaderNumber}%
+	\gdef\rightPageHeaderMark{\rightmark}%
+}
+
+% Setup the defaults
+\definePageLayout{default}
 
 \tikzset {
 	% Font for both headers and footers
@@ -133,8 +345,8 @@
 	% Top Left header with page number and leftmark
 	pagelayout/header/left/.pic={
 		\draw[pagelayout/rule] (17mm,-11.2mm)
-			node[pagelayout/num,pagelayout/east/header] {\leftPageHeaderNumber}
-			node[pagelayout/mark,pagelayout/west/header] {\leftPageHeaderMark}
+			node[pagelayout/num,pagelayout/east/header] {\@retep@header@left@page}
+			node[pagelayout/mark,pagelayout/west/header] {\@retep@header@left@mark}
 			-- +(0, 11.5mm);
 	},
 	% Top left header minus the rule - used for chapter headings
@@ -146,38 +358,38 @@
 	% Top left header minus the rule and mark - used for chapter headings
 	pagelayout/header/left/chapter/.pic={
 		\draw (18mm,-11.2mm)
-			node[pagelayout/num,pagelayout/east/header] {\rightPageHeaderNumber};
+			node[pagelayout/num,pagelayout/east/header] {\@retep@header@right@page};
 	},
 	% Top Right header with rightmark and page number
 	pagelayout/header/right/.pic={
 		\draw[pagelayout/rule] (-17mm,-11.2mm)
-			node[pagelayout/mark,pagelayout/east/header] {\rightPageHeaderMark}
-			node[pagelayout/num,pagelayout/west/header] {\rightPageHeaderNumber}
+			node[pagelayout/mark,pagelayout/east/header] {\@retep@header@right@mark}
+			node[pagelayout/num,pagelayout/west/header] {\@retep@header@right@page}
 			-- +(0, 11.5mm);
 	},
 	% Top Right header minus the rule - used for chapter headings
 	pagelayout/header/right/norule/.pic={
 		\draw[pagelayout/header] (-17mm,-11.2mm)
-			node[pagelayout/mark,pagelayout/east/header] {\rightPageHeaderMark}
-			node[pagelayout/num,pagelayout/west/header] {\rightPageHeaderNumber};
+			node[pagelayout/mark,pagelayout/east/header] {\@retep@header@right@mark}
+			node[pagelayout/num,pagelayout/west/header] {\@retep@header@right@page};
 	},
 	% Top Right header minus the rule and mark - used for chapter headings
 	pagelayout/header/right/chapter/.pic={
 		\draw[pagelayout/header] (-17mm,-11.2mm)
-			node[pagelayout/num,pagelayout/west/header] {\rightPageHeaderNumber};
+			node[pagelayout/num,pagelayout/west/header] {\@retep@header@right@page};
 	},
 	% Bottom Left header
 	pagelayout/footer/left/.pic={
 		\draw[pagelayout/rule] (17mm,11.2mm)
-			node[pagelayout/num,pagelayout/east/footer] {\leftPageFooterNumber}
-			node[pagelayout/mark,pagelayout/west/footer] {\leftPageFooterMark}
+			node[pagelayout/num,pagelayout/east/footer] {\@retep@footer@left@page}
+			node[pagelayout/mark,pagelayout/west/footer] {\@retep@footer@left@mark}
 			-- +(0, -11.5mm);
 	},
 	% Bottom Right Header
 	pagelayout/footer/right/.pic={
 		\draw[pagelayout/rule] (-17mm,11.2mm)
-			node[pagelayout/mark,pagelayout/east/footer] {\rightPageFooterMark}
-			node[pagelayout/num,pagelayout/west/footer] {\rightPageFooterNumber}
+			node[pagelayout/mark,pagelayout/east/footer] {\@retep@footer@right@mark}
+			node[pagelayout/num,pagelayout/west/footer] {\@retep@footer@right@page}
 			-- +(0, -11.5mm);
 	}]
 }
@@ -194,6 +406,12 @@
 }
 
 % \newcodepagestyle{style name}{code} will use code for the footer of each page
+
+\pgfkeys{/retep/paper/.cd,
+	newcodepagestyle/.code 2 args={\newcodepagestyle{#1}{#2}},
+	renewcodepagestyle/.code 2 args={\renewcodepagestyle{#1}{#2}},
+}
+
 \def\newcodepagestyle#1#2{\@newcodepagestyle\newpagestyle{#1}{#2}}
 \def\renewcodepagestyle#1#2{\@newcodepagestyle\renewpagestyle{#1}{#2}}
 \def\@newcodepagestyle#1#2#3{
@@ -557,15 +775,23 @@
 %
 %				Remember this works on physical pages, not book pages, so it always uses
 %				up to multiple physical sheets.
+%
+%				e.g. With the default of 4, when printed as a booklet then there would
+%				be 4 book pages per physical sheet of paper, hence padding would use up
+%				any blank areas of the last sheet.
+%
+%				If there was none then this would add a blank sheet with all four sides
+%				showing the paper style chosen - which is by design.
+%	
 %----------------------------------------------------------------------------------------
 \pgfkeys{
 	/retep/paper/.cd,
 	% Pad pages to a multiple of 4
 	pad pages/.code={\pgfkeys{/retep/paper/pad pages multiple=4}},
-	%pad pages/.value forbidden,
 	% Pad pages to a provided multiple
 	pad pages multiple/.code={\@retep@pap@pad{#1}},
 }
+
 \def\@retep@pap@pad#1{
 	\begingroup
 	\tikzmath{
