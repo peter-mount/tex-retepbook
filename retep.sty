@@ -190,31 +190,23 @@
 \setkomafont{descriptionlabel}{\normalfont\bfseries\color{descriptioncolor}}
 
 %----------------------------------------------------------------------------------------
-% Header style with chapter number, chapter title, and page in the header (used throughout the document)
+% Our default layout with page number and page marks in the header
+\definePageLayout{ default, header/page number, header/page mark}
+
+% Make scrheadings use the default page layout. This will use whatever the current
+% properties set in \definePageLayout above and in the end document.
 \renewcodepagestyle{scrheadings}{}
 
 % Header style for special pages - this is now the same as scrheadings
 \renewcodepagestyle{plain.scrheadings}{}
 
-% Header style with only the page number in the header. This then shows on the chapter pages
-% in the correct place with the other pages.
-% Based on our standard headers in retep-paper but minus the text and rule - just the page number
-\renewpagestyle{pagenum.scrheadings}{%
-	% Left hand side on odd pages in double sided documents
-	{\reteppageheader{north west}{pagelayout/header/left/chapter}}%
-	% Right hand side on odd pages in double sided documents
-	{\reteppageheader{north east}{pagelayout/header/right/chapter}}%
-	% Right hand side on single sided documents
-	{\reteppageheader{north east}{pagelayout/header/right/chapter}}%
-}{%
-	% Note: #3 required on each of the following to include the code within the page style
-	% Left hand side on odd pages in double sided documents
-	{\reteppageheader{south west}{pagelayout/footer/left}}%
-	% Right hand side on odd pages in double sided documents
-	{\reteppageheader{south east}{pagelayout/footer/right}}%
-	% Right hand side on single sided documents
-	{\reteppageheader{south east}{pagelayout/footer/right}}%
-}
+% Header style with only the page number in the header.
+%
+% This is used on the first page of a chapter where only the page number
+% should be shown on the header.
+%
+% Any footers defined in \definePageLayout will be included on these pages
+\renewcodepagestyle[header/unruled,header/mark={}]{pagenum.scrheadings}{}%
 
 % Set the default page style
 \pagestyle{plain.scrheadings}

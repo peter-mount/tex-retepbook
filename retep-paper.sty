@@ -390,43 +390,21 @@
 			{11.5mm}%
 			{hdr}
 	},
-	% Top left header minus the rule - used for chapter headings
-	pagelayout/header/left/nobar/.pic={
-		\draw (18mm,-11.2mm)
-			node[pagelayout/num,pagelayout/east/header] {\rightPageHeaderNumber}
-			node[pagelayout/mark,pagelayout/west/header] {\rightPageHeaderMark};
-	},
-	% Top left header minus the rule and mark - used for chapter headings
-	pagelayout/header/left/chapter/.pic={
-		\draw (18mm,-11.2mm)
-			node[pagelayout/num,pagelayout/east/header] {\@retep@header@right@page};
-	},
 	% Top Right header with rightmark and page number
 	pagelayout/header/right/.pic={
 		\@retep@pap@lay@draw%
 			{-17mm,-11.2mm}%
-			{pagelayout/mark,pagelayout/east/header}{\@retep@header@left@mark}%
-			{pagelayout/num,pagelayout/west/header}{\@retep@header@left@page}%
+			{pagelayout/mark,pagelayout/east/header}{\@retep@header@right@mark}%
+			{pagelayout/num,pagelayout/west/header}{\@retep@header@right@page}%
 			{11.5mm}%
 			{hdr}
-	},
-	% Top Right header minus the rule - used for chapter headings
-	pagelayout/header/right/norule/.pic={
-		\draw[pagelayout/header] (-17mm,-11.2mm)
-			node[pagelayout/mark,pagelayout/east/header] {\@retep@header@right@mark}
-			node[pagelayout/num,pagelayout/west/header] {\@retep@header@right@page};
-	},
-	% Top Right header minus the rule and mark - used for chapter headings
-	pagelayout/header/right/chapter/.pic={
-		\draw[pagelayout/header] (-17mm,-11.2mm)
-			node[pagelayout/num,pagelayout/west/header] {\@retep@header@right@page};
 	},
 	% Bottom Left header
 	pagelayout/footer/left/.pic={
 		\@retep@pap@lay@draw%
 			{17mm,11.2mm}%
-			{pagelayout/num,pagelayout/east/footer}{\@retep@header@left@page}%
-			{pagelayout/mark,pagelayout/west/footer}{\@retep@header@left@mark}%
+			{pagelayout/num,pagelayout/east/footer}{\@retep@footer@left@page}%
+			{pagelayout/mark,pagelayout/west/footer}{\@retep@footer@left@mark}%
 			{-11.5mm}%
 			{foot}
 	},
@@ -434,22 +412,25 @@
 	pagelayout/footer/right/.pic={
 		\@retep@pap@lay@draw%
 			{-17mm,11.2mm}%
-			{pagelayout/mark,pagelayout/east/footer}{\@retep@header@left@mark}%
-			{pagelayout/num,pagelayout/west/footer}{\@retep@header@left@page}%
+			{pagelayout/mark,pagelayout/east/footer}{\@retep@footer@right@mark}%
+			{pagelayout/num,pagelayout/west/footer}{\@retep@footer@right@page}%
 			{-11.5mm}%
 			{foot}
 	}]
 }
 
-% \reteppageheader{page anchor}{tikz pic id}
+% \@retep@pap@header{properties}{page anchor}{tikz pic id}
 %
 % e.g. \reteppageheader{north west}{pagelayout/header/left} will
 %		render the {pagelayout/header/left} tikz pic anchored to the
 %		pages north west corner.
-\def\reteppageheader#1#2{
+\def\@retep@pap@header#1#2#3{
+	\begingroup
+	\definePageLayout{#1}
 	\begin{tikzpicture}[remember picture, overlay, scale=1]
-		\pic at (current page.#1) {#2};
+		\pic at (current page.#2) {#3};
 	\end{tikzpicture}
+	\endgroup
 }
 
 % \newcodepagestyle{style name}{code} will use code for the footer of each page
@@ -459,25 +440,30 @@
 	renewcodepagestyle/.code 2 args={\renewcodepagestyle{#1}{#2}},
 }
 
-\def\newcodepagestyle#1#2{\@newcodepagestyle\newpagestyle{#1}{#2}}
-\def\renewcodepagestyle#1#2{\@newcodepagestyle\renewpagestyle{#1}{#2}}
-\def\@newcodepagestyle#1#2#3{
-	#1{#2}{%
-		% Left hand side on odd pages in double sided documents
-		{\reteppageheader{north west}{pagelayout/header/left}}%
-		% Right hand side on odd pages in double sided documents
-		{\reteppageheader{north east}{pagelayout/header/right}}%
-		% Right hand side on single sided documents
-		{\reteppageheader{north east}{pagelayout/header/right}}%
+% create or renew a codepagestyle
+%
+%	\newcodepagestyle[properties]{name}{code}
+%	\renewcodepagestyle[properties]{name}{code}
+%
+%	properties	unique to this pagestyle. Any property not defined
+%				in here will use the global definitions.
+%
+%	name		name of the page style being created
+%
+%	code		Code to execute before rendering the footer.
+%				use {} for pagestyles that do not need any code running
+%
+\newcommand\newcodepagestyle[3][]{\@newcodepagestyle\newpagestyle{#1}{#2}{#3}}
+\newcommand\renewcodepagestyle[3][]{\@newcodepagestyle\renewpagestyle{#1}{#2}{#3}}
+\def\@newcodepagestyle#1#2#3#4{
+	#1{#3}{%
+		{\@retep@pap@header{#2}{north west}{pagelayout/header/left}}%
+		{\@retep@pap@header{#2}{north east}{pagelayout/header/right}}%
+		{\@retep@pap@header{#2}{north east}{pagelayout/header/right}}%
 	}{%
-		% Note: #3 required on each of the following to include
-		% the code within the page style
-		% Left hand side on odd pages in double sided documents
-		{#3\reteppageheader{south west}{pagelayout/footer/left}}%
-		% Right hand side on odd pages in double sided documents
-		{#3\reteppageheader{south east}{pagelayout/footer/right}}%
-		% Right hand side on single sided documents
-		{#3\reteppageheader{south east}{pagelayout/footer/right}}%
+		{#4\@retep@pap@header{#2}{south west}{pagelayout/footer/left}}%
+		{#4\@retep@pap@header{#2}{south east}{pagelayout/footer/right}}%
+		{#4\@retep@pap@header{#2}{south east}{pagelayout/footer/right}}%
 	}%
 }
 
@@ -843,7 +829,7 @@
 \def\@retep@pap@pad#1{
 	\begingroup
 		% As padding pages are outside the document, remove all page layout whilst in this group
-		\definePageLayout{blank}
+		\definePageLayout{blank,unruled}
 		% Calculate the number of pages to append
 		\tikzmath{
 			% From pgfkeys, factor usually 4
