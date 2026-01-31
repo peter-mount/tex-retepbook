@@ -828,6 +828,12 @@
 
 \def\@retep@pap@pad#1{
 	\begingroup
+		% Ensure current page is completed before we start.
+		%
+		% Sometimes this causes the last page of the index to lose it's headers/footers
+		% and show as blank. Also an extra page can be added causing the \totalPageCount
+		% to be incorrect.
+		\newpage
 		% As padding pages are outside the document, remove all page layout whilst in this group
 		\definePageLayout{blank,unruled}
 		% Calculate the number of pages to append
