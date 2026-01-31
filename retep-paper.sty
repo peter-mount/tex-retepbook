@@ -92,6 +92,9 @@
 % \definePageLayout defines the various page layouts
 \def\definePageLayout#1{\pgfkeys{/retep/paper/layout/.cd,#1}}
 
+\newif\if@retep@lay@hdr@bar
+\newif\if@retep@lay@foot@bar
+
 \pgfkeys{
 	/retep/paper/layout/.cd,
 	%
@@ -297,16 +300,37 @@
 	% Affect both headers and footers
 	%
 	% Default headers and footers
+	%
 	default/.style={
 		% Use absolute path here as this style could be called from anywhere
 		/retep/paper/layout/header/default,
 		/retep/paper/layout/footer/default,
 	},
+	%
 	% Blank headers and footers
+	%
 	blank/.style={
 		% Use absolute path here as this style could be called from anywhere
 		/retep/paper/layout/header/blank,
 		/retep/paper/layout/footer/blank,
+	},
+	%
+	% Render rules or not
+	%
+	header/ruled/.is if=@retep@lay@hdr@bar,
+	header/unruled/.style={/retep/paper/layout/header/ruled=false},
+	%
+	footer/ruled/.is if=@retep@lay@foot@bar,
+	footer/unruled/.style={/retep/paper/layout/footer/ruled=false},
+	%
+	% Set both headers and footers at the same time
+	ruled/.style={
+		/retep/paper/layout/header/ruled,
+		/retep/paper/layout/footer/ruled,
+	},
+	unruled/.style={
+		/retep/paper/layout/header/ruled=false,
+		/retep/paper/layout/footer/ruled=false,
 	},
 }
 
@@ -319,6 +343,21 @@
 
 % Setup the defaults
 \definePageLayout{default}
+
+% \@retep@pap@lay@draw draws a header/footer
+%	#1 coordinate of inner point of rule separating page and mark
+%	#2 styles for node left of the rule
+%	#3 content for node left of the rule
+%	#4 styles for node right of the rule
+%	#5 content for node right of the rule
+%	#6 relative Y position of end of rule
+%	#7 hdr for header, foot for footer.
+%		This translates to if@retep@lay@#7@bar if statement for determining if
+%		the rule should be rendered or not
+\def\@retep@pap@lay@draw#1#2#3#4#5#6#7{
+	\draw (#1) node[#2] {#3} node[#4] {#5};
+	\csuse{if@retep@lay@#7@bar}\draw[pagelayout/rule] (#1) -- +(0, #6);\fi
+}
 
 \tikzset {
 	% Font for both headers and footers
@@ -344,10 +383,12 @@
 	pagelayout/mark/.style={pagelayout/font,color=headingmarkcolor},
 	% Top Left header with page number and leftmark
 	pagelayout/header/left/.pic={
-		\draw[pagelayout/rule] (17mm,-11.2mm)
-			node[pagelayout/num,pagelayout/east/header] {\@retep@header@left@page}
-			node[pagelayout/mark,pagelayout/west/header] {\@retep@header@left@mark}
-			-- +(0, 11.5mm);
+		\@retep@pap@lay@draw%
+			{17mm,-11.2mm}%
+			{pagelayout/num,pagelayout/east/header}{\@retep@header@left@page}%
+			{pagelayout/mark,pagelayout/west/header}{\@retep@header@left@mark}%
+			{11.5mm}%
+			{hdr}
 	},
 	% Top left header minus the rule - used for chapter headings
 	pagelayout/header/left/nobar/.pic={
@@ -362,10 +403,12 @@
 	},
 	% Top Right header with rightmark and page number
 	pagelayout/header/right/.pic={
-		\draw[pagelayout/rule] (-17mm,-11.2mm)
-			node[pagelayout/mark,pagelayout/east/header] {\@retep@header@right@mark}
-			node[pagelayout/num,pagelayout/west/header] {\@retep@header@right@page}
-			-- +(0, 11.5mm);
+		\@retep@pap@lay@draw%
+			{-17mm,-11.2mm}%
+			{pagelayout/mark,pagelayout/east/header}{\@retep@header@left@mark}%
+			{pagelayout/page,pagelayout/west/header}{\@retep@header@left@page}%
+			{11.5mm}%
+			{hdr}
 	},
 	% Top Right header minus the rule - used for chapter headings
 	pagelayout/header/right/norule/.pic={
@@ -380,17 +423,21 @@
 	},
 	% Bottom Left header
 	pagelayout/footer/left/.pic={
-		\draw[pagelayout/rule] (17mm,11.2mm)
-			node[pagelayout/num,pagelayout/east/footer] {\@retep@footer@left@page}
-			node[pagelayout/mark,pagelayout/west/footer] {\@retep@footer@left@mark}
-			-- +(0, -11.5mm);
+		\@retep@pap@lay@draw%
+			{17mm,11.2mm}%
+			{pagelayout/num,pagelayout/east/footer}{\@retep@header@left@page}%
+			{pagelayout/mark,pagelayout/west/footer}{\@retep@header@left@mark}%
+			{-11.5mm}%
+			{foot}
 	},
 	% Bottom Right Header
 	pagelayout/footer/right/.pic={
-		\draw[pagelayout/rule] (-17mm,11.2mm)
-			node[pagelayout/mark,pagelayout/east/footer] {\@retep@footer@right@mark}
-			node[pagelayout/num,pagelayout/west/footer] {\@retep@footer@right@page}
-			-- +(0, -11.5mm);
+		\@retep@pap@lay@draw%
+			{-17mm,11.2mm}%
+			{pagelayout/mark,pagelayout/east/footer}{\@retep@header@left@mark}%
+			{pagelayout/num,pagelayout/west/footer}{\@retep@header@left@page}%
+			{-11.5mm}%
+			{foot}
 	}]
 }
 
