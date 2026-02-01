@@ -116,6 +116,9 @@
 % \vrefSide{text}{label}	Note will not show the reference in the margin if it's on the same page
 \newcommand{\vrefSide}[2]{{#1}\vpagerefsamepage{#2}{}{\sidenote{\raggedright{#1}: \vref{#2}}}}
 
+% \vrefSidePlain like \vrefSide but does not include the text in the margin, just the reference.
+\newcommand{\vrefSidePlain}[2]{{#1}\vpagerefsamepage{#2}{}{\sidenote{\vref{#2}}}}
+
 % \vrefMargin{text}{label}	Note will not show the reference in the margin if it's on the same page
 \newcommand{\vrefMargin}[2]{{#1}\vpagerefsamepage{#2}{}{\marginnote{\raggedright{#1}: \vref{#2}}}}
 
