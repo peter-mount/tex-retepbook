@@ -200,7 +200,7 @@
 %	\programAssemblyDef[keys]{code}		Execute the code with the keys specified
 %	\programAssembly[keys]				Execute the keys specified
 %----------------------------------------------------------------------------------------
-% Allows acces to /asm/ keys without having to enter the /arm/ prefix in keys every time
+% Allows access without having to enter the /retep/asm/ prefix in keys every time
 \pgfkeys{/retep/asm/.is family}
 \def\programAssemblySet#1{\pgfkeys{/retep/asm/.cd,#1}}
 \newenvironment{programAssemblyDef}[1][]{
@@ -218,6 +218,17 @@
 \def\@programAssemblyIfDefined#1#2#3{\pgfkeysgetvalue{/retep/asm/#1}{\temp@zaphod}\ifthenelse{\equal{\temp@zaphod}{\relax}}{#3}{#2}}
 %----------------------------------------------------------------------------------------
 % Initial key definitions
+
+% New style
+\pgfkeys{
+	% /retep/asm={options}
+	/retep/asm/.code = {\pgfkeys{/retep/asm/.cd,#1}},
+	% /retep/asm={options} - but run within a group like the programAssemblyDef environment
+	/retep/asm grouped/.code = {\begingroup\pgfkeys{/retep/asm/.cd,#1}\endgroup},
+}
+
+% ------------------------------------------------------------
+%/retep/synopsys/.cd,
 
 % Used to add keys to a list for persisting
 \def\programAssemblyPersist#1{\listcsadd{@retep@tmplist}{{#1}{\@programAssemblyValueOf{#1}}}}
