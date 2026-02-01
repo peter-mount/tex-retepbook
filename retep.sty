@@ -491,6 +491,16 @@ first={% Set options inside the list before the first \item
 	index group definition/.code 2 args	= {\index{[#1!#2|indexdefinition}},
 	% Labels
 	label/.code	= {\label{#1}},
+	%
+	clear page/.code		= {\clearpage},
+	clear page fit/.code	= {\clearpagefit},
+	%
+	section/.code			 = {\section{#1}},
+	section fit/.code		 = {\sectionfit{#1}},
+	subsection/.code		 = {\subsection{#1}},
+	subsection fit/.code	 = {\subsectionfit{#1}},
+	subsubsection/.code		 = {\subsubsection{#1}},
+	subsubsection fit/.code	 = {\subsubsectionfit{#1}},
 }
 
 %----------------------------------------------------------------------------------------
