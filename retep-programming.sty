@@ -78,6 +78,51 @@
 % programSynopsys environment
 %----------------------------------------------------------------------------------------
 
+% New pgfkeys synopsys
+\newlist{programSynopList}{itemize}{1}
+\setlist[programSynopList]{
+	label={},
+	font=\normalfont\bfseries,
+	labelwidth=35\vscale,
+	leftmargin=35\vscale,
+	parsep=5pt,
+	%before={\begingroup\retepSaveFont},
+	%after={\endgroup},
+}
+
+\pgfkeys{
+	/retep/synopsys/.code	= {
+		\begin{programSynopList}
+			\begingroup\retepSaveFont
+			\pgfkeys{/retep/synopsys/.cd,#1}
+			% vvvv KEEP THIS BLANK LINE vvv
+			
+			% ^^^ KEEP THIS BLANK LINE ^^^^
+			% Otherwise the last item will break
+			\endgroup
+		\end{programSynopList}
+	},
+	% ------------------------------------------------------------
+	/retep/synopsys/.cd,
+	description/.code		= {\item[Description]#1},
+	example/.code			= {\item[Example]#1},
+	example tt/.code		= {\item[Example]\ttfamily#1},
+	flags/.forward to		= /retep/synopsys/flags affected,
+	flags affected/.code	= {\item[Flags affected]#1},
+	format/.code			= {\item[Format]#1},
+	function/.code			= {\item[Function]#1},
+	item/.code 2 args		= {\item[#1]#2},
+	name/.code				= {\item[Name]#1},
+	remarks/.code			= {\item[Remarks]#1},
+	syntax/.code			= {\item[Syntax]#1},
+	syntax tt/.code			= {\item[Syntax]\ttfamily#1},
+	timing/.code			= {\item[Timing]#1},
+	on entry/.code			= {\item[On entry]#1},
+	on exit/.code			= {\item[On exit]#1},
+	see also/.code			= {\item[See also]#1},
+	short/.code				= {\item[Short]#1},
+}
+
 % Used by wide and the environment, define the macros available within the environment
 %
 % \@retepSynopsysCommon{code before the item}{code to implement \wide macro}
