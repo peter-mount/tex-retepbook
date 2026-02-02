@@ -545,9 +545,9 @@
 }
 
 \newif\ifretep@prog@haveList
-\def\bitPatternModern#1{
-	\begingroup
-	\pgfqkeys{/retep/prog/bitpattern}{#1}
+\def\bitPatternModern#1{%
+	\begingroup%
+	\pgfqkeys{/retep/prog/bitpattern}{#1}%
 	\begin{tikzpicture}[
 		font=\cabin,
 		node distance=0pt,
@@ -705,8 +705,8 @@
 		}
 	\fi
 
-	\end{tikzpicture}
-	\endgroup
+	\end{tikzpicture}%
+	\endgroup%
 }
 
 % =======================================================================================
