@@ -276,8 +276,8 @@
 % \retepFigure also fixes an issue with \item where the figure would appear above rather
 % than next to or below the item label.
 %----------------------------------------------------------------------------------------
-\newcommand{\retepFigure}[3]{\mbox{}\begin{figure}[ht]\label{#1}\caption{#2}#3\end{figure}}
-\newcommand{\retepMarginFigure}[3]{\begin{marginfigure}\label{#1}\caption{#2}#3\end{marginfigure}}
+\newcommand{\retepFigure}[3]{\mbox{}\begin{figure}[ht]\caption{#2}\label{#1}#3\end{figure}}
+\newcommand{\retepMarginFigure}[3]{\begin{marginfigure}\caption{#2}\label{#1}#3\end{marginfigure}}
 
 %----------------------------------------------------------------------------------------
 % \retepTable{caption}{body}			Start a table with captions
