@@ -16,35 +16,42 @@
 %----------------------------------------------------------------------------------------
 %
 \pgfkeys{
+	%-------------------------------------------------------------------------
+	% Define the format of the generated index(s)
 	/retep/book/index/format/.code={\pgfkeys{/retep/book/index/format/.cd,#1}},
 	%
+	%-------------------------------------------------------------------------
 	/retep/book/index/format/.cd,
 	%-------------------------------------------------------------------------
 	%
-	% Generate a plain encap - e.g. \indexdefinition which decorates a page number
+	% Generate a page number encapsulation
 	%
-	% e.g. page={\textbf{\hypersetup{linkcolor=blue}#1}}
+	% e.g. \indexdefinition which decorates a page number, see definition below
 	%
 	page/.code 2 args={ \csgdef{#1}##1{#2} },
 	%-------------------------------------------------------------------------
 	%
 	% Generate a reference encap - e.g. \see or \seealso which get split onto their own
-	% line in the final index
+	% line in the final index.
+	%
+	% e.g. refer to see and seealso definitions below
+	%
 	reference/.code 2 args={ \csgdef{#1}##1##2{\@retep@idx@reflink{#2}} },
 	%-------------------------------------------------------------------------
-	% shortcuts for color definitions
+	% shortcuts for color definitions to make it easier to define
+	% with the page/reference entries
 	new color/.forward to=/retep/color/new,
 	let color/.forward to=/retep/color/let,
 	%-------------------------------------------------------------------------
 	%
 	% Patch \see to emph the label and reference in color seecolor
 	%
-	reference={see}{\emph{\seename} {\color{seecolor}#1}},
+	reference={see}{\emph{\seename} \textcolor{seecolor}{#1}},
 	new color={seecolor}{rgb}{0,0,1},
 	%
 	% Patch \seealso to emph the label and reference in color seealsocolor
 	%
-	reference={seealso}{\emph{\alsoname} {\color{seealsocolor}#1}},
+	reference={seealso}{\emph{\alsoname} \textcolor{seealsocolor}{#1}},
 	new color={seealsocolor}{rgb}{0,0,1},
 	%
 	%-------------------------------------------------------------------------
@@ -53,10 +60,9 @@
 	%
 	% This is bold with the page link in color indexdefinition
 	%
-	new color={indexdefinition}{rgb}{0.0, 0.5, 0.0},
 	page={indexdefinition}{\textbf{\hypersetup{linkcolor=indexdefinition}#1}},
+	new color={indexdefinition}{rgb}{0.0, 0.5, 0.0},
 	%-------------------------------------------------------------------------
-	%
 }
 
 %----------------------------------------------------------------------------------------
@@ -162,16 +168,9 @@
 \def\@retep@idx@reflink#1{%
 	\@retep@idx@break%	perform break
 	#1%
-	%\emph{#1}~{\color{blue}#2}%					emph name then reference in blue
 	\global\retep@idx@postsepfalse%				Disable separator on next entry if it's not a reference
 	\global\retep@idx@prebrktrue%				break on next entry
 }
-
-% Redefine LaTeX macros, here #1 reference text, #2 pageno
-%\renewcommand*\see[2]{\@retep@idx@reflink{\emph{\seename} {\color{blue}#1}}}
-%\renewcommand*\seealso[2]{\@retep@idx@reflink\textsc{{\emph{\alsoname} {\color{blue}#1}}}}
-% We need to prevent breaking between these two words
-%\renewcommand*\alsoname{see~also}
 
 %----------------------------------------------------------------------------------------
 % Make LaTeX produce the files required to compile the index.
