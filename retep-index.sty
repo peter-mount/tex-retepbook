@@ -10,11 +10,9 @@
 \RequirePackage[splitindex]{imakeidx}
 \RequirePackage[xindy,toc,numberedsection=nameref]{glossaries}
 \RequirePackage[intoc]{nomencl}
-% KOMA_Script packages
-%\RequirePackage{tocbasic}%			Required to customise the TOC
 
 %----------------------------------------------------------------------------------------
-%
+
 \pgfkeys{
 	%-------------------------------------------------------------------------
 	% Define the format of the generated index(s)
@@ -36,7 +34,16 @@
 	%
 	% e.g. refer to see and seealso definitions below
 	%
-	reference/.code 2 args={ \csgdef{#1}##1##2{\@retep@idx@reflink{#2}} },
+	reference/.code 2 args={
+		\undef{#1}%					This way as we want to replace \see or \seealso
+		\newcommand*{#1}[2]{%
+			\@retep@idx@break%				Reference on new line
+			\global\retep@idx@prebrktrue%
+			\retep@idx@postseptrue%			We ant to break on the next
+			\retep@idx@prebrktrue%			non-reference entry that appears
+			#2%								Show it
+		}
+	},
 	%-------------------------------------------------------------------------
 	% shortcuts for color definitions to make it easier to define
 	% with the page/reference entries
@@ -46,12 +53,12 @@
 	%
 	% Patch \see to emph the label and reference in color seecolor
 	%
-	reference={see}{\emph{\seename} \textcolor{seecolor}{#1}},
+	reference={\see}{\emph{\seename} \textcolor{seecolor}{#1}},
 	new color={seecolor}{rgb}{0,0,1},
 	%
 	% Patch \seealso to emph the label and reference in color seealsocolor
 	%
-	reference={seealso}{\emph{\alsoname} \textcolor{seealsocolor}{#1}},
+	reference={\seealso}{\emph{\alsoname} \textcolor{seealsocolor}{#1}},
 	new color={seealsocolor}{rgb}{0,0,1},
 	%
 	%-------------------------------------------------------------------------
@@ -87,7 +94,17 @@
 % delim_2   "\\retepIndexEntryC{"
 % delim_n   "}\\retepIndexEntryN{"
 % delim_t   "}"
-% % -----------------------------------------------------------------
+% % Prevent wrapping of long lines
+% line_max  10240
+%
+% Set line_max to a large figure to prevent makeindex from wrapping the
+% generated output.
+%
+% In normal use this is fine but for us this wrapping inserts erroneous
+% whitespace in the generated output.
+%
+% It took me a good part of a day to find where this was happening.
+% -----------------------------------------------------------------
 %
 
 \pgfkeys{
@@ -103,73 +120,95 @@
 	% Prefixes for each level
 	% similar to delim_0 = "..prefix..\\retepIndexEntryA{" in makeindex stylesheet
 	item/prefix/.store in=\@retep@idx@lev@a@p,
-	item/suffix/.store in=\@retep@idx@lev@a@s,
 	% same but for delim_1
 	subitem/prefix/.store in=\@retep@idx@lev@b@p,
-	subitem/suffix/.store in=\@retep@idx@lev@b@s,
 	% same but for delim_2
 	subsubitem/prefix/.store in=\@retep@idx@lev@c@p,
-	subsubitem/suffix/.store in=\@retep@idx@lev@c@s,
+	% same but for delim_n
+	entry/prefix/.store in=\@retep@idx@lev@n@p,
 }
 
 % Set defaults
 \pgfkeys{
 	/retep/book/index/item/.cd,
-	page number separator	= {,\ },
+	page number separator	= {, },
 	reference separator		= {\\\hskip\leftmargin},
-	% Prefix first entry with two spaces and no suffix
+	%
+	% first level prefix
 	item/prefix = {\ \ },
-	item/suffix = {},
 	%
+	% second level prefix
 	subitem/prefix = {\ \ },
-	subitem/suffix = {},
 	%
+	% third level prefix
 	subsubitem/prefix = {\ \ },
-	subsubitem/suffix = {},
 }
 
 % Render first index entry on level 0 (delim_0)
-\def\retepIndexEntryA#1{\@retepIndexEntry{a}{#1}}
+%\def\retepIndexEntryA#1{\@retepIndexEntry@a{a}{#1}}
+\def\retepIndexEntryA{\@retepIndexEntry@a{a}}
 
 % Render first index entry on level 1 (delim_1)
-\def\retepIndexEntryB#1{\@retepIndexEntry{b}{#1}}
+\def\retepIndexEntryB{\@retepIndexEntry@a{b}}
 
 % Render first index entry on level 2 (delim_2)
-\def\retepIndexEntryC#1{\@retepIndexEntry{c}{#1}}
+\def\retepIndexEntryC{\@retepIndexEntry@a{c}}
+
+% Called on first entries, reset state
+\def\@retepIndexEntry@a#1#2{%
+	\csuse{@retep@idx@lev@#1@p}%	Prefix
+	%\csgundef{@retep@idx@lev@r}%	Remove any references
+	\retep@idx@postsepfalse%		no initial sep
+	\retep@idx@prebrkfalse%			no initial break
+	\@retepIndexEntry@b{#2}%		Run the entry
+	%\csuse{@retep@idx@lev@r}%		Append any references
+}
 
 % Render subsequennt index entry
 \def\retepIndexEntryN#1{%
-	\ifretep@idx@prebrk%
-		\@retep@idx@break%			perform break
-	\else%
-		\ifretep@idx@postsep%
-			\@retep@idx@sep%		Show , on this entry
-		\fi%
-	\fi%
-	\@retepIndexEntry{n}{#1}%			Render the entry
+	\@retepIndexEntry@b{#1}%		Render the entry
 }
+
 % True to include separator before entry
 \newif\ifretep@idx@postsep \retep@idx@postsepfalse
+
 % True to include break before entry
 \newif\ifretep@idx@prebrk \retep@idx@prebrkfalse
+
+\def\@retep@idx@sep@show{%
+	\ifretep@idx@postsep%
+		\ifretep@idx@prebrk%
+			\@retep@idx@break%			perform break
+		\else%
+			\@retep@idx@sep%			Show , on this entry
+		\fi%
+	\fi%
+	\global\retep@idx@postseptrue%		, on subsequent entries, #1 can override this
+	\global\retep@idx@prebrkfalse%		no break on next entry
+}
+
+\let\@retep@idx@hpg@orig\hyperpage
+\def\@retep@idx@hpg#1{%
+	\@retep@idx@sep@show%				show separator
+	\@retep@idx@hpg@orig{#1}%				pass to original
+}
+
+\let\@retep@idx@hpx@orig\hyperxindexformat
+\def\@retep@idx@hpx#1#2{%
+	\@retep@idx@sep@show%				show separator
+	\let\hyperpage\@retep@idx@hpg@orig%	restore the original \hyperpage
+	\@retep@idx@hpx@orig{#1}{#2}%			pass to original with the original hyperpage in use
+}
 
 % Render first index entry at a specific level
 %	#1	a, b, c or n for the delim_ level
 %	#2	index entry definition
-\def\@retepIndexEntry#1#2{%
-	\global\retep@idx@postseptrue%		, on subsequent entries, #1 can override this
-	\global\retep@idx@prebrkfalse%		Break on next entry
-	\csuse{@retep@idx@lev@#1@p}%		Prefix
-	#2%									Show the entry
-	\csuse{@retep@idx@lev@#1@s}%		Suffix
-}
-
-% Handle reference line #1 \see, #2 reference text, #3 pageno
-\def\@retep@idx@reflink#1{%
-	\@retep@idx@break%	perform break
-	#1%
-	\global\retep@idx@postsepfalse%				Disable separator on next entry if it's not a reference
-	\global\retep@idx@prebrktrue%				break on next entry
+\def\@retepIndexEntry@b#1{%
+	\let\hyperpage\@retep@idx@hpg%				switch to our \hyperpage wrapper
+	\let\hyperxindexformat\@retep@idx@hpx%		same for \hyperxindexformat
+	#1%											Show the entry
+	\let\hyperpage\@retep@idx@hpg@orig%			restore the original \hyperpage
+	\let\hyperxindexformat\@retep@idx@hpx@orig% and \hyperxindexformat
 }
 
 %----------------------------------------------------------------------------------------
