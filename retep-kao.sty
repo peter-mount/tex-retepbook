@@ -9,6 +9,8 @@
 \DefineFamilyKey{kao}{secnumdepth}[1]{\setcounter{secnumdepth}{#1}\FamilyKeyStateProcessed}% Define a key and a default value
 \FamilyProcessOptions{kao}% Process the options
 
+\RequirePackage{retep-color}
+
 %----------------------------------------------------------------------------------------
 %	USEFUL PACKAGES AND COMMANDS
 %----------------------------------------------------------------------------------------
@@ -879,12 +881,6 @@
 }
 
 \iflistings
-% Configure the listings
-\definecolor{listingkeywords}{rgb}{0.0, 0.5, 0.0}
-\definecolor{listingidentifiers}{rgb}{0, 0, 0}
-\definecolor{listingcomments}{rgb}{0.25, 0.5, 0.5}
-\definecolor{listingstrings}{rgb}{0.73, 0.13, 0.13}
-\definecolor{listingnumbers}{rgb}{0.25, 0.25, 0.25}
 % Define a fancy style
 \lstdefinestyle{kaolst}{
 	aboveskip=0.7\topskip,

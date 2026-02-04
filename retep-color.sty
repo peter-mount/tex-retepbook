@@ -1,0 +1,105 @@
+%----------------------------------------------------------------------------------------
+% retep-color	Color utilities
+%----------------------------------------------------------------------------------------
+\ProvidesPackage{retep-color}
+\RequirePackage{pgfkeys}
+\RequirePackage{xcolor}
+% common colors
+\usepackage{latexcolors}
+
+\pgfkeys{
+	/retep/color/.code={\pgfkeys{/retep/color/.cd,#1}},
+	%
+	/retep/color/.cd,
+	%-------------------------------------------------------------------------
+	% Create a new color
+	%
+	new/.code n args={3}{\definecolor{#1}{#2}{#3}},
+	%-------------------------------------------------------------------------
+	% Create a new color based on another one
+	let/.code 2 args={\colorlet{#1}{#2}},
+	%-------------------------------------------------------------------------
+	%
+	% Some default colour definitions
+	%
+	% cornflower is a nice blue color, see below
+	new = {cornflower}{rgb}{0.12549, 0.29020, 0.52941},
+	%----------------------------------------------------------------------------------------
+	% Colours for rendering graph paper - these are actually variants of cornflower
+	%
+	% Normal use with tikz:
+	%	color=graphpaperFine			
+	%	color=graphpaperMedium,semithick	
+	%----------------------------------------------------------------------------------------
+	% Graph paper color - defaults to cornflower blue
+	let = {graphpaper}{cornflower},
+	%
+	% Major lines, e.g. outer lines on a 1cm x 1cm grid
+	let = {graphpaperBold}{graphpaper!90},
+	%
+	% Minor lines, e.g. 1mm x 1mm lines inside a 1cm x 1cm grid
+	let = {graphpaperFine}{graphpaper!70},
+	%
+	% occasional use when you want to split the major grid into 2 whilst keeping
+	% the fine grid alone. e.g. lines at 5mm within a 1cm x 1cm grid splitting it into
+	% 4 smaller squares with 5mm divisions
+	let = {graphpaperMedium}{graphpaper!80},
+	%
+	%----------------------------------------------------------------------------------------
+	% Colours used for document features
+	%----------------------------------------------------------------------------------------
+	% dark red used for part, chapter, section titles
+	new = {retepheadingred}{RGB}{170,0,0},
+	%
+	% blue/teal colour used for paragraph and list labels
+	new = {reteptextblue}{RGB}{2, 58, 80},
+	%
+	% light pink colour used for hyperlinks
+	new = {reteplinkpink}{RGB}{236, 0, 140},
+	%
+	% Page headings
+	let = {pagenumbercolor}{retepheadingred},
+	let = {headingmarkcolor}{retepheadingred},
+	let = {footermarkcolor}{retepheadingred},
+	%
+	% The default colours for each section
+	let = {partcolor}{retepheadingred},
+	let = {chaptercolor}{retepheadingred},
+	let = {sectioncolor}{retepheadingred},
+	let = {subsectioncolor}{retepheadingred},
+	let = {subsubsectioncolor}{retepheadingred},
+	let = {paragraphcolor}{reteptextblue},
+	let = {descriptionlabelcolor}{reteptextblue},
+	%
+	%-------------------------------------------------------------------------
+	% Colors for listings
+	%
+	% Keywords in red
+	new = {listingkeywords}{rgb}{0.0, 0.5, 0.0},
+	% Identifiers black
+	new = {listingidentifiers}{rgb}{0, 0, 0},
+	% Comments
+	new = {listingcomments}{rgb}{0.25, 0.5, 0.5},
+	% "Strings"
+	new = {listingstrings}{rgb}{0.73, 0.13, 0.13},
+	% Numbers
+	new = {listingnumbers}{rgb}{0.25, 0.25, 0.25},
+	%
+	% shebang comment is in a darker green to normal comments
+	%
+	% This just defines the colour, you need to add the following to a language definition:
+	%
+	%	morecomment=[l][\color{listingsshebang}]{\#!},% shebang comment
+	%
+	% Then lines starting with #! get highlighted with the listingsshebang colour
+	new = {listingsshebang}{rgb}{0.00,0.50,0.00},
+	%
+	% Console style listings in dark green
+	new = {consolePrompt}{rgb}{0.00,0.50,0.00},
+	%
+	%-------------------------------------------------------------------------
+	%
+	% Cover pages
+	new = {titleborderfill}{cmyk}{0.29,0,1,0},
+	%-------------------------------------------------------------------------
+}

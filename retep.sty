@@ -11,6 +11,7 @@
 %----------------------------------------------------------------------------------------
 % The packages we require
 %----------------------------------------------------------------------------------------
+\RequirePackage{retep-color}%	Color definitions
 \RequirePackage{retep-kao}%		We base ourselves on kao
 \RequirePackage{retep-index}%	Index management
 \RequirePackage{retep-math}	%	Math macros
@@ -121,59 +122,6 @@
 \providecommand\@xxxxvipt{45.83}
 \def\HUGE{\@setfontsize\HUGE\@xxxvipt{43}}
 \def\HUMONGOUS{\@setfontsize\HUMONGOUS\@xxxxvipt{53}}
-
-%----------------------------------------------------------------------------------------
-% Colour definitios
-%----------------------------------------------------------------------------------------
-\usepackage{latexcolors}% common colors
-% cornflower is a nice blue color, see below
-\definecolor{cornflower}{rgb}{0.12549, 0.29020, 0.52941}
-%----------------------------------------------------------------------------------------
-% Colours for rendering graph paper - these are actually variants of cornflower
-%
-% Normal use with tikz:
-%	color=graphpaperFine				for fine divisions
-%	color=graphpaperBold,thick			for major ones.
-%	color=graphpaperMedium,semithick	occasional use when you want to split the
-%										major grid into 2 whilst keeping the fine grid
-%										alone.
-%----------------------------------------------------------------------------------------
-\colorlet{graphpaper}{cornflower}
-\colorlet{graphpaperFine}{graphpaper!70}
-\colorlet{graphpaperMedium}{graphpaper!80}
-\colorlet{graphpaperBold}{graphpaper!90}
-
-%----------------------------------------------------------------------------------------
-% Colours used for document features
-%----------------------------------------------------------------------------------------
-% 170,0,0	Dark red used for part, chapter, section titles
-\definecolor{retepheadingred}{RGB}{170,0,0}
-
-% 2,58,80	blue/teal colour used for paragraph and list labels
-\definecolor{reteptextblue}{RGB}{2, 58, 80}
-
-% 236,0,140	light pink colour used for hyperlinks
-\definecolor{reteplinkpink}{RGB}{236, 0, 140}
-
-%----------------------------------------------------------------------------------------
-%       FONTS AND STYLES
-%----------------------------------------------------------------------------------------
-
-% Page headings
-\colorlet{pagenumbercolor}{retepheadingred}
-\colorlet{headingmarkcolor}{retepheadingred}
-\colorlet{footermarkcolor}{retepheadingred}
-
-% The default colours for each section
-\colorlet{partcolor}{retepheadingred}
-
-\colorlet{chaptercolor}{retepheadingred}
-
-\colorlet{sectioncolor}{retepheadingred}
-\colorlet{subsectioncolor}{retepheadingred}
-\colorlet{subsubsectioncolor}{retepheadingred}
-\colorlet{paragraphcolor}{reteptextblue}
-\colorlet{descriptionlabelcolor}{reteptextblue}
 
 % Set KOMA fonts for book-specific elements
 \addtokomafont{part}{\normalfont\scshape\bfseries\color{partcolor}}
