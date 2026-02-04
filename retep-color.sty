@@ -8,15 +8,25 @@
 \usepackage{latexcolors}
 
 \pgfkeys{
+	%-------------------------------------------------------------------------
+	% Define colours
+	%
 	/retep/color/.code={\pgfkeys{/retep/color/.cd,#1}},
 	%
+	%-------------------------------------------------------------------------
 	/retep/color/.cd,
 	%-------------------------------------------------------------------------
 	% Create a new color
 	%
 	new/.code n args={3}{\definecolor{#1}{#2}{#3}},
+	%
+	% provide a new color. This does nothing if the color has already been defined
+	%
+	provide/.code n args={3}{\providecolor{#1}{#2}{#3}},
 	%-------------------------------------------------------------------------
+	%
 	% Create a new color based on another one
+	%
 	let/.code 2 args={\colorlet{#1}{#2}},
 	%-------------------------------------------------------------------------
 	%
