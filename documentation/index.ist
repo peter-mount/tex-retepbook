@@ -7,6 +7,12 @@ delim_1   "\\retepIndexEntryB{"
 delim_2   "\\retepIndexEntryC{"
 delim_n   "}\\retepIndexEntryN{"
 delim_t   "}"
+% Set this to a large figure to prevent makeindex from wrapping the
+% generated output. In normal use this is fine but for us this
+% wrapping inserts erroneous whitespace in the generated output.
+%
+% It took me a good part of a day to find where this was happening.
+line_max  10240
 % -----------------------------------------------------------------
 
 % -----------------------------------------------------------------
