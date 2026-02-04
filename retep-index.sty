@@ -2,6 +2,7 @@
 % retep-index	Advanced Index management
 %----------------------------------------------------------------------------------------
 \ProvidesPackage{retep-index}
+\RequirePackage{retep-color}%	Color definitions
 \RequirePackage{etoolbox}
 \RequirePackage{pgfkeys}
 \RequirePackage{pgffor}
@@ -13,107 +14,164 @@
 %\RequirePackage{tocbasic}%			Required to customise the TOC
 
 %----------------------------------------------------------------------------------------
-% Mark index entry as the primary definition by rendering it in bold green:
 %
-% \index{keyname|indexdefinition}
-%----------------------------------------------------------------------------------------
-\definecolor{indexdefinition}{rgb}{0.0, 0.5, 0.0}%		Green colour
-\def\@retep@idx@def@col{indexdefinition}%				default colour
-\def\@retep@idx@def@fmt{\textbf}%						definition defaults to bold
-\def\@retep@idx@def@key{bold}%							key name used in prologue
-\newcommand{\indexdefinition}[1]{\@retep@idx@def@fmt{\hypersetup{linkcolor=\@retep@idx@def@col}#1}}
-
-% Set \@retep@idx@def@prologue to the prologue as this is the first one.
-% Any other "extensions" after this point append their entries to this macro
-\def\@retep@idx@def@prologue{%
-	Page numbers in \@retep@idx@def@fmt{\color{\@retep@idx@def@col}\@retep@idx@def@key} show where the term is defined.%
+\pgfkeys{
+	/retep/book/index/format/.code={\pgfkeys{/retep/book/index/format/.cd,#1}},
+	%
+	/retep/book/index/format/.cd,
+	%-------------------------------------------------------------------------
+	%
+	% Generate a plain encap - e.g. \indexdefinition which decorates a page number
+	%
+	% e.g. page={\textbf{\hypersetup{linkcolor=blue}#1}}
+	%
+	page/.code 2 args={ \csgdef{#1}##1{#2} },
+	%-------------------------------------------------------------------------
+	%
+	% Generate a reference encap - e.g. \see or \seealso which get split onto their own
+	% line in the final index
+	reference/.code 2 args={ \csgdef{#1}##1##2{\@retep@idx@reflink{#2}} },
+	%-------------------------------------------------------------------------
+	% shortcuts for color definitions
+	new color/.forward to=/retep/color/new,
+	let color/.forward to=/retep/color/let,
+	%-------------------------------------------------------------------------
+	%
+	% Patch \see to emph the label and reference in color seecolor
+	%
+	reference={see}{\emph{\seename} {\color{seecolor}#1}},
+	new color={seecolor}{rgb}{0,0,1},
+	%
+	% Patch \seealso to emph the label and reference in color seealsocolor
+	%
+	reference={seealso}{\emph{\alsoname} {\color{seealsocolor}#1}},
+	new color={seealsocolor}{rgb}{0,0,1},
+	%
+	%-------------------------------------------------------------------------
+	%
+	% indexdefinition	mark an entry as the definition of the subject
+	%
+	% This is bold with the page link in color indexdefinition
+	%
+	new color={indexdefinition}{rgb}{0.0, 0.5, 0.0},
+	page={indexdefinition}{\textbf{\hypersetup{linkcolor=indexdefinition}#1}},
+	%-------------------------------------------------------------------------
+	%
 }
 
 %----------------------------------------------------------------------------------------
-% One thing we need to do is patch the index so that when we use \see or \seealso, then
-% the second entry will be on a new line.
-%
-% e.g. for a normal index with multiple \see's we could have one of the following examples:
-%
-% *ACCESS see Acorn DFS, see Sprow LANMANFS
-% *BYE see Sprow *BYE
-% *CAT 29, 96, see Acorn DFS
-% *ENABLE see AcornDFS, see Sprow LANMANFS
-%
-% Now with a single column the first & third ones look bad as the latter see is split.
-% e.g. something similar to:
-%
-% *ACCESS see Acorn DFS, see 
-%      Sprow LANMANFS
-% *BYE see Sprow *BYE
-% *CAT 29, 96, see Acorn DFS
-% *ENABLE see AcornDFS, see
-%      Sprow LANMANFS
-%
-% Here, we split the see's so that, unless they are the first one, it gets put onto it's
-% own line. Any line breaks after this is down to the entry being too long ;-)
-%
-% e.g.
-%
-% *ACCESS see Acorn DFS,
-%      see  Sprow LANMANFS
-% *BYE see Sprow *BYE
-% *CAT 29, 96,
-%      see Acorn DFS
-% *ENABLE see AcornDFS,
-%      see Sprow LANMANFS
-%
-% todo see if I can force the first entry in the list to split if the header is too long...
-%
-% e.g.
-%
-% *ASSEMBLE see Lancaster
-%      Assembler
-%
-% to:
-%
-% *ASSEMBLE
-%      see Lancaster Assembler
-%
-% No urgency and probably not that doable I think...
-%----------------------------------------------------------------------------------------
-% If for our sep state
-\newif\ifretep@idx@sep \retep@idx@sepfalse
-% Override @idxitem to reset our state first
-\let\@retep@idx@origitem=\@idxitem%									save original macro
-\gdef\@idxitem{\global\retep@idx@sepfalse\@retep@idx@origitem}%		reset our state then call original macro
+% Set \@retep@idx@def@prologue to the prologue as this is the first one.
+% Any other "extensions" after this point append their entries to this macro
+\def\@retep@idx@def@prologue{%
+%	Page numbers in \@retep@idx@def@fmt{\color{\@retep@idx@def@col}\@retep@idx@def@key} show where the term is defined.%
+}
+
 %----------------------------------------------------------------------------------------
 % Typeset , separator but then force a linebreak if we are expecting one
 % This is referenced in the index.ist file for demims
 %
-% e.g.
+% e.g. in index.ist
 %
-% % delim_0, 1 & 2 no , between entry and first page number/ref
+% % -----------------------------------------------------------------
+% % style file for makeindex
+% % -----------------------------------------------------------------
+% % Delegate index formatting to retep-index package
+% delim_0   "\\retepIndexEntryA{"
+% delim_1   "\\retepIndexEntryB{"
+% delim_2   "\\retepIndexEntryC{"
+% delim_n   "}\\retepIndexEntryN{"
+% delim_t   "}"
+% % -----------------------------------------------------------------
 %
-% delim_0   "\\ \\ "
-% delim_1   "\\ \\ "
-% delim_2   "\\ \\ "
-%
-% % Instead of ",\ " use this so we can track the separator
-% delim_n   "\\retepIndexSep"
-%
-\def\retepIndexSep{%
-	\ifretep@idx@sep%									If we expect a linebreak
-		,\par\hskip\leftmargin\hskip0.5em%				Do one with appropriate indentation
-		\global\retep@idx@sepfalse%						Reset state
-	\else,\ \fi%										If not then normal separator
+
+\pgfkeys{
+	/retep/book/index/item/.code={\pgfkeys{/retep/book/index/item/.cd,#1}},
+	% Configuration items
+	/retep/book/index/item/.cd,
+	% Separator between page numbers
+	page number separator/.store in=\@retep@idx@sep,
+	% Code to invoke to break the line before a page reference like see or seealso
+	% Also invoked on the first page number after a page reference
+	reference separator/.store in=\@retep@idx@break,
+	%
+	% Prefixes for each level
+	% similar to delim_0 = "..prefix..\\retepIndexEntryA{" in makeindex stylesheet
+	item/prefix/.store in=\@retep@idx@lev@a@p,
+	item/suffix/.store in=\@retep@idx@lev@a@s,
+	% same but for delim_1
+	subitem/prefix/.store in=\@retep@idx@lev@b@p,
+	subitem/suffix/.store in=\@retep@idx@lev@b@s,
+	% same but for delim_2
+	subsubitem/prefix/.store in=\@retep@idx@lev@c@p,
+	subsubitem/suffix/.store in=\@retep@idx@lev@c@s,
 }
-%----------------------------------------------------------------------------------------
-\def\@retep@idx@splitLine{%								If we should split the line on the next entry
-	\global\retep@idx@septrue%							so set the state so we do so
+
+% Set defaults
+\pgfkeys{
+	/retep/book/index/item/.cd,
+	page number separator	= {,\ },
+	reference separator		= {\\\hskip\leftmargin},
+	% Prefix first entry with two spaces and no suffix
+	item/prefix = {\ \ },
+	item/suffix = {},
+	%
+	subitem/prefix = {\ \ },
+	subitem/suffix = {},
+	%
+	subsubitem/prefix = {\ \ },
+	subsubitem/suffix = {},
 }
-% Patch \see and \seealso to call \@retep@idx@splitLine first, which will split the line if necessary
-\let\@retep@idx@see=\see%								Save original \see
-\def\see{\@retep@idx@splitLine\@retep@idx@see}%			Call splitLine then original \see
-%
-\let\@retep@idx@seealso=\seealso%						Save original \see
-\def\seealso{\@retep@idx@splitLine\@retep@idx@seealso}%	Call splitLine then original \see
-%\gdef\seealso##1##2{\@retep@idx@splitLine\emph{\seename} ##1}%
+
+% Render first index entry on level 0 (delim_0)
+\def\retepIndexEntryA#1{\@retepIndexEntry{a}{#1}}
+
+% Render first index entry on level 1 (delim_1)
+\def\retepIndexEntryB#1{\@retepIndexEntry{b}{#1}}
+
+% Render first index entry on level 2 (delim_2)
+\def\retepIndexEntryC#1{\@retepIndexEntry{c}{#1}}
+
+% Render subsequennt index entry
+\def\retepIndexEntryN#1{%
+	\ifretep@idx@prebrk%
+		\@retep@idx@break%			perform break
+	\else%
+		\ifretep@idx@postsep%
+			\@retep@idx@sep%		Show , on this entry
+		\fi%
+	\fi%
+	\@retepIndexEntry{n}{#1}%			Render the entry
+}
+% True to include separator before entry
+\newif\ifretep@idx@postsep \retep@idx@postsepfalse
+% True to include break before entry
+\newif\ifretep@idx@prebrk \retep@idx@prebrkfalse
+
+% Render first index entry at a specific level
+%	#1	a, b, c or n for the delim_ level
+%	#2	index entry definition
+\def\@retepIndexEntry#1#2{%
+	\global\retep@idx@postseptrue%		, on subsequent entries, #1 can override this
+	\global\retep@idx@prebrkfalse%		Break on next entry
+	\csuse{@retep@idx@lev@#1@p}%		Prefix
+	#2%									Show the entry
+	\csuse{@retep@idx@lev@#1@s}%		Suffix
+}
+
+% Handle reference line #1 \see, #2 reference text, #3 pageno
+\def\@retep@idx@reflink#1{%
+	\@retep@idx@break%	perform break
+	#1%
+	%\emph{#1}~{\color{blue}#2}%					emph name then reference in blue
+	\global\retep@idx@postsepfalse%				Disable separator on next entry if it's not a reference
+	\global\retep@idx@prebrktrue%				break on next entry
+}
+
+% Redefine LaTeX macros, here #1 reference text, #2 pageno
+%\renewcommand*\see[2]{\@retep@idx@reflink{\emph{\seename} {\color{blue}#1}}}
+%\renewcommand*\seealso[2]{\@retep@idx@reflink\textsc{{\emph{\alsoname} {\color{blue}#1}}}}
+% We need to prevent breaking between these two words
+%\renewcommand*\alsoname{see~also}
 
 %----------------------------------------------------------------------------------------
 % Make LaTeX produce the files required to compile the index.
@@ -179,4 +237,12 @@
 }{
 \endgroup
 }
+
+% By defaint \mainIndex does nothing outside of the indexing environment
+\newcommand{\mainIndex}[2][]{}
+
+% Prevent warnings when not in indexing environment
+\def\@retep@idx@env@name{}
+\def\@retep@idx@env@prefix{}
+
 %----------------------------------------------------------------------------------------
