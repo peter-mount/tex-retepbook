@@ -13,6 +13,9 @@
 
 %----------------------------------------------------------------------------------------
 
+% True if we are processing a reference, false if not
+\newif\ifretep@idx@ref \retep@idx@reffalse
+
 \pgfkeys{
 	%-------------------------------------------------------------------------
 	% Define the format of the generated index(s)
@@ -35,13 +38,14 @@
 	% e.g. refer to see and seealso definitions below
 	%
 	reference/.code 2 args={
-		\undef{#1}%                                     This way as we want to replace \see or \seealso
+		% Undef the existing command, so we can new 
+		\undef{#1}%
+		% Prefix the provided code with the test for an initial break
 		\newcommand*{#1}[2]{%
-			\@retep@idx@break@test%                              Reference on new line
-			\global\retep@idx@prebrktrue%
-			\retep@idx@postseptrue%                 We ant to break on the next
-			\retep@idx@prebrktrue%                  non-reference entry that appears
-			#2%								Show it
+			% Mark as a reference
+			\global\retep@idx@reftrue%
+			% process it
+			{#2}%
 		}
 	},
 	%-------------------------------------------------------------------------
@@ -54,7 +58,6 @@
 	% Patch \see to emph the label and reference in color seecolor
 	%
 	reference={\see}{\emph{\seename} \textcolor{seecolor}{#1}},
-	%reference={\see}{\emph{\seename} \textcolor{seecolor}{#1}},
 	new color={seecolor}{rgb}{0,0,1},
 	%
 	% Patch \seealso to emph the label and reference in color seealsocolor
@@ -169,8 +172,8 @@
 	%
 	% reference separator
 	%
-	% Default should start with \par then \hskip the common indent between
-	% levels, which is 1.5em with the default layout
+	% Default should \hskip the common indent between levels,
+	% which is 1.5em with the default layout
 	%
 	reference separator		= {\hskip 1.5em},
 	%
@@ -178,7 +181,9 @@
 	%
 	%	\parindent	first line indented by 0em
 	%
-	%	\hangindent	if a line wraps then it will be indented by 3.5em.
+	%	\hangindent	if a line wraps then it will be indented by 3.5em,
+	%				e.g. 1.5em (from reference separator above) + 2em.
+	%
 	%				This allows for wrapped lines to be indented by
 	%				2em more then the next lower level so they are
 	%				obviously not the next level.
@@ -187,13 +192,13 @@
 	item/prefix = {},
 	item/suffix = {\ \ },
 	%
-	% second level	as first but add 1.5 to both values
+	% second level	as first but add 1.5em to both values
 	%
 	subitem/indent = {\parindent=1.5em\hangindent=5em},
 	subitem/prefix = {},
 	subitem/suffix = {\ \ },
 	%
-	% third level	as second but again add 1.5 to both values
+	% third level	as second but again add 1.5em to both values
 	%
 	subsubitem/indent = {\parindent=3em\hangindent=6.5em},
 	subsubitem/prefix = {},
@@ -201,39 +206,50 @@
 }
 
 % makeindex uses these for each level
-%	#1	text of entry
-\newcommand*\retepIdxItem[2]{\@retepIdxItem{#1}{#2}}
-
-% Render Index entry
-%	#1	Content of entry, either \hyperpage{number} or \hyperxindexformat{text}{number}
-\newcommand*\retepIndexEntry[1]{\@retepIndexEntry{#1}}
+%	#1	level a, b or c for 0, 1 or 2 - sadly cannot use numbers here
+%	#2	label of index item
+%	#3	Entries for this index item
+\newcommand*\retepIdxItem[3]{\@retepIdxItem{#1}{#2}{#3}}
 
 % Length of label and reference
 \newlength{\@retep@idx@len@label}
 \newlength{\@retep@idx@len@text}
 
+% True if the first entry, false otherwise
+\newif\ifretep@idx@first \retep@idx@firstfalse
+
 % Implementationfor index item with the actual command to use
 %	#1	level a, b or c - for prefix/suffix injection
 %	#2	text of entry
-\newcommand*\@retepIdxItem[2]{%
+%	#3	Entries for this index item
+\newcommand*\@retepIdxItem[3]{%
+	%
+	% \@retep@temp holds the index entries label
 	\def\@retep@temp{\csuse{@retep@idx@lev@#1@p}{#2}\csuse{@retep@idx@lev@#1@s}}%
+	% calculate the width of the label
 	\settowidth{\@retep@idx@len@label}{\@retep@temp}%
-	\typeout{XXX Label \the\@retep@idx@len@label  - #2}%
+	% Generate the index item in the output with the correct indentation
+	% and the label content
 	\par\csuse{@retep@idx@lev@#1@i}\@retep@temp%
+	%
+	% Setup for entry processing
+	%
 	%\csgundef{@retep@idx@lev@r}%	Remove any references
-	\retep@idx@postsepfalse%		no initial sep
-	\retep@idx@prebrkfalse%			no initial break
-	%\csuse{@retep@idx@lev@r}%		Append any references
-}
-
-% Render the index entry
-%	#1	index entry definition
-\def\@retepIndexEntry#1{%
+	% First entry has no sep or break
+	\global\retep@idx@postsepfalse%
+	\global\retep@idx@prebrkfalse%
+	% Mark next entry as the first for this item
+	\global\retep@idx@firsttrue%
 	% Switch to our \hyperpage and \hyperxindexformat wrappers
 	\let\hyperpage\@retep@idx@hpg%
 	\let\hyperxindexformat\@retep@idx@hpx%
-	% Call the content
-	#1%
+	%
+	% Process entries
+	%
+	#3%
+	%
+	% Restore previous state
+	%\csuse{@retep@idx@lev@r}%		Append any references
 	% Restore back to the original implementations
 	\let\hyperpage\@retep@idx@hpg@orig%
 	\let\hyperxindexformat\@retep@idx@hpx@orig%
@@ -248,41 +264,59 @@
 % reference break - ensures we start with a \par then the indent
 \def\@retep@idx@break{\par\@retep@idx@break@a}
 
-% Break if required or not enough room
+% Test to see if the text of a reference will not fit whats left of the current line.
+% If it doesnt, then it sets the configuration up so the reference gets put on the next line
+%
+% To work this needs:
+%	\@retep@idx@len@label	set to length of label
+%	\@retep@idx@len@text	set to length of text
+%
 \def\@retep@idx@break@test{%
-	\ifretep@idx@prebrk%
-		\@retep@idx@break%                              Reference on new line
-	\else%
-		\dimdef\@retep@idx@len@remain{\columnwidth - \@retep@idx@len@label - \@retep@idx@len@text}%
-		\typeout{XXX Remain \the\@retep@idx@len@remain}%
-		\typeout{XXX Width  \the\columnwidth}%
-		\ifdimcomp{\@retep@idx@len@remain}{<}{0pt}{%
-			\typeout{XXX break issued}%
-			\@retep@idx@break}{%
-			\typeout{XXX No break}%
-		}%
-	\fi%
+	% calculate remaining space after deducting label and text sizes from the column width
+	\dimdef\@retep@idx@len@remain{\columnwidth - \@retep@idx@len@label - \@retep@idx@len@text}%
+	% If this is negative then request a break when we try to issue the separator
+	\ifdimcomp{\@retep@idx@len@remain}{<}{0pt}{%
+		\global\retep@idx@prebrktrue%
+	}{%
+		\global\retep@idx@prebrkfalse%
+	}%
 }
 
 % Show the page separator
 \def\@retep@idx@sep@show{%
-	\ifretep@idx@postsep%
-		\ifretep@idx@prebrk%
-			\@retep@idx@break%			perform break
-		\else%
-			\@retep@idx@sep%			Show , on this entry
+	% break the line?
+	\ifretep@idx@prebrk%
+		\@retep@idx@break%
+	\else%
+		% Show the field separator?
+		\ifretep@idx@postsep%
+			\@retep@idx@sep%
 		\fi%
 	\fi%
-	\global\retep@idx@postseptrue%		, on subsequent entries, #1 can override this
-	\global\retep@idx@prebrkfalse%		no break on next entry
+	%
+	% reset depending on what made the call
+	\ifretep@idx@ref%
+		% reference so next is a separator and no break
+		\global\retep@idx@postsepfalse%
+		\global\retep@idx@prebrktrue%
+	\else%
+		% non-reference so next is a separator and no break
+		\global\retep@idx@postseptrue%
+		\global\retep@idx@prebrkfalse%
+	\fi%
 }
 
 % Copy of original \hyperpage
 \let\@retep@idx@hpg@orig\hyperpage
 % Wrapper to \hyperpage, ensures we show the page separator before invoking \hyperpage
 \def\@retep@idx@hpg#1{%
-	\@retep@idx@sep@show%				show separator
-	\@retep@idx@hpg@orig{#1}%			pass to original
+	% show separator
+	\@retep@idx@sep@show%
+	% pass to original \hyperpage
+	\@retep@idx@hpg@orig{#1}%
+	% As a page number mark separator next and no break
+	\global\retep@idx@postseptrue%
+	\global\retep@idx@prebrkfalse%
 }
 
 % Copy of original \hyperxindexformat
@@ -290,14 +324,33 @@
 % Wrapper to \hyperxindexformat where we calculate the length of the text before
 % invoking \hyperxindexformat
 \def\@retep@idx@hpx#1#2{%
+	% Start as if not a reference
+	\global\retep@idx@reffalse%
+	%
 	% Calculate the text width without callinmg \hyperxindexformat
 	\def\hyperpage#1{}%
 	\settowidth{\@retep@idx@len@text}{#1{#2}}%	Remember to pass the pagenumber {#2} to #1
-	\@retep@idx@sep@show%						show separator?
-	% restore the original \hyperpage so we don't interfeer with \hyperxindexformat
+	%
+	% If #1 was a reference, e.g. #1 ran \global\retep@idx@reftrue during settowidth
+	\ifretep@idx@ref%
+		% For first entry only, check if we shoud break
+		\ifretep@idx@first%
+			\@retep@idx@break@test%
+		\else%
+			% Not first entry then force a break
+			\global\retep@idx@prebrktrue%
+		\fi%
+	\fi%
+	%
+	% Show the seperator
+	\@retep@idx@sep@show%
+	%
+	% restore the original \hyperpage so we don't interfere with \hyperxindexformat
 	\let\hyperpage\@retep@idx@hpg@orig%
 	% Now invoke the original \hyperxindexformat
 	\@retep@idx@hpx@orig{#1}{#2}%
+	% hyperpage back to our version
+	\let\hyperpage\@retep@idx@hpg%
 }
 
 %----------------------------------------------------------------------------------------
