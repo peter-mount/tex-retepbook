@@ -273,7 +273,7 @@
 %
 \def\@retep@idx@break@test{%
 	% calculate remaining space after deducting label and text sizes from the column width
-	\dimdef\@retep@idx@len@remain{\columnwidth - \@retep@idx@len@label - \@retep@idx@len@text}%
+	\dimdef\@retep@idx@len@remain{\columnwidth - \@retep@idx@len@label - \@retep@idx@len@text - \leftmargin}%
 	% If this is negative then request a break when we try to issue the separator
 	\ifdimcomp{\@retep@idx@len@remain}{<}{0pt}{%
 		\global\retep@idx@prebrktrue%
