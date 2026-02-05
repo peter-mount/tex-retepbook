@@ -1,11 +1,18 @@
 % -----------------------------------------------------------------
 % style file for makeindex
 % -----------------------------------------------------------------
+item_0    "\n\\\retepIdxItem{"
+item_1    "\n  \\retepIdxSubItem{"
+item_01   "\n  \\retepIdxSubItem{"
+item_x1  "}\n  \\retepIdxSubItem{"
+item_2    "\n    \\retepIdxSubSubItem{"
+item_12   "\n    \\retepIdxSubSubItem{"
+item_x2  "}\n    \\retepIdxSubSubItem{"
 % Delegate index formatting to retep-index package
-delim_0   "\\retepIndexEntryA{"
-delim_1   "\\retepIndexEntryB{"
-delim_2   "\\retepIndexEntryC{"
-delim_n   "}\\retepIndexEntryN{"
+delim_0   "}\\retepIndexEntry{"
+delim_1   "}\\retepIndexEntry{"
+delim_2   "}\\retepIndexEntry{"
+delim_n   "}\\retepIndexEntry{"
 delim_t   "}"
 % Set this to a large figure to prevent makeindex from wrapping the
 % generated output. In normal use this is fine but for us this
