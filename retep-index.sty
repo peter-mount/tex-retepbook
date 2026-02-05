@@ -89,13 +89,13 @@
 % % -----------------------------------------------------------------
 % % style file for makeindex
 % % -----------------------------------------------------------------
-% item_0    "\n\\\retepIdxItem{"
-% item_1    "\n  \\retepIdxSubItem{"
-% item_01   "\n  \\retepIdxSubItem{"
-% item_x1  "}\n  \\retepIdxSubItem{"
-% item_2    "\n    \\retepIdxSubSubItem{"
-% item_12   "\n    \\retepIdxSubSubItem{"
-% item_x2  "}\n    \\retepIdxSubSubItem{"
+% item_0    "\n\\\retepIdxItem{a}{"
+% item_1    "\n  \\retepIdxItem{b}{"
+% item_01   "\n  \\retepIdxItem{b}{"
+% item_x1  "}\n  \\retepIdxItem{b}{"
+% item_2    "\n    \\retepIdxItem{c}{"
+% item_12   "\n    \\retepIdxItem{c}{"
+% item_x2  "}\n    \\retepIdxItem{c}{"
 % % Delegate index formatting to retep-index package
 % delim_0   "}\\retepIndexEntry{"
 % delim_1   "}\\retepIndexEntry{"
@@ -119,86 +119,124 @@
 	page number separator/.store in=\@retep@idx@sep,
 	% Code to invoke to break the line before a page reference like see or seealso
 	% Also invoked on the first page number after a page reference
-	reference separator/.store in=\@retep@idx@break,
+	reference separator/.store in=\@retep@idx@break@a,
 	%
-	% Prefix and Suffix for each level's label
+	% Configure each index level
 	%
-	% Similar to delim_0 etc in makeindex except that delim_0 would be
-	% the suffix here as the prefix is before the label
+	%	item/indent		code to generate the start of each line
+	%	item/prefix		prefix before the entries label
+	%	item/suffix		suffix after the entries label
+	%
+	% Relationship to makeindex
+	%
+	%	item		item_0				first level		call \retepIdxItem{a}{}
+	%	subitem		item_1, 01 & x1		second level	call \retepIdxItem{b}{}
+	%	subsubitem	item_2, 12 & x2		third level		call \retepIdxItem{c}{}
+	%
+	item/indent/.store in=\@retep@idx@lev@a@i,
 	item/prefix/.store in=\@retep@idx@lev@a@p,
 	item/suffix/.store in=\@retep@idx@lev@a@s,
-	% same but for delim_1
+	%
+	subitem/indent/.store in=\@retep@idx@lev@b@i,
 	subitem/prefix/.store in=\@retep@idx@lev@b@p,
 	subitem/suffix/.store in=\@retep@idx@lev@b@s,
-	% same but for delim_2
+	%
+	subsubitem/indent/.store in=\@retep@idx@lev@c@i,
 	subsubitem/prefix/.store in=\@retep@idx@lev@c@p,
 	subsubitem/suffix/.store in=\@retep@idx@lev@c@s,
-	% same but for delim_n
-	entry/prefix/.store in=\@retep@idx@lev@n@p,
+	%
 }
 
+%----------------------------------------------------------------------
 % Set defaults
+%
+%		Separate page numbers & ranges with ", "
+%
+%		References are on a new line and indented, aligned to the next
+%			sublevel
+%
+%		Each sublevel is indented 1.5em  from the previous one
+%
 \pgfkeys{
+	%----------------------------------------------------------------------
 	/retep/book/index/item/.cd,
-	page number separator	= {, },
-	%reference separator		= {\\\hskip\leftmargin},
-	reference separator		= {\\\hskip 1em},
+	%----------------------------------------------------------------------
 	%
-	% first level prefix
-	item/prefix = {\par\hangindent 2em},
+	% page number separator
+	%
+	page number separator	= {, },
+	%
+	%
+	% reference separator
+	%
+	% Default should start with \par then \hskip the common indent between
+	% levels, which is 1.5em with the default layout
+	%
+	reference separator		= {\hskip 1.5em},
+	%
+	% first level
+	%
+	%	\parindent	first line indented by 0em
+	%
+	%	\hangindent	if a line wraps then it will be indented by 3.5em.
+	%				This allows for wrapped lines to be indented by
+	%				2em more then the next lower level so they are
+	%				obviously not the next level.
+	%
+	item/indent = {\parindent=0em\hangindent=3.5em},
+	item/prefix = {},
 	item/suffix = {\ \ },
 	%
-	% second level prefix
-	subitem/prefix = {\par\hangindent 4em},
+	% second level	as first but add 1.5 to both values
+	%
+	subitem/indent = {\parindent=1.5em\hangindent=5em},
+	subitem/prefix = {},
 	subitem/suffix = {\ \ },
 	%
-	% third level prefix
-	subsubitem/prefix = {\par\hangindent 6em},
+	% third level	as second but again add 1.5 to both values
+	%
+	subsubitem/indent = {\parindent=3em\hangindent=6.5em},
+	subsubitem/prefix = {},
 	subsubitem/suffix = {\ \ },
 }
 
-% These are hangindent 40, hspace 20 & 30
-%\renewcommand*\@idxitem{\par\hangindent 40\p@}
-%\renewcommand*\subitem{\par\hangindent 60\p@}
-%\renewcommand*\subsubitem{\par\hangindent 80\p@}
+% makeindex uses these for each level
+%	#1	text of entry
+\newcommand*\retepIdxItem[2]{\@retepIdxItem{#1}{#2}}
+
+% Render Index entry
+%	#1	Content of entry, either \hyperpage{number} or \hyperxindexformat{text}{number}
+\newcommand*\retepIndexEntry[1]{\@retepIndexEntry{#1}}
 
 % Length of label and reference
 \newlength{\@retep@idx@len@label}
 \newlength{\@retep@idx@len@text}
 
-% makeindex uses these for each level
-%	#1	text of entry
-\newcommand*\retepIdxItem[1]{\@retepIdxItem{a}{#1}}
-\newcommand*\retepIdxSubItem[1]{\@retepIdxItem{b}{#1}}
-\newcommand*\retepIdxSubSubItem[1]{\@retepIdxItem{c}{#1}}
-
-% Render Index entry
-%	#1	Content of entry, either \hyperpage{number} or \hyperxindexformat{text}{number}
-\def\retepIndexEntry{\@retepIndexEntry}
-
 % Implementationfor index item with the actual command to use
 %	#1	level a, b or c - for prefix/suffix injection
 %	#2	text of entry
 \newcommand*\@retepIdxItem[2]{%
-	\def\@retep@temp{\csuse{@retep@idx@lev@#1@p}\relax#2\csuse{@retep@idx@lev@#1@s}\relax}%
+	\def\@retep@temp{\csuse{@retep@idx@lev@#1@p}{#2}\csuse{@retep@idx@lev@#1@s}}%
 	\settowidth{\@retep@idx@len@label}{\@retep@temp}%
 	\typeout{XXX Label \the\@retep@idx@len@label  - #2}%
-	\@retep@temp%
+	\par\csuse{@retep@idx@lev@#1@i}\@retep@temp%
 	%\csgundef{@retep@idx@lev@r}%	Remove any references
 	\retep@idx@postsepfalse%		no initial sep
 	\retep@idx@prebrkfalse%			no initial break
 	%\csuse{@retep@idx@lev@r}%		Append any references
 }
 
-% Render first index entry at a specific level
-%	#1	a, b, c or n for the delim_ level
-%	#2	index entry definition
+% Render the index entry
+%	#1	index entry definition
 \def\@retepIndexEntry#1{%
-	\let\hyperpage\@retep@idx@hpg%				switch to our \hyperpage wrapper
-	\let\hyperxindexformat\@retep@idx@hpx%		same for \hyperxindexformat
-	#1%											Show the entry
-	\let\hyperpage\@retep@idx@hpg@orig%			restore the original \hyperpage
-	\let\hyperxindexformat\@retep@idx@hpx@orig% and \hyperxindexformat
+	% Switch to our \hyperpage and \hyperxindexformat wrappers
+	\let\hyperpage\@retep@idx@hpg%
+	\let\hyperxindexformat\@retep@idx@hpx%
+	% Call the content
+	#1%
+	% Restore back to the original implementations
+	\let\hyperpage\@retep@idx@hpg@orig%
+	\let\hyperxindexformat\@retep@idx@hpx@orig%
 }
 
 % True to include separator before entry
@@ -207,10 +245,13 @@
 % True to include break before entry
 \newif\ifretep@idx@prebrk \retep@idx@prebrkfalse
 
+% reference break - ensures we start with a \par then the indent
+\def\@retep@idx@break{\par\@retep@idx@break@a}
+
 % Break if required or not enough room
 \def\@retep@idx@break@test{%
 	\ifretep@idx@prebrk%
-		\@retep@idx@break BRK%                              Reference on new line
+		\@retep@idx@break%                              Reference on new line
 	\else%
 		\dimdef\@retep@idx@len@remain{\columnwidth - \@retep@idx@len@label - \@retep@idx@len@text}%
 		\typeout{XXX Remain \the\@retep@idx@len@remain}%
@@ -238,18 +279,25 @@
 
 % Copy of original \hyperpage
 \let\@retep@idx@hpg@orig\hyperpage
+% Wrapper to \hyperpage, ensures we show the page separator before invoking \hyperpage
 \def\@retep@idx@hpg#1{%
 	\@retep@idx@sep@show%				show separator
 	\@retep@idx@hpg@orig{#1}%			pass to original
 }
 
+% Copy of original \hyperxindexformat
 \let\@retep@idx@hpx@orig\hyperxindexformat
+% Wrapper to \hyperxindexformat where we calculate the length of the text before
+% invoking \hyperxindexformat
 \def\@retep@idx@hpx#1#2{%
-	\let\hyperpage\@retep@idx@hpg@orig%			restore the original \hyperpage
-	\settowidth{\@retep@idx@len@text}{#1{#2}}%	calculate text width without callinmg \hyperpage
+	% Calculate the text width without callinmg \hyperxindexformat
+	\def\hyperpage#1{}%
+	\settowidth{\@retep@idx@len@text}{#1{#2}}%	Remember to pass the pagenumber {#2} to #1
 	\@retep@idx@sep@show%						show separator?
-	\@retep@idx@hpx@orig{#1}{#2}%				Render using \hyperxindexformat
-	\typeout{XXX Text  \the\@retep@idx@len@text  - #1 - #2}%
+	% restore the original \hyperpage so we don't interfeer with \hyperxindexformat
+	\let\hyperpage\@retep@idx@hpg@orig%
+	% Now invoke the original \hyperxindexformat
+	\@retep@idx@hpx@orig{#1}{#2}%
 }
 
 %----------------------------------------------------------------------------------------

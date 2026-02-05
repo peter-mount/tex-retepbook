@@ -1,13 +1,14 @@
 % -----------------------------------------------------------------
 % style file for makeindex
 % -----------------------------------------------------------------
-item_0    "\n\\\retepIdxItem{"
-item_1    "\n  \\retepIdxSubItem{"
-item_01   "\n  \\retepIdxSubItem{"
-item_x1  "}\n  \\retepIdxSubItem{"
-item_2    "\n    \\retepIdxSubSubItem{"
-item_12   "\n    \\retepIdxSubSubItem{"
-item_x2  "}\n    \\retepIdxSubSubItem{"
+%
+item_0    "\n\\retepIdxItem{a}{"
+item_1    "\n  \\retepIdxItem{b}{"
+item_01   "\n  \\retepIdxItem{b}{"
+item_x1  "}\n  \\retepIdxItem{b}{"
+item_2    "\n    \\retepIdxItem{c}{"
+item_12   "\n    \\retepIdxItem{c}{"
+item_x2  "}\n    \\retepIdxItem{c}{"
 % Delegate index formatting to retep-index package
 delim_0   "}\\retepIndexEntry{"
 delim_1   "}\\retepIndexEntry{"
