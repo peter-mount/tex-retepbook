@@ -35,12 +35,12 @@
 	% e.g. refer to see and seealso definitions below
 	%
 	reference/.code 2 args={
-		\undef{#1}%					This way as we want to replace \see or \seealso
+		\undef{#1}%                                     This way as we want to replace \see or \seealso
 		\newcommand*{#1}[2]{%
-			\@retep@idx@break%				Reference on new line
+			\@retep@idx@break@test%                              Reference on new line
 			\global\retep@idx@prebrktrue%
-			\retep@idx@postseptrue%			We ant to break on the next
-			\retep@idx@prebrktrue%			non-reference entry that appears
+			\retep@idx@postseptrue%                 We ant to break on the next
+			\retep@idx@prebrktrue%                  non-reference entry that appears
 			#2%								Show it
 		}
 	},
@@ -54,6 +54,7 @@
 	% Patch \see to emph the label and reference in color seecolor
 	%
 	reference={\see}{\emph{\seename} \textcolor{seecolor}{#1}},
+	%reference={\see}{\emph{\seename} \textcolor{seecolor}{#1}},
 	new color={seecolor}{rgb}{0,0,1},
 	%
 	% Patch \seealso to emph the label and reference in color seealsocolor
@@ -97,12 +98,8 @@
 % % Prevent wrapping of long lines
 % line_max  10240
 %
-% Set line_max to a large figure to prevent makeindex from wrapping the
-% generated output.
-%
-% In normal use this is fine but for us this wrapping inserts erroneous
-% whitespace in the generated output.
-%
+% Set line_max to a large figure to prevent makeindex from wrapping the generated output.
+% In normal use this is fine but for us this wrapping inserts erroneous whitespace in the generated output.
 % It took me a good part of a day to find where this was happening.
 % -----------------------------------------------------------------
 %
@@ -117,13 +114,18 @@
 	% Also invoked on the first page number after a page reference
 	reference separator/.store in=\@retep@idx@break,
 	%
-	% Prefixes for each level
-	% similar to delim_0 = "..prefix..\\retepIndexEntryA{" in makeindex stylesheet
+	% Prefix and Suffix for each level's label
+	%
+	% Similar to delim_0 etc in makeindex except that delim_0 would be
+	% the suffix here as the prefix is before the label
 	item/prefix/.store in=\@retep@idx@lev@a@p,
+	item/suffix/.store in=\@retep@idx@lev@a@s,
 	% same but for delim_1
 	subitem/prefix/.store in=\@retep@idx@lev@b@p,
+	subitem/suffix/.store in=\@retep@idx@lev@b@s,
 	% same but for delim_2
 	subsubitem/prefix/.store in=\@retep@idx@lev@c@p,
+	subsubitem/suffix/.store in=\@retep@idx@lev@c@s,
 	% same but for delim_n
 	entry/prefix/.store in=\@retep@idx@lev@n@p,
 }
@@ -132,41 +134,64 @@
 \pgfkeys{
 	/retep/book/index/item/.cd,
 	page number separator	= {, },
-	reference separator		= {\\\hskip\leftmargin},
+	%reference separator		= {\\\hskip\leftmargin},
+	reference separator		= {\\\hskip 1em},
 	%
 	% first level prefix
-	item/prefix = {\ \ },
+	item/prefix = {\par\hangindent 2em},
+	item/suffix = {\ \ },
 	%
 	% second level prefix
-	subitem/prefix = {\ \ },
+	subitem/prefix = {\par\hangindent 4em},
+	subitem/suffix = {\ \ },
 	%
 	% third level prefix
-	subsubitem/prefix = {\ \ },
+	subsubitem/prefix = {\par\hangindent 6em},
+	subsubitem/suffix = {\ \ },
 }
 
-% Render first index entry on level 0 (delim_0)
-%\def\retepIndexEntryA#1{\@retepIndexEntry@a{a}{#1}}
-\def\retepIndexEntryA{\@retepIndexEntry@a{a}}
+% These are hangindent 40, hspace 20 & 30
+%\renewcommand*\@idxitem{\par\hangindent 40\p@}
+%\renewcommand*\subitem{\par\hangindent 60\p@}
+%\renewcommand*\subsubitem{\par\hangindent 80\p@}
 
-% Render first index entry on level 1 (delim_1)
-\def\retepIndexEntryB{\@retepIndexEntry@a{b}}
+% Length of label and reference
+\newlength{\@retep@idx@len@label}
+\newlength{\@retep@idx@len@text}
 
-% Render first index entry on level 2 (delim_2)
-\def\retepIndexEntryC{\@retepIndexEntry@a{c}}
+% makeindex uses these for each level
+%	#1	text of entry
+\newcommand*\retepIdxItem[1]{\@retepIdxItem{a}{#1}}
+\newcommand*\retepIdxSubItem[1]{\@retepIdxItem{b}{#1}}
+\newcommand*\retepIdxSubSubItem[1]{\@retepIdxItem{c}{#1}}
 
-% Called on first entries, reset state
-\def\@retepIndexEntry@a#1#2{%
-	\csuse{@retep@idx@lev@#1@p}%	Prefix
+% Render Index entry
+%	#1	Content of entry, either \hyperpage{number} or \hyperxindexformat{text}{number}
+\def\retepIndexEntry{\@retepIndexEntry}
+
+% Implementationfor index item with the actual command to use
+%	#1	level a, b or c - for prefix/suffix injection
+%	#2	text of entry
+\newcommand*\@retepIdxItem[2]{%
+	\def\@retep@temp{\csuse{@retep@idx@lev@#1@p}\relax#2\csuse{@retep@idx@lev@#1@s}\relax}%
+	\settowidth{\@retep@idx@len@label}{\@retep@temp}%
+	\typeout{XXX Label \the\@retep@idx@len@label  - #2}%
+	\@retep@temp%
 	%\csgundef{@retep@idx@lev@r}%	Remove any references
 	\retep@idx@postsepfalse%		no initial sep
 	\retep@idx@prebrkfalse%			no initial break
-	\@retepIndexEntry@b{#2}%		Run the entry
 	%\csuse{@retep@idx@lev@r}%		Append any references
 }
 
-% Render subsequennt index entry
-\def\retepIndexEntryN#1{%
-	\@retepIndexEntry@b{#1}%		Render the entry
+% Render first index entry at a specific level
+%	#1	a, b, c or n for the delim_ level
+%	#2	index entry definition
+\def\@retepIndexEntry#1{%
+	\let\hyperpage\@retep@idx@hpg%				switch to our \hyperpage wrapper
+	\let\hyperxindexformat\@retep@idx@hpx%		same for \hyperxindexformat
+	#1%											Show the entry
+	\let\hyperpage\@retep@idx@hpg@orig%			restore the original \hyperpage
+	\let\hyperxindexformat\@retep@idx@hpx@orig% and \hyperxindexformat
 }
 
 % True to include separator before entry
@@ -175,6 +200,23 @@
 % True to include break before entry
 \newif\ifretep@idx@prebrk \retep@idx@prebrkfalse
 
+% Break if required or not enough room
+\def\@retep@idx@break@test{%
+	\ifretep@idx@prebrk%
+		\@retep@idx@break BRK%                              Reference on new line
+	\else%
+		\dimdef\@retep@idx@len@remain{\columnwidth - \@retep@idx@len@label - \@retep@idx@len@text}%
+		\typeout{XXX Remain \the\@retep@idx@len@remain}%
+		\typeout{XXX Width  \the\columnwidth}%
+		\ifdimcomp{\@retep@idx@len@remain}{<}{0pt}{%
+			\typeout{XXX break issued}%
+			\@retep@idx@break}{%
+			\typeout{XXX No break}%
+		}%
+	\fi%
+}
+
+% Show the page separator
 \def\@retep@idx@sep@show{%
 	\ifretep@idx@postsep%
 		\ifretep@idx@prebrk%
@@ -187,28 +229,20 @@
 	\global\retep@idx@prebrkfalse%		no break on next entry
 }
 
+% Copy of original \hyperpage
 \let\@retep@idx@hpg@orig\hyperpage
 \def\@retep@idx@hpg#1{%
 	\@retep@idx@sep@show%				show separator
-	\@retep@idx@hpg@orig{#1}%				pass to original
+	\@retep@idx@hpg@orig{#1}%			pass to original
 }
 
 \let\@retep@idx@hpx@orig\hyperxindexformat
 \def\@retep@idx@hpx#1#2{%
-	\@retep@idx@sep@show%				show separator
-	\let\hyperpage\@retep@idx@hpg@orig%	restore the original \hyperpage
-	\@retep@idx@hpx@orig{#1}{#2}%			pass to original with the original hyperpage in use
-}
-
-% Render first index entry at a specific level
-%	#1	a, b, c or n for the delim_ level
-%	#2	index entry definition
-\def\@retepIndexEntry@b#1{%
-	\let\hyperpage\@retep@idx@hpg%				switch to our \hyperpage wrapper
-	\let\hyperxindexformat\@retep@idx@hpx%		same for \hyperxindexformat
-	#1%											Show the entry
 	\let\hyperpage\@retep@idx@hpg@orig%			restore the original \hyperpage
-	\let\hyperxindexformat\@retep@idx@hpx@orig% and \hyperxindexformat
+	\settowidth{\@retep@idx@len@text}{#1{#2}}%	calculate text width without callinmg \hyperpage
+	\@retep@idx@sep@show%						show separator?
+	\@retep@idx@hpx@orig{#1}{#2}%				Render using \hyperxindexformat
+	\typeout{XXX Text  \the\@retep@idx@len@text  - #1 - #2}%
 }
 
 %----------------------------------------------------------------------------------------
