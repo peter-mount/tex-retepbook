@@ -234,7 +234,6 @@
 	%
 	% Setup for entry processing
 	%
-	%\csgundef{@retep@idx@lev@r}%	Remove any references
 	% First entry has no sep or break
 	\global\retep@idx@postsepfalse%
 	\global\retep@idx@prebrkfalse%
@@ -243,13 +242,15 @@
 	% Switch to our \hyperpage and \hyperxindexformat wrappers
 	\let\hyperpage\@retep@idx@hpg%
 	\let\hyperxindexformat\@retep@idx@hpx%
+	% clear the append queue
+	\csgundef{@retep@idx@queue}%
 	%
 	% Process entries
 	%
 	#3%
 	%
-	% Restore previous state
-	%\csuse{@retep@idx@lev@r}%		Append any references
+	% Append any queued references
+	\csuse{@retep@idx@queue}%
 	% Restore back to the original implementations
 	\let\hyperpage\@retep@idx@hpg@orig%
 	\let\hyperxindexformat\@retep@idx@hpx@orig%
@@ -306,8 +307,13 @@
 	\fi%
 }
 
+%%%%%% ----------------
+%%%%%% \hyperpage hooks
+%%%%%% ----------------
+
 % Copy of original \hyperpage
 \let\@retep@idx@hpg@orig\hyperpage
+
 % Wrapper to \hyperpage, ensures we show the page separator before invoking \hyperpage
 \def\@retep@idx@hpg#1{%
 	% show separator
@@ -321,28 +327,70 @@
 	\global\retep@idx@firstfalse%
 }
 
+% Version of \hyperpage which does nothing
+\def\@retep@idx@hpg@e#1{}
+
+%%%%%% ------------------------
+%%%%%% \hyperxindexformat hooks
+%%%%%% ------------------------
+
 % Copy of original \hyperxindexformat
 \let\@retep@idx@hpx@orig\hyperxindexformat
+
 % Wrapper to \hyperxindexformat where we calculate the length of the text before
 % invoking \hyperxindexformat
 \def\@retep@idx@hpx#1#2{%
+	% see if #1 is a reference or not
+	% --- start --- This section cannot be de-duped and has to be inline :-(
 	% Start as if not a reference
 	\global\retep@idx@reffalse%
+	% Calculate the text width without calling \hyperxindexformat
+	% This instance to just see if we are a reference
+	\let\hyperpage\@retep@idx@hpg@e%
 	%
-	% Calculate the text width without callinmg \hyperxindexformat
-	\def\hyperpage#1{}%
-	\settowidth{\@retep@idx@len@text}{#1{#2}}%	Remember to pass the pagenumber {#2} to #1
+	\settowidth{\@retep@idx@len@text}{#1{#2}}%
+	% hyperpage back to our version
+	\let\hyperpage\@retep@idx@hpg%
+	% --- end --
 	%
 	% If #1 was a reference, e.g. #1 ran \global\retep@idx@reftrue during settowidth
 	\ifretep@idx@ref%
-		% For first entry only, check if we shoud break
-		\ifretep@idx@first%
-			\@retep@idx@break@test%
-		\else%
-			% Not first entry then force a break
-			\global\retep@idx@prebrktrue%
-		\fi%
+		% Queue the reference
+		\csappto{@retep@idx@queue}{\@retep@idx@hpx@a{#1}{#2}}%
+	\else%
+		% Not a reference so show it now
+		\@retep@idx@hpx@b{#1}{#2}%
 	\fi%
+}
+
+% Called from the queue to render a reference
+\def\@retep@idx@hpx@a#1#2{%
+	% For first entry only, check if we shoud break
+	\ifretep@idx@first%
+		% --- start --- This section cannot be de-duped and has to be inline :-(
+		% Calculate the text width
+		% Start as if not a reference
+		\global\retep@idx@reffalse%
+		% Calculate the text width without calling \hyperxindexformat
+		% This instance to just see if we are a reference
+		\let\hyperpage\@retep@idx@hpg@e%
+		%
+		\settowidth{\@retep@idx@len@text}{#1{#2}}%
+		% hyperpage back to our version
+		\let\hyperpage\@retep@idx@hpg%
+		% --- end --
+		%
+		\@retep@idx@break@test%
+	\else%
+		% Not first entry then force a break
+		\global\retep@idx@prebrktrue%
+	\fi%
+	% Render the reference
+	\@retep@idx@hpx@b{#1}{#2}%
+}
+
+% Called to render the reference or plain entry via \hyperxindexformat
+\def\@retep@idx@hpx@b#1#2{%
 	%
 	% Show the seperator
 	\@retep@idx@sep@show%
@@ -353,6 +401,7 @@
 	\@retep@idx@hpx@orig{#1}{#2}%
 	% hyperpage back to our version
 	\let\hyperpage\@retep@idx@hpg%
+	%
 	% Mark next item as not the first one
 	\global\retep@idx@firstfalse%
 }
