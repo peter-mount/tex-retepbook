@@ -317,6 +317,8 @@
 	% As a page number mark separator next and no break
 	\global\retep@idx@postseptrue%
 	\global\retep@idx@prebrkfalse%
+	% Mark next item as not the first one
+	\global\retep@idx@firstfalse%
 }
 
 % Copy of original \hyperxindexformat
@@ -351,6 +353,8 @@
 	\@retep@idx@hpx@orig{#1}{#2}%
 	% hyperpage back to our version
 	\let\hyperpage\@retep@idx@hpg%
+	% Mark next item as not the first one
+	\global\retep@idx@firstfalse%
 }
 
 %----------------------------------------------------------------------------------------
