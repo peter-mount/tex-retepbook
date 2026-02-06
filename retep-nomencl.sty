@@ -30,8 +30,20 @@
 \def\nomgroup#1{%
 	% If defined then use it, otherwise show the default if enabled
 	\ifcsdef{retep@nom@grp@#1}%
-	{\nomgroupsection{\csuse{retep@nom@grp@#1}}}%
-	{\ifretep@nom@default\nomgroupsection{#1}\fi}%
+	{%
+		% Include any prefix code first
+		\csuse{retep@nom@grp@#1@p}%
+		% Now render the group text
+		\nomgroupsection{\csuse{retep@nom@grp@#1}}%
+	}{%
+		% If enabled show the group title as-is
+		\ifretep@nom@default%
+			% Include any prefix code first
+			\csuse{retep@nom@grp@#1@p}%
+			% Now render the default text
+			\nomgroupsection{#1}%
+		\fi
+	}%
 }
 
 % \nomgroupsection used to render a group heading. Default is do nothing but
@@ -54,6 +66,8 @@
 	%
 	% Undefine a group
 	undefine group/.code = {\csundef{retep@nom@grp@#1}},
+	%
+	clear page/.code={\csgdef{retep@nom@grp@#1@p}{\clearpage}},
 	%-------------------------------------------------------------------------
 	%
 	% Show default groups when undefined
