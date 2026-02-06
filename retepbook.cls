@@ -38,6 +38,7 @@
 \RequirePackage{retep-part}			% Part management
 \RequirePackage{retep-appendix}		% Appendix management
 \RequirePackage{retep-index}		% Index management
+\RequirePackage{retep-nomencl}		% Nomenclature
 \RequirePackage{retep-paper}		% Common support
 \RequirePackage{retep-refs}			% References
 \RequirePackage{retep-listings}		% Generic listings
@@ -408,10 +409,6 @@
 	\@retep@fm@startIndex@a
 	\printnomenclature
 }
-% Used by pgfkeys below to set the nomenclature config
-\def\@retep@fm@nom@name##1{\renewcommand{\nomname}{##1}}
-\def\@retep@fm@nom@preamble##1{\renewcommand{\nompreamble}{##1}}
-\def\@retep@fm@nom@labelWidth##1{\renewcommand{\nomlabelwidth}{##1}}
 
 \pgfkeys{/retep/book/front/.cd,
 	% Document settings
@@ -437,18 +434,8 @@
 	toc/.code={\@retep@fm@toc},
 	% Nomenclature handlers
 	nomenclature/.code={\@retep@fm@nom},% Include the nomenclature at this point
-	nomenclature/name/.code={\@retep@fm@nom@name{#1}},% 				Set name
-	nomenclature/preamble/.code={\@retep@fm@nom@preamble{#1}},% 		Set preamble text
-	nomenclature/label width/.code={\@retep@fm@nom@labelWidth{#1}},%	Override label width
 	% Select a paper for the blank pages
 	blank pages/.code={\pgfqkeys{/retep/paper}{#1}},
-}
-
-% Setup default config AFTER we have defined the keys above
-\pgfkeys{/retep/book/front/.cd,
-	nomenclature/name={Notation},
-	nomenclature/preamble={The next list describes the symbols that will be later used within the body of the book.},
-	nomenclature/label width={2cm},
 }
 
 % renew \frontmatter to run our version
@@ -592,7 +579,7 @@
 	\gdef\@retep@bm@index{}
 	\@retep@bm@end
 	%\printindex % Output the index
-	\pgfkeys{/retep/book/index/print index}
+	\pgfkeys{/retep/index/print index}
 }
 
 % The default order of the backmatter. This is run in a couple of places to

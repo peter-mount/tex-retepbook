@@ -1,0 +1,152 @@
+%----------------------------------------------------------------------------------------
+% retep-nomencl		nomencl management
+%----------------------------------------------------------------------------------------
+\ProvidesPackage{retep-nomencl}
+\RequirePackage{retep-color}%	Color definitions
+\RequirePackage{etoolbox}
+\RequirePackage{pgfkeys}
+\RequirePackage{pgffor}
+% Main index packages
+\RequirePackage[splitindex]{imakeidx}
+\RequirePackage[xindy,toc,numberedsection=nameref]{glossaries}
+\RequirePackage[intoc]{nomencl}
+
+% Nomenclature title
+\renewcommand{\nomname}{Nomenclature}
+
+%----------------------------------------------------------------------------------------
+% \nomgroupsection output a Group header in a nomenclature list.
+%
+% This ensures that there's enough room at the bottom of the page for a few entries
+% after the heading.
+%
+% The heading is rendered as if it was a \section including an entry within the TOC
+%
+%\def\nomgroupsection#1{%
+%	% Ensure we have 10 lines remaining on the page, otherwise start a new page
+%	\Needspace{10\baselineskip}%
+%	% \section heading, including TOC entry but unnumbered
+%	\addsec[#1]{\hskip-\leftmargin{#1}}%
+%}
+
+% Show unmatched groups
+\newif\ifretep@nom@default \retep@nom@defaultfalse
+
+% Replace \nomgroup with the generated version
+\def\nomgroup#1{%
+	% If defined then use it, otherwise show the default if enabled
+	\ifcsdef{retep@nom@grp@#1}%
+	{\nomgroupsection{\csuse{retep@nom@grp@#1}}}%
+	{\ifretep@nom@default\nomgroupsection{#1}\fi}%
+}
+
+% \nomgroupsection used to render a group heading.
+% See render/ keys below
+\def\nomgroupsection#1{}
+
+%----------------------------------------------------------------------------------------
+% \nomenclconfig	Set config keys
+\def\nomenclconfig#1{\pgfkeys{/retep/nomencl=#1}}
+
+%----------------------------------------------------------------------------------------
+\pgfkeys{
+	/retep/nomencl/.code={\pgfkeys{/retep/nomencl/.cd,#1}},
+	%-------------------------------------------------------------------------
+	/retep/nomencl/.cd,
+	%
+	% Set the label width
+	label width/.code={\nomlabelwidth=#1},
+	%-------------------------------------------------------------------------
+	%
+	% Set group #1 label with #2
+	group/.code 2 args = {\csgdef{retep@nom@grp@#1}{#2}},
+	%
+	% Undefine a group
+	undefine group/.code = {\csundef{retep@nom@grp@#1}},
+	%-------------------------------------------------------------------------
+	%
+	% Show default groups when undefined
+	show undefined/.is if=retep@nom@default,
+	%
+	% Hide undefined groups
+	hide undefined/.style={/retep/nomencl/show default=false},
+	%-------------------------------------------------------------------------
+	%
+	% Example and simple renderer to just include the group label in bold font
+	%
+	% When this key is invoked it sets render/.code as above to set the actual
+	% renderer \nomgroup will use.
+	%
+	render/plain/.code={
+		\def\nomgroupsection##1{\item[\textbf{##1}]}
+	},
+	%
+	% default group renderer for our books which start a section for each group
+	% but will also start a new page if there's less than 10 lines remaining
+	%
+	render/default/.code={
+		\def\nomgroupsection##1{
+			% Ensure we have 10 lines remaining on the page, otherwise start a new page
+			\Needspace{10\baselineskip}%
+			% \section heading, including TOC entry but unnumbered
+			% the \hskip aligns it with the left margin rather than
+			% the description text
+			\addsec[##1]{\hskip-\leftmargin{##1}}%
+		},
+	},
+	%-------------------------------------------------------------------------
+	% Reset group headings
+	reset/.style={
+		/retep/nomencl/.cd,
+		% Show undefined groups
+		show undefined,
+		% Standard renderer
+		render/default,
+		% undefine each known label
+		undefine group={Symbols},
+		undefine group={A},
+		undefine group={B},
+		undefine group={C},
+		undefine group={D},
+		undefine group={E},
+		undefine group={F},
+		undefine group={G},
+		undefine group={H},
+		undefine group={I},
+		undefine group={J},
+		undefine group={K},
+		undefine group={L},
+		undefine group={M},
+		undefine group={N},
+		undefine group={O},
+		undefine group={P},
+		undefine group={Q},
+		undefine group={R},
+		undefine group={S},
+		undefine group={T},
+		undefine group={U},
+		undefine group={V},
+		undefine group={W},
+		undefine group={X},
+		undefine group={Y},
+		undefine group={Z},
+	},
+	%-------------------------------------------------------------------------
+	%
+	% Default groups
+	% 
+	% From nomencl.pdf, 2.6 Subgroups:
+	% "and the popular choices, suggested by Brian Elmegaard in nomentbl is the following:
+	%
+	default groups/.style={/retep/nomencl/.cd,
+		group = {A}{Latin Letters},
+		group = {G}{Greek letters}
+		group = {X}{Superscripts}
+		group = {Z}{Subscripts},
+	},
+	%-------------------------------------------------------------------------
+}
+
+\pgfkeys{/retep/nomencl/reset}
+
+%----------------------------------------------------------------------------------------

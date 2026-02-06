@@ -9,7 +9,7 @@
 % Main index packages
 \RequirePackage[splitindex]{imakeidx}
 \RequirePackage[xindy,toc,numberedsection=nameref]{glossaries}
-\RequirePackage[intoc]{nomencl}
+\RequirePackage{retep-nomencl}%
 
 %----------------------------------------------------------------------------------------
 
@@ -19,10 +19,10 @@
 \pgfkeys{
 	%-------------------------------------------------------------------------
 	% Define the format of the generated index(s)
-	/retep/book/index/format/.code={\pgfkeys{/retep/book/index/format/.cd,#1}},
+	/retep/index/format/.code={\pgfkeys{/retep/index/format/.cd,#1}},
 	%
 	%-------------------------------------------------------------------------
-	/retep/book/index/format/.cd,
+	/retep/index/format/.cd,
 	%-------------------------------------------------------------------------
 	%
 	% Generate a page number encapsulation
@@ -115,9 +115,9 @@
 %
 
 \pgfkeys{
-	/retep/book/index/item/.code={\pgfkeys{/retep/book/index/item/.cd,#1}},
+	/retep/index/item/.code={\pgfkeys{/retep/index/item/.cd,#1}},
 	% Configuration items
-	/retep/book/index/item/.cd,
+	/retep/index/item/.cd,
 	% Separator between page numbers
 	page number separator/.store in=\@retep@idx@sep,
 	% Code to invoke to break the line before a page reference like see or seealso
@@ -162,7 +162,7 @@
 %
 \pgfkeys{
 	%----------------------------------------------------------------------
-	/retep/book/index/item/.cd,
+	/retep/index/item/.cd,
 	%----------------------------------------------------------------------
 	%
 	% page number separator
@@ -436,7 +436,7 @@
 	\@retep@idx@append{#1}%
 }
 
-\pgfkeys{/retep/book/index/.cd,
+\pgfkeys{/retep/index/.cd,
 	% Add the named index
 	add index/.code={\@retep@idx@append{#1}},
 	% Print the indices
@@ -446,11 +446,44 @@
 	make index/.code 2 args={\@retep@idx@makeindex{#1}{#2}},
 }
 
-\newcommand\manageindex[1][]{\pgfkeys{/retep/book/index/.cd,#1}}
+\newcommand\manageindex[1][]{\pgfkeys{/retep/index/.cd,#1}}
 
 %----------------------------------------------------------------------------------------
-\pgfkeys{/retep/book/index/env/.cd,
+%
+% indexing environment which enables any index entries defined within it to be placed
+% in it's own index rather than the main one.
+%
+% This is useful when indexing documents which can then be included within a larger one.
+%
+%	\begin{indexing}[name=lancs,prefix=Lancaster Assembler]
+%		\index{Local entry}			% Index entry in the local "lancs" index only
+%		\mainIndex{Main entry}		% Index entry in the main outer index not in the local one
+%		\localIndexDef{Entry}		% Index entry in the local one, with a \see reference in the main one
+%	\end{indexing}
+%
+% Macros within the environment:
+%
+%	\index{#1}			Inserts the entry "#1" within the local index.
+%						Inserts the entry "prefix!#1" in the parent index.
+%
+%	\mainIndex{#1}		Inserts the entry "#1" within the parent index only.
+%
+%	\localIndexDef{#1}	calls \index{#1|indexdefinition} but then
+%						Insert "#1|see{prefix}" 
+%						Inserts a "|see{prefix}" entry in the parent index
+%
+%	The purpose of \localIndexDef is to simplify definitions which are globally referenced.
+%
+%	For example: as it uses the prefix in the environments preamble, there is no chance of
+%	the see reference being mispelt. Also means it can be changed in 1 location not many.
+%
+%	Also it's tied to |indexdefinition as there's usually just one and means only one
+%	see reference is generated.
+%
+\pgfkeys{/retep/index/env/.cd,
+	% Name of index to use
 	name/.estore in=\@retep@idx@env@name,
+	% Prefix to the parent index in the main one
 	prefix/.estore in=\@retep@idx@env@prefix,
 }
 \newenvironment{indexing}[1][]{
@@ -458,21 +491,39 @@
 	% Copy of original \index, we'll use this but expose it with another let for users
 	% to break
 	\let\@retep@tmp@index@old=\index
-	\pgfkeys{/retep/book/index/env/.cd,#1}
+	\pgfkeys{/retep/index/env/.cd,#1}
 	
 	% \mainIndex also points to the original command
 	\let\mainIndex=\index
 	
-	\renewcommand{\index}[2][]{
-		\@retep@tmp@index@old[\@retep@idx@env@name]{#2}
-		\@retep@tmp@index@old{\@retep@idx@env@prefix!#2}
+	% Renew \index to create entries in the current and main indices
+	\renewcommand{\index}[2][]{%
+		\@retep@tmp@index@old[\@retep@idx@env@name]{#2}%	Entry in local index
+		\@retep@tmp@index@old{\@retep@idx@env@prefix!#2}%	Entry in main index under prefix
+	}
+	
+	% \localIndexDef will insert a \see in the main index to point to the local
+	% one as well as a local indexdefinition entry
+	\newcommand\localIndexDef[2][]{%
+		\@retep@tmp@index@old[\@retep@idx@env@name]{#2|indexdefinition}%	Entry in local index
+		\@retep@tmp@index@old{\@retep@idx@env@prefix!#2|indexdefinition}%	Entry in main index under prefix
+		\@retep@tmp@index@old{#2|see{\@retep@idx@env@prefix}}%				Entry in main index \see prefix
 	}
 }{
 \endgroup
 }
 
-% By defaint \mainIndex does nothing outside of the indexing environment
+% By default \mainIndex does nothing outside of the indexing environment
 \newcommand{\mainIndex}[2][]{}
+
+% \indexText{index}{text}		Short for \index{#1}{#2}
+% \mainIndexText{index}{text}	Short for \mainIndex{#1}{#2}
+%
+% NB:	\mainIndexText will not index when not in an indexing environment
+%		but the text will still be issued.
+%
+\newcommand{\indexText}[2]{\index{#1}{#2}}
+\newcommand{\mainIndexText}[2]{\mainIndex{#1}{#2}}
 
 % Prevent warnings when not in indexing environment
 \def\@retep@idx@env@name{}
