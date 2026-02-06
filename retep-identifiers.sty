@@ -5,23 +5,25 @@
 % Common identifiers in content, e.g. product, language names etc
 %----------------------------------------------------------------------------------------
 
+\def\productIdent{#1}{\textbf{\color{productIdent}#1}\xspace}
+
 % Languages
-\newcommand{\Java}{\textbf{Java\texttrademark}\xspace}
-\newcommand{\GoLang}{\textbf{Go\texttrademark}\xspace}
-\newcommand{\CLang}{\textbf{C}\xspace}
+\def\Java{\productIdent{Java\texttrademark}}
+\def\GoLang{\productIdent{Go\texttrademark}}
+\def\CLang{\productIdent{C}}
 
 % Operating Systems
-\def\cpm{\textbf{CP/M}}
-\newcommand{\Dos}{\textbf{Dos}\xspace}
-\newcommand{\Linux}{\textbf{Linux}\xspace}
-\newcommand{\MSDos}{\textbf{MSDos}\xspace}
-\newcommand{\MSWindows}{\textbf{Windows\texttrademark}\xspace}
-\newcommand{\Unix}{\textbf{Unix\texttrademark}\xspace}
+\def\cpm{\productIdent{CP/M}}
+\def\Dos{\productIdent{Dos}}
+\def\Linux{\productIdent{Linux}}
+\def\MSDos{\productIdent{MSDos}}
+\def\MSWindows{\productIdent{Windows\texttrademark}}
+\def\Unix{\productIdent{Unix\texttrademark}}
 
 % Microcomputing
-\def\BBCMicro{\textbf{BBC Micro}\xspace}
-\def\BBCBasic{\mbox{\textbf{BBC BASIC}}\xspace}
-\def\BASIC{\textbf{BASIC}\xspace}
+\def\BBCMicro{\productIdent{BBC~Micro}}
+\def\BBCBasic{\productIdent{BBC~BASIC}}
+\def\BASIC{\productIdent{BASIC}}
 
 % Miscelaneous
 \def\variable#1{\textit{#1}\xspace}
