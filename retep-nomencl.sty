@@ -29,12 +29,14 @@
 % Replace \nomgroup with the generated version
 \def\nomgroup#1{%
 	% If defined then use it, otherwise show the default if enabled
-	\ifcsdef{retep@nom@grp@#1}%
+	\ifcsdef{retep@nom@grp@#1@l}%
 	{%
 		% Include any prefix code first
 		\csuse{retep@nom@grp@#1@p}%
 		% Now render the group text
-		\nomgroupsection{\csuse{retep@nom@grp@#1}}%
+		\nomgroupsection{\csuse{retep@nom@grp@#1@l}}%
+		% Then any suffix code
+		\csuse{retep@nom@grp@#1@s}%
 	}{%
 		% If enabled show the group title as-is
 		\ifretep@nom@default%
@@ -42,6 +44,8 @@
 			\csuse{retep@nom@grp@#1@p}%
 			% Now render the default text
 			\nomgroupsection{#1}%
+			% Then any suffix code
+			\csuse{retep@nom@grp@#1@s}%
 		\fi
 	}%
 }
@@ -49,6 +53,9 @@
 % \nomgroupsection used to render a group heading. Default is do nothing but
 % the render/ keys below redefine it to show various different styles
 \def\nomgroupsection#1{}
+
+\def\retep@nom@def#1#2#3{\csgdef{retep@nom@grp@#1@#2}{#3}}
+\def\retep@nom@undef#1#2{\csundef{retep@nom@grp@#1@#2}}
 
 %----------------------------------------------------------------------------------------
 \pgfkeys{
@@ -61,20 +68,33 @@
 	label width/.code={\nomlabelwidth=#1},
 	%-------------------------------------------------------------------------
 	%
-	% Set group #1 label with #2
-	group/.code 2 args = {\csgdef{retep@nom@grp@#1}{#2}},
+	% Define how a group heading is to be processed
+	group/.code = {\pgfkeys{/retep/nomencl/group/.cd,#1}},
+	%
+	% Define the key
+	group/key/.store in = \retep@nom@key,
+	%
+	% Set label
+	group/label/.code = {\retep@nom@def{\retep@nom@key}{l}{#1}},
+	%
+	% Prefix a group header
+	group/prefix/.code	= {\retep@nom@def{\retep@nom@key}{p}{#1}},
+	% Suffix a group header, used for text before the first entry in this group
+	group/suffix/.code	= {\retep@nom@def{\retep@nom@key}{s}{\hskip-\leftmargin\parindent=0em\hangindent=3.5em{#1}}},
 	%
 	% Undefine a group
-	undefine group/.code = {\csundef{retep@nom@grp@#1}},
+	group/undefine/.code = {
+		\retep@nom@undef{\retep@nom@key}{l}
+		\retep@nom@undef{\retep@nom@key}{p}
+		\retep@nom@undef{\retep@nom@key}{s}
+	},
 	%
-	% Force a clear page before a specific group
-	clear page/.code={\csgdef{retep@nom@grp@#1@p}{\clearpage}},
+	% Force a clear page before this group
+	group/clear page/.style		= {prefix={\clearpage}},
 	%
-	% Force a clear double page before a specific group
-	clear double page/.code={\csgdef{retep@nom@grp@#1@p}{\cleardoublepage}},
+	% Force a clear double page before this group
+	group/clear double page/.style	= {prefix={\cleardoublepage}},
 	%
-	% Prefix code to a group before it is rendered
-	prefix group/.code 2 args={\csgdef{retep@nom@grp@#1@p}{#2}},
 	%-------------------------------------------------------------------------
 	%
 	% Show default groups when undefined
@@ -134,33 +154,17 @@
 		% Standard renderer
 		render/default,
 		% undefine each known label
-		undefine group={Symbols},
-		undefine group={A},
-		undefine group={B},
-		undefine group={C},
-		undefine group={D},
-		undefine group={E},
-		undefine group={F},
-		undefine group={G},
-		undefine group={H},
-		undefine group={I},
-		undefine group={J},
-		undefine group={K},
-		undefine group={L},
-		undefine group={M},
-		undefine group={N},
-		undefine group={O},
-		undefine group={P},
-		undefine group={Q},
-		undefine group={R},
-		undefine group={S},
-		undefine group={T},
-		undefine group={U},
-		undefine group={V},
-		undefine group={W},
-		undefine group={X},
-		undefine group={Y},
-		undefine group={Z},
+		group={
+			key=A, undefine,			key=B, undefine,			key=C, undefine,
+			key=D, undefine,			key=E, undefine,			key=F, undefine,
+			key=G, undefine,			key=H, undefine,			key=I, undefine,
+			key=J, undefine,			key=K, undefine,			key=L, undefine,
+			key=M, undefine,			key=N, undefine,			key=O, undefine,
+			key=P, undefine,			key=Q, undefine,			key=R, undefine,
+			key=S, undefine,			key=T, undefine,			key=U, undefine,
+			key=V, undefine,			key=W, undefine,			key=X, undefine,
+			key=Y, undefine,			key=Z, undefine,
+		},
 	},
 	%-------------------------------------------------------------------------
 	%
