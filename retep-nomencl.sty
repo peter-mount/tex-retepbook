@@ -67,7 +67,14 @@
 	% Undefine a group
 	undefine group/.code = {\csundef{retep@nom@grp@#1}},
 	%
+	% Force a clear page before a specific group
 	clear page/.code={\csgdef{retep@nom@grp@#1@p}{\clearpage}},
+	%
+	% Force a clear double page before a specific group
+	clear double page/.code={\csgdef{retep@nom@grp@#1@p}{\cleardoublepage}},
+	%
+	% Prefix code to a group before it is rendered
+	prefix group/.code 2 args={\csgdef{retep@nom@grp@#1@p}{#2}},
 	%-------------------------------------------------------------------------
 	%
 	% Show default groups when undefined
