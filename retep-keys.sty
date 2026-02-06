@@ -1,0 +1,81 @@
+%----------------------------------------------------------------------------------------
+% retep-keys	Key Caps
+%----------------------------------------------------------------------------------------
+\ProvidesPackage{retep-keys}
+\RequirePackage{pgfkeys}
+\RequirePackage{retep-color}
+
+\retepColor{
+	% Key border
+	let = {keyBorder}{black},
+	%
+	% Standard Keys
+	let = {stdKeyBackground}{black!5},
+	let = {stdKeyForeground}{black},
+	%
+	% Control keys - use same as standard
+	let = {ctrlKeyBackground}{stdKeyBackground},
+	let = {ctrlKeyForeground}{stdKeyForeground},
+	%
+	% Function keys
+	let = {funcKeyBackground}{stdKeyBackground},
+	let = {funcKeyForeground}{stdKeyForeground},
+	%
+	% PF (program function) keys
+	let = {prgFuncKeyBackground}{stdKeyBackground},
+	let = {prgFuncKeyForeground}{stdKeyForeground},
+	%
+	% BBC Micro Red Function Keys
+	let = {bbcFkeyBackground}{red!70},
+	let = {bbcFkeyForeground}{white},
+	%
+	let = {bbcCursorBackground}{brown!25},
+	let = {bbcCursorForeground}{black},
+	%
+}
+
+%
+%	#1	rule			0.8pt
+%	#2	width			1.5em
+%	#3	color prefix	stdkey
+%	#4	label
+\def\retep@key@def#1#2#3#4{%
+	\begingroup%
+	\setlength{\fboxrule}{#1}%
+	\fcolorbox{keyBorder}{#3Background}{\makebox[#2]{%
+			\footnotesize\bfseries%
+			%\rule[-3pt]{0pt}{4pt}%
+			\color{#3Foreground}#4}%
+	}%
+	\endgroup%
+}
+
+% \normalKey	standard single char key
+\newcommand\normalKey[2][stdKey]{ \retep@key@def{0.8pt}{1em}{#1}{#2} }
+\newcommand\mediumKey[2][stdKey]{ \retep@key@def{0.8pt}{2em}{#1}{#2} }
+
+% \namedKey		wider key
+\newcommand\namedKey[2][stdKey]{ \retep@key@def{0.8pt}{3em}{#1}{#2} }
+
+% \controlKey	Control key
+\def\controlKey#1{\namedKey[ctrlKey]{CTRL~#1}}
+
+% \shiftKey		Shift key
+\def\shiftKey#1{\namedKey[ctrlKey]{SHIFT~#1}}
+
+% \funcKey		Function Key
+\def\funcKey#1{\normalKey[funcKey]{F#1}}
+
+\def\prgFuncKey#1{\normalKey[prgFuncKey]{PF#1}}
+
+% Standard keyboard
+\def\keyBackspace{\mediumKey{$\Leftarrow$}}
+\def\keyUp{\normalKey{$\wedge$}}
+\def\keyDown{\normalKey{$\vee$}}
+\def\keyLeft{\normalKey{$\leftarrow$}}
+\def\keyRight{\normalKey{$\rightarrow$}}
+
+% \bbcFkey		BBC Micro Function Key
+\def\bbcFkey#1{\normalKey[bbcFkey]{f#1}}
+\def\bbcCursorKey#1{\normalKey[bbcCursor]{#1}}
+\def\bbcCopyKey{\mediumKey[bbcCursor]{COPY}}
