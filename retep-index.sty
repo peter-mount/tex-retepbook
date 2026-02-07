@@ -463,13 +463,13 @@
 	% Show headings but do not include in the TOC
 	not in toc/.style = {
 		/retep/index/headings/.cd,
-		prefix = {\section*},
+		prefix = {\addsec*},
 	},
 	%
 	% Show headings and include in the TOC
 	in toc/.style = {
 		/retep/index/headings/.cd,
-		prefix = {\section},
+		prefix = {\addsec},
 	},
 	% Set defaults, show but not in the toc
 	show,
