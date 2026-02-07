@@ -529,6 +529,36 @@
 	%\ifblank{\rightmark}{\def\rightmark{\indexname -- #1}}{}
 	\fi%
 }
+}
+
+%----------------------------------------------------------------------------------------
+% retepTheIndex - our wrapper to theindex
+\newenvironment*{retepTheIndex}{%
+	\begingroup%
+	% When a chapter starts then we wipe the page marks for the starting page
+	% meaning we don't have the index title duplicated
+	\AddtoOneTimeDoHook{heading/begingroup/chapter}{%
+		\markdouble{}%
+		\typeout{XXX Hook invoked}%
+	}%
+	% Begin the original theindex
+	\theindex%
+}{%
+	% End the original theindex
+	\endtheindex%
+	% Cleanup
+	\endgroup
+}
+
+% Used to determine if we should update marks or not
+\newif\ifretep@idx@setmark \retep@idx@setmarkfalse
+
+\pgfkeys{
+	% Index headings
+	/retep/index/headings/.code={\pgfkeys{/retep/index/headings/.cd,#1}},
+	%
+	/retep/index/headings/.cd,
+}
 
 %----------------------------------------------------------------------------------------
 % Make LaTeX produce the files required to compile the index.

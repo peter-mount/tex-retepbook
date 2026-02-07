@@ -1,6 +1,10 @@
 % -----------------------------------------------------------------
 % style file for makeindex with the retep-index package
 %
+% Use our wrapper to "theindex"
+preamble  "\\begin{retepTheIndex}\n"
+postamble "\n\n\\end{retepTheIndex}\n"
+%
 % Define item's at each level.
 % item_x# is where the parent level is empty
 item_0    "\n\\retepIdxItem{a}{"
