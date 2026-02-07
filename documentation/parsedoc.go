@@ -5,7 +5,6 @@ import (
 	"flag"
 	"fmt"
 	"io"
-	"log"
 	"os"
 	"path/filepath"
 	"strings"
@@ -13,46 +12,64 @@ import (
 )
 
 var (
-	destDir *string
+	index   *string
+	destDir string
+
+	indexFile *Writer
 )
 
 func main() {
-	destDir = flag.String("o", "", "Destination directory")
+	index = flag.String("o", "", "Target index tex file")
 	flag.Parse()
 
-	if *destDir == "" {
+	if *index == "" {
 		flag.PrintDefaults()
 		os.Exit(1)
 	}
 
-	err := scanArgs()
+	err := startIndex()
 	if err != nil {
 		_, _ = fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
 }
 
-func scanArgs() error {
-	err := os.MkdirAll(*destDir, 0755)
-
-	if err == nil {
-		for _, arg := range flag.Args() {
-			var fi os.FileInfo
-			fi, err = os.Stat(arg)
-			if err == nil {
-				if fi.IsDir() {
-					return fmt.Errorf("%q is a directory", arg)
-				}
-				err = parseFile(arg)
-			}
-
-			if err != nil {
-				break
-			}
-		}
+func startIndex() error {
+	// create destDir if it doesn't exist
+	destDir = filepath.Dir(*index)
+	err := os.MkdirAll(destDir, 0755)
+	if err != nil {
+		return err
 	}
 
-	return err
+	// Create our index file
+	indexFile, err = newWriter(*index)
+	if err != nil {
+		return err
+	}
+	defer indexFile.Close()
+	indexFile.Comment("Created at %s", time.Now().Format(time.RFC1123))
+
+	return scanArgs()
+}
+
+func scanArgs() (err error) {
+	for _, arg := range flag.Args() {
+		var fi os.FileInfo
+		fi, err = os.Stat(arg)
+		if err == nil {
+			if fi.IsDir() {
+				err = fmt.Errorf("%q is a directory", arg)
+			} else {
+				err = parseFile(arg)
+			}
+		}
+
+		if err != nil {
+			break
+		}
+	}
+	return
 }
 
 func parseFile(fileName string) error {
@@ -63,9 +80,12 @@ func parseFile(fileName string) error {
 	defer f.Close()
 
 	baseFileName := filepath.Base(fileName)
-	destName := filepath.Join(*destDir, baseFileName)
+	destName := filepath.Join(destDir, baseFileName)
 
-	log.Printf("Creating: %s", destName)
+	// Write to index file
+	indexFile.Writef("\\input{%s}\n", destName)
+
+	fmt.Printf("Creating: %s\n", destName)
 
 	var w *Writer
 	w, err = newWriter(destName)
@@ -123,7 +143,7 @@ func (w *Writer) Comment(format string, args ...any) {
 
 func (w *Writer) startListing() {
 	if !w.InListing {
-		_, _ = fmt.Fprintf(w.w, `\begin{reteplst}[firstnumber=%d]\n`, w.LineNo)
+		_, _ = fmt.Fprintf(w.w, "\\begin{reteplst}[firstnumber=%d]\n", w.LineNo)
 		w.InListing = true
 	}
 }
@@ -145,12 +165,17 @@ func parseLine(w *Writer, line string) (err error) {
 
 	switch {
 	// Blank line for the documentation text
-	case trimmed == "%%":
+	case trimmed == "%%",
+		trimmed == "#%%":
 		w.Writeln()
 
 	// Lines starting with %% are documentation text
 	case hasPrefix(trimmed, "%%"):
 		w.Writeln(strings.TrimSpace(trimmed[2:]))
+
+	// Lines starting #%% are also documentation, e.g. Makefile, shell scripts etc
+	case hasPrefix(trimmed, "#%%"):
+		w.Writeln(strings.TrimSpace(trimmed[3:]))
 
 	// Default write the line as it is in the source file, so it gets put into a listing
 	default:

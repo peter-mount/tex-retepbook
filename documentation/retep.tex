@@ -1,29 +1,18 @@
-\documentclass{retepbook}%[a5paper]
-\usepackage{retep-listings}		% Generic listings
-\usepackage{retep-identifiers}	% Common idents like \Linux or \GoLang
-\usepackage{retep-covers}		% Cover pages
-\usepackage{retep-refs}			% reference utilities
-\usepackage{retep-paper}		% misc paper styles
-\usepackage{retep-programming}	% programming functionality
-\usepackage{retep-lineprint}
+\documentclass{retepbook}[a5paper]
 
-\usepackage{tikz}
 \usetikzlibrary{graphs,shapes.misc,positioning,arrows.meta}
-
-\manageindex
 
 \begin{document}
 	\frontmatter[
 		subject={Use this document as a template},
 		title={The \texttt{retep} \LaTeX\xspace Package},
 		subtitle={Base class for all of my \LaTeX\xspace documents},
-		%%author2[Peter Mount]{Peter Mount},
 		author={Peter Mount},
 		publishers={Project Area51},
 		date={\today},
-		extratitle={\input{front-cover-front.tex}},
-		frontispiece={\input{front-cover-back.tex}},
-		lowertitleback={\input{copyright.tex}},
+		%extratitle={\input{front-cover-front.tex}},
+		%frontispiece={\input{front-cover-back.tex}},
+		%lowertitleback={\input{copyright.tex}},
 		dedication={\input{dedication.tex}},
 		blank pages=intentionally blank,
 		toc,
@@ -35,21 +24,24 @@
 		copy to part reverse,
 	]
 
-	\input{overview.tex}
+%	\input{overview.tex}
 
-	\beginPart{title=Books}
-	\input{retepbook/content.tex}
-	\input{retep/content.tex}
+%	\beginPart{title=Books}
+%	\input{retepbook/content.tex}
+%	\input{retep/content.tex}
 
-	\beginPart{title=Utilities}
+%	\beginPart{title=Utilities}
 	
-	\input{retep-appendix/content.tex}
-	\input{retep-common/content.tex}
-	\input{retep-listings/content.tex}
-	\input{retep-math/content.tex}
-	\input{retep-paper/content.tex}
-	\input{retep-refs/content.tex}
-	
+%	\input{retep-appendix/content.tex}
+%	\input{retep-common/content.tex}
+%	\input{retep-listings/content.tex}
+%	\input{retep-math/content.tex}
+%	\input{retep-paper/content.tex}
+%	\input{retep-refs/content.tex}
+
+	\beginPart{title={Implementation}}
+	\input{build/content.tex}
+
 	\backmatter[
 		blank pages=intentionally blank,
 		pad pages=ruled titled,
