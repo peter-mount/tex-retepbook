@@ -13,16 +13,19 @@
 
 %----------------------------------------------------------------------------------------
 
+% Do we want headings included
+\newif\ifretep@idx@headings \retep@idx@headingsfalse
+
 % True if we are processing a reference, false if not
 \newif\ifretep@idx@ref \retep@idx@reffalse
 
 \pgfkeys{
 	%-------------------------------------------------------------------------
 	% Define the format of the generated index(s)
-	/retep/index/format/.code={\pgfkeys{/retep/index/format/.cd,#1}},
+	/retep/index/reference/.code={\pgfkeys{/retep/index/reference/.cd,#1}},
 	%
 	%-------------------------------------------------------------------------
-	/retep/index/format/.cd,
+	/retep/index/reference/.cd,
 	%-------------------------------------------------------------------------
 	%
 	% Generate a page number encapsulation
@@ -90,29 +93,56 @@
 % e.g. in index.ist
 %
 % % -----------------------------------------------------------------
-% % style file for makeindex
-% % -----------------------------------------------------------------
-% item_0    "\n\\\retepIdxItem{a}{"
+% % style file for makeindex with the retep-index package
+% %
+% % Define item's at each level.
+% % item_x# is where the parent level is empty
+% item_0    "\n\\retepIdxItem{a}{"
 % item_1    "\n  \\retepIdxItem{b}{"
 % item_01   "\n  \\retepIdxItem{b}{"
-% item_x1  "}\n  \\retepIdxItem{b}{"
+% item_x1  "}{}\n  \\retepIdxItem{b}{"
 % item_2    "\n    \\retepIdxItem{c}{"
 % item_12   "\n    \\retepIdxItem{c}{"
-% item_x2  "}\n    \\retepIdxItem{c}{"
-% % Delegate index formatting to retep-index package
-% delim_0   "}\\retepIndexEntry{"
-% delim_1   "}\\retepIndexEntry{"
-% delim_2   "}\\retepIndexEntry{"
-% delim_n   "}\\retepIndexEntry{"
+% item_x2  "}{}\n    \\retepIdxItem{c}{"
+% %
+% % delimeters between item text and first page entry at that level
+% delim_0   "}{"
+% delim_1   "}{"
+% delim_2   "}{"
+% %
+% % delimiter between each entry. "" as we handle that internally
+% delim_n   ""
+% %
+% % delimiter to end the item after the last page entry
 % delim_t   "}"
-% % Prevent wrapping of long lines
+% %
+% % For when we have 2 sucessive page numbers for an entry.
+% % makeindex merges these to "1,2" for 2 pages and "1--3" for 3 or more pages.
+% % The latter is fine as it's handled by range, but as delim_n is ""
+% % this shows up as "12" instead of "1,2".
+% %
+% % Options here are "{}" to show just the first page number,
+% % or "~f." to show "1 f." as per example in makeindex.1
+% % "" cannot be used here as thats the default which will include both numbers.
+% suffix_2p "{}"
+% %
+% % Set this to a large figure to prevent makeindex from wrapping the
+% % generated output. In normal use this is fine but for us this
+% % wrapping inserts erroneous whitespace in the generated output.
+% %
+% % It took me a good part of a day to find where this was happening.
 % line_max  10240
-%
-% Set line_max to a large figure to prevent makeindex from wrapping the generated output.
-% In normal use this is fine but for us this wrapping inserts erroneous whitespace in the generated output.
-% It took me a good part of a day to find where this was happening.
-% -----------------------------------------------------------------
-%
+% % -----------------------------------------------------------------
+% 
+% % -----------------------------------------------------------------
+% % Headings by first character
+% %
+% % We have then on the left but this is up to the end user to setup.
+% group_skip      "\n\n"
+% heading_prefix  "\\retepIdxHead{"
+% heading_suffix  "}"
+% headings_flag   1
+% % -----------------------------------------------------------------
 
 \pgfkeys{
 	/retep/index/item/.code={\pgfkeys{/retep/index/item/.cd,#1}},
@@ -203,6 +233,7 @@
 	subsubitem/indent = {\parindent=3em\hangindent=6.5em},
 	subsubitem/prefix = {},
 	subsubitem/suffix = {\ \ },
+	%
 }
 
 % makeindex uses these for each level
@@ -404,6 +435,59 @@
 	%
 	% Mark next item as not the first one
 	\global\retep@idx@firstfalse%
+}
+
+%----------------------------------------------------------------------------------------
+% Index headings
+
+\pgfkeys{
+	% Index headings
+	/retep/index/headings/.code={\pgfkeys{/retep/index/headings/.cd,#1}},
+	%
+	/retep/index/headings/.cd,
+	%
+	% Show headings
+	show/.is if = retep@idx@headings,
+	%show/.code = {\global\retep@idx@headingstrue},
+	%
+	% Hide headings
+	hide/.style = { /retep/index/headings/show=false },
+	%hide/.code = {\global\retep@idx@headingsfalse},
+	%
+	% Prefix
+	prefix/.store in=\@retep@idx@grp@p,
+	%
+	% Suffix
+	suffix/.store in=\@retep@idx@grp@s,
+	%
+	% Show headings but do not include in the TOC
+	not in toc/.style = {
+		/retep/index/headings/.cd,
+		prefix = {\section*},
+	},
+	%
+	% Show headings and include in the TOC
+	in toc/.style = {
+		/retep/index/headings/.cd,
+		prefix = {\section},
+	},
+	% Set defaults, show but not in the toc
+	show,
+	not in toc,
+}
+
+% makeindex uses this to represent the headings
+\newcommand\retepIdxHead[1]{\@retepIdxHead{#1}}
+
+% Show a heading
+\def\@retepIdxHead#1{%
+	% Show headings?
+	\ifretep@idx@headings%
+		% call the prefix followed by #1 as it's sole parameter
+		\csuse{@retep@idx@grp@p}{#1}%
+		% Append the suffix
+		\csuse{@retep@idx@grp@s}%
+	\fi%
 }
 
 %----------------------------------------------------------------------------------------
