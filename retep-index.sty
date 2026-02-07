@@ -549,8 +549,11 @@
 }{%
 	% End the original theindex
 	\endtheindex%
-	% Cleanup
-	\endgroup
+	\endgroup%
+	% This ensures that if we have a blank page at the end of the index then it's shown
+	% without any marks. If this is not done then we would see the last group in the index
+	% shown in the blank pages headers
+	\newpage\markdouble{}%
 }
 
 \pgfkeys{
