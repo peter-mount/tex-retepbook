@@ -486,14 +486,14 @@
 }
 
 % makeindex uses this to represent the headings
-\newcommand\retepIdxHead[1]{\@retepIdxHead{#1}}
-
-% Show a heading
-\def\@retepIdxHead#1{%
-	% set \rightmark if update mark is enabled. Do it here before the header
-	% as \markright only accepts the first value passed to it on a page.
-	\@retepIdxHead@right{#1}%
-	% Show the headings if enabled.
+\newcommand\retepIdxHead[1]{%
+	% Save a copy of the group name
+	\csdef{@retep@idx@grp@curr}{#1}%
+	% As the first \markright on a page takes precedence, set it now so that when we
+	% use \addsec or \addsec* which clears it, that change is ignored.
+	\@retepIdxHead@right%
+	%
+	% If Show headings is enabled
 	\ifretep@idx@headings%
 		% call the prefix followed by #1 as it's sole parameter
 		\csuse{@retep@idx@grp@p}{#1}%
@@ -501,46 +501,43 @@
 		\csuse{@retep@idx@grp@s}%
 	\fi%
 	% set \leftmark if update mark is enabled
-	\@retepIdxHead@left{#1}%
+	\@retepIdxHead@left%
 	% Redo right as well so pages with no group being defined,
-	% e.g. multiple page groups, then get the right set rather than
+	% e.g. multiple page groups, then get the right set rather than being
 	% wiped by \addsec or \addsec*
-	\@retepIdxHead@right{#1}%
+	\@retepIdxHead@right%
 }
 
-% Handles setting the mark before a heading
-\def\@retepIdxHead@right#1{%
+% Handles setting the right mark if setting marks is enabled
+\def\@retepIdxHead@right{%
 	\ifretep@idx@setmark%
 	% As the first \markright on a page takes precedence, set it now so that when we
 	% use \addsec or \addsec* which clears it, that change is ignored.
-	\markright{\indexname\ -- #1}%
+	\markright{\indexname\ -- \@retep@idx@grp@curr}%
 	\fi%
 }
 
-% Handles setting the mark after a heading
-\def\@retepIdxHead@left#1{%
+% Handles setting the left mark if setting marks is enabled
+\def\@retepIdxHead@left{%
 	\ifretep@idx@setmark%
 	% Mark both with the group and index name.
 	%
 	% Setting right here again ensures that on a right page with no group we still
 	% see the required heading
-	%\markboth{#1 -- \indexname}{\indexname -- #1}%
-	\markleft{#1\ -- \indexname}%
-	%\ifblank{\rightmark}{\def\rightmark{\indexname -- #1}}{}
+	\markleft{\@retep@idx@grp@curr\ -- \indexname}%
 	\fi%
-}
 }
 
 %----------------------------------------------------------------------------------------
 % retepTheIndex - our wrapper to theindex
 \newenvironment*{retepTheIndex}{%
 	\begingroup%
-	% When a chapter starts then we wipe the page marks for the starting page
-	% meaning we don't have the index title duplicated
-	\AddtoOneTimeDoHook{heading/begingroup/chapter}{%
-		\markdouble{}%
-		\typeout{XXX Hook invoked}%
-	}%
+	% Add a one time hook so on chapter start we wipe the marks/
+	%
+	% This prevents the mark showing on the first page of the index where it would
+	% duplicate the title in the chapter
+	\AddtoOneTimeDoHook{heading/begingroup/chapter}{\markdouble{}}%
+	%
 	% Begin the original theindex
 	\theindex%
 }{%
@@ -549,9 +546,6 @@
 	% Cleanup
 	\endgroup
 }
-
-% Used to determine if we should update marks or not
-\newif\ifretep@idx@setmark \retep@idx@setmarkfalse
 
 \pgfkeys{
 	% Index headings
