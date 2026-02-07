@@ -513,7 +513,7 @@
 	\ifretep@idx@setmark%
 	% As the first \markright on a page takes precedence, set it now so that when we
 	% use \addsec or \addsec* which clears it, that change is ignored.
-	\markright{\indexname -- #1}%
+	\markright{\indexname\ -- #1}%
 	\fi%
 }
 
@@ -525,7 +525,7 @@
 	% Setting right here again ensures that on a right page with no group we still
 	% see the required heading
 	%\markboth{#1 -- \indexname}{\indexname -- #1}%
-	\markleft{#1 -- \indexname}%
+	\markleft{#1\ -- \indexname}%
 	%\ifblank{\rightmark}{\def\rightmark{\indexname -- #1}}{}
 	\fi%
 }
