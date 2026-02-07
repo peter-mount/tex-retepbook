@@ -764,19 +764,6 @@
 \newcommand{\programFlags}[3][\@programFlags]{\programHeading{#1}{\cabin\bitpattern[noBitNumbers]#2/}\begin{itemize}[font=\cabin\bfseries\itshape]#3\end{itemize}}
 
 %----------------------------------------------------------------------------------------
-% \programFunction		usually contains math describing the instructions operation
-%
-% Note:	When using a tikzpicture for the function, either prefix the picture with \\
-%		or start a new paragraph. Otherwise the heading is at the south west not the
-%		north west of the picture.
-%
-% e.g.	For the 6502 ASL command \programFunction{\\\input{figs/logic/asl-8bit.tex}}
-%		note the \\ before the \input
-%----------------------------------------------------------------------------------------
-\newcommand{\@programFunction}{Function:}
-\newcommand{\programFunction}[1]{\programHeading{\@programFunction}{#1}}
-
-%----------------------------------------------------------------------------------------
 % \programDescription		The description of some action.
 %
 %							The content of this command is on the same line as the
