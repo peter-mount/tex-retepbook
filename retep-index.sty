@@ -489,9 +489,6 @@
 \newcommand\retepIdxHead[1]{%
 	% Save a copy of the group name
 	\csdef{@retep@idx@grp@curr}{#1}%
-	% As the first \markright on a page takes precedence, set it now so that when we
-	% use \addsec or \addsec* which clears it, that change is ignored.
-	\@retepIdxHead@right%
 	%
 	% If Show headings is enabled
 	\ifretep@idx@headings%
@@ -500,6 +497,7 @@
 		% Append the suffix
 		\csuse{@retep@idx@grp@s}%
 	\fi%
+	%
 	% set \leftmark if update mark is enabled
 	\@retepIdxHead@left%
 	% Redo right as well so pages with no group being defined,
@@ -537,6 +535,14 @@
 	% This prevents the mark showing on the first page of the index where it would
 	% duplicate the title in the chapter
 	\AddtoOneTimeDoHook{heading/begingroup/chapter}{\markdouble{}}%
+	%
+	% This hook ensures we set the \rightmark before the section can set it.
+	% Doing it here and not in \retepIdxHead means it's done after any new page.
+	\AddtoDoHook{heading/begingroup/section}{%
+		% As the first \markright on a page takes precedence, set it now so that when we
+		% use \addsec or \addsec* which clears it, that change is ignored.
+		\@retepIdxHead@right%
+	}%
 	%
 	% Begin the original theindex
 	\theindex%
