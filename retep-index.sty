@@ -440,6 +440,9 @@
 %----------------------------------------------------------------------------------------
 % Index headings
 
+% Used to determine if we should update marks or not
+\newif\ifretep@idx@setmark \retep@idx@setmarkfalse
+
 \pgfkeys{
 	% Index headings
 	/retep/index/headings/.code={\pgfkeys{/retep/index/headings/.cd,#1}},
@@ -460,6 +463,9 @@
 	% Suffix
 	suffix/.store in=\@retep@idx@grp@s,
 	%
+	% Update marks
+	update mark/.is if = retep@idx@setmark,
+	%
 	% Show headings but do not include in the TOC
 	not in toc/.style = {
 		/retep/index/headings/.cd,
@@ -474,6 +480,9 @@
 	% Set defaults, show but not in the toc
 	show,
 	not in toc,
+	% Default to updating the page marks when a group starts to show
+	% both the index title and the group
+	update mark,
 }
 
 % makeindex uses this to represent the headings
@@ -481,12 +490,43 @@
 
 % Show a heading
 \def\@retepIdxHead#1{%
-	% Show headings?
+	% set \rightmark if update mark is enabled. Do it here before the header
+	% as \markright only accepts the first value passed to it on a page.
+	\@retepIdxHead@right{#1}%
+	% Show the headings if enabled.
 	\ifretep@idx@headings%
 		% call the prefix followed by #1 as it's sole parameter
 		\csuse{@retep@idx@grp@p}{#1}%
 		% Append the suffix
 		\csuse{@retep@idx@grp@s}%
+	\fi%
+	% set \leftmark if update mark is enabled
+	\@retepIdxHead@left{#1}%
+	% Redo right as well so pages with no group being defined,
+	% e.g. multiple page groups, then get the right set rather than
+	% wiped by \addsec or \addsec*
+	\@retepIdxHead@right{#1}%
+}
+
+% Handles setting the mark before a heading
+\def\@retepIdxHead@right#1{%
+	\ifretep@idx@setmark%
+	% As the first \markright on a page takes precedence, set it now so that when we
+	% use \addsec or \addsec* which clears it, that change is ignored.
+	\markright{\indexname -- #1}%
+	\fi%
+}
+
+% Handles setting the mark after a heading
+\def\@retepIdxHead@left#1{%
+	\ifretep@idx@setmark%
+	% Mark both with the group and index name.
+	%
+	% Setting right here again ensures that on a right page with no group we still
+	% see the required heading
+	%\markboth{#1 -- \indexname}{\indexname -- #1}%
+	\markleft{#1 -- \indexname}%
+	%\ifblank{\rightmark}{\def\rightmark{\indexname -- #1}}{}
 	\fi%
 }
 
