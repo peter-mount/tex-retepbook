@@ -6,20 +6,17 @@ func Parser(ctx context.Context) error {
 	// Configure ourselves
 	phase1 := Of().
 		Then(LogTask("Pass 1: Initialising")).
-		Then(InitRegex)
-
-	// Scan for definitions in our sources, e.g. macros, regex etc
-	phase2 := Of().
-		Match(DeclareRegexMacroTask, HasPrefix, RegexMacroPrefix).
-		Match(DefineMacroTask, HasPrefix, DefineMacro).
-		// Scan each line
-		Using(FileScanner).
-		//Run this task against each source file
-		Using(ScanArgs).
-		RunFirst(LogTask("Pass 2: Scanning for definitions"))
+		Then(InitRegex).
+		Then(Of().
+			Match(DeclareRegexMacroTask, HasPrefix, RegexMacroPrefix).
+			Match(DefineMacroTask, HasPrefix, DefineMacro).
+			// Scan each line
+			Using(FileScanner).
+			//Run this task against each source file
+			Using(ScanArgs))
 
 	// Generate documentation
-	phase3 := Of().
+	phase2 := Of().
 		// These should be ignored. If we do not do this then these
 		// end up in the
 		Match(nil, HasPrefix, RegexMacroPrefix, DefineMacro).
@@ -43,9 +40,9 @@ func Parser(ctx context.Context) error {
 		Using(NewDocument).
 		//Run this task against each source file
 		Using(ScanArgs).
-		RunFirst(LogTask("Pass 3: Generating documentation"))
+		RunFirst(LogTask("Pass 2: Generating documentation"))
 
-	return Of(phase1, phase2, phase3).Do(ctx)
+	return Of(phase1, phase2).Do(ctx)
 }
 
 /*

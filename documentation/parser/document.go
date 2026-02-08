@@ -36,6 +36,9 @@ func NewDocument(task Task) Task {
 		defer doc.Close()
 
 		doc.Writer.Comment("Created at %s", time.Now().Format(time.RFC1123))
+		doc.Writer.Writef("\\chapter{%s}", state.PackageName)
+
+		index.AddFile(doc.DocName)
 
 		return task.Do(doc.WithKey(ctx))
 	}

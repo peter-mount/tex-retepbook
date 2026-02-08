@@ -2,7 +2,6 @@ package parser
 
 import (
 	"context"
-	"fmt"
 	"path/filepath"
 	"time"
 )
@@ -78,6 +77,5 @@ func DefineMacroTask(ctx context.Context) error {
 	GetIndex(ctx).
 		AddDef("% From " + state.FileName).
 		AddDef(trimmed[len(DefineMacro):])
-	fmt.Println("Macro", trimmed[len(DefineMacro):])
 	return nil
 }

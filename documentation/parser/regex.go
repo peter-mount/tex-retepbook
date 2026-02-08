@@ -50,7 +50,6 @@ func ScanRegex(line string) []string {
 					found = strings.ContainsAny(m, reg.MustContain)
 				}
 				if found {
-					fmt.Println(reg.Name, m)
 					r = append(r, fmt.Sprintf(`%s{%s}`, reg.Name, m))
 				}
 			}
