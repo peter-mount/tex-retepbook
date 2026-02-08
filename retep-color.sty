@@ -1,75 +1,96 @@
-%----------------------------------------------------------------------------------------
-% retep-color	Color utilities
-%----------------------------------------------------------------------------------------
+%% This package provides the definitions for the majority of the colours
+%% used by the entire suite.
+%%
+%% % index under Colours
+%% \def\colorIndex#1{\index{Colours!#1|indexdefinition}}
 \ProvidesPackage{retep-color}
 \RequirePackage{pgfkeys}
 \RequirePackage{xcolor}
 % common colors
 \usepackage{latexcolors}
-
+%% \section{\textbackslash retepColor}
+%% This macro enables manipulation of colours by processing a set of keys
+%% provided by it's main argument.
 \def\retepColor#1{\pgfkeys{/retep/color/.cd,#1}}
 
 \pgfkeys{
-	%-------------------------------------------------------------------------
-	% Define colours
-	%
+	%% \section{/retep/color key}
+	%%
+	%% the /retep/color key can be invoked as an alternative to the
+	%% \textbackslash retepColor macro.
+	%%
+	%% \eg
+	%% \begin{reteplstplain}
+	%%%    \pgfkeys{/retep/color={
+	%%%      let = {mycolor}{black!50},
+	%%%    }}
+	%% \end{reteplstplain}
+	%%
+	%% This can also be referenced in other keys via a \texttt{.forward to}
+	%% key handler.
 	/retep/color/.code={\pgfkeys{/retep/color/.cd,#1}},
-	%
-	%-------------------------------------------------------------------------
+	%%
+	%% \subsection{Keys}
 	/retep/color/.cd,
-	%-------------------------------------------------------------------------
-	% Create a new color
-	%
+	%% \programStatement{new} creates a new color based on three arguments.
+	%% The first is the name of the new color, followed by the color-space and
+	%% finally the definition.
+	%%
+	%% If the colour already exists then this will replace it with the new one.
 	new/.code n args={3}{\definecolor{#1}{#2}{#3}},
-	%
-	% provide a new color. This does nothing if the color has already been defined
-	%
+	%% \programStatement{provide} is the same as \programStatement{new} except
+	%% that if the color has already been defined it does nothing.
 	provide/.code n args={3}{\providecolor{#1}{#2}{#3}},
-	%-------------------------------------------------------------------------
-	%
-	% Create a new color based on another one
-	%
+	%% \programStatement{let} will assign a colour based on an existing one,
+	%% either by name or based on one or more existing colours.
 	let/.code 2 args={\colorlet{#1}{#2}},
-	%-------------------------------------------------------------------------
-	%
-	% Some default colour definitions
-	%
-	% cornflower is a nice blue color, see below
+	%% \section{Default colour definitions}
+	%% Here we create some default colours.
+	%%
+	%% cornflower is a nice blue color. It is used as the base for graph paper pages.
+	%% \colorIndex{cornflower}
 	new = {cornflower}{rgb}{0.12549, 0.29020, 0.52941},
-	%----------------------------------------------------------------------------------------
-	% Colours for rendering graph paper - these are actually variants of cornflower
-	%
-	% Normal use with tikz:
-	%	color=graphpaperFine			
-	%	color=graphpaperMedium,semithick	
-	%----------------------------------------------------------------------------------------
-	% Graph paper color - defaults to cornflower blue
+	%% \subsection{graphpaper}
+	%% These define the various colours used for creating graph paper.
+	%% Although most graph paper is actually printed in grey, these colours based on
+	%% \texttt{cornflower} defined above look beter when viewed in a PDF, but
+	%% still looks great when printed on a mono laser printer.
+	%% \marginnote{
+	%% Normal use with tikz:\\
+	%% color=graphpaperFine\\
+	%% color=graphpaperMedium,semithick
+	%% }
+	%%
+	%% Graph paper color - defaults to cornflower blue \colorIndex{graphpaper}
 	let = {graphpaper}{cornflower},
-	%
-	% Major lines, e.g. outer lines on a 1cm x 1cm grid
+	%% Major lines, e.g. outer lines on a 1cm x 1cm grid \colorIndex{graphpaperBold}
 	let = {graphpaperBold}{graphpaper!90},
-	%
-	% Minor lines, e.g. 1mm x 1mm lines inside a 1cm x 1cm grid
+	%% Minor lines, e.g. 1mm x 1mm lines inside a 1cm x 1cm grid \colorIndex{graphpaperFine}
 	let = {graphpaperFine}{graphpaper!70},
-	%
-	% occasional use when you want to split the major grid into 2 whilst keeping
-	% the fine grid alone. e.g. lines at 5mm within a 1cm x 1cm grid splitting it into
-	% 4 smaller squares with 5mm divisions
+	%% For occasional use when you want to split the major grid into 2 whilst keeping
+	%% the fine grid alone. e.g. lines at 5mm within a 1cm x 1cm grid splitting it into
+	%% 4 smaller squares with 5mm divisions \colorIndex{graphpaperMedium}
 	let = {graphpaperMedium}{graphpaper!80},
-	%
-	%----------------------------------------------------------------------------------------
-	% Colours used for document features
-	%----------------------------------------------------------------------------------------
-	% dark red used for part, chapter, section titles
+	%%
+	%% \subsection{Document colours}
+	%% These colours are used for various document features
+	%%
+	%% dark red used for part, chapter, section titles
+	%% \colorIndex{retepheadingred}
 	new = {retepheadingred}{RGB}{170,0,0},
 	%
 	% blue/teal colour used for paragraph and list labels
+	%% \colorIndex{reteptextblue}
 	new = {reteptextblue}{RGB}{2, 58, 80},
 	%
 	% light pink colour used for hyperlinks
+	%% \colorIndex{reteplinkpink}
 	new = {reteplinkpink}{RGB}{236, 0, 140},
 	%
 	% Page headings
+	%% \colorIndex{pagenumbercolor}
+	%% \colorIndex{headingmarkcolor}
+	%% \colorIndex{footermarkcolor}
 	let = {pagenumbercolor}{retepheadingred},
 	let = {headingmarkcolor}{retepheadingred},
 	let = {footermarkcolor}{retepheadingred},

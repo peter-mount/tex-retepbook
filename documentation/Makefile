@@ -108,7 +108,8 @@ ${1}-print.pdf: ${1}.pdf ${1}-print.tex
 
 .PHONY: ${1}-print.tex
 ${1}-print.tex:
-	./print.sh ${1} >$$@
+	@$(call LOG,"GENERATE",$$@)
+	@./print.sh ${1} >$$@
 endef
 
 #%% \subsection{Add the main book target}
@@ -143,12 +144,13 @@ $(eval $(call add_target, retep, $(PARSEDOC) build/content.tex))
 #%% \section{Source documentation generation}
 #%% Our custom tool to generate documentation from \teX source files
 $(PARSEDOC): parsedoc.go
-	go build -o $@ $<
+	@$(call LOG,"GO BUILD", "$@")
+	@go build -o $@ $<
 
 #%% Rule to generate \textbf{content.tex} which itself contains a link to every file thats been documented
 #$(BUILD)/content.tex: ../retepbook.cls ../retep.sty $(wildcard ../retep-*.sty)
-$(BUILD)/content.tex: ../retep-index.sty ../retep-identifiers.sty
-	@$(call LOG,"PARSEDOC")
+$(BUILD)/content.tex: ../retep-color.sty ../retep-index.sty ../retep-identifiers.sty
+	@$(call LOG,"PARSEDOC","$@")
 	@$(PARSEDOC) -o $@ $^
 
 #%% \section{clean target}

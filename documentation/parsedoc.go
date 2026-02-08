@@ -5,6 +5,7 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"math"
 	"os"
 	"path/filepath"
 	"strings"
@@ -80,6 +81,8 @@ func parseFile(fileName string) error {
 	defer f.Close()
 
 	baseFileName := filepath.Base(fileName)
+	packageName := strings.TrimSuffix(baseFileName, filepath.Ext(baseFileName))
+	baseFileName = packageName + ".tex"
 	destName := filepath.Join(destDir, baseFileName)
 
 	// Write to index file
@@ -96,6 +99,16 @@ func parseFile(fileName string) error {
 
 	w.Comment("Created at %s", time.Now().Format(time.RFC1123))
 	w.Comment("Source file: %s", baseFileName)
+	w.Writef("\\chapter{%s}\n\\begin{widecontent}\n", packageName)
+
+	// \pkgIndex to include an index under the category of this packageName
+	w.Writef("\\def\\pkgIndex#1{\\index{%s!#1}}\n", packageName)
+
+	// \macroIndex to index a macro by name
+	w.Writeln(`
+\def\macroIndex#1{\index{#1@\textbackslash#1}}
+\def\macroDef#1{\index{#1@\textbackslash#1|indexdefinition}}
+`)
 
 	scanner := bufio.NewScanner(f)
 	for scanner.Scan() {
@@ -104,6 +117,7 @@ func parseFile(fileName string) error {
 			return err
 		}
 	}
+	w.Writeln(`\end{widecontent}`)
 	return scanner.Err()
 }
 
@@ -157,7 +171,12 @@ func (w *Writer) endListing() {
 
 func (w *Writer) Listing(s string) {
 	w.startListing()
-	_, _ = fmt.Fprintf(w.w, "    %s\n", s)
+	_, _ = fmt.Fprintln(w.w, s)
+}
+
+// ListingRef appends a listing entry but injecting some TeX to the line
+func (w *Writer) ListingRef(s, m string, a ...any) {
+	w.Listing(s + " (**" + fmt.Sprintf(m, a...) + "*)")
 }
 
 func parseLine(w *Writer, line string) (err error) {
@@ -169,6 +188,10 @@ func parseLine(w *Writer, line string) (err error) {
 		trimmed == "#%%":
 		w.Writeln()
 
+	// %%% means everything after the %%% as-is, although we do trim trailimg space
+	case strings.HasPrefix(trimmed, "%%%"):
+		w.Writeln(trimmed[3:])
+
 	// Lines starting with %% are documentation text
 	case hasPrefix(trimmed, "%%"):
 		w.Writeln(strings.TrimSpace(trimmed[2:]))
@@ -177,9 +200,18 @@ func parseLine(w *Writer, line string) (err error) {
 	case hasPrefix(trimmed, "#%%"):
 		w.Writeln(strings.TrimSpace(trimmed[3:]))
 
-	// Default write the line as it is in the source file, so it gets put into a listing
 	default:
-		w.Listing(line)
+		switch {
+		// Index defined macros
+		case hasPrefix(trimmed, `\def\`):
+			w.ListingRef(trimmed, "\\macroDef{%s}", w.macroName(trimmed, 4))
+		case hasPrefix(trimmed, `\newif\`):
+			w.ListingRef(trimmed, "\\macroDef{%s}", w.macroName(trimmed, 6))
+
+		default:
+			w.Listing(line)
+		}
+
 	}
 
 	return
@@ -188,4 +220,28 @@ func parseLine(w *Writer, line string) (err error) {
 // hasPrefix returns if a starts with b but is longer than b
 func hasPrefix(a, b string) bool {
 	return strings.HasPrefix(a, b) && len(a) > len(b)
+}
+
+func (w *Writer) macroName(a string, s int) string {
+	i := indexOf(a[s+1:], `\`, "{", "[", "#")
+	if i < 1 {
+		panic(fmt.Errorf("%d:invalid macro name %d %q", w.LineNo, s, a))
+	}
+	return a[s+1 : s+i+1]
+}
+
+func indexOf(s string, a ...string) int {
+	idx := make([]int, len(a))
+	for i, k := range a {
+		idx[i] = strings.Index(s, k)
+	}
+
+	// Set m to be the minimum in idx
+	m := math.MaxInt
+	for _, i := range idx {
+		if i > 0 && i < m {
+			m = i
+		}
+	}
+	return m
 }
