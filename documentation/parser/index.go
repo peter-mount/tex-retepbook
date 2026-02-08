@@ -15,18 +15,15 @@ type Index struct {
 	files    []string // files for  LaTeX to input from the index
 }
 
-func NewIndex(name string) *Index {
-	i := &Index{
-		DestName: name,
-		BuildDir: filepath.Dir(name),
-	}
-	i.AddDef(macros...)
-	return i
-}
+func NewIndex(name string) TaskFactory {
+	return func(task Task) Task {
+		return func(ctx context.Context) error {
+			i := &Index{
+				DestName: name,
+				BuildDir: filepath.Dir(name),
+			}
+			i.AddDef(macros...)
 
-func (i *Index) CreateIndex(task Task) Task {
-	return func(ctx context.Context) error {
-		if i.w == nil {
 			w, err := NewWriter(i.DestName)
 			if err != nil {
 				return err
@@ -35,8 +32,9 @@ func (i *Index) CreateIndex(task Task) Task {
 			defer i.Close()
 
 			i.w.Comment("Created at %s", time.Now().Format(time.RFC1123))
+
+			return task.Do(i.WithKey(ctx))
 		}
-		return task.Do(i.WithKey(ctx))
 	}
 }
 

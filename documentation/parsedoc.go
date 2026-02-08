@@ -21,11 +21,12 @@ func main() {
 		os.Exit(1)
 	}
 
-	indexFile := parser.NewIndex(*index)
+	err := parser.Of().
+		Then(parser.Parser).
+		Using(parser.NewIndex(*index)).
+		Do(context.Background())
 
-	ctx := indexFile.WithKey(context.Background())
-
-	if err := parser.Of(parser.Parser).Do(ctx); err != nil {
+	if err != nil {
 		_, _ = fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}

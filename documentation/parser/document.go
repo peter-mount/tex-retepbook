@@ -13,10 +13,16 @@ type Document struct {
 	State     *State  // link to state
 }
 
-func (w *State) NewDocument() *Document {
-	return &Document{
-		DocName: w.PackageName + ".tex",
-		State:   w,
+func NewDocument(task Task) Task {
+	return func(ctx context.Context) error {
+		state := GetState(ctx)
+
+		doc := &Document{
+			DocName: state.PackageName + ".tex",
+			State:   state,
+		}
+
+		return task.Do(doc.WithKey(ctx))
 	}
 }
 
