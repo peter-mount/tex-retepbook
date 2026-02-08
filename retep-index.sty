@@ -1,8 +1,7 @@
-%----------------------------------------------------------------------------------------
-% retep-index	Advanced Index management
-%----------------------------------------------------------------------------------------
+%% This package handles index generation based on \programCommand{makeindex} but with a
+%% lot of customisation.
 \ProvidesPackage{retep-index}
-\RequirePackage{retep-color}%	Color definitions
+\RequirePackage{retep-color}
 \RequirePackage{etoolbox}
 \RequirePackage{pgfkeys}
 \RequirePackage{pgffor}
@@ -11,12 +10,12 @@
 \RequirePackage[xindy,toc,numberedsection=nameref]{glossaries}
 \RequirePackage{retep-nomencl}%
 
-%----------------------------------------------------------------------------------------
-
-% Do we want headings included
+%% \section{Headings}
+%%
+%% This if macro is used to determine if we want to show headings in the index
 \newif\ifretep@idx@headings \retep@idx@headingsfalse
-
-% True if we are processing a reference, false if not
+%%
+%% This one will be true if we are processing a reference in an index item.
 \newif\ifretep@idx@ref \retep@idx@reffalse
 
 \pgfkeys{

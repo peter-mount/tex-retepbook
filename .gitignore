@@ -39,11 +39,15 @@
 *.xdy
 *.synctex*
 
+.idea
 metadata.tex
 vol0/figure-index.tex
 vol0/picture-index.tex
 build
 dist
+parsedoc
+go.sum
+*-print.tex
 
 notes/*
 

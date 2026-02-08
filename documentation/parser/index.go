@@ -1,0 +1,83 @@
+package parser
+
+import (
+	"context"
+	"path/filepath"
+	"time"
+)
+
+type Index struct {
+	DestName string   // File name of index
+	BuildDir string   // directory containing index and generated files
+	DistDir  string   //Directory to contain compiled files
+	w        *Writer  // Writer for index file
+	defs     []string // definitions to place in index file
+	files    []string // files for  LaTeX to input from the index
+}
+
+func NewIndex(name, distDir string) TaskFactory {
+	return func(task Task) Task {
+		return func(ctx context.Context) error {
+			i := &Index{
+				DestName: name,
+				BuildDir: filepath.Dir(name),
+				DistDir:  distDir,
+			}
+			i.AddDef(macros...)
+
+			w, err := NewWriter(i.DestName)
+			if err != nil {
+				return err
+			}
+			i.w = w
+			defer i.Close()
+
+			i.w.Comment("Created at %s", time.Now().Format(time.RFC1123))
+
+			return task.Do(i.WithKey(ctx))
+		}
+	}
+}
+
+func (i *Index) WithKey(ctx context.Context) context.Context {
+	return context.WithValue(ctx, "Index", i)
+}
+
+func GetIndex(ctx context.Context) *Index {
+	return ctx.Value("Index").(*Index)
+}
+
+func (i *Index) Close() {
+	if i.w == nil {
+		return
+	}
+
+	for _, l := range i.defs {
+		i.w.Writeln(l)
+	}
+
+	for _, l := range i.files {
+		i.w.Writef("\\input{%s}\n", l)
+	}
+
+	i.w.Close()
+	i.w = nil
+}
+
+func (i *Index) AddDef(f ...string) *Index {
+	i.defs = append(i.defs, f...)
+	return i
+}
+
+func (i *Index) AddFile(f string) {
+	i.files = append(i.files, f)
+}
+
+func DefineMacroTask(ctx context.Context) error {
+	trimmed := GetTrimmedLine(ctx)
+	state := GetState(ctx)
+	GetIndex(ctx).
+		AddDef("% From " + state.FileName).
+		AddDef(trimmed[len(DefineMacro):])
+	return nil
+}

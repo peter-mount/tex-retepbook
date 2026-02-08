@@ -1,4 +1,7 @@
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% \chapter{retepbook}
+%% This is a book document class that generates two-sided books
+%% on A5 paper.
+% %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % retepbook
 % LaTeX Class
 % Version 0.0.1 (2025/05/21)
@@ -6,13 +9,12 @@
 % Authors:
 % Peter T Mount (peter@retep.org.uk)
 %
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesClass{retepbook}[2025/04/21 v0.0.1 retepbook]
 \newcommand{\retepbook@baseclass}{retep-kaobook}
-
-% Set the default options
+%% Set the default options
 \PassOptionsToClass{a5paper}{\retepbook@baseclass}
 \PassOptionsToClass{fontsize=10pt}{\retepbook@baseclass}
 \PassOptionsToClass{twoside=true}{\retepbook@baseclass}
@@ -20,31 +22,35 @@
 \PassOptionsToClass{fontmethod=tex}{\retepbook@baseclass}
 \PassOptionsToClass{titlepage=true}{\retepbook@baseclass}
 
-% Pass through any other options to the base class
+%% Pass through any other options to the base class
 \DeclareOption*{\PassOptionsToClass{\CurrentOption}{\retepbook@baseclass}}
 
-\ProcessOptions\relax % Process the options
+%% Process the options
+\ProcessOptions\relax
 
-\LoadClass{\retepbook@baseclass} % Load the base class
+%% Load the base class
+\LoadClass{\retepbook@baseclass}
 
-\RequirePackage{retep}				% Load the code common to all classes
-\RequirePackage{pgfkeys}			% key support
+%% Load the code common to all classes
+\RequirePackage{retep}
+%% Main dependencies
+\RequirePackage{pgfkeys}
 \RequirePackage{pgffor}
 \RequirePackage{tikz}
 \usetikzlibrary{math,graphs,shapes.misc,positioning,arrows.meta}
+%% Require our modules
+\RequirePackage{retep-common}
+\RequirePackage{retep-color}
+\RequirePackage{retep-part}
+\RequirePackage{retep-appendix}
+\RequirePackage{retep-index}
+\RequirePackage{retep-nomencl}
+\RequirePackage{retep-paper}
+\RequirePackage{retep-refs}
+\RequirePackage{retep-listings}
+\RequirePackage{retep-console}
 
-\RequirePackage{retep-common}		% Common support
-\RequirePackage{retep-color}		% Color definitions
-\RequirePackage{retep-part}			% Part management
-\RequirePackage{retep-appendix}		% Appendix management
-\RequirePackage{retep-index}		% Index management
-\RequirePackage{retep-nomencl}		% Nomenclature
-\RequirePackage{retep-paper}		% Common support
-\RequirePackage{retep-refs}			% References
-\RequirePackage{retep-listings}		% Generic listings
-\RequirePackage{retep-console}		% Console listings
-
-% Choose the language
+%% Choose the language
 \ifxetexorluatex
 	\usepackage{polyglossia}
 	\setmainlanguage{english}
@@ -54,7 +60,7 @@
 \usepackage[english=british]{csquotes}	% English quotes
 \usepackage{longtable}
 
-% numprint forced into English as it default to German otherwise
+%% numprint forced into English as it default to German otherwise
 \usepackage{numprint}\npstyleenglish
 
 \RequirePackage[disablepatch=caption]{tocbasic} % Required to customise the TOC

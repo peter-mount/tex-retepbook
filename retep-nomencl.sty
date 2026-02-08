@@ -1,6 +1,12 @@
-%----------------------------------------------------------------------------------------
-% retep-nomencl		nomencl management
-%----------------------------------------------------------------------------------------
+%% This package expands the nomencl package to bring the output inline with out
+%% document styling.
+%%
+%% This includes:
+%% \begin{itemize}
+%% \item Nomenclature titles can be grouped with the group headers shown in the same style as section headings
+%% \item Groups can be renamed
+%% \item Everything is customisable from within the document via \textbackslash pgfkeys\index{pgfkeys@\textbackslash pgfkeys}
+%% \end{itemize}
 \ProvidesPackage{retep-nomencl}
 \RequirePackage{retep-color}%	Color definitions
 \RequirePackage{etoolbox}
@@ -11,49 +17,47 @@
 \RequirePackage[xindy,toc,numberedsection=nameref]{glossaries}
 \RequirePackage[intoc]{nomencl}
 
-%% \chapter{retep-nomencl}
-%% This package manages how nomenclature created with the \productIdent{nomencl} package
-%% is rendered into the document.
-%%
-
-%----------------------------------------------------------------------------------------
-% \nomenclconfig	Set config keys
+%% \section{\textbackslash nomenclconfig}
+%% This macro enables manipulation of the nomenclature config by processing a set of keys
+%% provided by it's main argument.
 \def\nomenclconfig#1{\pgfkeys{/retep/nomencl/.cd,#1}}
 
-% Nomenclature title
+%% Nomenclature title
 \renewcommand{\nomname}{Nomenclature}
 
-% Show unmatched groups
+%% Show unmatched groups
 \newif\ifretep@nom@default \retep@nom@defaultfalse
 
-% Replace \nomgroup with the generated version
+%% Replace \nomgroup with the generated version
 \def\nomgroup#1{%
-	% If defined then use it, otherwise show the default if enabled
+	%% If defined then use it, otherwise show the default if enabled
 	\ifcsdef{retep@nom@grp@#1@l}%
 	{%
-		% Include any prefix code first
+		%% Include any prefix code first
 		\csuse{retep@nom@grp@#1@p}%
-		% Now render the group text
+		%% Now render the group text
 		\nomgroupsection{\csuse{retep@nom@grp@#1@l}}%
-		% Then any suffix code
+		%% Then any suffix code
 		\csuse{retep@nom@grp@#1@s}%
 	}{%
-		% If enabled show the group title as-is
+		%% If enabled show the group title as-is
 		\ifretep@nom@default%
-			% Include any prefix code first
+			%% Include any prefix code first
 			\csuse{retep@nom@grp@#1@p}%
-			% Now render the default text
+			%% Now render the default text
 			\nomgroupsection{#1}%
-			% Then any suffix code
+			%% Then any suffix code
 			\csuse{retep@nom@grp@#1@s}%
-		\fi
+		\fi%
 	}%
 }
 
-% \nomgroupsection used to render a group heading. Default is do nothing but
-% the render/ keys below redefine it to show various different styles
+%% \section{\textbackslash nomgroupsection}
+%% This macro is used to render a group heading.
+%% The default is do nothing but the render/ keys below redefine it to show various different styles of headers.
 \def\nomgroupsection#1{}
 
+%% Used internally to define and undefine a group
 \def\retep@nom@def#1#2#3{\csgdef{retep@nom@grp@#1@#2}{#3}}
 \def\retep@nom@undef#1#2{\csundef{retep@nom@grp@#1@#2}}
 

@@ -1,0 +1,34 @@
+package parser
+
+import (
+	"context"
+	"os"
+	"path/filepath"
+	"strings"
+)
+
+type State struct {
+	PackageName string // BaseFileName minus any suffix like .sty .cls etc
+
+	FileName string      // FileName being processed
+	FileInfo os.FileInfo // FileInfo of source file
+
+	LineNo int // Current line number in source
+}
+
+func NewState(fileName string) *State {
+	baseFileName := filepath.Base(fileName)
+	state := &State{
+		FileName:    fileName,
+		PackageName: strings.TrimSuffix(baseFileName, filepath.Ext(baseFileName)),
+	}
+	return state
+}
+
+func (w *State) WithKey(ctx context.Context) context.Context {
+	return context.WithValue(ctx, "State", w)
+}
+
+func GetState(ctx context.Context) *State {
+	return ctx.Value("State").(*State)
+}
