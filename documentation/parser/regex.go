@@ -31,14 +31,6 @@ func RegisterRegex(name, pattern, mustContain string) error {
 	}
 	return err
 }
-func (w *Writer) ParseRegex(pattern string) error {
-	trimmed := strings.TrimSpace(pattern[len(RegexMacroPrefix):])
-	a := strings.SplitN(trimmed, " ", 2)
-	//if len(a) != 2 {
-	//	return fmt.Errorf("%d: %s missing second arg", w.LineNo, RegexMacroPrefix)
-	//}
-	return RegisterRegex(a[0], a[1], "")
-}
 
 func ScanRegex(line string) []string {
 	var r []string

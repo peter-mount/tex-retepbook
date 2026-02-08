@@ -17,6 +17,7 @@ type Document struct {
 	State        *State        // link to state
 	listing      []string      // Hold source code before sending to document
 	wide         bool          // Set when entered into wide mode
+	inpreamble   bool          // in the preamble
 }
 
 func NewDocument(task Task) Task {
@@ -28,6 +29,7 @@ func NewDocument(task Task) Task {
 			DocName:      filepath.Join(index.BuildDir, state.PackageName+".tex"),
 			State:        state,
 			Distribution: GetDistribution(ctx),
+			inpreamble:   true,
 		}
 
 		fmt.Printf("Creating: %s\n", doc.DocName)
@@ -58,6 +60,7 @@ func GetDocument(ctx context.Context) *Document {
 
 func (w *Document) startWide() {
 	if !w.wide {
+		w.endPreamble()
 		w.wide = true
 		w.Writer.Writef(`\pagelayout{wide}`)
 	}
@@ -65,6 +68,7 @@ func (w *Document) startWide() {
 
 func (w *Document) startListing() {
 	if !w.InListing {
+		w.endPreamble()
 		w.InListing = true
 		w.listing = nil
 	}
@@ -203,7 +207,39 @@ func DocumentSourceLine(ctx context.Context) error {
 func DocumentSection(ctx context.Context) error {
 	// Put document into wide mode
 	doc := GetDocument(ctx)
+	doc.endPreamble()
 	doc.endListing()
 	doc.startWide()
 	return nil
+}
+
+func (w *Document) endPreamble() {
+	if !w.inpreamble {
+		return
+	}
+
+	w.inpreamble = false
+
+	reqs := GetRequirements(w.State.PackageName)
+	if len(reqs) > 0 {
+		//w.Writer.Writeln(`\section{Requirements}`)
+		w.Writer.Writef("\\begin{table*}[h!]\\caption{Requirements for %s}\n", w.State.PackageName)
+		w.Writer.Writeln(`\begin{tabular}{p{3cm} p{8cm}}\toprule Package & Options \\ \midrule`)
+		for _, req := range reqs {
+			if req.Required {
+				w.Writer.Writef(`\programCommand{`)
+			} else {
+				w.Writer.Writef(`\programStatement{\itshape `)
+			}
+			w.Writer.Writef("%s} & %s \\\\\n", req.Package, req.Options)
+		}
+		w.Writer.Writeln(`\bottomrule\end{tabular}`)
+
+		// index entries referring to a package
+		for _, req := range reqs {
+			w.Writer.Writef(`\index{Packages!%s}`, req.Package)
+		}
+
+		w.Writer.Writeln(`\end{table*}`)
+	}
 }

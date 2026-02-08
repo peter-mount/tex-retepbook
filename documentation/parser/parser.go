@@ -8,8 +8,11 @@ func Parser(ctx context.Context) error {
 		Then(LogTask("Pass 1: Initialising")).
 		Then(InitRegex).
 		Then(Of().
+			// commands
 			Match(DeclareRegexMacroTask, HasPrefix, RegexMacroPrefix).
 			Match(DefineMacroTask, HasPrefix, DefineMacro).
+			// Requirements
+			Then(RequirePackage).
 			// Scan each line
 			Using(FileScanner).
 			//Run this task against each source file
