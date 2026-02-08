@@ -9,17 +9,19 @@ import (
 type Index struct {
 	DestName string   // File name of index
 	BuildDir string   // directory containing index and generated files
+	DistDir  string   //Directory to contain compiled files
 	w        *Writer  // Writer for index file
 	defs     []string // definitions to place in index file
 	files    []string // files for  LaTeX to input from the index
 }
 
-func NewIndex(name string) TaskFactory {
+func NewIndex(name, distDir string) TaskFactory {
 	return func(task Task) Task {
 		return func(ctx context.Context) error {
 			i := &Index{
 				DestName: name,
 				BuildDir: filepath.Dir(name),
+				DistDir:  distDir,
 			}
 			i.AddDef(macros...)
 

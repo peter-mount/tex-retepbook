@@ -8,22 +8,19 @@ import (
 	"os"
 )
 
-var (
-	index *string
-)
-
 func main() {
-	index = flag.String("o", "", "Target index tex file")
+	index := flag.String("o", "", "Target index tex file")
+	distDir := flag.String("d", "", "Distribution directory")
 	flag.Parse()
 
-	if *index == "" {
+	if *index == "" || *distDir == "" {
 		flag.PrintDefaults()
 		os.Exit(1)
 	}
 
 	err := parser.Of().
 		Then(parser.Parser).
-		Using(parser.NewIndex(*index)).
+		Using(parser.NewIndex(*index, *distDir)).
 		Do(context.Background())
 
 	if err != nil {

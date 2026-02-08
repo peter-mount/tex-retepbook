@@ -5,6 +5,7 @@
 #%%
 #%% Target directory to receive the generated documentation
 BUILD=build
+DIST=dist
 
 #%% Our own tool to build the documentation
 PARSEDOC=./parsedoc
@@ -151,13 +152,13 @@ $(PARSEDOC): parsedoc.go
 #$(BUILD)/content.tex: ../retepbook.cls ../retep.sty $(wildcard ../retep-*.sty)
 $(BUILD)/content.tex: ../retep-color.sty ../retep-index.sty ../retep-identifiers.sty
 	@$(call LOG,"PARSEDOC","$@")
-	@$(PARSEDOC) -o $@ $^
+	@$(PARSEDOC) -o $@ -d $(DIST) $^
 
 #%% \section{clean target}
 #%% Here we remove all temporary files as well as any generated PDF
 clean: cleanlog
 	@$(call LOG,"CLEAN")
-	@$(call EXEC,$(RM) -rf $(BUILD) )
+	@$(call EXEC,$(RM) -rf $(BUILD) $(DIST))
 	@$(call EXEC,$(RM) \
  		$(PARSEDOC) \
 		*.pdf \

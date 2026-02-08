@@ -38,6 +38,8 @@ func Parser(ctx context.Context) error {
 		Using(FileScanner).
 		// Create document
 		Using(NewDocument).
+		// Create distribution version
+		Using(Compile).
 		//Run this task against each source file
 		Using(ScanArgs).
 		RunFirst(LogTask("Pass 2: Generating documentation"))

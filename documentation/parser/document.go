@@ -10,10 +10,12 @@ import (
 
 // Document being generated
 type Document struct {
-	DocName   string  // Path to document being generated
-	InListing bool    // true if we are in listing mode
-	Writer    *Writer // Writer to document
-	State     *State  // link to state
+	DocName      string        // Path to document being generated
+	InListing    bool          // true if we are in listing mode
+	Writer       *Writer       // Writer to document
+	Distribution *Distribution // Distribution version we are documenting
+	State        *State        // link to state
+	listing      []string      // Hold source code before sending to document
 }
 
 func NewDocument(task Task) Task {
@@ -22,8 +24,9 @@ func NewDocument(task Task) Task {
 		state := GetState(ctx)
 
 		doc := &Document{
-			DocName: filepath.Join(index.BuildDir, state.PackageName+".tex"),
-			State:   state,
+			DocName:      filepath.Join(index.BuildDir, state.PackageName+".tex"),
+			State:        state,
+			Distribution: GetDistribution(ctx),
 		}
 
 		fmt.Printf("Creating: %s\n", doc.DocName)
@@ -54,15 +57,26 @@ func GetDocument(ctx context.Context) *Document {
 
 func (w *Document) startListing() {
 	if !w.InListing {
-		w.Writer.Writef("\\begin{reteplst}[firstnumber=%d,gobble=0]\n", w.State.LineNo)
 		w.InListing = true
+		w.listing = nil
 	}
 }
 
 func (w *Document) endListing() {
 	if w.InListing {
-		w.Writer.Writef(`\end{reteplst}`)
+		// First line number in distribution file for this listing once we
+		// append it
+		lineNo := w.Distribution.LineNo + 1
+
+		// Append the listing
+		w.Distribution.Append(w.listing)
+
+		w.Writer.Writef("\\begin{reteplst}[firstnumber=%d,gobble=0]\n", lineNo)
+		w.Writer.Writeln(strings.Join(w.listing, "\n"))
+		w.Writer.Writeln(`\end{reteplst}`)
+
 		w.InListing = false
+		w.listing = nil
 	}
 }
 
@@ -91,7 +105,7 @@ func (w *Document) Comment(format string, args ...any) {
 
 func (w *Document) Listing(s string) {
 	w.startListing()
-	w.Writer.Writeln(s)
+	w.listing = append(w.listing, s)
 }
 
 // ListingRef appends a listing entry but injecting some TeX to the line
