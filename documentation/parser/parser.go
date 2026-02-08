@@ -35,6 +35,8 @@ func Parser(ctx context.Context) error {
 		Match(DocumentLine3, HasPrefix, "#%%").
 		// Lines with list these create a blank line
 		Match(DocumentNewline, Equals, "%%", "#%%").
+		// Index the start of a packages docs
+		Then(IndexPackage).
 		// Finally anything else is source code
 		Then(DocumentSourceLine).
 		// End of the matching

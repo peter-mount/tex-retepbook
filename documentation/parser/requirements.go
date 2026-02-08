@@ -2,7 +2,6 @@ package parser
 
 import (
 	"context"
-	"fmt"
 	"regexp"
 	"sort"
 	"strings"
@@ -28,9 +27,6 @@ func AddRequirement(pkg string, req Requirement) {
 		requirements[pkg] = m
 	}
 	m[req.Package] = req
-	fmt.Printf("Requirement %s: %q %q %v\n",
-		pkg,
-		req.Package, req.Options, req.Required)
 }
 
 func GetRequirements(pkg string) []Requirement {

@@ -27,7 +27,6 @@ func RegisterRegex(name, pattern, mustContain string) error {
 	if err == nil {
 		rm := &RegexMacro{Name: name, Regex: reg, MustContain: mustContain}
 		regexMacros = append(regexMacros, rm)
-		fmt.Printf("Regex: %q = %s\n", rm.Name, pattern)
 	}
 	return err
 }

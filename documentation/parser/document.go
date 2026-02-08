@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"time"
 )
@@ -237,9 +238,31 @@ func (w *Document) endPreamble() {
 
 		// index entries referring to a package
 		for _, req := range reqs {
-			w.Writer.Writef(`\index{Packages!%s}`, req.Package)
+			w.Writer.Writef(`\index{%s}`, req.Package)
 		}
 
 		w.Writer.Writeln(`\end{table*}`)
 	}
 }
+
+func IndexPackage(ctx context.Context) error {
+	doc := GetDocument(ctx)
+	line := GetLine(ctx)
+
+	matches := indexPackagePattern.FindAllStringSubmatch(line, -1)
+
+	for _, m := range matches {
+		if len(m) > 2 {
+			doc.Writef(`\index{%s|indexdefinition}`, m[2])
+		}
+	}
+
+	return nil
+}
+
+var (
+	providesPackageText = "ProvidesPackage"
+	providesClass       = "ProvidesClass"
+	indexPackagePrefix  = `\\(` + providesPackageText + "|" + providesClass + `)`
+	indexPackagePattern = regexp.MustCompile(indexPackagePrefix + BracePattern)
+)
