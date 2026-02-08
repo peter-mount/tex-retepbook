@@ -1,19 +1,45 @@
 package parser
 
-import (
-	"strings"
-)
+import "context"
 
+func Parser(ctx context.Context) error {
+	// Configure ourselves
+	phase1 := Of().
+		Then(LogTask("Pass 1: Initialising")).
+		Then(InitRegex)
+
+	// Scan for definitions in our sources, e.g. macros, regex etc
+	phase2 := Of().
+		Match(HasPrefix, RegexMacroPrefix, DeclareRegexMacroTask).
+		Match(HasPrefix, DefineMacro, DefineMacroTask).
+		// Scan each line
+		Using(FileScanner).
+		//Run this task against each source file
+		Using(ScanArgs).
+		RunFirst(LogTask("Pass 2: Scanning for definitions"))
+
+	// Generate documentation
+	phase3 := Of().
+		// Scan each line
+		Using(FileScanner).
+		//Run this task against each source file
+		Using(ScanArgs).
+		RunFirst(LogTask("Pass 3: Generating documentation"))
+
+	return Of(phase1, phase2, phase3).Do(ctx)
+}
+
+/*
 func (w *Writer) ParseLine(line string) (err error) {
 	trimmed := strings.TrimSpace(line)
 
 	switch {
-	case HasPrefix(trimmed, defineMacro):
+	case HasPrefix(trimmed, DefineMacro):
 		w.index.
 			AddDef("% From " + w.srcFile).
-			AddDef(trimmed[len(defineMacro):])
+			AddDef(trimmed[len(DefineMacro):])
 
-	case HasPrefix(trimmed, regexMacro):
+	case HasPrefix(trimmed, RegexMacroPrefix):
 		return w.ParseRegex(trimmed)
 
 	// Blank line for the documentation text
@@ -44,3 +70,4 @@ func (w *Writer) ParseLine(line string) (err error) {
 
 	return
 }
+*/

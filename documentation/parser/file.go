@@ -2,51 +2,94 @@ package parser
 
 import (
 	"bufio"
+	"context"
 	"flag"
 	"fmt"
 	"os"
-	"path/filepath"
 	"strings"
-	"time"
 )
 
-func (i *Index) ScanArgs() (err error) {
-	for _, arg := range flag.Args() {
-		var fi os.FileInfo
-		fi, err = os.Stat(arg)
-		if err == nil {
+// ScanArgs factory which will run task against each file with a State
+// object present
+func ScanArgs(task Task) Task {
+	return func(ctx context.Context) error {
+		for _, fileName := range flag.Args() {
+			var fi os.FileInfo
+			fi, err := os.Stat(fileName)
+			if err != nil {
+				return err
+			}
+
 			if fi.IsDir() {
-				err = fmt.Errorf("%q is a directory", arg)
-			} else {
-				err = i.ParseFile(arg)
+				return fmt.Errorf("%q is a directory", fileName)
+			}
+
+			state := NewState(fileName)
+			err = task.Do(state.WithKey(ctx))
+			if err != nil {
+				return err
 			}
 		}
 
-		if err != nil {
-			break
-		}
+		return nil
 	}
-	return
 }
 
-func (i *Index) ParseFile(fileName string) error {
-	f, err := os.Open(fileName)
+// FileScanner generates a Task that will be passed each line in a file
+func FileScanner(task Task) Task {
+	return func(ctx context.Context) error {
+		state := GetState(ctx)
+
+		f, err := os.Open(state.FileName)
+		if err != nil {
+			return err
+		}
+		defer f.Close()
+
+		// reset the state
+		state.LineNo = 0
+
+		scanner := bufio.NewScanner(f)
+		for scanner.Scan() {
+			state.LineNo++
+			line := scanner.Text()
+			subCtx := context.WithValue(ctx, "line", line)
+			subCtx = context.WithValue(subCtx, "trimmed", strings.TrimSpace(line))
+			err = task.Do(subCtx)
+			if err != nil {
+				return err
+			}
+		}
+		return scanner.Err()
+	}
+}
+
+func GetLine(ctx context.Context) string {
+	return ctx.Value("line").(string)
+}
+
+func GetTrimmedLine(ctx context.Context) string {
+	return ctx.Value("trimmed").(string)
+}
+
+/*
+func ParseFile(ctx context.Context) error {
+	state := GetState(ctx)
+	index := GetIndex(ctx)
+
+	f, err := os.Open(state.FileName)
 	if err != nil {
 		return err
 	}
 	defer f.Close()
 
-	baseFileName := filepath.Base(fileName)
-	packageName := strings.TrimSuffix(baseFileName, filepath.Ext(baseFileName))
-	baseFileName = packageName + ".tex"
-	destName := filepath.Join(i.destDir, baseFileName)
+	state.DocName = filepath.Join(index.BuildDir, state.PackageName+".tex")
+	index.AddFile(state.DocName)
 
-	i.AddFile(destName)
-
-	fmt.Printf("Creating: %s\n", destName)
+	fmt.Printf("Creating: %s\n", state.DocName)
 
 	var w *Writer
-	w, err = NewWriter(fileName, destName)
+	w, err = NewWriter(state.FileName, state.DocName)
 	if err != nil {
 		return err
 	}
@@ -77,3 +120,4 @@ func (i *Index) ParseFile(fileName string) error {
 	}
 	return scanner.Err()
 }
+*/

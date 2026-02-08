@@ -29,7 +29,7 @@ func IndexOf(s string, a ...string) int {
 }
 
 func Create(fileName string) (*os.File, error) {
-	// create destDir if it doesn't exist
+	// create BuildDir if it doesn't exist
 	destDir := filepath.Dir(fileName)
 	if err := os.MkdirAll(destDir, 0755); err != nil {
 		return nil, err

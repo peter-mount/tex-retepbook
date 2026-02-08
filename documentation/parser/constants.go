@@ -1,8 +1,8 @@
 package parser
 
 const (
-	defineMacro = "%%DEFINE "
-	regexMacro  = "%%REGEXMACRO "
+	DefineMacro      = "%%DEFINE "
+	RegexMacroPrefix = "%%REGEXMACRO "
 )
 
 var (

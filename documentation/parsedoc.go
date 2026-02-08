@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"flag"
 	"fmt"
 	"github.com/peter-mount/retep/parser"
@@ -20,20 +21,12 @@ func main() {
 		os.Exit(1)
 	}
 
-	err := startIndex()
-	if err != nil {
+	indexFile := parser.NewIndex(*index)
+
+	ctx := indexFile.WithKey(context.Background())
+
+	if err := parser.Of(parser.Parser).Do(ctx); err != nil {
 		_, _ = fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
-}
-
-func startIndex() error {
-	// Create our index file
-	indexFile, err := parser.NewIndex(*index)
-	if err != nil {
-		return err
-	}
-	defer indexFile.Close()
-
-	return indexFile.ScanArgs()
 }

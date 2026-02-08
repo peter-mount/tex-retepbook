@@ -1,32 +1,57 @@
 package parser
 
 import (
+	"context"
+	"fmt"
 	"path/filepath"
 	"time"
 )
 
 type Index struct {
-	destDir string
-	w       *Writer
-	defs    []string
-	files   []string
+	DestName string   // File name of index
+	BuildDir string   // directory containing index and generated files
+	w        *Writer  // Writer for index file
+	defs     []string // definitions to place in index file
+	files    []string // files for  LaTeX to input from the index
 }
 
-func NewIndex(name string) (*Index, error) {
-	w, err := NewWriter("", name)
-	if err != nil {
-		return nil, err
-	}
+func NewIndex(name string) *Index {
 	i := &Index{
-		w:       w,
-		destDir: filepath.Dir(name),
+		DestName: name,
+		BuildDir: filepath.Dir(name),
 	}
 	i.AddDef(macros...)
-	return i, nil
+	return i
+}
+
+func (i *Index) CreateIndex(task Task) Task {
+	return func(ctx context.Context) error {
+		if i.w == nil {
+			w, err := NewWriter(i.DestName)
+			if err != nil {
+				return err
+			}
+			i.w = w
+			defer i.Close()
+
+			i.w.Comment("Created at %s", time.Now().Format(time.RFC1123))
+		}
+		return task.Do(i.WithKey(ctx))
+	}
+}
+
+func (i *Index) WithKey(ctx context.Context) context.Context {
+	return context.WithValue(ctx, "Index", i)
+}
+
+func GetIndex(ctx context.Context) *Index {
+	return ctx.Value("Index").(*Index)
 }
 
 func (i *Index) Close() {
-	i.w.Comment("Created at %s", time.Now().Format(time.RFC1123))
+	if i.w == nil {
+		return
+	}
 
 	for _, l := range i.defs {
 		i.w.Writeln(l)
@@ -37,6 +62,7 @@ func (i *Index) Close() {
 	}
 
 	i.w.Close()
+	i.w = nil
 }
 
 func (i *Index) AddDef(f ...string) *Index {
@@ -46,4 +72,14 @@ func (i *Index) AddDef(f ...string) *Index {
 
 func (i *Index) AddFile(f string) {
 	i.files = append(i.files, f)
+}
+
+func DefineMacroTask(ctx context.Context) error {
+	trimmed := GetTrimmedLine(ctx)
+	state := GetState(ctx)
+	GetIndex(ctx).
+		AddDef("% From " + state.FileName).
+		AddDef(trimmed[len(DefineMacro):])
+	fmt.Println("Macro", trimmed[len(DefineMacro):])
+	return nil
 }
