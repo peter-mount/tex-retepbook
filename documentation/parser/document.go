@@ -200,7 +200,7 @@ func DocumentSourceLine(ctx context.Context) error {
 	} else {
 		doc.ListingRef(line, strings.Join(matches, ""))
 	}
-	return nil
+	return StopTask
 }
 
 // DocumentSection handles "%% \section".
@@ -238,7 +238,7 @@ func (w *Document) endPreamble() {
 
 		// index entries referring to a package
 		for _, req := range reqs {
-			w.Writer.Writef(`\index{%s}`, req.Package)
+			w.Index("", req.Package)
 		}
 
 		w.Writer.Writeln(`\end{table*}`)
@@ -253,7 +253,7 @@ func IndexPackage(ctx context.Context) error {
 
 	for _, m := range matches {
 		if len(m) > 2 {
-			doc.Writef(`\index{%s|indexdefinition}`, m[2])
+			doc.IndexDefinition("", m[2])
 		}
 	}
 
@@ -266,3 +266,29 @@ var (
 	indexPackagePrefix  = `\\(` + providesPackageText + "|" + providesClass + `)`
 	indexPackagePattern = regexp.MustCompile(indexPackagePrefix + BracePattern)
 )
+
+func (w *Document) Index(name, title string) {
+	w.index(name, title, "")
+}
+
+func (w *Document) IndexDefinition(name, title string) {
+	w.index(name, title, "indexdefinition")
+}
+
+func (w *Document) index(name, title, reference string) {
+	// sort key is based on title but with \ and @ stripped out
+	sort := strings.ReplaceAll(title, `\`, ``)
+	sort = strings.ReplaceAll(sort, `@`, ``)
+
+	// In title replace \ with \textbackslash
+	title = strings.ReplaceAll(title, `\`, `\textbackslash{}`)
+
+	if reference != "" {
+		reference = `|` + reference
+	}
+	if name == "" {
+		w.Writer.Writef(`\index{%s@%s%s}`, sort, title, reference)
+	} else {
+		w.Writer.Writef(`\index[%s]{%s@%s%s}`, name, sort, title, reference)
+	}
+}

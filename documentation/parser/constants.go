@@ -27,6 +27,6 @@ var (
 		// public macros
 		{`\macroPubDef`, `\\def\\([a-zA-Z]+)[\\\{\[# ]`, ""},
 		// private macros
-		{`\macroPrivDef`, `^\\def\\([a-zA-Z@]+)[\\\{\[# ]`, "@"},
+		{`\macroPrivDef`, `\\def\\([a-zA-Z@]+)[\\\{\[# ]`, "@"},
 	}
 )

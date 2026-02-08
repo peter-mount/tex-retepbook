@@ -11,6 +11,7 @@ type RegexMacro struct {
 	Name        string
 	Regex       *regexp.Regexp
 	MustContain string
+	Impl        func(m string) string
 }
 
 func InitRegex(ctx context.Context) error {
@@ -41,7 +42,11 @@ func ScanRegex(line string) []string {
 					found = strings.ContainsAny(m, reg.MustContain)
 				}
 				if found {
-					r = append(r, fmt.Sprintf(`%s{%s}`, reg.Name, m))
+					if reg.Impl == nil {
+						r = append(r, fmt.Sprintf(`%s{%s}`, reg.Name, m))
+					} else {
+						r = append(r, reg.Impl(m))
+					}
 				}
 			}
 		}
