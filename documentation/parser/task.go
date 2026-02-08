@@ -82,7 +82,9 @@ func (a Task) Using(f TaskFactory) Task {
 	return f(a)
 }
 
-func (a Task) Match(task Task, f func(string, string) bool, searches ...string) Task {
+type Matcher func(string, string) bool
+
+func (a Task) Match(task Task, f Matcher, searches ...string) Task {
 	return func(ctx context.Context) error {
 		err := a.Do(ctx)
 		if err != nil {

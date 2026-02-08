@@ -16,6 +16,7 @@ type Document struct {
 	Distribution *Distribution // Distribution version we are documenting
 	State        *State        // link to state
 	listing      []string      // Hold source code before sending to document
+	wide         bool          // Set when entered into wide mode
 }
 
 func NewDocument(task Task) Task {
@@ -53,6 +54,13 @@ func (w *Document) WithKey(ctx context.Context) context.Context {
 
 func GetDocument(ctx context.Context) *Document {
 	return ctx.Value("Document").(*Document)
+}
+
+func (w *Document) startWide() {
+	if !w.wide {
+		w.wide = true
+		w.Writer.Writef(`\pagelayout{wide}`)
+	}
 }
 
 func (w *Document) startListing() {
@@ -105,6 +113,12 @@ func (w *Document) endListing() {
 func (w *Document) Close() {
 	if w.Writer != nil {
 		w.endListing()
+
+		if w.wide {
+			w.Writer.Writef(`\pagelayout{margin}`)
+			w.wide = false
+		}
+
 		w.Writer.Close()
 		w.Writer = nil
 	}
@@ -153,6 +167,11 @@ func DocumentLineRaw(ctx context.Context) error {
 	return nil
 }
 
+var (
+	DocumentLine2 = DocumentLine(2)
+	DocumentLine3 = DocumentLine(3)
+)
+
 func DocumentLine(l int) Task {
 	return func(ctx context.Context) error {
 		trimmed := strings.TrimSpace(GetTrimmedLine(ctx))
@@ -176,5 +195,15 @@ func DocumentSourceLine(ctx context.Context) error {
 	} else {
 		doc.ListingRef(line, strings.Join(matches, ""))
 	}
+	return nil
+}
+
+// DocumentSection handles "%% \section".
+// This simply ensures we start wide mode on the first section
+func DocumentSection(ctx context.Context) error {
+	// Put document into wide mode
+	doc := GetDocument(ctx)
+	doc.endListing()
+	doc.startWide()
 	return nil
 }
