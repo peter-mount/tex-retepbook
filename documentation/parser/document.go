@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"path/filepath"
+	"strings"
 	"time"
 )
 
@@ -101,4 +102,27 @@ func (w *Document) MacroName(a string, s int) string {
 		panic(fmt.Errorf("%d:invalid macro name %d %q", w.State.LineNo, s, a))
 	}
 	return a[s+1 : s+i+1]
+}
+
+const (
+	DocumentLineRawPrefix = "%%%"
+)
+
+// DocumentLineRaw "%%%" lines are rendered as-is
+func DocumentLineRaw(ctx context.Context) error {
+	GetDocument(ctx).Writeln(GetTrimmedLine(ctx)[3:])
+	return nil
+}
+
+func DocumentLine(l int) Task {
+	return func(ctx context.Context) error {
+		trimmed := strings.TrimSpace(GetTrimmedLine(ctx))
+		GetDocument(ctx).Writeln(trimmed[l:])
+		return nil
+	}
+}
+
+func DocumentNewline(ctx context.Context) error {
+	GetDocument(ctx).Writeln()
+	return nil
 }

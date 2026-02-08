@@ -82,13 +82,12 @@ func (a Task) Match(task Task, f func(string, string) bool, searches ...string) 
 	return func(ctx context.Context) error {
 		for _, search := range searches {
 			if f(GetTrimmedLine(ctx), search) {
-				if err := task.Do(ctx); err != nil {
-					return err
-				}
-				// Stop processing here
-				return nil
+				// Run the task then stop searching
+				return task.Do(ctx)
 			}
 		}
+
+		// No match then pass on to the next entry
 		return a.Do(ctx)
 	}
 }

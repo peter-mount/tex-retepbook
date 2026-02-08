@@ -23,6 +23,16 @@ func Parser(ctx context.Context) error {
 		// These should be ignored. If we do not do this then these
 		// end up in the
 		Match(nil, HasPrefix, RegexMacroPrefix, DefineMacro).
+		// These match in this specific order, so changing the order can break things
+		//
+		// %%% documents a line as is but with trailing space removed
+		Match(DocumentLineRaw, HasPrefix, "%%%").
+		// "%% " Normal documentation text
+		Match(DocumentLine(3), HasPrefix, "%% ").
+		// 4 char prefixes for documentation text, e.g. Makefile etc
+		Match(DocumentLine(4), HasPrefix, "#%% ").
+		// Lines with list these create a blank line
+		Match(DocumentNewline, Equals, "%%", "#%%").
 		// Scan each line
 		Using(FileScanner).
 		// Create document

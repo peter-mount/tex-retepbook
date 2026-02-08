@@ -12,6 +12,10 @@ func HasPrefix(a, b string) bool {
 	return strings.HasPrefix(a, b) && len(a) > len(b)
 }
 
+func Equals(a, b string) bool {
+	return a == b
+}
+
 func IndexOf(s string, a ...string) int {
 	idx := make([]int, len(a))
 	for i, k := range a {
