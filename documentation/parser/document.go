@@ -71,8 +71,30 @@ func (w *Document) endListing() {
 		// Append the listing
 		w.Distribution.Append(w.listing)
 
-		w.Writer.Writef("\\begin{reteplst}[firstnumber=%d,gobble=0]\n", lineNo)
-		w.Writer.Writeln(strings.Join(w.listing, "\n"))
+		// Now split into individual lines
+		lines := SplitLines(w.listing)
+
+		// Count the minimum number of leading whitespace to calculate gobble
+		gobble := 0
+		for i, line := range lines {
+			// Expand tabs with tab stops every 4 chars
+			line = ExpandTabs(line, 4)
+			lines[i] = line
+
+			// Count the leading spaces
+			c := CountLeadingSpace(line)
+			if i == 0 {
+				gobble = c
+			} else {
+				gobble = min(gobble, c)
+			}
+		}
+
+		// Write to the documentation
+		w.Writer.Writef("\\begin{reteplst}[firstnumber=%d,gobble=%d]\n", lineNo, gobble)
+		for _, line := range lines {
+			w.Writer.Writeln(line)
+		}
 		w.Writer.Writeln(`\end{reteplst}`)
 
 		w.InListing = false

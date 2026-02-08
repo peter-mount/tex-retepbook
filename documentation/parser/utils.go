@@ -41,3 +41,47 @@ func Create(fileName string) (*os.File, error) {
 
 	return os.Create(fileName)
 }
+
+func SplitLines(lines []string) []string {
+	var r []string
+	for _, line := range lines {
+		r = append(r, strings.Split(line, "\n")...)
+	}
+	return r
+}
+
+func CountLeadingSpace(s string) int {
+	for i, c := range s {
+		switch c {
+		case '\t', '\n', '\v', '\f', '\r', ' ', 0x85, 0xA0:
+			continue
+		default:
+			return i
+		}
+	}
+	// If we got here then the string is all spaces
+	return len(s)
+}
+
+func ExpandTabs(s string, tab int) string {
+	var r []rune
+	p := 0
+	for _, c := range s {
+		switch c {
+		case '\t':
+			for i := 4 - (p % 4); i > 0; i-- {
+				r = append(r, ' ')
+			}
+
+		case '\n', '\f', '\r':
+			r = append(r, c)
+			p = 0
+
+		default:
+			r = append(r, c)
+			p++
+		}
+	}
+
+	return string(r)
+}
