@@ -25,6 +25,8 @@ func Parser(ctx context.Context) error {
 		Match(nil, HasPrefix, RegexMacroPrefix, DefineMacro).
 		// Scan each line
 		Using(FileScanner).
+		// Create document
+		Using(NewDocument).
 		//Run this task against each source file
 		Using(ScanArgs).
 		RunFirst(LogTask("Pass 3: Generating documentation"))

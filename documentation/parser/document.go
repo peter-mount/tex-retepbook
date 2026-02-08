@@ -3,6 +3,8 @@ package parser
 import (
 	"context"
 	"fmt"
+	"path/filepath"
+	"time"
 )
 
 // Document being generated
@@ -15,12 +17,24 @@ type Document struct {
 
 func NewDocument(task Task) Task {
 	return func(ctx context.Context) error {
+		index := GetIndex(ctx)
 		state := GetState(ctx)
 
 		doc := &Document{
-			DocName: state.PackageName + ".tex",
+			DocName: filepath.Join(index.BuildDir, state.PackageName+".tex"),
 			State:   state,
 		}
+
+		fmt.Printf("Creating: %s\n", doc.DocName)
+
+		var err error
+		doc.Writer, err = NewWriter(doc.DocName)
+		if err != nil {
+			return err
+		}
+		defer doc.Close()
+
+		doc.Writer.Comment("Created at %s", time.Now().Format(time.RFC1123))
 
 		return task.Do(doc.WithKey(ctx))
 	}
@@ -32,22 +46,6 @@ func (w *Document) WithKey(ctx context.Context) context.Context {
 
 func GetDocument(ctx context.Context) *Document {
 	return ctx.Value("Document").(*Document)
-}
-
-func (w *Document) CreateDocument(ctx context.Context) (context.Context, error) {
-	if w.Writer == nil {
-		fmt.Printf("Creating: %s\n", w.DocName)
-
-		var err error
-		w.Writer, err = NewWriter(w.DocName)
-		if err != nil {
-			return ctx, err
-		}
-		defer w.Close()
-	}
-
-	// Pass to task with document included
-	return w.WithKey(ctx), nil
 }
 
 func (w *Document) startListing() {
