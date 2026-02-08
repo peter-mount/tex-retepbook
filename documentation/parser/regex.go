@@ -7,22 +7,23 @@ import (
 )
 
 type RegexMacro struct {
-	Name  string
-	Regex *regexp.Regexp
+	Name        string
+	Regex       *regexp.Regexp
+	MustContain string
 }
 
-const (
-	regexMacro = "%%REGEXMACRO "
-)
+func init() {
+	for _, s := range defaultRegexes {
+		if err := RegisterRegex(s[0], s[1], s[2]); err != nil {
+			panic(err)
+		}
+	}
+}
 
-var (
-	regexMacros []*RegexMacro
-)
-
-func RegisterRegex(name, pattern string) error {
+func RegisterRegex(name, pattern, mustContain string) error {
 	reg, err := regexp.Compile(pattern)
 	if err == nil {
-		rm := &RegexMacro{Name: name, Regex: reg}
+		rm := &RegexMacro{Name: name, Regex: reg, MustContain: mustContain}
 		regexMacros = append(regexMacros, rm)
 		fmt.Printf("Regex: %q = %s\n", rm.Name, pattern)
 	}
@@ -34,15 +35,22 @@ func (w *Writer) ParseRegex(pattern string) error {
 	if len(a) != 2 {
 		return fmt.Errorf("%d: %s missing second arg", w.LineNo, regexMacro)
 	}
-	return RegisterRegex(a[0], a[1])
+	return RegisterRegex(a[0], a[1], "")
 }
 
 func (w *Writer) ScanRegex(line string) []string {
 	var r []string
 	for _, reg := range regexMacros {
-		for _, m := range reg.Regex.FindAllStringSubmatch(line, -1) {
-			if m[1] != "" {
-				r = append(r, fmt.Sprintf(`%s{%s}`, reg.Name, m[1]))
+		for _, matches := range reg.Regex.FindAllStringSubmatch(line, -1) {
+			for _, m := range matches[1:] {
+				found := true
+				if reg.MustContain != "" {
+					found = strings.ContainsAny(m, reg.MustContain)
+				}
+				if found {
+					fmt.Println(reg.Name, m)
+					r = append(r, fmt.Sprintf(`%s{%s}`, reg.Name, m))
+				}
 			}
 		}
 	}

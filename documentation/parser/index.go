@@ -12,17 +12,6 @@ type Index struct {
 	files   []string
 }
 
-const (
-	defineMacro = "%%DEFINE "
-)
-
-var (
-	macros = []string{
-		`\def\macroIndex#1{\index{#1@\textbackslash#1}}`,
-		`\def\macroDef#1{\index{#1@\textbackslash#1|indexdefinition}}`,
-	}
-)
-
 func NewIndex(name string) (*Index, error) {
 	w, err := NewWriter("", name)
 	if err != nil {

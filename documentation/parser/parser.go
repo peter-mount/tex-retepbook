@@ -35,16 +35,6 @@ func (w *Writer) ParseLine(line string) (err error) {
 
 	default:
 		matches := w.ScanRegex(trimmed)
-
-		switch {
-		// Index defined macros
-		case HasPrefix(trimmed, `\def\`):
-			matches = append(matches, `\macroDef{`+w.MacroName(trimmed, 4)+"}")
-		case HasPrefix(trimmed, `\newif\`):
-			matches = append(matches, `\macroDef{`+w.MacroName(trimmed, 6)+"}")
-
-		}
-
 		if len(matches) == 0 {
 			w.Listing(line)
 		} else {
