@@ -78,14 +78,16 @@ func (a Task) Using(f TaskFactory) Task {
 	return f(a)
 }
 
-func (a Task) Match(f func(string, string) bool, search string, task Task) Task {
+func (a Task) Match(task Task, f func(string, string) bool, searches ...string) Task {
 	return func(ctx context.Context) error {
-		if f(GetTrimmedLine(ctx), search) {
-			if err := task.Do(ctx); err != nil {
-				return err
+		for _, search := range searches {
+			if f(GetTrimmedLine(ctx), search) {
+				if err := task.Do(ctx); err != nil {
+					return err
+				}
+				// Stop processing here
+				return nil
 			}
-			// Stop processing here
-			return nil
 		}
 		return a.Do(ctx)
 	}

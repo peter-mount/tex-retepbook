@@ -10,8 +10,8 @@ func Parser(ctx context.Context) error {
 
 	// Scan for definitions in our sources, e.g. macros, regex etc
 	phase2 := Of().
-		Match(HasPrefix, RegexMacroPrefix, DeclareRegexMacroTask).
-		Match(HasPrefix, DefineMacro, DefineMacroTask).
+		Match(DeclareRegexMacroTask, HasPrefix, RegexMacroPrefix).
+		Match(DefineMacroTask, HasPrefix, DefineMacro).
 		// Scan each line
 		Using(FileScanner).
 		//Run this task against each source file
@@ -20,6 +20,9 @@ func Parser(ctx context.Context) error {
 
 	// Generate documentation
 	phase3 := Of().
+		// These should be ignored. If we do not do this then these
+		// end up in the
+		Match(nil, HasPrefix, RegexMacroPrefix, DefineMacro).
 		// Scan each line
 		Using(FileScanner).
 		//Run this task against each source file
