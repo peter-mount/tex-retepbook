@@ -137,6 +137,19 @@
 		\def\nomgroupsection##1{
 			% Ensure we have 10 lines remaining on the page, otherwise start a new page
 			\Needspace{10\baselineskip}%
+			% \section heading, excluding a TOC entry
+			% the \hskip aligns it with the left margin rather than
+			% the description text
+			\addsec*{\hskip-\leftmargin{##1}}%
+		}
+	},
+	%
+	% Like default but render into the TOC
+	%
+	render/toc/.code={
+		\def\nomgroupsection##1{
+			% Ensure we have 10 lines remaining on the page, otherwise start a new page
+			\Needspace{10\baselineskip}%
 			% \section heading, including TOC entry but unnumbered
 			% the \hskip aligns it with the left margin rather than
 			% the description text
