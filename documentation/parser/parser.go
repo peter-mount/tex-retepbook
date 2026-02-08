@@ -28,11 +28,15 @@ func Parser(ctx context.Context) error {
 		// %%% documents a line as is but with trailing space removed
 		Match(DocumentLineRaw, HasPrefix, "%%%").
 		// "%% " Normal documentation text
-		Match(DocumentLine(3), HasPrefix, "%% ").
-		// 4 char prefixes for documentation text, e.g. Makefile etc
-		Match(DocumentLine(4), HasPrefix, "#%% ").
+		Match(DocumentLine(2), HasPrefix, "%%").
+		// Prefix for Makefile, bash script documentation
+		Match(DocumentLine(3), HasPrefix, "#%%").
 		// Lines with list these create a blank line
 		Match(DocumentNewline, Equals, "%%", "#%%").
+		// Finally anything else is source code
+		Then(DocumentSourceLine).
+		// End of the matching
+		EndMatch().
 		// Scan each line
 		Using(FileScanner).
 		// Create document

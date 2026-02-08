@@ -40,7 +40,7 @@ func (w *Writer) ParseRegex(pattern string) error {
 	return RegisterRegex(a[0], a[1], "")
 }
 
-func (w *Writer) ScanRegex(line string) []string {
+func ScanRegex(line string) []string {
 	var r []string
 	for _, reg := range regexMacros {
 		for _, matches := range reg.Regex.FindAllStringSubmatch(line, -1) {

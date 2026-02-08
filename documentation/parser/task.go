@@ -2,6 +2,7 @@ package parser
 
 import (
 	"context"
+	"errors"
 	"fmt"
 )
 
@@ -40,6 +41,9 @@ func (a Task) Then(b Task) Task {
 			err := a(ctx)
 			if err == nil {
 				err = b(ctx)
+			}
+			if err == StopTask {
+				return nil
 			}
 			return err
 		}
@@ -80,21 +84,42 @@ func (a Task) Using(f TaskFactory) Task {
 
 func (a Task) Match(task Task, f func(string, string) bool, searches ...string) Task {
 	return func(ctx context.Context) error {
+		err := a.Do(ctx)
+		if err != nil {
+			return err
+		}
+
 		for _, search := range searches {
 			if f(GetTrimmedLine(ctx), search) {
 				// Run the task then stop searching
-				return task.Do(ctx)
+				err = task.Do(ctx)
+				if err == nil {
+					err = StopTask
+				}
+				return err
 			}
 		}
 
-		// No match then pass on to the next entry
-		return a.Do(ctx)
+		return nil
 	}
 }
 
+func (a Task) EndMatch() Task {
+	return func(ctx context.Context) error {
+		err := a.Do(ctx)
+		if err == StopTask {
+			return nil
+		}
+		return err
+	}
+}
 func LogTask(s string) Task {
 	return func(_ context.Context) error {
 		fmt.Println(s)
 		return nil
 	}
 }
+
+var (
+	StopTask = errors.New("Stop")
+)

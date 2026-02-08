@@ -51,7 +51,7 @@ func GetDocument(ctx context.Context) *Document {
 
 func (w *Document) startListing() {
 	if !w.InListing {
-		w.Writer.Writef("\\begin{reteplst}[firstnumber=%dgobble=0]\n", w.State.LineNo)
+		w.Writer.Writef("\\begin{reteplst}[firstnumber=%d,gobble=0]\n", w.State.LineNo)
 		w.InListing = true
 	}
 }
@@ -124,5 +124,18 @@ func DocumentLine(l int) Task {
 
 func DocumentNewline(ctx context.Context) error {
 	GetDocument(ctx).Writeln()
+	return nil
+}
+
+// DocumentSourceLine inserts source code into the document
+func DocumentSourceLine(ctx context.Context) error {
+	doc := GetDocument(ctx)
+	line := GetLine(ctx)
+	matches := ScanRegex(GetTrimmedLine(ctx))
+	if len(matches) == 0 {
+		doc.Listing(line)
+	} else {
+		doc.ListingRef(line, strings.Join(matches, ""))
+	}
 	return nil
 }
