@@ -113,7 +113,7 @@ endef
 
 #%% \subsection{Add the main book target}
 #%% This generates the retep, retep.pdf and retep-print.pdf targets
-$(eval $(call add_target, retep, build/content.tex))
+$(eval $(call add_target, retep, $(PARSEDOC) build/content.tex))
 
 #%% \section{Auxilary file rules}
 #%% Build rules for the various aux files, indices etc
@@ -146,9 +146,10 @@ $(PARSEDOC): parsedoc.go
 	go build -o $@ $<
 
 #%% Rule to generate \textbf{content.tex} which itself contains a link to every file thats been documented
-$(BUILD)/content.tex: $(PARSEDOC)
-	@$(call LOG,"CLEAN")
-	$(PARSEDOC) -o $@ ../retep-identifiers.sty
+#$(BUILD)/content.tex: ../retepbook.cls ../retep.sty $(wildcard ../retep-*.sty)
+$(BUILD)/content.tex: ../retep-index.sty ../retep-identifiers.sty
+	@$(call LOG,"PARSEDOC")
+	@$(PARSEDOC) -o $@ $^
 
 #%% \section{clean target}
 #%% Here we remove all temporary files as well as any generated PDF
