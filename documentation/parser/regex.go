@@ -42,7 +42,7 @@ func (w *Writer) ScanRegex(line string) []string {
 	for _, reg := range regexMacros {
 		for _, m := range reg.Regex.FindAllStringSubmatch(line, -1) {
 			if m[1] != "" {
-				r = append(r, fmt.Sprintf(`\%s{%s}`, reg.Name, m[1]))
+				r = append(r, fmt.Sprintf(`%s{%s}`, reg.Name, m[1]))
 			}
 		}
 	}

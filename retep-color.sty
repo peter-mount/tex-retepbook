@@ -4,6 +4,8 @@
 %% % index under Colours
 %%DEFINE \def\colorIndex#1{\index{Colours!#1|indexdefinition}}
 %%REGEXMACRO \colorIndex let[ ]*=[ ]*\{([^}]+)\}\{[^}]+\},$
+%%REGEXMACRO \colorIndex new[ ]*=[ ]*\{([^}]+)\}\{[^}]+\}\{[^}]+\},$
+%%REGEXMACRO \colorIndex provide[ ]*=[ ]*\{([^}]+)\}\{[^}]+\}\{[^}]+\},$
 \ProvidesPackage{retep-color}
 \RequirePackage{pgfkeys}
 \RequirePackage{xcolor}
@@ -49,54 +51,48 @@
 	%% Here we create some default colours.
 	%%
 	%% cornflower is a nice blue color. It is used as the base for graph paper pages.
-	%% \colorIndex{cornflower}
 	new = {cornflower}{rgb}{0.12549, 0.29020, 0.52941},
 	%% \subsection{graphpaper}
 	%% These define the various colours used for creating graph paper.
 	%% Although most graph paper is actually printed in grey, these colours based on
 	%% \texttt{cornflower} defined above look beter when viewed in a PDF, but
 	%% still looks great when printed on a mono laser printer.
-	%% \marginnote{
-	%% Normal use with tikz:\\
-	%% color=graphpaperFine\\
-	%% color=graphpaperMedium,semithick
-	%% }
 	%%
-	%% Graph paper color - defaults to cornflower blue \colorIndex{graphpaper}
+	%% Normal use with tikz:
+	%% \begin{reteplstplain}
+	%%%    color=graphpaperFine\\
+	%%%    color=graphpaperMedium,semithick
+	%% \end{reteplstplain}
+	%%
+	%% Graph paper color - defaults to cornflower blue
 	let = {graphpaper}{cornflower},
-	%% Major lines, e.g. outer lines on a 1cm x 1cm grid \colorIndex{graphpaperBold}
+	%% Major lines, e.g. outer lines on a 1cm x 1cm grid
 	let = {graphpaperBold}{graphpaper!90},
-	%% Minor lines, e.g. 1mm x 1mm lines inside a 1cm x 1cm grid \colorIndex{graphpaperFine}
+	%% Minor lines, e.g. 1mm x 1mm lines inside a 1cm x 1cm grid
 	let = {graphpaperFine}{graphpaper!70},
 	%% For occasional use when you want to split the major grid into 2 whilst keeping
 	%% the fine grid alone. e.g. lines at 5mm within a 1cm x 1cm grid splitting it into
-	%% 4 smaller squares with 5mm divisions \colorIndex{graphpaperMedium}
+	%% 4 smaller squares with 5mm divisions
 	let = {graphpaperMedium}{graphpaper!80},
 	%%
 	%% \subsection{Document colours}
 	%% These colours are used for various document features
 	%%
 	%% dark red used for part, chapter, section titles
-	%% \colorIndex{retepheadingred}
 	new = {retepheadingred}{RGB}{170,0,0},
-	%
-	% blue/teal colour used for paragraph and list labels
-	%% \colorIndex{reteptextblue}
+	%%
+	%% blue/teal colour used for paragraph and list labels
 	new = {reteptextblue}{RGB}{2, 58, 80},
-	%
-	% light pink colour used for hyperlinks
-	%% \colorIndex{reteplinkpink}
+	%%
+	%% light pink colour used for hyperlinks
 	new = {reteplinkpink}{RGB}{236, 0, 140},
-	%
-	% Page headings
-	%% \colorIndex{pagenumbercolor}
-	%% \colorIndex{headingmarkcolor}
-	%% \colorIndex{footermarkcolor}
+	%%
+	%% \subsection{Page headings}
 	let = {pagenumbercolor}{retepheadingred},
 	let = {headingmarkcolor}{retepheadingred},
 	let = {footermarkcolor}{retepheadingred},
-	%
-	% The default colours for each section
+	%%
+	%% \subsection{Document sections}
 	let = {partcolor}{retepheadingred},
 	let = {chaptercolor}{retepheadingred},
 	let = {sectioncolor}{retepheadingred},
@@ -104,63 +100,57 @@
 	let = {subsubsectioncolor}{retepheadingred},
 	let = {paragraphcolor}{reteptextblue},
 	let = {descriptionlabelcolor}{reteptextblue},
-	%
-	%-------------------------------------------------------------------------
-	% Colors for listings
-	%
-	% Keywords in red
+	%%
+	%% \subsection{Colors for listings}
+	%% Keywords in red
 	new = {listingkeywords}{rgb}{0.0, 0.5, 0.0},
-	% listings package: keywords[2]		Library identifiers
+	%% listings package: keywords[2]		Library identifiers
 	let = {listingkeywordsb}{cyan},
-	% listings package: keywords[3]		Labels, special keywords
+	%% listings package: keywords[3]		Labels, special keywords
 	let = {listingkeywordsc}{olive},
-	% listings package: keywords[4]		Function like macros, properties
+	%% listings package: keywords[4]		Function like macros, properties
 	let = {listingkeywordsd}{orange!80!black},
-	% listings package: keywords[5]		Compiler flags
+	%% listings package: keywords[5]		Compiler flags
 	let = {listingkeywordse}{purple},
-	% listings package: keywords[6]		Constants
+	%% listings package: keywords[6]		Constants
 	let = {listingkeywordsf}{cyan!80!black},
-	% Identifiers black
+	%% Identifiers black
 	new = {listingidentifiers}{rgb}{0, 0, 0},
-	% Comments
+	%% Comments
 	new = {listingcomments}{rgb}{0.25, 0.5, 0.5},
-	% "Strings"
+	%% "Strings"
 	new = {listingstrings}{rgb}{0.73, 0.13, 0.13},
-	% Numbers
+	%% Numbers
 	new = {listingnumbers}{rgb}{0.25, 0.25, 0.25},
-	%
-	% shebang comment is in a darker green to normal comments
-	%
-	% This just defines the colour, you need to add the following to a language definition:
-	%
-	%	morecomment=[l][\color{listingsshebang}]{\#!},% shebang comment
-	%
-	% Then lines starting with #! get highlighted with the listingsshebang colour
+	%%
+	%% shebang comment is in a darker green to normal comments
+	%%
+	%% This just defines the colour, you need to add the following to a language definition:
+	%%
+	%%	morecomment=[l][\textbackslash color{listingsshebang}]{\textbackslash #!},% shebang comment
+	%%
+	%% Then lines starting with #! get highlighted with the listingsshebang colour
 	new = {listingsshebang}{rgb}{0.00,0.50,0.00},
-	%
-	% Console style listings in dark green
+	%%
+	%% \subsection{Console Listings}
+	%% Console style listings in dark green
 	new = {consolePrompt}{rgb}{0.00,0.50,0.00},
-	%
-	%-------------------------------------------------------------------------
-	% retep-programming
+	%%
+	%% \subsection{retep-programming}
 	let = {programOption}{blue},
 	let = {programStatement}{black!50!green},
 	let = {programValue}{listingnumbers},
 	let = {programString}{listingstrings},
 	let = {programIdentifier}{listingidentifiers},
-	%
 	let = {programCommand}{black!75!green},
-	%
 	let = {programFunction}{olive},
-	%
-	%-------------------------------------------------------------------------
-	% retep-covers
+	%%
+	%% \subsection{retep-covers}
 	new = {titleborderfill}{cmyk}{0.29,0,1,0},
-	%-------------------------------------------------------------------------
-	% retep-identifiers
+	%%
+	%% \subsection{retep-identifiers}
 	let = {productIdent}{black},
-	%-------------------------------------------------------------------------
-	% Issue 24 - just to hide the errors for now
+	%%
+	%% Issue 24 - just to hide the errors for now
 	let = {descriptioncolor}{olive},
-	%-------------------------------------------------------------------------
 }
