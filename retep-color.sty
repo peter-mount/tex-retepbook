@@ -2,7 +2,8 @@
 %% used by the entire suite.
 %%
 %% % index under Colours
-%% \def\colorIndex#1{\index{Colours!#1|indexdefinition}}
+%%DEFINE \def\colorIndex#1{\index{Colours!#1|indexdefinition}}
+%%REGEXMACRO \colorIndex let[ ]*=[ ]*\{([^}]+)\}\{[^}]+\},$
 \ProvidesPackage{retep-color}
 \RequirePackage{pgfkeys}
 \RequirePackage{xcolor}
