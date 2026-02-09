@@ -17,15 +17,13 @@ There are two options for selecting the page layout.
 
 \subsection{\textbackslash pagelayout macro}
 \label{retep:book:margins:layout:pagelayout}
-\index{retepbook!\textbackslash pagelayout|indexdefinition}
-\index{page layout!\textbackslash pagelayout|indexdefinition}
+\index{pagelayout@\textbackslash pagelayout|indexdefinition}
+\index[macros]{pagelayout@\textbackslash pagelayout|indexdefinition}
 However there are times when you might want the content itself to use the wide layout.
 This is accomplished with the \textbf{\textbackslash pagelayout} macro.
 
 Listing \vref{retep:book:margins:lst1} shows how this can be accomplished.
 
-\index{page layout}
-\index{\textbackslash pagelayout|see{page layout}}
 \begin{reteplst}[caption={Switching to wide layout},label={retep:book:margins:lst1}]
 	\pagelayout{wide} % No margins
 	\addpart{Design and Additional Features}
@@ -35,9 +33,8 @@ Listing \vref{retep:book:margins:lst1} shows how this can be accomplished.
 \clearpage
 \subsection{widecontent environment}
 \label{retep:book:margins:content:widecontent}
-\index{retepbook!widecontent|indexdefinition}
-\index{page layout!widecontent|indexdefinition}
-\index{widecontent|indexdefinition}
+\index{environment!widecontent|indexdefinition}
+\index{widecontent|\see{environment\Rightarrow widecontent}}
 One issue with setting the layout with \vrefSide{\textbf{\textbackslash pagelayout}}{retep:book:margins:layout:pagelayout} is that it forces a blank page before the layout change.
 In some instances this is not preferable.
 
