@@ -2,6 +2,22 @@
 \RequirePackage{retep-programming}
 \usetikzlibrary{graphs,shapes.misc,positioning,arrows.meta}
 
+% Set the page footers. Only set left as right/odd pages default to the left values
+\definePageLayout{
+	% Header has the page number on both pages
+	header/page number,
+	% the chapter name on left and section on right pages
+	header/page mark,
+	% Footer has "Vol #" with the volume number
+%	footer/volume,
+	% Document subject for the mark
+%	footer/left/subject,
+%	footer/right/title,
+	% Show rules in both header and footer
+	header/ruled=true,
+	footer/ruled=true,
+}
+
 \manageindex[
 	make index={macros}{Macro Index},
 ]
