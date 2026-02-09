@@ -38,7 +38,7 @@ func indexRetepColorDef(ctx context.Context, s []string) string {
 	colorName, comment := s[2], s[7]
 	if comment != "" {
 		doc := GetDocument(ctx)
-		doc.HeadedComment(colorName, comment)
+		doc.Minisec(colorName, comment)
 
 		// Strip comment out of listing
 		state := GetState(ctx)
