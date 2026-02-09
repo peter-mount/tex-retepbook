@@ -16,7 +16,9 @@ func Parser(ctx context.Context) error {
 			// Scan each line
 			Using(FileScanner).
 			//Run this task against each source file
-			Using(ScanArgs))
+			Using(ScanArgs).
+			// After this point, these get run once
+			Using(RetepColorPhase1))
 
 	// Generate documentation
 	phase2 := Of().
@@ -25,6 +27,7 @@ func Parser(ctx context.Context) error {
 		Match(nil, HasPrefix, RegexMacroPrefix, DefineMacro).
 		// These match in this specific order, so changing the order can break things
 		//
+		Using(RetepColor).
 		Using(MatchDocument).
 		// Index the start of a packages docs
 		Then(IndexPackage).

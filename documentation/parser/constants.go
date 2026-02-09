@@ -6,6 +6,8 @@ const (
 
 	SquarePattern = `\[([^}]+)\]`
 	BracePattern  = `\{([^}]+)\}`
+
+	IndexDefinition = "indexdefinition"
 )
 
 var (

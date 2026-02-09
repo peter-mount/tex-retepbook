@@ -272,25 +272,39 @@ func (w *Document) Index(name, title string) {
 }
 
 func (w *Document) IndexDefinition(name, title string) {
-	w.index(name, title, "indexdefinition")
+	w.index(name, title, IndexDefinition)
 }
 
 func (w *Document) index(name, title, reference string) {
-	// sort key is based on title but with \ and @ stripped out
-	sort := strings.ReplaceAll(title, `\`, ``)
-	sort = strings.ReplaceAll(sort, `@`, ``)
+	// Use Writef as we do NOT want a new line
+	w.Writer.Writef("%s", IndexMacro(name, title, reference))
+}
 
-	// In title replace \ with \textbackslash
-	title = strings.ReplaceAll(title, `\`, `\textbackslash{}`)
+func IndexMacro(name, title, reference string) string {
+	// Encode title so that it's makeindex friendly
+	s := strings.Split(title, "!")
+	for i, a := range s {
+		if strings.ContainsAny(a, "@\\") {
+			// Strip out \ and @ from sort key
+			b := strings.ReplaceAll(a, `\`, ``)
+			b = strings.ReplaceAll(b, `@`, ``)
+			// In the text replace \ with  \textbackslash
+			a = strings.ReplaceAll(a, `\`, `\textbackslash{}`)
+			// Now form the new entry
+			s[i] = b + "@" + a
+		}
+	}
+	title = strings.Join(s, "!")
 
+	s = []string{`\index`}
+	if name != "" {
+		s = append(s, "[", name, "]")
+	}
+	s = append(s, "{", title)
 	if reference != "" {
-		reference = `|` + reference
+		s = append(s, "|", reference)
 	}
-	if name == "" {
-		w.Writer.Writef(`\index{%s@%s%s}`, sort, title, reference)
-	} else {
-		w.Writer.Writef(`\index[%s]{%s@%s%s}`, name, sort, title, reference)
-	}
+	return strings.Join(append(s, "}"), "")
 }
 
 // MatchDocument adds all document based Match rules to a task

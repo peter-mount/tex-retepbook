@@ -11,7 +11,7 @@ type RegexMacro struct {
 	Name        string
 	Regex       *regexp.Regexp
 	MustContain string
-	Impl        func(m string) string
+	Impl        func(m []string) string
 }
 
 func InitRegex(ctx context.Context) error {
@@ -26,28 +26,29 @@ func InitRegex(ctx context.Context) error {
 func RegisterRegex(name, pattern, mustContain string) error {
 	reg, err := regexp.Compile(pattern)
 	if err == nil {
-		rm := &RegexMacro{Name: name, Regex: reg, MustContain: mustContain}
-		regexMacros = append(regexMacros, rm)
+		RegisterRegexImpl(
+			&RegexMacro{Name: name, Regex: reg, MustContain: mustContain},
+		)
 	}
 	return err
+}
+
+func RegisterRegexImpl(rm *RegexMacro) {
+	regexMacros = append(regexMacros, rm)
 }
 
 func ScanRegex(line string) []string {
 	var r []string
 	for _, reg := range regexMacros {
 		for _, matches := range reg.Regex.FindAllStringSubmatch(line, -1) {
-			for _, m := range matches[1:] {
-				found := true
-				if reg.MustContain != "" {
-					found = strings.ContainsAny(m, reg.MustContain)
-				}
-				if found {
-					if reg.Impl == nil {
+			if reg.Impl == nil {
+				for _, m := range matches[1:] {
+					if reg.MustContain == "" || strings.ContainsAny(m, reg.MustContain) {
 						r = append(r, fmt.Sprintf(`%s{%s}`, reg.Name, m))
-					} else {
-						r = append(r, reg.Impl(m))
 					}
 				}
+			} else {
+				r = append(r, reg.Impl(matches))
 			}
 		}
 	}
