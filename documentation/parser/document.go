@@ -302,6 +302,7 @@ func MatchDocument(a Task) Task {
 		Match(DocumentNewline, Equals, "%%", "#%%")
 }
 
-func (w *Document) HeadedComment(label, text string) {
-	w.Writef("\\paragraph{%s}\\%s\n", label, text)
+// Minisec writes a \minisec section. Text is appended to it before a line feed. Use "" if not needed
+func (w *Document) Minisec(label, text string) {
+	w.Writef("\\clearpagefit\\minisec{%s}%s\n", label, text)
 }
