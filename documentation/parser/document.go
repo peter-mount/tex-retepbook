@@ -307,11 +307,17 @@ func (w *Document) endPreamble() {
 Package & Options\\ \midrule
 `, w.State.PackageName)
 		for _, req := range reqs {
-			prefix := ""
+			pkg := req.Package
 			if !req.Required {
-				prefix = `\itshape{}`
+				pkg = `\itshape{}` + pkg
 			}
-			w.Writer.Writef("%s%s & %s \\\\\n", prefix, req.Package, req.Options)
+			if len(req.Options) == 0 {
+				req.Options = []string{""}
+			}
+			for _, opt := range req.Options {
+				w.Writer.Writef("%s & %s \\\\\n", pkg, opt)
+				pkg = ""
+			}
 		}
 		w.Writer.Writeln("\\bottomrule\n\\end{tabular*}")
 

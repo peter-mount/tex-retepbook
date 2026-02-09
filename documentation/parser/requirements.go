@@ -8,9 +8,9 @@ import (
 )
 
 type Requirement struct {
-	Package  string // package name
-	Options  string // Options passed
-	Required bool   // true then \RequirePackage, false \usepackage
+	Package  string   // package name
+	Options  []string // Options passed
+	Required bool     // true then \RequirePackage, false \usepackage
 }
 
 var (
@@ -18,9 +18,6 @@ var (
 )
 
 func AddRequirement(pkg string, req Requirement) {
-	// Ensure we have some spacing between options
-	req.Options = strings.ReplaceAll(req.Options, ",", "\\newline ")
-
 	m, exists := requirements[pkg]
 	if !exists {
 		m = make(map[string]Requirement)
@@ -64,11 +61,18 @@ func RequirePackage(ctx context.Context) error {
 		// \RequirePackage{name}
 		case 3:
 			AddRequirement(state.PackageName,
-				Requirement{Package: m[2], Required: m[1] == requirePackageTrue})
+				Requirement{
+					Package:  m[2],
+					Required: m[1] == requirePackageTrue,
+				})
 		// \RequirePackage[options]{name}
 		case 4:
 			AddRequirement(state.PackageName,
-				Requirement{Package: m[3], Options: m[2], Required: m[1] == requirePackageTrue})
+				Requirement{
+					Package:  m[3],
+					Options:  strings.Split(m[2], ","),
+					Required: m[1] == requirePackageTrue,
+				})
 		}
 	}
 
