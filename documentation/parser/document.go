@@ -77,8 +77,7 @@ func (w *Document) startListing() {
 
 func (w *Document) endListing() {
 	if w.InListing {
-		// First line number in distribution file for this listing once we
-		// append it
+		// First line number in distribution file for this listing once we append it
 		lineNo := w.Distribution.LineNo + 1
 
 		// Append the listing
@@ -92,7 +91,6 @@ func (w *Document) endListing() {
 		for i, line := range lines {
 			// Expand tabs with tab stops every 4 chars
 			line = ExpandTabs(line, 4)
-			lines[i] = line
 
 			// Count the leading spaces
 			c := CountLeadingSpace(line)
@@ -101,15 +99,39 @@ func (w *Document) endListing() {
 			} else {
 				gobble = min(gobble, c)
 			}
+
+			// Now if it's just whitespace or a comment then blank it.
+			tl := strings.TrimSpace(line)
+			if tl == "" || tl[0] == '%' {
+				line = ""
+			}
+
+			// Update the output
+			lines[i] = line
 		}
 
-		// Write to the documentation
-		w.Writer.Writef("\\begin{reteplst}[firstnumber=%d,gobble=%d]\n", lineNo, gobble)
-		for _, line := range lines {
-			w.Writer.Writeln(line)
+		// Remove any leading blank lines
+		for len(lines) > 0 && lines[0] == "" {
+			lines = lines[1:]
+			// Increment lineNo so that we show the correct starting line
+			lineNo++
 		}
-		w.Writer.Writeln(`\end{reteplst}`)
 
+		// Remove trailing blank lines
+		for len(lines) > 0 && lines[len(lines)-1] == "" {
+			lines = lines[:len(lines)-1]
+		}
+
+		// Write to the documentation unless we would have listed all blanks
+		if len(lines) > 0 {
+			w.Writer.Writef("\\begin{reteplst}[firstnumber=%d,gobble=%d]\n", lineNo, gobble)
+			for _, line := range lines {
+				w.Writer.Writeln(line)
+			}
+			w.Writer.Writeln(`\end{reteplst}`)
+		}
+
+		// Switch to document mode
 		w.InListing = false
 		w.listing = nil
 	}
@@ -145,8 +167,10 @@ func (w *Document) Comment(format string, args ...any) {
 }
 
 func (w *Document) Listing(s string) {
-	w.startListing()
-	w.listing = append(w.listing, s)
+	if !w.State.ListingDisabled {
+		w.startListing()
+		w.listing = append(w.listing, s)
+	}
 }
 
 // ListingRef appends a listing entry but injecting some TeX to the line
@@ -161,10 +185,6 @@ func (w *Document) MacroName(a string, s int) string {
 	}
 	return a[s+1 : s+i+1]
 }
-
-const (
-	DocumentLineRawPrefix = "%%%"
-)
 
 // DocumentLineRaw "%%%" lines are rendered as-is
 func DocumentLineRaw(ctx context.Context) error {
@@ -324,6 +344,8 @@ func MatchDocument(a Task) Task {
 			"%%SECTION ", "%%SUBSECTION ", "%%SUBSUBSECTION ",
 			"%%PARAGRAPH ", "%%SUBPARAGRAPH ",
 			"%%MINISEC ").
+		// Listings
+		Match(ListingModeCmd, Equals, "%%START", "%%STOP").
 		// "%% " Normal documentation text
 		Match(DocumentLine2, HasPrefix, "%%").
 		// Prefix for Makefile, bash script documentation

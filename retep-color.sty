@@ -11,7 +11,9 @@
 %% provided by it's main argument.
 \def\retepColor#1{\pgfkeys{/retep/color/.cd,#1}}
 
+%%STOP
 \pgfkeys{
+	%%START
 	%%SECTION /retep/color key
 	%%
 	%% the /retep/color key can be invoked as an alternative to the
@@ -28,7 +30,10 @@
 	/retep/color/.code={\pgfkeys{/retep/color/.cd,#1}},
 	%%
 	%%SUBSECTION Keys
+	%% The following keys are all defined under the \texttt{/retep/color/} path within \index{pgfkeys}pgfkeys.
+	%%STOP
 	/retep/color/.cd,
+	%%START
 	%
 	new/.code n args={3}{\definecolor{#1}{#2}{#3}},% Define a new colour
 	%% This takes 3 arguments, the name of the new color, followed by the color-space and
@@ -45,7 +50,7 @@
 	%%SECTION Default colour definitions
 	%% Here we create some default colours.
 	new = {cornflower}{rgb}{0.12549, 0.29020, 0.52941},% cornflower is a nice blue color. It is used as the base for graphpaper.
-	%%SUBSECTION graphpaper
+	%%SUBSECTION Graph Paper
 	%% These define the various colours used for creating graph paper.
 	%% Although most graph paper is actually printed in grey, these colours based on
 	%% \texttt{cornflower} defined above look beter when viewed in a PDF, but
@@ -72,7 +77,7 @@
 	let = {headingmarkcolor}{retepheadingred},%	The mark text in headers
 	let = {footermarkcolor}{retepheadingred},%	The mark text in footers
 	%%SUBSECTION Document sections
-	%% These are used by various document sections via \index{\KOMAScript}\KOMAScript
+	%% These are used by various document sections via \index{KOMAScript@\KOMAScript}\KOMAScript
 	let = {partcolor}{retepheadingred},%				Colour used for \textbackslash part
 	let = {chaptercolor}{retepheadingred},%				Colour used for \textbackslash chapter
 	let = {sectioncolor}{retepheadingred},%				Colour used for \textbackslash section
@@ -133,4 +138,6 @@
 	%%
 	let = {descriptioncolor}{olive},% Issue 24 just to hide the errors for now
 	%%
+	%%STOP
 }
+%%START

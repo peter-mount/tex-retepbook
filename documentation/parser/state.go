@@ -13,10 +13,21 @@ type State struct {
 	FileName string      // FileName being processed
 	FileInfo os.FileInfo // FileInfo of source file
 
-	LineNo      int    // Current line number in source
-	RawLine     string // Raw line being parsed
-	TrimmedLine string // RawLine trimmed of leading/trailing whitespace
+	LineNo          int    // Current line number in source
+	RawLine         string // Raw line being parsed
+	TrimmedLine     string // RawLine trimmed of leading/trailing whitespace
+	ListingDisabled bool   // true then listings are diabled
+	Listings        ListingMode
 }
+
+type ListingMode uint8
+
+const (
+	// ListingMode include listings as normal
+	ListingNormal ListingMode = iota
+	// ListingIgnore do not output listings
+	ListingIgnore
+)
 
 func NewState(fileName string) *State {
 	baseFileName := filepath.Base(fileName)
@@ -33,4 +44,10 @@ func (w *State) WithKey(ctx context.Context) context.Context {
 
 func GetState(ctx context.Context) *State {
 	return ctx.Value("State").(*State)
+}
+
+func ListingModeCmd(ctx context.Context) error {
+	state := GetState(ctx)
+	state.ListingDisabled = strings.HasPrefix(state.TrimmedLine, "%%STOP")
+	return nil
 }
