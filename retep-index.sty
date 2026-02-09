@@ -28,26 +28,14 @@
 %%STOP
 \pgfkeys{
 	%%START
-	/retep/index/reference/.code={% Define the format of the generated index(s)
-		\pgfkeys{/retep/index/reference/.cd,#1}%
-	},
-	%
-	%%STOP
+	/retep/index/reference/.code={\pgfkeys{/retep/index/reference/.cd,#1}},% Define the format of the generated index(s)
+	%%
 	/retep/index/reference/.cd,
-	%%START
-	%%MINISEC page
-	%% Generate a page number encapsulation
 	%%
-	%% e.g. \textbackslash indexdefinition which decorates a page number, see definition below
-	page/.code 2 args={ \csgdef{#1}##1{#2} },
+	page/.code 2 args={ \csgdef{#1}##1{#2} },% Generate a page number encapsulation
+	%% e.g. \textbackslash indexdefinition which decorates a page number, see definition at \vref{ref:indexdefinition:definition}
 	%%
-	%%MINISEC reference
-	%% Generate a reference encap - e.g. \textbackslash see or \textbackslash  seealso which get split onto their own
-	%% line in the final index.
-	%%
-	%% \eg refer to see and seealso definitions below
-	%%
-	reference/.code 2 args={
+	reference/.code 2 args={% Generate a reference
 		%% create a new command. Here we undef first so we can reconfigure
 		%% existing ones and if they dont exist create a new one
 		\undef{#1}%
@@ -58,34 +46,39 @@
 			{#2}%
 		}
 	},
-	%%MINISEC shortcuts to retep-color
-	%% \index{retep-color}
-	%% to make it easier to definewith the page/reference entries
-	new color/.forward to=/retep/color/new,
-	let color/.forward to=/retep/color/let,
-	%%MINISEC see
-	% Patch \textbackslash see to emph the label and reference in color \index{retep-color!seecolor}seecolor
-	reference={\see}{\emph{\seename} \textcolor{seecolor}{#1}},
+	%% \eg \textbackslash see or \textbackslash  seealso which get split onto their own
+	%% line in the final index.
+	%% Refer to see and seealso definitions below
+	%%
+	new color/.forward to=/retep/color/new,% \index{retep-color}
+	let color/.forward to=/retep/color/let,% \index{retep-color}
+	%%
+	%% Patch \textbackslash see to emph the label and reference in
+	reference={\see}{\emph{\seename} \textcolor{seecolor}{#1}}, color \index{retep-color!seecolor}seecolor
 	%% You could define the colour here with
 	%% \begin{reteplstplain}
 	%%%    new color={seecolor}{rgb}{0,0,1},
 	%% \end{reteplstplain}
 	%%
-	%%MINISEC seealso
-	%% Patch \textbackslash seealso to emph the label and reference in color \index{retep-color!seealsocolor}seealsocolor
+	%% Patch \textbackslash seealso to emph the label and
+	reference={\seealso}{\emph{\alsoname} \textcolor{seealsocolor}{#1}}, reference in color \index{retep-color!seealsocolor}seealsocolor
 	%%
-	reference={\seealso}{\emph{\alsoname} \textcolor{seealsocolor}{#1}},
-	%%
-	%%MINISEC indexdefinition
-	%% This reference decorates a page number in an index with the \index{retep-color!indexdefinition}indexdefinition
+	page={indexdefinition}{\textbf{\hypersetup{linkcolor=indexdefinition}#1}},% Highlight a page as a definition
+	%% \label{ref:indexdefinition:definition}
+	%% Here we decorate a page number in an index with the \index{retep-color!indexdefinition}indexdefinition
 	%% colour as well as showing it in bold.
 	%% This is used for index entries where the index item is being defined, rather than a reference to that item.
-	page={indexdefinition}{\textbf{\hypersetup{linkcolor=indexdefinition}#1}},
+	%%
+	%% For exanmple:
+	%% \begin{reteplstplain}
+	%%%    \index{My Entry|indexdefinition}
+	%% \end{reteplstplain}
+	%% You can see this in action with the \textbf{\color{indexdefinition}bold}} page numbers in the indexes of this documentation.
 	%%STOP
 }
 %%START
 
-\def\@retep@idx@def@prologue{% Declare as empty so we can add to it later
+\def\@retep@idx@def@prologue{% Declare the global prologue as empty so we can add to it later
 }
 
 %%SECTION Index Items

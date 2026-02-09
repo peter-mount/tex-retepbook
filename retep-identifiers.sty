@@ -6,34 +6,28 @@
 \ProvidesPackage{retep-identifiers}
 \RequirePackage{retep}
 
-%% \section{\textbackslash productIdent}
-%% Renders some text in bold font with colour \textbf{productIdent}.
-%% 
-\def\productIdent#1{\textbf{\color{productIdent}#1}\xspace}
+\def\productIdent#1{\textbf{\color{productIdent}#1}\xspace}% Renders some text in bold font with colour \textbf{productIdent}.
 
-%% \section{Common definitions}
-%% \subsection{Languages}
-%% Some common language names: \Java \GoLang \CLang
-\def\Java{\productIdent{Java\texttrademark}}
-\def\GoLang{\productIdent{Go\texttrademark}}
-\def\CLang{\productIdent{C}}
+%%SECTION Common definitions
+%%SUBSECTION Programming Languages
+\def\Java{\productIdent{Java\texttrademark}}% \Java
+\def\GoLang{\productIdent{Go\texttrademark}}% \GoLang
+\def\CLang{\productIdent{C}}% \CLang
 
-%% \subsection{Operating Systems}
-%% Some operating systems: \cpm \Dos \Linux \MSDos \MSWindows \Unix
-\def\cpm{\productIdent{CP/M}}
-\def\Dos{\productIdent{Dos}}
-\def\Linux{\productIdent{Linux}}
-\def\MSDos{\productIdent{MSDos}}
-\def\MSWindows{\productIdent{Windows\texttrademark}}
-\def\Unix{\productIdent{Unix\texttrademark}}
+%%SUBSTATION Operating Systems
+\def\cpm{\productIdent{CP/M}}% \cpm
+\def\Dos{\productIdent{Dos}}% \Dos
+\def\Linux{\productIdent{Linux}}% \Linux
+\def\MSDos{\productIdent{MSDos}}% \MSDos
+\def\MSWindows{\productIdent{Windows\texttrademark}}% \MSWindows
+\def\Unix{\productIdent{Unix\texttrademark}}% \Unix
 
-%% \subsection{Microcomputing}
-%% \BBCMicro \BBCBasic and \BASIC
-\def\BBCMicro{\productIdent{BBC~Micro}}
-\def\BBCBasic{\productIdent{BBC~BASIC}}
-\def\BASIC{\productIdent{BASIC}}
+%%SUBSECTION Microcomputing
+\def\BBCMicro{\productIdent{BBC~Micro}}% \BBCMicro
+\def\BBCBasic{\productIdent{BBC~BASIC}}% \BBCBasic
+\def\BASIC{\productIdent{BASIC}}% \BASIC
 
-%% \subsection{Miscelaneous}
+%%SUBSECTION Miscelaneous
 %% These are obsolete and will be removed
 \def\variable#1{\textit{#1}\xspace}
 \def\ttchar#1{\texttt{#1}\xspace}

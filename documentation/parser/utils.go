@@ -116,3 +116,21 @@ func StripComment(s string) string {
 func Join(sep string, s ...string) string {
 	return strings.Join(s, sep)
 }
+
+func LabelKey(prefix, ref string) string {
+	// Strip leading /
+	if HasPrefix(ref, "/") {
+		ref = ref[1:]
+	}
+	// replace / with :
+	ref = strings.ReplaceAll(ref, "/", ":")
+	return Join(":", prefix, ref)
+}
+
+func VRef(key string) string {
+	return `\textsection \vref{` + key + `}`
+}
+
+func EscapeBackslash(s string) string {
+	return strings.ReplaceAll(s, "\\", "\\textbackslash{}")
+}
