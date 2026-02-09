@@ -53,17 +53,18 @@
 	new color/.forward to=/retep/color/new,% \index{retep-color}
 	let color/.forward to=/retep/color/let,% \index{retep-color}
 	%%
-	%% Patch \textbackslash see to emph the label and reference in
-	reference={\see}{\emph{\seename} \textcolor{seecolor}{#1}}, color \index{retep-color!seecolor}seecolor
+	%% Patch \textbackslash see to emph the label and reference in color \index{retep-color!seecolor}seecolor
+	reference={\see}{\emph{\seename} \textcolor{seecolor}{#1}},
 	%% You could define the colour here with
 	%% \begin{reteplstplain}
 	%%%    new color={seecolor}{rgb}{0,0,1},
 	%% \end{reteplstplain}
 	%%
-	%% Patch \textbackslash seealso to emph the label and
-	reference={\seealso}{\emph{\alsoname} \textcolor{seealsocolor}{#1}}, reference in color \index{retep-color!seealsocolor}seealsocolor
+	%% Patch \textbackslash seealso to emph the label and reference in color \index{retep-color!seealsocolor}seealsocolor
+	reference={\seealso}{\emph{\alsoname} \textcolor{seealsocolor}{#1}},% 
 	%%
-	page={indexdefinition}{\textbf{\hypersetup{linkcolor=indexdefinition}#1}},% Highlight a page as a definition
+	%%  Highlight a page as a definition
+	page={indexdefinition}{\textbf{\hypersetup{linkcolor=indexdefinition}#1}},%
 	%% \label{ref:indexdefinition:definition}
 	%% Here we decorate a page number in an index with the \index{retep-color!indexdefinition}indexdefinition
 	%% colour as well as showing it in bold.

@@ -7,8 +7,8 @@ import (
 )
 
 var (
-	macroPubRegDef  = regexp.MustCompile(`\\def(\\[a-zA-Z]+)[\\{[# \t]?` + CommentPattern)
-	macroPrivRegDef = regexp.MustCompile(`\\def(\\[a-zA-Z@]+)[\\{[# \t]?` + CommentPattern)
+	macroPubRegDef  = regexp.MustCompile(`\\def(\\[a-zA-Z]+)[\\{[# \t]?` + `[^%]*` + CommentPattern)
+	macroPrivRegDef = regexp.MustCompile(`\\def(\\[a-zA-Z@]+)[\\{[# \t]?` + `[^%]*` + CommentPattern)
 )
 
 func MacroDefinitionsPhase1(a Task) Task {
@@ -20,13 +20,10 @@ func MacroDefinitionsPhase1(a Task) Task {
 }
 
 func macroDefinition(ctx context.Context, s []string) string {
-	comment := s[2]
+	macroName, comment := s[1], s[3]
 	if comment != "" {
-		// We s[1] is longer than 1 char due to the regex
-		macroName := `\textbackslash{}` + s[1][1:]
-
 		doc := GetDocument(ctx)
-		doc.Minisec(macroName, comment)
+		doc.Minisec(EscapeBackslash(macroName), comment)
 	}
 
 	return macroIndexDefinition(ctx, s, IndexDefinition)
