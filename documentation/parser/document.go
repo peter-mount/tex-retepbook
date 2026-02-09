@@ -86,6 +86,7 @@ func (w *Document) startListing() {
 func (w *Document) skipListing() {
 	w.InListing = false
 	w.listing = nil
+	// FIXME extract (** *) code into main doc from whats been deleted?
 }
 
 func (w *Document) endListing() {
@@ -113,18 +114,8 @@ func (w *Document) endListing() {
 			gobble = min(gobble, c)
 		}
 
-		// Now if it's just whitespace or a comment then blank it.
-		if tl := strings.TrimSpace(line); tl == "" || tl[0] == '%' {
-			line = ""
-		}
-
-		// Strip any comment still remaining from the line
-		if idx := strings.IndexByte(line, '%'); idx > 0 && line[idx-1] != '\\' {
-			// Note test for idx>0 not -1 as we need to test that the preceding char is not an escape.
-			// Also, we know the line doesn't start with % as we've already tested & wiped the line
-			// for that case
-			line = line[:idx]
-		}
+		// Strip out any comments
+		line = StripComment(line)
 
 		// Update the output
 		lines[i] = line
@@ -191,18 +182,21 @@ func (w *Document) listingImpl(s, ref string) {
 		w.startListing()
 	}
 
+	w.Distribution.AppendLine(s)
+
+	// Strip comments
+	s = StripComment(s)
+
 	if ref == "" {
 		w.listing = append(w.listing, s)
 	} else {
 		w.listing = append(w.listing, s+ref)
 	}
-
-	w.Distribution.AppendLine(s)
 }
 
 // ListingRef appends a listing entry but injecting some TeX to the line
-func (w *Document) ListingRef(s, m string, a ...any) {
-	w.listingImpl(s, " (**"+fmt.Sprintf(m, a...)+"*)")
+func (w *Document) ListingRef(s, ref string) {
+	w.listingImpl(s, " (**"+ref+"*)")
 }
 
 func (w *Document) MacroName(a string, s int) string {
@@ -244,9 +238,13 @@ func DocumentSourceLine(ctx context.Context) error {
 	doc := GetDocument(ctx)
 	state := GetState(ctx)
 	matches := ScanRegex(ctx, state.TrimmedLine)
-	if len(matches) == 0 {
+	switch {
+	// In listing but no matches then just write the line
+	case len(matches) == 0:
 		doc.Listing(state.RawLine)
-	} else {
+
+	// Inject the TeX code into the listing
+	default:
 		doc.ListingRef(state.RawLine, strings.Join(matches, ""))
 	}
 	return nil

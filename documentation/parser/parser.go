@@ -17,7 +17,7 @@ func Parser(ctx context.Context) error {
 			//Run this task against each source file
 			Using(ScanArgs).
 			// After this point, these get run once
-			Using(MacroDefinitonsPhase1).
+			Using(MacroDefinitionsPhase1).
 			Using(RetepColorPhase1))
 
 	// Generate documentation

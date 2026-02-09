@@ -39,7 +39,8 @@ func ScanRegex(ctx context.Context, line string) []string {
 			if reg.MustContain == "" ||
 				(len(matches) > 1 && strings.ContainsAny(matches[1], reg.MustContain)) {
 				if reg.Impl != nil {
-					r = append(r, reg.Impl(ctx, matches))
+					s := reg.Impl(ctx, matches)
+					r = append(r, s)
 				} else {
 					for _, m := range matches[1:] {
 						r = append(r, fmt.Sprintf(`%s{%s}`, reg.Name, m))

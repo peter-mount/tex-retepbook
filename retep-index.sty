@@ -9,7 +9,15 @@
 \RequirePackage[xindy,toc,numberedsection=nameref]{glossaries}
 \RequirePackage{retep-nomencl}%
 
-%% \section{Headings}
+%%SECTION Index References and encapsulation
+%% Here we call entries like \emph{see} or \emph{see also} as a reference as they do not include a page number in the index item but instead refer to another item elsewhere.
+%%
+%% Anything that includes a page number, e.g making them \textbf{bold} or in a different colour
+%% like \indexdefinition{|indexdefinition}\index{indexdefinition@\textbackslash indexdefinition}\index[macros]{indexdefinition@\textbackslash indexdefinition}
+%% are handled in a similar manner.
+%%
+%% The main difference is that, when they are included in the final index,
+%% unlike the normal index, the references are moved to the end of the list, after the page numbers.
 %%
 %% This if macro is used to determine if we want to show headings in the index
 \newif\ifretep@idx@headings \retep@idx@headingsfalse
@@ -17,73 +25,71 @@
 %% This one will be true if we are processing a reference in an index item.
 \newif\ifretep@idx@ref \retep@idx@reffalse
 
+%%STOP
 \pgfkeys{
-	%-------------------------------------------------------------------------
-	% Define the format of the generated index(s)
-	/retep/index/reference/.code={\pgfkeys{/retep/index/reference/.cd,#1}},
+	%%START
+	/retep/index/reference/.code={% Define the format of the generated index(s)
+		\pgfkeys{/retep/index/reference/.cd,#1}%
+	},
 	%
-	%-------------------------------------------------------------------------
+	%%STOP
 	/retep/index/reference/.cd,
-	%-------------------------------------------------------------------------
-	%
-	% Generate a page number encapsulation
-	%
-	% e.g. \indexdefinition which decorates a page number, see definition below
-	%
+	%%START
+	%%MINISEC page
+	%% Generate a page number encapsulation
+	%%
+	%% e.g. \textbackslash indexdefinition which decorates a page number, see definition below
 	page/.code 2 args={ \csgdef{#1}##1{#2} },
-	%-------------------------------------------------------------------------
-	%
-	% Generate a reference encap - e.g. \see or \seealso which get split onto their own
-	% line in the final index.
-	%
-	% e.g. refer to see and seealso definitions below
-	%
+	%%
+	%%MINISEC reference
+	%% Generate a reference encap - e.g. \textbackslash see or \textbackslash  seealso which get split onto their own
+	%% line in the final index.
+	%%
+	%% \eg refer to see and seealso definitions below
+	%%
 	reference/.code 2 args={
-		% Undef the existing command, so we can new 
+		%% create a new command. Here we undef first so we can reconfigure
+		%% existing ones and if they dont exist create a new one
 		\undef{#1}%
-		% Prefix the provided code with the test for an initial break
 		\newcommand*{#1}[2]{%
-			% Mark as a reference
+			%% Mark as a reference so the caller can treat it as such
 			\global\retep@idx@reftrue%
-			% process it
+			%% Pass it to the wrapped code for rendering
 			{#2}%
 		}
 	},
-	%-------------------------------------------------------------------------
-	% shortcuts for color definitions to make it easier to define
-	% with the page/reference entries
+	%%MINISEC shortcuts to retep-color
+	%% \index{retep-color}
+	%% to make it easier to definewith the page/reference entries
 	new color/.forward to=/retep/color/new,
 	let color/.forward to=/retep/color/let,
-	%-------------------------------------------------------------------------
-	%
-	% Patch \see to emph the label and reference in color seecolor
-	%
+	%%MINISEC see
+	% Patch \textbackslash see to emph the label and reference in color \index{retep-color!seecolor}seecolor
 	reference={\see}{\emph{\seename} \textcolor{seecolor}{#1}},
-	new color={seecolor}{rgb}{0,0,1},
-	%
-	% Patch \seealso to emph the label and reference in color seealsocolor
-	%
+	%% You could define the colour here with
+	%% \begin{reteplstplain}
+	%%%    new color={seecolor}{rgb}{0,0,1},
+	%% \end{reteplstplain}
+	%%
+	%%MINISEC seealso
+	%% Patch \textbackslash seealso to emph the label and reference in color \index{retep-color!seealsocolor}seealsocolor
+	%%
 	reference={\seealso}{\emph{\alsoname} \textcolor{seealsocolor}{#1}},
-	new color={seealsocolor}{rgb}{0,0,1},
-	%
-	%-------------------------------------------------------------------------
-	%
-	% indexdefinition	mark an entry as the definition of the subject
-	%
-	% This is bold with the page link in color indexdefinition
-	%
+	%%
+	%%MINISEC indexdefinition
+	%% This reference decorates a page number in an index with the \index{retep-color!indexdefinition}indexdefinition
+	%% colour as well as showing it in bold.
+	%% This is used for index entries where the index item is being defined, rather than a reference to that item.
 	page={indexdefinition}{\textbf{\hypersetup{linkcolor=indexdefinition}#1}},
-	new color={indexdefinition}{rgb}{0.0, 0.5, 0.0},
-	%-------------------------------------------------------------------------
+	%%STOP
+}
+%%START
+
+\def\@retep@idx@def@prologue{% Declare as empty so we can add to it later
 }
 
-%----------------------------------------------------------------------------------------
-% Set \@retep@idx@def@prologue to the prologue as this is the first one.
-% Any other "extensions" after this point append their entries to this macro
-\def\@retep@idx@def@prologue{%
-%	Page numbers in \@retep@idx@def@fmt{\color{\@retep@idx@def@col}\@retep@idx@def@key} show where the term is defined.%
-}
-
+%%SECTION Index Items
+%%STOP
 %----------------------------------------------------------------------------------------
 % Typeset , separator but then force a linebreak if we are expecting one
 % This is referenced in the index.ist file for demims
@@ -143,10 +149,12 @@
 % % -----------------------------------------------------------------
 
 \pgfkeys{
+	%%START
 	/retep/index/item/.code={\pgfkeys{/retep/index/item/.cd,#1}},
-	% Configuration items
+	%% Configuration items
 	/retep/index/item/.cd,
-	% Separator between page numbers
+	%%MINISEC page number
+	%% Define the separator between page numbers
 	page number separator/.store in=\@retep@idx@sep,
 	% Code to invoke to break the line before a page reference like see or seealso
 	% Also invoked on the first page number after a page reference
@@ -561,23 +569,26 @@
 	/retep/index/headings/.cd,
 }
 
-%----------------------------------------------------------------------------------------
-% Make LaTeX produce the files required to compile the index.
-% options=-s index uses our index.ist file to configure how the index looks
-%
-% Note:	As we default to A5 then use a 2 column index - matches the style of book
-%		we are going for from the 1980's and makes sense as there's not as much room
-%		with A5 compared to A4 where 3 columns look better
+%%START
+%%SECTION makeindex
+%%
+%%SUBSECTION Condigure the main alphabetical index
+%% Make LaTeX produce the files required to compile the index.
+%% options=-s index uses our index.ist file to configure how the index looks
+%%
+%% Note:	As we default to A5 then use a 2 column index - matches the style of book
+%%		we are going for from the 1980's and makes sense as there's not as much room
+%%		with A5 compared to A4 where 3 columns look better
 \makeindex[columns=2, title=Alphabetical Index, intoc, options=-s index]
-%----------------------------------------------------------------------------------------
 
-%----------------------------------------------------------------------------------------
-\def\@retep@idx@append#1{\listcseadd{@retep@idx@names}{#1}}
+\def\@retep@idx@append#1{% Append an index name to our list so we can print them in the backmatter
+	\listcseadd{@retep@idx@names}{#1}%
+}
 
-\def\@retep@idx@printindex{%
+\def\@retep@idx@printindex{% Prints all named indices followed by the main index
 	%% Save current \textbackslash cleardoublepage so we can restore it later
 	\let\@retep@idx@cleardoublepage\cleardoublepage%
-	%% Print each named index
+	%% Print each named index in the order they were declared
 	\ifcsdef{@retep@idx@names}{%
 		\forlistcsloop{\@retep@idx@printindex@i}{@retep@idx@names}%
 	}{}%
@@ -587,9 +598,8 @@
 	%% Restore \textbackslash cleardoublepage  back to it's original definition
 	\let\cleardoublepage\@retep@idx@cleardoublepage%
 }
-%% \minisec{\textbackslash @retep@idx@printindex@i}
-%% Prints a named index
-\def\@retep@idx@printindex@i#1{%
+
+\def\@retep@idx@printindex@i#1{% Prints the named index
 	%% Set the Index Prologue, must be done per \textbackslash printindex and print the named index
 	\indexprologue{\@retep@idx@def@prologue}%
 	\printindex[#1]%
@@ -597,8 +607,10 @@
 	\let\cleardoublepage\clearpage%
 }
 
-\def\@retep@idx@makeindex#1#2{%
+\def\@retep@idx@makeindex#1#2{% called by \texttt{make index} key below to invoke the original \textbackslash makeindex macro
+	%% Call makeindex with the name and title
 	\makeindex[name=#1, columns=2, title=#2, intoc, options=-s index]%
+	%% Append it to our list of indices
 	\@retep@idx@append{#1}%
 }
 

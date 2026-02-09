@@ -7,11 +7,11 @@ import (
 )
 
 var (
-	macroPubRegDef  = regexp.MustCompile(`\\def(\\[a-zA-Z]+)[\\\{\[# ]`)
-	macroPrivRegDef = regexp.MustCompile(`\\def(\\[a-zA-Z@]+)[\\\{\[# ]`)
+	macroPubRegDef  = regexp.MustCompile(`\\def(\\[a-zA-Z]+)[\\{[# \t]?` + CommentPattern)
+	macroPrivRegDef = regexp.MustCompile(`\\def(\\[a-zA-Z@]+)[\\{[# \t]?` + CommentPattern)
 )
 
-func MacroDefinitonsPhase1(a Task) Task {
+func MacroDefinitionsPhase1(a Task) Task {
 	return a.Then(func(_ context.Context) error {
 		RegisterRegexImpl(&RegexMacro{Regex: macroPrivRegDef, Impl: macroDefinition, MustContain: "@"})
 		RegisterRegexImpl(&RegexMacro{Regex: macroPubRegDef, Impl: macroDefinition})
@@ -20,6 +20,15 @@ func MacroDefinitonsPhase1(a Task) Task {
 }
 
 func macroDefinition(ctx context.Context, s []string) string {
+	comment := s[2]
+	if comment != "" {
+		// We s[1] is longer than 1 char due to the regex
+		macroName := `\textbackslash{}` + s[1][1:]
+
+		doc := GetDocument(ctx)
+		doc.Minisec(macroName, comment)
+	}
+
 	return macroIndexDefinition(ctx, s, IndexDefinition)
 }
 
@@ -77,8 +86,8 @@ func IndexMacro2(name, title, titleStyle, reference string) string {
 	title = strings.ReplaceAll(title, "@", `"@`)
 	title = strings.ReplaceAll(title, "|", `"|`)
 	// these two handle if title originally had @ or | escaped
-	title = strings.ReplaceAll(title, `""@`, `"@`)
-	title = strings.ReplaceAll(title, `""|`, `"|`)
+	//title = strings.ReplaceAll(title, `""@`, `"@`)
+	//title = strings.ReplaceAll(title, `""|`, `"|`)
 
 	// Now encode title to handle \ so we don't sort against it
 	s := strings.Split(title, "!")
@@ -86,11 +95,8 @@ func IndexMacro2(name, title, titleStyle, reference string) string {
 		lastEntry := i == len(s)-1
 		b := a
 
-		// Special case, strip leading `\@` out of b before we strip \.
-		// " is in here as the @ has been escaped by this point
-		if HasPrefix(b, `\"@`) {
-			b = b[3:]
-		}
+		// Strip @ from b. Note "@ here as it's escaped
+		b = strings.ReplaceAll(b, `"@`, ``)
 
 		// Encode \ so that we sort without it but include it in the text
 		b = strings.ReplaceAll(b, `\`, ``)
@@ -119,5 +125,6 @@ func IndexMacro2(name, title, titleStyle, reference string) string {
 	if reference != "" {
 		s = append(s, "|", reference)
 	}
-	return strings.Join(append(s, "}"), "")
+	s = append(s, "}")
+	return strings.Join(s, "")
 }
