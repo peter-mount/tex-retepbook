@@ -32,8 +32,8 @@ func Compile(task Task) Task {
 		}
 		defer dist.Close()
 
-		// Use appendLine as we need to include it in line count
-		dist.appendLine(fmt.Sprintf(
+		// Use AppendLine as we need to include it in line count
+		dist.AppendLine(fmt.Sprintf(
 			"%% Created from %s at %s",
 			state.FileName,
 			time.Now().Format(time.RFC1123),
@@ -58,7 +58,7 @@ func (w *Distribution) Close() {
 	}
 }
 
-func (w *Distribution) appendLine(line string) {
+func (w *Distribution) AppendLine(line string) {
 	// We do this than write line so we count any \n as a separate line
 	for _, s := range strings.Split(line, "\n") {
 		w.Writer.Writeln(s)
@@ -68,6 +68,6 @@ func (w *Distribution) appendLine(line string) {
 
 func (w *Distribution) Append(lines []string) {
 	for _, line := range lines {
-		w.appendLine(line)
+		w.AppendLine(line)
 	}
 }
