@@ -29,19 +29,20 @@
 	%%
 	%%SUBSECTION Keys
 	/retep/color/.cd,
-	%% \programStatement{new} creates a new color based on three arguments.
-	%% The first is the name of the new color, followed by the color-space and
+	%
+	new/.code n args={3}{\definecolor{#1}{#2}{#3}},% Define a new colour
+	%% This takes 3 arguments, the name of the new color, followed by the color-space and
 	%% finally the definition.
 	%%
 	%% If the colour already exists then this will replace it with the new one.
-	new/.code n args={3}{\definecolor{#1}{#2}{#3}},
-	%% \programStatement{provide} is the same as \programStatement{new} except
-	%% that if the color has already been defined it does nothing.
-	provide/.code n args={3}{\providecolor{#1}{#2}{#3}},
+	provide/.code n args={3}{\providecolor{#1}{#2}{#3}},% Provide a new colour
+	%% This is the same as new except if the color has already been defined it does nothing.
 	%% \programStatement{let} will assign a colour based on an existing one,
 	%% either by name or based on one or more existing colours.
-	let/.code 2 args={\colorlet{#1}{#2}},
-	%% \section{Default colour definitions}
+	let/.code 2 args={\colorlet{#1}{#2}},% Assign a colour based on another one.
+	%% This allows you to set a colour to either the same as another one or based on it.
+	%%
+	%%SECTION Default colour definitions
 	%% Here we create some default colours.
 	new = {cornflower}{rgb}{0.12549, 0.29020, 0.52941},% cornflower is a nice blue color. It is used as the base for graphpaper.
 	%%SUBSECTION graphpaper
@@ -60,16 +61,18 @@
 	let = {graphpaperFine}{graphpaper!70},%		Minor lines, \eg $2 \times 2 mm$ lines inside a $1 \times 1 cm$ grid
 	let = {graphpaperMedium}{graphpaper!80},%	Intermediate lines, \eg in a $1 \times 1 cm$ grid with a $2 \times 2 mm$ then use this at every $5 mm$ division.
 	%%
-	%% \subsection{Document colours}
-	%% These colours are used for various document features
+	%%SUBSECTION Document colours
+	%% These colours are used for various features like headings, hyperlinks etc
 	new = {retepheadingred}{RGB}{170,0,0},%		dark red used for part, chapter, section titles
 	new = {reteptextblue}{RGB}{2, 58, 80},%		blue/teal colour used for paragraph and list labels
 	new = {reteplinkpink}{RGB}{236, 0, 140},%	light pink colour used for hyperlinks
-	%% \subsection{Page headings}
+	%%SUBSECTION Page headings
+	%% These are used with our page headers and footers
 	let = {pagenumbercolor}{retepheadingred},%	Page number in headers or footers
 	let = {headingmarkcolor}{retepheadingred},%	The mark text in headers
 	let = {footermarkcolor}{retepheadingred},%	The mark text in footers
-	%% \subsectionfit{Document sections}
+	%%SUBSECTION Document sections
+	%% These are used by various document sections via \index{\KOMAScript}\KOMAScript
 	let = {partcolor}{retepheadingred},%				Colour used for \textbackslash part
 	let = {chaptercolor}{retepheadingred},%				Colour used for \textbackslash chapter
 	let = {sectioncolor}{retepheadingred},%				Colour used for \textbackslash section
@@ -78,27 +81,18 @@
 	let = {paragraphcolor}{retepheadingred},%			Colour used for \textbackslash paragraph
 	let = {miniseccolor}{retepheadingred},%				Colour used for \textbackslash minisec
 	let = {descriptionlabelcolor}{retepheadingred},%	Colour used for description labels
-	%% \subsection{Colors for listings}
-	new = {listingkeywords}{rgb}{0.0, 0.5, 0.0},%		Keywords in red
-	%% listings package: keywords[2]		Library identifiers
-	let = {listingkeywordsb}{cyan},
-	%% listings package: keywords[3]		Labels, special keywords
-	let = {listingkeywordsc}{olive},
-	%% listings package: keywords[4]		Function like macros, properties
-	let = {listingkeywordsd}{orange!80!black},
-	%% listings package: keywords[5]		Compiler flags
-	let = {listingkeywordse}{purple},
-	%% listings package: keywords[6]		Constants
-	let = {listingkeywordsf}{cyan!80!black},
-	%% Identifiers black
-	new = {listingidentifiers}{rgb}{0, 0, 0},
-	%% Comments
-	new = {listingcomments}{rgb}{0.25, 0.5, 0.5},
-	%% "Strings"
-	new = {listingstrings}{rgb}{0.73, 0.13, 0.13},
-	%% Numbers
-	new = {listingnumbers}{rgb}{0.25, 0.25, 0.25},
-	%%
+	%%SUBSECTION Colors for listings
+	new = {listingkeywords}{rgb}{0.0, 0.5, 0.0},%	keywords
+	let = {listingkeywordsb}{cyan},%				keywords[2] Library identifiers
+	let = {listingkeywordsc}{olive},%				keywords[3] Labels, special keywords
+	let = {listingkeywordsd}{orange!80!black},%		keywords[4] Function like macros, properties
+	let = {listingkeywordse}{purple},%				keywords[5] Compiler flags
+	let = {listingkeywordsf}{cyan!80!black},%		keywords[6] Constants
+	new = {listingidentifiers}{rgb}{0, 0, 0},%		identifiers
+	new = {listingcomments}{rgb}{0.25, 0.5, 0.5},%	comments
+	new = {listingstrings}{rgb}{0.73, 0.13, 0.13},%	strings
+	new = {listingnumbers}{rgb}{0.25, 0.25, 0.25},%	numbers
+	new = {listingsshebang}{rgb}{0.00,0.50,0.00},%	shebang comment
 	%% shebang comment is in a darker green to normal comments
 	%%
 	%% This just defines the colour, you need to add the following to a language definition:
@@ -106,13 +100,10 @@
 	%%	morecomment=[l][\textbackslash color{listingsshebang}]{\textbackslash #!},% shebang comment
 	%%
 	%% Then lines starting with #! get highlighted with the listingsshebang colour
-	new = {listingsshebang}{rgb}{0.00,0.50,0.00},
 	%%
-	%% \subsection{Console Listings}
-	%% Console style listings in dark green
-	new = {consolePrompt}{rgb}{0.00,0.50,0.00},
-	%%
-	%% \subsection{retep-programming}
+	%%SUBSECTION Console Listings
+	new = {consolePrompt}{rgb}{0.00,0.50,0.00},%	Console style listings in dark green
+	%%SUBSECTION retep-programming
 	let = {programOption}{blue},
 	let = {programStatement}{black!50!green},
 	let = {programValue}{listingnumbers},
@@ -120,40 +111,26 @@
 	let = {programIdentifier}{listingidentifiers},
 	let = {programCommand}{black!75!green},
 	let = {programFunction}{olive},
-	%%
-	%% \subsection{retep-covers}
+	%%SUBSECTION retep-covers
 	new = {titleborderfill}{cmyk}{0.29,0,1,0},
-	%%
-	%% \subsection{retep-identifiers}
+	%%SUBSECTION retep-identifiers
 	let = {productIdent}{black},
 	%%
-	%% \subsection{retep-paper}
+	%%SUBSECTION retep-paper
 	%% These colours are used by the predefined paper styles within the retep-paper package.
 	%% In this section, entries labeled with \programCommand{key name} represents the pgfkeys style name
 	%% these colours are used within.
 	%%
-	%% \programCommand{draft} Draft Content text
-	let = {pageDraft}{black!20},% Draft Content text
+	let = {pageDraft}{black!20},% Draft Content text, \programCommand{draft}
+	let = {notesGrid}{graphpaperFine},% Grid lines for \programCommand{grid 1}, \programCommand{grid 2}, \programCommand{grid 3} and \programCommand{grid 6}
+	let = {pageIntentionallyBlank}{black!50},% \programCommand{intentionally blank} Page intenionally blank text
+	let = {notesRuled}{graphpaperFine},% Line colour for \programCommand{ruled}, \programCommand{ruled titled}, \programCommand{ruled landscape} and \programCommand{ruled landscale titled}
+	let = {notesSquare}{graphpaperFine},% Color of squares for both \programCommand{square} and \programCommand{square titled}
+	let = {notesTitle}{black},% Color of title text on any titled paper styles
 	%%
-	%% \programCommand{grid 1}, \programCommand{grid 2}, \programCommand{grid 3} and \programCommand{grid 6} grid lines.
-	let = {notesGrid}{graphpaperFine},
-	%%
-	%% \programCommand{intentionally blank} Page intenionally blank text
-	let = {pageIntentionallyBlank}{black!50},
-	%%
-	%% \programCommand{ruled}, \programCommand{ruled titled}, \programCommand{ruled landscape} and \programCommand{ruled landscale titled} line colour
-	let = {notesRuled}{graphpaperFine},
-	%%
-	%% Color of squares for both \programCommand{square} and \programCommand{square titled}
-	let = {notesSquare}{graphpaperFine},
-	%%
-	%% \programCommand{titled} Color of title text on any titled paper styles
-	let = {notesTitle}{black},
-	%%
-	%% \section{Miscelaneous}
+	%%SECTION Miscelaneous
 	%% This section is for temporary colours, usuaully due to unresolved issues so defined here to prevent errors until they are fixed.
 	%%
-	%% \subsection{Issue 24} just to hide the errors for now
-	let = {descriptioncolor}{olive},
+	let = {descriptioncolor}{olive},% Issue 24 just to hide the errors for now
 	%%
 }
