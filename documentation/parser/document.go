@@ -299,25 +299,28 @@ func (w *Document) endPreamble() {
 
 	reqs := GetRequirements(w.State.PackageName)
 	if len(reqs) > 0 {
-		//w.Writer.Writeln(`\section{Requirements}`)
-		w.Writer.Writef("\\begin{table*}[h!]\\caption{Requirements for %s}\n", w.State.PackageName)
-		w.Writer.Writeln(`\begin{tabular}{p{3cm} p{8cm}}\toprule Package & Options \\ \midrule`)
+		w.Writer.Writef(`
+\begin{table}[ht]
+\caption{Requirements for %s}
+\begin{tabular*}{\textwidth}{p{3cm}l@{\extracolsep{\fill}}}
+\toprule
+Package & Options\\ \midrule
+`, w.State.PackageName)
 		for _, req := range reqs {
-			if req.Required {
-				w.Writer.Writef(`\programCommand{`)
-			} else {
-				w.Writer.Writef(`\programStatement{\itshape `)
+			prefix := ""
+			if !req.Required {
+				prefix = `\itshape{}`
 			}
-			w.Writer.Writef("%s} & %s \\\\\n", req.Package, req.Options)
+			w.Writer.Writef("%s%s & %s \\\\\n", prefix, req.Package, req.Options)
 		}
-		w.Writer.Writeln(`\bottomrule\end{tabular}`)
+		w.Writer.Writeln("\\bottomrule\n\\end{tabular*}")
 
 		// index entries referring to a package
 		for _, req := range reqs {
 			w.Index("", req.Package)
 		}
 
-		w.Writer.Writeln(`\end{table*}`)
+		w.Writer.Writeln(`\end{table}`)
 	}
 }
 
