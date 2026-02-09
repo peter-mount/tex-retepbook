@@ -6,7 +6,6 @@ func Parser(ctx context.Context) error {
 	// Configure ourselves
 	phase1 := Of().
 		Then(LogTask("Pass 1: Initialising")).
-		Then(InitRegex).
 		Then(Of().
 			// commands
 			Match(DeclareRegexMacroTask, HasPrefix, RegexMacroPrefix).
@@ -18,6 +17,7 @@ func Parser(ctx context.Context) error {
 			//Run this task against each source file
 			Using(ScanArgs).
 			// After this point, these get run once
+			Using(MacroDefinitonsPhase1).
 			Using(RetepColorPhase1))
 
 	// Generate documentation

@@ -23,7 +23,6 @@ func NewIndex(name, distDir string) TaskFactory {
 				BuildDir: filepath.Dir(name),
 				DistDir:  distDir,
 			}
-			i.AddDef(macros...)
 
 			w, err := NewWriter(i.DestName)
 			if err != nil {

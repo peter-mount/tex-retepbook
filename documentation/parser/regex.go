@@ -14,14 +14,9 @@ type RegexMacro struct {
 	Impl        func(m []string) string
 }
 
-func InitRegex(ctx context.Context) error {
-	for _, s := range defaultRegexes {
-		if err := RegisterRegex(s[0], s[1], s[2]); err != nil {
-			panic(err)
-		}
-	}
-	return nil
-}
+var (
+	regexMacros []*RegexMacro
+)
 
 func RegisterRegex(name, pattern, mustContain string) error {
 	reg, err := regexp.Compile(pattern)
@@ -41,14 +36,15 @@ func ScanRegex(line string) []string {
 	var r []string
 	for _, reg := range regexMacros {
 		for _, matches := range reg.Regex.FindAllStringSubmatch(line, -1) {
-			if reg.Impl == nil {
-				for _, m := range matches[1:] {
-					if reg.MustContain == "" || strings.ContainsAny(m, reg.MustContain) {
+			if reg.MustContain == "" ||
+				(len(matches) > 1 && strings.ContainsAny(matches[1], reg.MustContain)) {
+				if reg.Impl != nil {
+					r = append(r, reg.Impl(matches))
+				} else {
+					for _, m := range matches[1:] {
 						r = append(r, fmt.Sprintf(`%s{%s}`, reg.Name, m))
 					}
 				}
-			} else {
-				r = append(r, reg.Impl(matches))
 			}
 		}
 	}
