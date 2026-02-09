@@ -112,3 +112,7 @@ func StripComment(s string) string {
 
 	return s
 }
+
+func Join(sep string, s ...string) string {
+	return strings.Join(s, sep)
+}

@@ -18,6 +18,7 @@ func Parser(ctx context.Context) error {
 			Using(ScanArgs).
 			// After this point, these get run once
 			Using(MacroDefinitionsPhase1).
+			Using(PgfKeysPhase1).
 			Using(RetepColorPhase1))
 
 	// Generate documentation

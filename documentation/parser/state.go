@@ -17,17 +17,8 @@ type State struct {
 	RawLine         string // Raw line being parsed
 	TrimmedLine     string // RawLine trimmed of leading/trailing whitespace
 	ListingDisabled bool   // true then listings are diabled
-	Listings        ListingMode
+	KeyPath         string // current key path in pgfkeys
 }
-
-type ListingMode uint8
-
-const (
-	// ListingMode include listings as normal
-	ListingNormal ListingMode = iota
-	// ListingIgnore do not output listings
-	ListingIgnore
-)
 
 func NewState(fileName string) *State {
 	baseFileName := filepath.Base(fileName)

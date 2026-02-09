@@ -81,13 +81,14 @@ func IndexMacro(name, title, reference string) string {
 // IndexMacro2 is the same as IndexMacro but takes a titleStyle which if not "" is prefixed to the title.
 // If titleStyle ends with "{" then IndexMacro2 will append "}" to the title as well to make it syntatically correct.
 func IndexMacro2(name, title, titleStyle, reference string) string {
+	return IndexMacro3(name, "", title, titleStyle, reference)
+}
+
+func IndexMacro3(name, sortPrefix, title, titleStyle, reference string) string {
 	// Escape and @ or |. If we need ! then that needs to be escaped
 	// by the caller as we need ! for category separation
 	title = strings.ReplaceAll(title, "@", `"@`)
 	title = strings.ReplaceAll(title, "|", `"|`)
-	// these two handle if title originally had @ or | escaped
-	//title = strings.ReplaceAll(title, `""@`, `"@`)
-	//title = strings.ReplaceAll(title, `""|`, `"|`)
 
 	// Now encode title to handle \ so we don't sort against it
 	s := strings.Split(title, "!")
@@ -97,6 +98,9 @@ func IndexMacro2(name, title, titleStyle, reference string) string {
 
 		// Strip @ from b. Note "@ here as it's escaped
 		b = strings.ReplaceAll(b, `"@`, ``)
+
+		// Seems makeindex doesn't like / in sorting keys
+		b = strings.ReplaceAll(b, `/`, ``)
 
 		// Encode \ so that we sort without it but include it in the text
 		b = strings.ReplaceAll(b, `\`, ``)
@@ -109,6 +113,11 @@ func IndexMacro2(name, title, titleStyle, reference string) string {
 				} else {
 					a = titleStyle + a
 				}
+			}
+
+			// strip sortPrefix if defined
+			if sortPrefix != "" {
+				b = strings.TrimPrefix(b, sortPrefix)
 			}
 
 			// They differ, so \ was there, so include it
