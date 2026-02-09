@@ -576,15 +576,26 @@
 \def\@retep@idx@append#1{\listcseadd{@retep@idx@names}{#1}}
 
 \def\@retep@idx@printindex{%
+	%% Save current \textbackslash cleardoublepage so we can restore it later
+	\let\@retep@idx@cleardoublepage\cleardoublepage%
+	%% Print each named index
 	\ifcsdef{@retep@idx@names}{%
-		\forlistcsloop{\@retep@idx@printindex@i}{@retep@idx@names}%	Print each named index
+		\forlistcsloop{\@retep@idx@printindex@i}{@retep@idx@names}%
 	}{}%
-	\indexprologue{\@retep@idx@def@prologue}%		Set the Index Prologue, must be done per \printindex
-	\printindex%									Print the main one last
+	%% Set the Index Prologue, must be done per \textbackslash printindex and print the main index last
+	\indexprologue{\@retep@idx@def@prologue}%
+	\printindex%
+	%% Restore \textbackslash cleardoublepage  back to it's original definition
+	\let\cleardoublepage\@retep@idx@cleardoublepage%
 }
-\def\@retep@idx@printindex@i#1{
-	\indexprologue{\@retep@idx@def@prologue}%		Set the Index Prologue, must be done per \printindex
+%% \minisec{\textbackslash @retep@idx@printindex@i}
+%% Prints a named index
+\def\@retep@idx@printindex@i#1{%
+	%% Set the Index Prologue, must be done per \textbackslash printindex and print the named index
+	\indexprologue{\@retep@idx@def@prologue}%
 	\printindex[#1]%
+	%% Change cleardoublepage so that there are no blank pages between indices
+	\let\cleardoublepage\clearpage%
 }
 
 \def\@retep@idx@makeindex#1#2{%

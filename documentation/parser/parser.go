@@ -25,16 +25,7 @@ func Parser(ctx context.Context) error {
 		Match(nil, HasPrefix, RegexMacroPrefix, DefineMacro).
 		// These match in this specific order, so changing the order can break things
 		//
-		// %%% documents a line as is but with trailing space removed
-		Match(DocumentLineRaw, HasPrefix, "%%%").
-		// Start wide mode on first section
-		Match(Of(DocumentSection, DocumentLine2), HasPrefix, "%% \\section").
-		// "%% " Normal documentation text
-		Match(DocumentLine2, HasPrefix, "%%").
-		// Prefix for Makefile, bash script documentation
-		Match(DocumentLine3, HasPrefix, "#%%").
-		// Lines with list these create a blank line
-		Match(DocumentNewline, Equals, "%%", "#%%").
+		Using(MatchDocument).
 		// Index the start of a packages docs
 		Then(IndexPackage).
 		// Finally anything else is source code

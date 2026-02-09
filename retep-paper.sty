@@ -7,6 +7,7 @@
 \ProvidesPackage{retep-paper}
 \usepackage{retep-common}
 \usepackage{retep-part}
+\usepackage{retep-color}
 \usepackage{pgfkeys}
 \usepackage{pgffor}
 \usepackage{tikz}
@@ -527,7 +528,7 @@
 \pgfkeys{
 	/tikz/.cd,
 		pageIntentionallyBlank/.pic={
-			\draw[color=black!50,font=\normalfont] node (0,0) {Page intentionally blank};
+			\draw[color=pageIntentionallyBlank,font=\normalfont] node (0,0) {Page intentionally blank};
 		},
 	/retep/paper/.cd,
 		newtikzcenterpagestyle={intentionallyBlank}{pageIntentionallyBlank},
@@ -538,7 +539,7 @@
 \pgfkeys{
 	/tikz/.cd,
 		pageDraft/.pic={
-			\draw[color=black!20,font=\cabin\HUMONGOUS] node[rotate=45] (0,0) {Draft Content};
+			\draw[color=pageDraft,font=\cabin\HUMONGOUS] node[rotate=45] (0,0) {Draft Content};
 		},
 	/retep/paper/.cd,
 		newtikzcenterpagestyle={draft}{pageDraft},
@@ -549,7 +550,7 @@
 \pgfkeys{
 	/tikz/.cd,
 		notesTitle/.pic={
-			\draw[draw=black] (0,17) node [anchor=south west,font=\normalfont\bfseries\Large] {\pgfkeysvalueof{/retep/paper/title}};
+			\draw[draw=notesTitle] (0,17) node [anchor=south west,font=\normalfont\bfseries\Large] {\pgfkeysvalueof{/retep/paper/title}};
 		},
 	/retep/paper/.cd,
 		newtikzpagestyle={plain.title}{notesTitle},
@@ -563,10 +564,10 @@
 \pgfkeys{
 	/tikz/.cd,
 		notesSquare/.pic={
-			\draw[color=graphpaperFine] (0,0) rectangle(11.4,18);
+			\draw[color=notesSquare] (0,0) rectangle(11.4,18);
 		},
 		notesSquareTitled/.pic={
-			\draw[draw=graphpaperFine] (0,0) rectangle(11.4,17);
+			\draw[draw=notesSquare] (0,0) rectangle(11.4,17);
 			\pic at (0,0) {notesTitle};
 		},
 	/retep/paper/.cd,
@@ -586,7 +587,7 @@
 	/tikz/.cd,
 		% notesRuled is used for both types
 		notesRuled/.pic={
-			\draw[draw=graphpaperFine] foreach \y in {0,.8,...,17} { (0,\y) -- (11.4,\y) };
+			\draw[draw=notesRuled] foreach \y in {0,.8,...,17} { (0,\y) -- (11.4,\y) };
 		},
 		notesRuledTitled/.pic={
 			\pic at (0,0) {notesRuled};
@@ -608,10 +609,10 @@
 \pgfkeys{
 	/tikz/.cd,
 		notesRuledLandscape/.pic={
-			\draw[draw=graphpaperFine] foreach \x in {0,.8,...,11.4} { (\x,0) -- (\x,18) };
+			\draw[draw=notesRuled] foreach \x in {0,.8,...,11.4} { (\x,0) -- (\x,18) };
 		},
 		notesRuledLandscapeTitled/.pic={
-			\draw[draw=graphpaperFine] foreach \x in {0,.8,...,11.4} { (\x,0) -- (\x,17) };
+			\draw[draw=notesRuled] foreach \x in {0,.8,...,11.4} { (\x,0) -- (\x,17) };
 			\pic at (0,0) {notesTitle};
 		},
 	/retep/paper/.cd,
@@ -670,10 +671,10 @@
 \pgfkeys{
 	/tikz/.cd,
 		notesGridI/.pic={
-			\draw[draw=graphpaperFine] (0,0) grid(11,18);
+			\draw[draw=notesGrid] (0,0) grid(11,18);
 		},
 		notesGridITitled/.pic={
-			\draw[draw=graphpaperFine] (0,0) grid(11,17);
+			\draw[draw=notesGrid] (0,0) grid(11,17);
 			\pic at (0,0) {notesTitle};
 		},
 	/retep/paper/.cd,
@@ -692,10 +693,10 @@
 \pgfkeys{
 	/tikz/.cd,
 		notesGridII/.pic={
-			\draw[draw=graphpaperFine, step=2] (0,0) grid(10,18);
+			\draw[draw=notesGrid, step=2] (0,0) grid(10,18);
 		},
 		notesGridIITitled/.pic={
-			\draw[draw=graphpaperFine, step=2] (0,0) grid(10,16);
+			\draw[draw=notesGrid, step=2] (0,0) grid(10,16);
 			\pic at (0,0) {notesTitle};
 		},
 	/retep/paper/.cd,
@@ -714,10 +715,10 @@
 \pgfkeys{
 	/tikz/.cd,
 		notesGridIII/.pic={
-			\draw[draw=graphpaperFine, step=2.85] (0,0) grid(11.4,17.1);
+			\draw[draw=notesGrid, step=2.85] (0,0) grid(11.4,17.1);
 		},
 		notesGridIIITitled/.pic={
-			\draw[draw=graphpaperFine, step=2.85] (0,0) grid(11.4,17.1);
+			\draw[draw=notesGrid, step=2.85] (0,0) grid(11.4,17.1);
 			\pic at (0,0.1) {notesTitle};
 		},
 	/retep/paper/.cd,
@@ -736,10 +737,10 @@
 \pgfkeys{
 	/tikz/.cd,
 		notesGridVI/.pic={
-			\draw[draw=graphpaperFine, step=5.7] (0,0) grid(11.4,17.1);
+			\draw[draw=notesGrid, step=5.7] (0,0) grid(11.4,17.1);
 		},
 		notesGridVITitled/.pic={
-			\draw[draw=graphpaperFine, step=5.7] (0,0) grid(11.4,17.1);
+			\draw[draw=notesGrid, step=5.7] (0,0) grid(11.4,17.1);
 			\pic at (0,0.1) {notesTitle};
 		},
 	/retep/paper/.cd,

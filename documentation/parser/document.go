@@ -292,3 +292,18 @@ func (w *Document) index(name, title, reference string) {
 		w.Writer.Writef(`\index[%s]{%s@%s%s}`, name, sort, title, reference)
 	}
 }
+
+// MatchDocument adds all document based Match rules to a task
+func MatchDocument(a Task) Task {
+	return a.
+		// %%% documents a line as is but with trailing space removed
+		Match(DocumentLineRaw, HasPrefix, "%%%").
+		// Start wide mode on first section
+		Match(Of(DocumentSection, DocumentLine2), HasPrefix, "%% \\section").
+		// "%% " Normal documentation text
+		Match(DocumentLine2, HasPrefix, "%%").
+		// Prefix for Makefile, bash script documentation
+		Match(DocumentLine3, HasPrefix, "#%%").
+		// Lines with list these create a blank line
+		Match(DocumentNewline, Equals, "%%", "#%%")
+}

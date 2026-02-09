@@ -150,6 +150,33 @@
 	%% \subsection{retep-identifiers}
 	let = {productIdent}{black},
 	%%
-	%% Issue 24 - just to hide the errors for now
+	%% \subsection{retep-paper}
+	%% These colours are used by the predefined paper styles within the retep-paper package.
+	%% In this section, entries labeled with \programCommand{key name} represents the pgfkeys style name
+	%% these colours are used within.
+	%%
+	%% \programCommand{draft} Draft Content text
+	let = {pageDraft}{black!20},
+	%%
+	%% \programCommand{grid 1}, \programCommand{grid 2}, \programCommand{grid 3} and \programCommand{grid 6} grid lines.
+	let = {notesGrid}{graphpaperFine},
+	%%
+	%% \programCommand{intentionally blank} Page intenionally blank text
+	let = {pageIntentionallyBlank}{black!50},
+	%%
+	%% \programCommand{ruled}, \programCommand{ruled titled}, \programCommand{ruled landscape} and \programCommand{ruled landscale titled} line colour
+	let = {notesRuled}{graphpaperFine},
+	%%
+	%% Color of squares for both \programCommand{square} and \programCommand{square titled}
+	let = {notesSquare}{graphpaperFine},
+	%%
+	%% \programCommand{titled} Color of title text on any titled paper styles
+	let = {notesTitle}{black},
+	%%
+	%% \section{Miscelaneous}
+	%% This section is for temporary colours, usuaully due to unresolved issues so defined here to prevent errors until they are fixed.
+	%%
+	%% \subsection{Issue 24} just to hide the errors for now
 	let = {descriptioncolor}{olive},
+	%%
 }
