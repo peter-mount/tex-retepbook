@@ -34,6 +34,8 @@ var (
 	retepColorRegDef = regexp.MustCompile(`(let|new|provide)` + WhiteSpacePattern + `=` + WhiteSpacePattern + BraceCapturePattern + BraceCapturePattern + OptionalBraceCapturePattern + CommentPattern)
 )
 
+// Whilst formatting the index, if the line being matched has a comment, e.g. Non-whitespace characters after the %
+// then strip it out of the source and use it as a minisec section
 func indexRetepColorDef(ctx context.Context, s []string) string {
 	colorName, comment := s[2], s[7]
 	if comment != "" {

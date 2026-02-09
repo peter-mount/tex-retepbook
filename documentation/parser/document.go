@@ -216,6 +216,29 @@ func DocumentSection(ctx context.Context) error {
 	return nil
 }
 
+func DocumentSectionCmd(ctx context.Context) error {
+	// This splits "%SECTION my title" into ["%%SECTION","my title"]
+	state := GetState(ctx)
+	s := strings.SplitN(state.TrimmedLine, " ", 2)
+
+	GetDocument(ctx).Section(strings.ToLower(s[0][2:]), strings.TrimSpace(s[1]))
+	return nil
+}
+
+// Section writs \clearpagefit\macro{title} to the document.
+// Usually used for document sectioning commands.
+//
+// This will ensure the document is in wide mode.
+func (w *Document) Section(macro, title string) {
+	w.endPreamble()
+	w.endListing()
+	w.startWide()
+
+	// \clearpagefit so we start the new section on a new page if it
+	// would be too close to the end of the page.
+	w.Writef("\\clearpagefit\\%s{%s}\n", macro, title)
+}
+
 func (w *Document) endPreamble() {
 	if !w.inpreamble {
 		return
@@ -287,13 +310,20 @@ func MatchDocument(a Task) Task {
 	return a.
 		// %%% documents a line as is but with trailing space removed
 		Match(DocumentLineRaw, HasPrefix, "%%%").
-		// Start wide mode on first section
+		// Start wide mode on first LaTeX \section
 		Match(
 			Of().
 				Then(DocumentSection).
 				Then(DocumentLine2), // process everthing after the %%
 			HasPrefix,
 			"%% \\section").
+		// Simplify so %%section %%subsection etc can be used instead of \
+		Match(
+			DocumentSectionCmd,
+			HasPrefix,
+			"%%SECTION ", "%%SUBSECTION ", "%%SUBSUBSECTION ",
+			"%%PARAGRAPH ", "%%SUBPARAGRAPH ",
+			"%%MINISEC ").
 		// "%% " Normal documentation text
 		Match(DocumentLine2, HasPrefix, "%%").
 		// Prefix for Makefile, bash script documentation
@@ -304,5 +334,6 @@ func MatchDocument(a Task) Task {
 
 // Minisec writes a \minisec section. Text is appended to it before a line feed. Use "" if not needed
 func (w *Document) Minisec(label, text string) {
-	w.Writef("\\clearpagefit\\minisec{%s}%s\n", label, text)
+	w.Section("minisec", label)
+	w.Writef("%s\n", text)
 }
