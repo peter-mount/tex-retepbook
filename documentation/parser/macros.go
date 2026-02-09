@@ -12,10 +12,7 @@ var (
 )
 
 func MacroDefinitonsPhase1(a Task) Task {
-	return a.Then(func(ctx context.Context) error {
-		// Needed for IndexMacro to index @ symbols
-		GetIndex(ctx).AddDef(`\def\escapeAt{@}`)
-
+	return a.Then(func(_ context.Context) error {
 		RegisterRegexImpl(&RegexMacro{Regex: macroPrivRegDef, Impl: macroDefinition, MustContain: "@"})
 		RegisterRegexImpl(&RegexMacro{Regex: macroPubRegDef, Impl: macroDefinition})
 		return nil
@@ -33,19 +30,33 @@ func macroDefinition(s []string) string {
 }
 
 func IndexMacro(name, title, reference string) string {
-	// Encode title so that it's makeindex friendly
+	// Escape and @ or |. If we need ! then that needs to be escaped
+	// by the caller as we need ! for category separation
+	title = strings.ReplaceAll(title, "@", `"@`)
+	title = strings.ReplaceAll(title, "|", `"|`)
+
+	// Now encode title to handle \ so we don't sort against it
 	s := strings.Split(title, "!")
 	for i, a := range s {
-		// Strip out \ and @ from sort key
+		// Encode \ so that we sort without it but include it in the text
 		b := strings.ReplaceAll(a, `\`, ``)
-		b = strings.ReplaceAll(b, `@`, ``)
-
-		// In the text replace \ with  \textbackslash
 		a = strings.ReplaceAll(a, `\`, `\textbackslash{}`)
-		// and escape @
-		a = strings.ReplaceAll(a, `@`, `\escapeAt{}`)
-		// Now form the new entry
-		s[i] = b + "@" + a
+		if b != a {
+			// They differ, so \ was there, so include it
+			s[i] = b + "@" + a
+		}
+		/*
+			// Strip out \ and @ from sort key
+			b := strings.ReplaceAll(a, `\`, ``)
+			b = strings.ReplaceAll(b, `@`, ``)
+
+			// In the text replace \ with  \textbackslash
+			a = strings.ReplaceAll(a, `\`, `\textbackslash{}`)
+			// and escape @
+			a = strings.ReplaceAll(a, `@`, `\escapeAt{}`)
+			// Now form the new entry
+			s[i] = b + "@" + a
+		*/
 	}
 	title = strings.Join(s, "!")
 
