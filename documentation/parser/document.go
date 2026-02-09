@@ -200,7 +200,7 @@ func DocumentSourceLine(ctx context.Context) error {
 	} else {
 		doc.ListingRef(line, strings.Join(matches, ""))
 	}
-	return StopTask
+	return nil
 }
 
 // DocumentSection handles "%% \section".
@@ -286,7 +286,12 @@ func MatchDocument(a Task) Task {
 		// %%% documents a line as is but with trailing space removed
 		Match(DocumentLineRaw, HasPrefix, "%%%").
 		// Start wide mode on first section
-		Match(Of(DocumentSection, DocumentLine2), HasPrefix, "%% \\section").
+		Match(
+			Of().
+				Then(DocumentSection).
+				Then(DocumentLine2), // process everthing after the %%
+			HasPrefix,
+			"%% \\section").
 		// "%% " Normal documentation text
 		Match(DocumentLine2, HasPrefix, "%%").
 		// Prefix for Makefile, bash script documentation

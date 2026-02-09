@@ -22,19 +22,24 @@ func Parser(ctx context.Context) error {
 
 	// Generate documentation
 	phase2 := Of().
+		// ===================================
+		// Non-matching tasks first
+		// Index the start of a packages docs
+		Then(IndexPackage).
+		// retep-color specific tasks
+		Using(RetepColor).
+		// ===================================
+		// Start of matching %% style commands
 		// These should be ignored. If we do not do this then these
 		// end up in the
 		Match(nil, HasPrefix, RegexMacroPrefix, DefineMacro).
 		// These match in this specific order, so changing the order can break things
-		//
-		Using(RetepColor).
 		Using(MatchDocument).
-		// Index the start of a packages docs
-		Then(IndexPackage).
-		// Finally anything else is source code
+		// Finally anything else is source code.
+		// Do not put anything between this and EndMatch()
 		Then(DocumentSourceLine).
-		// End of the matching
 		EndMatch().
+		// ===================================
 		// Scan each line
 		Using(FileScanner).
 		// Create document
