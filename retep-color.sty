@@ -43,9 +43,7 @@
 	let/.code 2 args={\colorlet{#1}{#2}},
 	%% \section{Default colour definitions}
 	%% Here we create some default colours.
-	%%
-	%% cornflower is a nice blue color. It is used as the base for graph paper pages.
-	new = {cornflower}{rgb}{0.12549, 0.29020, 0.52941},
+	new = {cornflower}{rgb}{0.12549, 0.29020, 0.52941},% cornflower is a nice blue color. It is used as the base for graphpaper.
 	%% \subsection{graphpaper}
 	%% These define the various colours used for creating graph paper.
 	%% Although most graph paper is actually printed in grey, these colours based on
@@ -57,47 +55,30 @@
 	%%%    color=graphpaperFine\\
 	%%%    color=graphpaperMedium,semithick
 	%% \end{reteplstplain}
-	%%
-	%% Graph paper color - defaults to cornflower blue
-	let = {graphpaper}{cornflower},
-	%% Major lines, e.g. outer lines on a 1cm x 1cm grid
-	let = {graphpaperBold}{graphpaper!90},
-	%% Minor lines, e.g. 1mm x 1mm lines inside a 1cm x 1cm grid
-	let = {graphpaperFine}{graphpaper!70},
-	%% For occasional use when you want to split the major grid into 2 whilst keeping
-	%% the fine grid alone. e.g. lines at 5mm within a 1cm x 1cm grid splitting it into
-	%% 4 smaller squares with 5mm divisions
-	let = {graphpaperMedium}{graphpaper!80},
+	let = {graphpaper}{cornflower},%			Graph paper color - defaults to cornflower blue
+	let = {graphpaperBold}{graphpaper!90},%		Major lines, \eg outer lines on a $1 \times 1 cm$ grid
+	let = {graphpaperFine}{graphpaper!70},%		Minor lines, \eg $2 \times 2 mm$ lines inside a $1 \times 1 cm$ grid
+	let = {graphpaperMedium}{graphpaper!80},%	Intermediate lines, \eg in a $1 \times 1 cm$ grid with a $2 \times 2 mm$ then use this at every $5 mm$ division.
 	%%
 	%% \subsection{Document colours}
 	%% These colours are used for various document features
-	%%
-	%% dark red used for part, chapter, section titles
-	new = {retepheadingred}{RGB}{170,0,0},
-	%%
-	%% blue/teal colour used for paragraph and list labels
-	new = {reteptextblue}{RGB}{2, 58, 80},% blue/teal colour used for paragraph and list labels
-	%%
-	%% light pink colour used for hyperlinks
-	new = {reteplinkpink}{RGB}{236, 0, 140},
-	%%
+	new = {retepheadingred}{RGB}{170,0,0},%		dark red used for part, chapter, section titles
+	new = {reteptextblue}{RGB}{2, 58, 80},%		blue/teal colour used for paragraph and list labels
+	new = {reteplinkpink}{RGB}{236, 0, 140},%	light pink colour used for hyperlinks
 	%% \subsection{Page headings}
-	let = {pagenumbercolor}{retepheadingred},
-	let = {headingmarkcolor}{retepheadingred},
-	let = {footermarkcolor}{retepheadingred},
-	%%
-	%% \subsection{Document sections}
-	let = {partcolor}{retepheadingred},
-	let = {chaptercolor}{retepheadingred},
-	let = {sectioncolor}{retepheadingred},
-	let = {subsectioncolor}{retepheadingred},
-	let = {subsubsectioncolor}{retepheadingred},
-	let = {paragraphcolor}{reteptextblue},
-	let = {descriptionlabelcolor}{reteptextblue},
-	%%
+	let = {pagenumbercolor}{retepheadingred},%	Page number in headers or footers
+	let = {headingmarkcolor}{retepheadingred},%	The mark text in headers
+	let = {footermarkcolor}{retepheadingred},%	The mark text in footers
+	%% \subsectionfit{Document sections}
+	let = {partcolor}{retepheadingred},%				Colour used for \textbackslash part
+	let = {chaptercolor}{retepheadingred},%				Colour used for \textbackslash chapter
+	let = {sectioncolor}{retepheadingred},%				Colour used for \textbackslash section
+	let = {subsectioncolor}{retepheadingred},%			Colour used for \textbackslash subsection
+	let = {subsubsectioncolor}{retepheadingred},%		Colour used for \textbackslash subsubsection
+	let = {paragraphcolor}{retepheadingred},%			Colour used for \textbackslash paragraph
+	let = {descriptionlabelcolor}{retepheadingred},%	Colour used for description labels
 	%% \subsection{Colors for listings}
-	%% Keywords in red
-	new = {listingkeywords}{rgb}{0.0, 0.5, 0.0},
+	new = {listingkeywords}{rgb}{0.0, 0.5, 0.0},%		Keywords in red
 	%% listings package: keywords[2]		Library identifiers
 	let = {listingkeywordsb}{cyan},
 	%% listings package: keywords[3]		Labels, special keywords

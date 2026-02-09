@@ -3,6 +3,7 @@ package parser
 import (
 	"context"
 	"regexp"
+	"strings"
 )
 
 // RetepColor parser rules for retep-color package
@@ -30,15 +31,18 @@ var (
 	//	5	new/provide only: definition
 	//  6	Any comment
 	//	7	Comment text minus % prefix
-	retepColorRegDef = regexp.MustCompile(`(let|new|provide)[ \t]*=[ \t]*\{([^}]+)}\{([^}]+)}(\{([^}]+)})?(.+%[ \t]*(.+))?`)
+	retepColorRegDef = regexp.MustCompile(`(let|new|provide)` + WhiteSpacePattern + `=` + WhiteSpacePattern + BraceCapturePattern + BraceCapturePattern + OptionalBraceCapturePattern + CommentPattern)
 )
 
 func indexRetepColorDef(ctx context.Context, s []string) string {
-	colorName := s[2]
-	comment := s[7]
+	colorName, comment := s[2], s[7]
 	if comment != "" {
 		doc := GetDocument(ctx)
-		doc.Writef("\\minisec{%s}\n%s\n", colorName, comment)
+		doc.HeadedComment(colorName, comment)
+
+		// Strip comment out of listing
+		state := GetState(ctx)
+		state.RawLine = strings.TrimSuffix(state.RawLine, s[6])
 	}
 	return IndexMacro("", colorName, IndexDefinition) +
 		IndexMacro("", "retep-color!"+colorName, IndexDefinition)

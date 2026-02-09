@@ -79,6 +79,6 @@ var (
 	requirePackageTrue     = `RequirePackage`
 	requirePackageFalse    = `usepackage`
 	requirePackagePrefix   = `\\(` + requirePackageTrue + `|` + requirePackageFalse + `)`
-	requirePackagePattern  = regexp.MustCompile(requirePackagePrefix + BracePattern)
-	requirePackagePattern2 = regexp.MustCompile(requirePackagePrefix + SquarePattern + BracePattern)
+	requirePackagePattern  = regexp.MustCompile(requirePackagePrefix + BraceCapturePattern)
+	requirePackagePattern2 = regexp.MustCompile(requirePackagePrefix + SquareCapturePattern + BraceCapturePattern)
 )

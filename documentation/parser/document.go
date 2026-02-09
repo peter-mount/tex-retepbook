@@ -266,7 +266,7 @@ var (
 	providesPackageText = "ProvidesPackage"
 	providesClass       = "ProvidesClass"
 	indexPackagePrefix  = `\\(` + providesPackageText + "|" + providesClass + `)`
-	indexPackagePattern = regexp.MustCompile(indexPackagePrefix + BracePattern)
+	indexPackagePattern = regexp.MustCompile(indexPackagePrefix + BraceCapturePattern)
 )
 
 func (w *Document) Index(name, title string) {
@@ -300,4 +300,8 @@ func MatchDocument(a Task) Task {
 		Match(DocumentLine3, HasPrefix, "#%%").
 		// Lines with list these create a blank line
 		Match(DocumentNewline, Equals, "%%", "#%%")
+}
+
+func (w *Document) HeadedComment(label, text string) {
+	w.Writef("\\paragraph{%s}\\%s\n", label, text)
 }
