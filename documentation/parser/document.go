@@ -75,66 +75,87 @@ func (w *Document) startListing() {
 	}
 }
 
+// skipListing dumps any listing content from the documentation.
+// It does, however, still submits it to the Distribution as we need that code to exist.
+// This is so we can exclude source from the documentation.
+// see %%START and %%STOP
+func (w *Document) skipListing() {
+	w.Distribution.Append(w.listing)
+	w.listing = nil
+}
+
 func (w *Document) endListing() {
-	if w.InListing {
-		// First line number in distribution file for this listing once we append it
-		lineNo := w.Distribution.LineNo + 1
+	if !w.InListing {
+		return
+	}
 
-		// Append the listing
-		w.Distribution.Append(w.listing)
-
-		// Now split into individual lines
-		lines := SplitLines(w.listing)
-
-		// Count the minimum number of leading whitespace to calculate gobble
-		gobble := 0
-		for i, line := range lines {
-			// Expand tabs with tab stops every 4 chars
-			line = ExpandTabs(line, 4)
-
-			// Count the leading spaces
-			c := CountLeadingSpace(line)
-			if i == 0 {
-				gobble = c
-			} else {
-				gobble = min(gobble, c)
-			}
-
-			// Now if it's just whitespace or a comment then blank it.
-			tl := strings.TrimSpace(line)
-			if tl == "" || tl[0] == '%' {
-				line = ""
-			}
-
-			// Update the output
-			lines[i] = line
-		}
-
-		// Remove any leading blank lines
-		for len(lines) > 0 && lines[0] == "" {
-			lines = lines[1:]
-			// Increment lineNo so that we show the correct starting line
-			lineNo++
-		}
-
-		// Remove trailing blank lines
-		for len(lines) > 0 && lines[len(lines)-1] == "" {
-			lines = lines[:len(lines)-1]
-		}
-
-		// Write to the documentation unless we would have listed all blanks
-		if len(lines) > 0 {
-			w.Writer.Writef("\\begin{reteplst}[firstnumber=%d,gobble=%d]\n", lineNo, gobble)
-			for _, line := range lines {
-				w.Writer.Writeln(line)
-			}
-			w.Writer.Writeln(`\end{reteplst}`)
-		}
-
-		// Switch to document mode
+	defer func() {
+		// Ensure we exit listing mode once we are done
 		w.InListing = false
 		w.listing = nil
+	}()
+
+	// First line number in distribution file for this listing once we append it
+	lineNo := w.Distribution.LineNo + 1
+
+	// Append the listing
+	w.Distribution.Append(w.listing)
+
+	// Now split into individual lines
+	lines := SplitLines(w.listing)
+
+	// Count the minimum number of leading whitespace to calculate gobble
+	gobble := 0
+	for i, line := range lines {
+		// Expand tabs with tab stops every 4 chars
+		line = ExpandTabs(line, 4)
+
+		// Count the leading spaces
+		c := CountLeadingSpace(line)
+		if i == 0 {
+			gobble = c
+		} else {
+			gobble = min(gobble, c)
+		}
+
+		// Now if it's just whitespace or a comment then blank it.
+		if tl := strings.TrimSpace(line); tl == "" || tl[0] == '%' {
+			line = ""
+		}
+
+		// Strip any comment still remaining from the line
+		if idx := strings.IndexByte(line, '%'); idx > 0 && line[idx-1] != '\\' {
+			// Note test for idx>0 not -1 as we need to test that the preceding char is not an escape.
+			// Also, we know the line doesn't start with % as we've already tested & wiped the line
+			// for that case
+			line = line[:idx]
+		}
+
+		// Update the output
+		lines[i] = line
 	}
+
+	// Remove any leading blank lines
+	for len(lines) > 0 && lines[0] == "" {
+		lines = lines[1:]
+		// Increment lineNo so that we show the correct starting line
+		lineNo++
+	}
+
+	// Remove trailing blank lines
+	for len(lines) > 0 && lines[len(lines)-1] == "" {
+		lines = lines[:len(lines)-1]
+	}
+
+	// Write to the documentation unless we would have listed all blanks
+	if len(lines) > 0 {
+		w.Writer.Writef("\\begin{reteplst}[firstnumber=%d,gobble=%d]\n", lineNo, gobble)
+		for _, line := range lines {
+			w.Writer.Writeln(line)
+		}
+		w.Writer.Writeln(`\end{reteplst}`)
+	}
+
 }
 
 func (w *Document) Close() {
@@ -169,8 +190,8 @@ func (w *Document) Comment(format string, args ...any) {
 func (w *Document) Listing(s string) {
 	if !w.State.ListingDisabled {
 		w.startListing()
-		w.listing = append(w.listing, s)
 	}
+	w.listing = append(w.listing, s)
 }
 
 // ListingRef appends a listing entry but injecting some TeX to the line

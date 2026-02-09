@@ -1,5 +1,7 @@
 package parser
 
+import "regexp"
+
 const (
 	DefineMacro      = "%%DEFINE "
 	RegexMacroPrefix = "%%REGEXMACRO "
@@ -27,4 +29,8 @@ const (
 	CommentPattern = NoWhiteSpacePattern + `(` + WhiteSpacePattern + `%` + WhiteSpacePattern + `(.*))?$`
 
 	IndexDefinition = "indexdefinition"
+)
+
+var (
+	CommentRegex = regexp.MustCompile(CommentPattern)
 )
