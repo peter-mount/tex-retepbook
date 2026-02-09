@@ -32,6 +32,16 @@ func IndexOf(s string, a ...string) int {
 	return m
 }
 
+// In returns true if s is one of the provided options
+func In(s string, options ...string) bool {
+	for _, opt := range options {
+		if s == opt {
+			return true
+		}
+	}
+	return false
+}
+
 func Create(fileName string) (*os.File, error) {
 	// create BuildDir if it doesn't exist
 	destDir := filepath.Dir(fileName)

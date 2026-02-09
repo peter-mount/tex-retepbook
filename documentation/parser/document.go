@@ -281,9 +281,13 @@ func (w *Document) Section(macro, title string) {
 	w.endListing()
 	w.startWide()
 
-	// \clearpagefit so we start the new section on a new page if it
-	// would be too close to the end of the page.
-	w.Writef("\\clearpagefit\\%s{%s}\n", macro, title)
+	// needSpace number of lines remaining before we should start a new page.
+	needSpace := 15
+	// Reduce for these as they tend not to need the space
+	if In(macro, "paragraph", "subparagraph", "minisec") {
+		needSpace = 10
+	}
+	w.Writef("\\Needspace{%d\\baselineskip}\\%s{%s}\n", needSpace, macro, title)
 }
 
 func (w *Document) endPreamble() {
