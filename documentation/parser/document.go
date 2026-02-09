@@ -168,7 +168,8 @@ const (
 
 // DocumentLineRaw "%%%" lines are rendered as-is
 func DocumentLineRaw(ctx context.Context) error {
-	GetDocument(ctx).Writeln(GetTrimmedLine(ctx)[3:])
+	state := GetState(ctx)
+	GetDocument(ctx).Writeln(state.TrimmedLine[3:])
 	return nil
 }
 
@@ -179,7 +180,8 @@ var (
 
 func DocumentLine(l int) Task {
 	return func(ctx context.Context) error {
-		trimmed := strings.TrimSpace(GetTrimmedLine(ctx))
+		state := GetState(ctx)
+		trimmed := strings.TrimSpace(state.TrimmedLine)
 		GetDocument(ctx).Writeln(trimmed[l:])
 		return nil
 	}
@@ -193,12 +195,12 @@ func DocumentNewline(ctx context.Context) error {
 // DocumentSourceLine inserts source code into the document
 func DocumentSourceLine(ctx context.Context) error {
 	doc := GetDocument(ctx)
-	line := GetLine(ctx)
-	matches := ScanRegex(GetTrimmedLine(ctx))
+	state := GetState(ctx)
+	matches := ScanRegex(ctx, state.TrimmedLine)
 	if len(matches) == 0 {
-		doc.Listing(line)
+		doc.Listing(state.RawLine)
 	} else {
-		doc.ListingRef(line, strings.Join(matches, ""))
+		doc.ListingRef(state.RawLine, strings.Join(matches, ""))
 	}
 	return nil
 }
@@ -247,9 +249,9 @@ func (w *Document) endPreamble() {
 
 func IndexPackage(ctx context.Context) error {
 	doc := GetDocument(ctx)
-	line := GetLine(ctx)
+	state := GetState(ctx)
 
-	matches := indexPackagePattern.FindAllStringSubmatch(line, -1)
+	matches := indexPackagePattern.FindAllStringSubmatch(state.RawLine, -1)
 
 	for _, m := range matches {
 		if len(m) > 2 {

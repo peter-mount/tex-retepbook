@@ -19,15 +19,15 @@ func MacroDefinitonsPhase1(a Task) Task {
 	})
 }
 
-func macroDefinition(s []string) string {
-	return macroIndexDefinition(s, IndexDefinition)
+func macroDefinition(ctx context.Context, s []string) string {
+	return macroIndexDefinition(ctx, s, IndexDefinition)
 }
 
-func macroReference(s []string) string {
-	return macroIndexDefinition(s, "")
+func macroReference(ctx context.Context, s []string) string {
+	return macroIndexDefinition(ctx, s, "")
 }
 
-func macroIndexDefinition(s []string, reference string) string {
+func macroIndexDefinition(_ context.Context, s []string, reference string) string {
 	macroName := s[1]
 
 	// Determine which index this goes under

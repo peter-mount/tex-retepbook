@@ -73,10 +73,9 @@ func (i *Index) AddFile(f string) {
 }
 
 func DefineMacroTask(ctx context.Context) error {
-	trimmed := GetTrimmedLine(ctx)
 	state := GetState(ctx)
 	GetIndex(ctx).
 		AddDef("% From " + state.FileName).
-		AddDef(trimmed[len(DefineMacro):])
+		AddDef(state.TrimmedLine[len(DefineMacro):])
 	return nil
 }

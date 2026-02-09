@@ -53,11 +53,10 @@ func PackageDefined(pkg string) bool {
 
 func RequirePackage(ctx context.Context) error {
 	state := GetState(ctx)
-	line := GetLine(ctx)
 
-	matches := requirePackagePattern.FindAllStringSubmatch(line, -1)
+	matches := requirePackagePattern.FindAllStringSubmatch(state.RawLine, -1)
 	if len(matches) == 0 {
-		matches = requirePackagePattern2.FindAllStringSubmatch(line, -1)
+		matches = requirePackagePattern2.FindAllStringSubmatch(state.RawLine, -1)
 	}
 
 	for _, m := range matches {

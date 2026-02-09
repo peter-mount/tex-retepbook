@@ -52,22 +52,14 @@ func FileScanner(task Task) Task {
 		scanner := bufio.NewScanner(f)
 		for scanner.Scan() {
 			state.LineNo++
-			line := scanner.Text()
-			subCtx := context.WithValue(ctx, "line", line)
-			subCtx = context.WithValue(subCtx, "trimmed", strings.TrimSpace(line))
-			err = task.Do(subCtx)
+			state.RawLine = scanner.Text()
+			state.TrimmedLine = strings.TrimSpace(state.RawLine)
+
+			err = task.Do(ctx)
 			if err != nil {
 				return err
 			}
 		}
 		return scanner.Err()
 	}
-}
-
-func GetLine(ctx context.Context) string {
-	return ctx.Value("line").(string)
-}
-
-func GetTrimmedLine(ctx context.Context) string {
-	return ctx.Value("trimmed").(string)
 }

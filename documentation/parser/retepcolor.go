@@ -28,10 +28,18 @@ var (
 	//	3	definition for let, colour space for new or provide
 	//	4	new/provide only: element 4 but wrapped with { }
 	//	5	new/provide only: definition
-	retepColorRegDef = regexp.MustCompile(`(let|new|provide)[ \t]*=[ \t]*\{([^}]+)}\{([^}]+)}(\{([^}]+)})?`)
+	//  6	Any comment
+	//	7	Comment text minus % prefix
+	retepColorRegDef = regexp.MustCompile(`(let|new|provide)[ \t]*=[ \t]*\{([^}]+)}\{([^}]+)}(\{([^}]+)})?(.+%[ \t]*(.+))?`)
 )
 
-func indexRetepColorDef(s []string) string {
-	return IndexMacro("", s[2], IndexDefinition) +
-		IndexMacro("", "retep-color!"+s[2], IndexDefinition)
+func indexRetepColorDef(ctx context.Context, s []string) string {
+	colorName := s[2]
+	comment := s[7]
+	if comment != "" {
+		doc := GetDocument(ctx)
+		doc.Writef("\\minisec{%s}\n%s\n", colorName, comment)
+	}
+	return IndexMacro("", colorName, IndexDefinition) +
+		IndexMacro("", "retep-color!"+colorName, IndexDefinition)
 }

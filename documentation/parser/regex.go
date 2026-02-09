@@ -11,7 +11,7 @@ type RegexMacro struct {
 	Name        string
 	Regex       *regexp.Regexp
 	MustContain string
-	Impl        func(m []string) string
+	Impl        func(context.Context, []string) string
 }
 
 var (
@@ -32,14 +32,14 @@ func RegisterRegexImpl(rm *RegexMacro) {
 	regexMacros = append(regexMacros, rm)
 }
 
-func ScanRegex(line string) []string {
+func ScanRegex(ctx context.Context, line string) []string {
 	var r []string
 	for _, reg := range regexMacros {
 		for _, matches := range reg.Regex.FindAllStringSubmatch(line, -1) {
 			if reg.MustContain == "" ||
 				(len(matches) > 1 && strings.ContainsAny(matches[1], reg.MustContain)) {
 				if reg.Impl != nil {
-					r = append(r, reg.Impl(matches))
+					r = append(r, reg.Impl(ctx, matches))
 				} else {
 					for _, m := range matches[1:] {
 						r = append(r, fmt.Sprintf(`%s{%s}`, reg.Name, m))
@@ -52,8 +52,8 @@ func ScanRegex(line string) []string {
 }
 
 func DeclareRegexMacroTask(ctx context.Context) error {
-	trimmed := GetTrimmedLine(ctx)
 	state := GetState(ctx)
+	trimmed := state.TrimmedLine
 
 	trimmed = strings.TrimSpace(trimmed[len(RegexMacroPrefix):])
 	a := strings.SplitN(trimmed, " ", 2)

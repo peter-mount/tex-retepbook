@@ -91,8 +91,10 @@ func (a Task) Match(task Task, f Matcher, searches ...string) Task {
 			return err
 		}
 
+		state := GetState(ctx)
+
 		for _, search := range searches {
-			if f(GetTrimmedLine(ctx), search) {
+			if f(state.TrimmedLine, search) {
 				// Run the task then stop searching
 				err = task.Do(ctx)
 				if err == nil {

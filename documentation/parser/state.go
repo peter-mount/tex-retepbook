@@ -13,7 +13,9 @@ type State struct {
 	FileName string      // FileName being processed
 	FileInfo os.FileInfo // FileInfo of source file
 
-	LineNo int // Current line number in source
+	LineNo      int    // Current line number in source
+	RawLine     string // Raw line being parsed
+	TrimmedLine string // RawLine trimmed of leading/trailing whitespace
 }
 
 func NewState(fileName string) *State {
