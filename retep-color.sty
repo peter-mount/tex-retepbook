@@ -102,9 +102,11 @@
 	%%
 	%% This just defines the colour, you need to add the following to a language definition:
 	%%
-	%%	morecomment=[l][\textbackslash color{listingsshebang}]{\textbackslash #!},% shebang comment
+	%% \begin{reteplstplain}
+	%%%    morecomment=[l][\color{listingsshebang}]{\#!},
+	%% \end{reteplstplain}
 	%%
-	%% Then lines starting with #! get highlighted with the listingsshebang colour
+	%% Then lines starting with \texttt{#!} get highlighted with the listingsshebang colour
 	%%
 	%%SUBSECTION Console Listings
 	new = {consolePrompt}{rgb}{0.00,0.50,0.00},%	Console style listings in dark green
