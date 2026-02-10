@@ -73,8 +73,7 @@
 %%SECTION Page Layouts
 
 %%SUBSECTION @retep@book@content environment
-%% \index{Environment!retepbookcontent@"@retep"@book"@content|indexdefinition}
-%% \index[environments]{retepbookcontent@"@retep"@book"@content|indexdefinition}
+%%REFENVIRONMENT \@retep@book@content indexdefinition
 %% Environment which can temporarily switch to an alternate layout without having to start a fresh page.
 %%
 %% see margincontent and widecontent
@@ -107,7 +106,7 @@
 %%
 %% This margin also allows the reader somewhere to write notes if the book is a textbook.
 %%
-%% Note: from the orginal kao layout, we had to reduce the margins by 1cm to give us a
+%% Note: from the original kao layout, we had to reduce the margins by 1cm to give us a
 %% bit more room for content with A5 paper.
 %%
 %% We were able to add 10mm to textwidth pushing the unchanged margin towards the outer
@@ -519,7 +518,7 @@
 }
 
 %%MINISEC Frontmatter
-%% renew \textslash frontmatter to run our version
+%% renew \textbackslash frontmatter to run our version
 \renewcommand{\frontmatter}[1][]{%
 	%% Configure the front matter keys
 	\pgfqkeys{/retep/book/front}{#1}%
@@ -671,7 +670,6 @@
 	\printglossary[title=Special Terms, toctitle=List of Terms]%
 }
 
-
 \gdef\@retep@bm@index{% Generate the index just once.
 	%% Ensure we only run once
 	\gdef\@retep@bm@index{}
@@ -721,7 +719,8 @@
 	%%
 	index/.code={\@retep@bm@index},% Include Indices at the point this is called instead of the default position in the backmatter
 	%%
-	recursion/.is if=indexrecursion,% Lets leave this one undocumented ;-) Look at the source for what it does...
+	recursion/.is if=indexrecursion,% Lets leave this one undocumented.
+	%% Look at the source for what it does\dots
 	%%
 	blank pages/.code={\@retep@bm@backmatter\pgfqkeys{/retep/paper}{#1}},% Select a paper for the blank pages
 	%%
@@ -741,14 +740,19 @@
 }
 %%START
 
-\renewcommand{\backmatter}[1][]{% Renew \backmatter to handle our version
+%%MINISEC \textbackslash backmatter
+%% This replaces the original \textbackslash backmatter macro with it handling our options
+%% before running itself.
+%%REFMACRO \backmatter
+\renewcommand{\backmatter}[1][]{%
 	\pgfqkeys{/retep/book/back}{#1}
 	\@retep@bm@finish% cleanup
 }
 
 %%
-%%% Set page style of blank pages
-%%% cleardoublepage handles normal pages inserted before going to a right hand page
-%%% \eg chapter, index \etc
+%% Set page style of blank pages
+%% cleardoublepage handles normal pages inserted before going to a right hand page
+%% \eg chapter, index \etc
 %%
+%%REFMACRO \KOMAoptions
 \KOMAoptions{cleardoublepage=scrheadings}

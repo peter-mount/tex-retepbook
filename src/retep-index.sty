@@ -670,16 +670,16 @@
 	
 	% Renew \index to create entries in the current and main indices
 	\renewcommand{\index}[2][]{%
-		\@retep@tmp@index@old[\@retep@idx@env@name]{#2}%	Entry in local index
-		\@retep@tmp@index@old{\@retep@idx@env@prefix!#2}%	Entry in main index under prefix
+		\@retep@tmp@index@old[\@retep@idx@env@name]{##2}%	Entry in local index
+		\@retep@tmp@index@old{\@retep@idx@env@prefix!##2}%	Entry in main index under prefix
 	}
 	
 	% \localIndexDef will insert a \see in the main index to point to the local
 	% one as well as a local indexdefinition entry
 	\newcommand\localIndexDef[2][]{%
-		\@retep@tmp@index@old[\@retep@idx@env@name]{#2|indexdefinition}%	Entry in local index
-		\@retep@tmp@index@old{\@retep@idx@env@prefix!#2|indexdefinition}%	Entry in main index under prefix
-		\@retep@tmp@index@old{#2|see{\@retep@idx@env@prefix}}%				Entry in main index \see prefix
+		\@retep@tmp@index@old[\@retep@idx@env@name]{##2|indexdefinition}%	Entry in local index
+		\@retep@tmp@index@old{\@retep@idx@env@prefix!##2|indexdefinition}%	Entry in main index under prefix
+		\@retep@tmp@index@old{##2|see{\@retep@idx@env@prefix}}%				Entry in main index \see prefix
 	}
 }{
 \endgroup
