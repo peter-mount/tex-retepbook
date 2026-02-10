@@ -4,6 +4,7 @@
 %%SECTION Initialization
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesClass{retepbook}[2025/04/21 v0.0.1 retepbook]
+%% Declare the base class
 \newcommand{\retepbook@baseclass}{retep-kaobook}
 %%SUBSECTION Class Options
 %% Set the default options
@@ -28,7 +29,7 @@
 \RequirePackage{pgfkeys}
 \RequirePackage{pgffor}
 
-%%SUBSECTION tikz and default libraries
+%% tikz and default libraries
 \RequirePackage{tikz}
 \usetikzlibrary{math,graphs,shapes.misc,positioning,arrows.meta}
 
@@ -58,18 +59,15 @@
 %% numprint forced into English as it default to German otherwise
 \usepackage{numprint}\npstyleenglish
 
+%% Customise the TOCs and bibliography
 \RequirePackage[disablepatch=caption]{tocbasic} % Required to customise the TOC
-
-%% Bibliography file
-\addbibresource{main.bib}
-
-%% Ensure we include the toc, list of figures tables and listings in the toc.
-\setuptoc{toc}{totoc}
+\addbibresource{main.bib}% Bibliography file
+\setuptoc{toc}{totoc}% Ensure we include the toc, list of figures tables and listings in the toc.
 \setuptoc{lof}{totoc}
 \setuptoc{lot}{totoc}
 \setuptoc{lol}{totoc}
 
-%% Choose the levels in table of contents
+%% Set the levels in table of contents
 \setcounter{tocdepth}{\subsectiontocdepth}
 
 %%SECTION Page Layouts
@@ -136,10 +134,7 @@
 %% \index[environments]{widelayout|indexdefinition}
 %% This environment allows for content to use the full width of the page.
 %% It's used for content like source code listings.
-%%
 %% The down side is that there are no margins visible.
-%%
-%% Note: The page you are reading this on is in widelayout
 %%STOP
 % Update widelayout to fix positioning of header/footer so they match the updated
 % marginlayout changes.
@@ -187,27 +182,31 @@
 %% That said, in general, this chapterstyle should probably only be used in the mainmatter
 %% and perhaps either we change stiles within the matter or get this style to handle
 %% a different rendering on non-mainmatter pages?
-%----------------------------------------------------------------------------------------
+%%
+%%MINISEC \textbackslash chapterstyleretep
+%% Declare new document command for our chapter style
 \DeclareDocumentCommand{\chapterstyleretep}{}{%
     \IfWideLayout{%
 		%%SUBSECTION Wide layout
 		%% Set the chapterformat
+		%%REFMACRO \chapterformat
 		\renewcommand*{\chapterformat}{%
 			\mbox{\chapappifchapterprefix{\nobreakspace}\scalebox{2.85}{\thechapter\autodot}}%
 		}%
 		%% Set the lines format
+		%%REFMACRO \chapterlinesformat
 		\renewcommand\chapterlinesformat[3]{%
 			\vspace{3.5\vscale}%
 			\if@twoside%
-				%%SUBSUBSECTION two sided
+				%%SUBSUBSECTION Two sided documents
 				\Ifthispageodd{%
 					%%MINISEC Odd/Right-hand side, normal location
 					%%
 					%% 117\textbackslash hscale replacing \textbackslash textwidth-6.2\textbackslash hscale
 					%% else chapter title is too far right
 					\smash{\makebox[0pt][l]{%
-						%% Rule when in mainmatter
 						\if@mainmatter%
+							%% Rule when in mainmatter
 							%% Chapter title
 							\parbox[b]{117\hscale}{\flushright{##3}}%
 							\makebox[6.2\hscale][c]{\rule[-2\vscale]{1pt}{27.4\vscale+\f@size mm}}%
@@ -215,6 +214,7 @@
 							\parbox[b]{47.7\hscale}{##2}%
 							%%
 						\else%
+							%% Rule when not in mainmatter
 							%% Chapter title
 							\parbox[b]{170\hscale}{\centering{##3}}%
 							%%
@@ -241,7 +241,9 @@
 					}}%
 				}
 			\else%
-				%%SUBSUBSECTION Single sided docs, not used that often, shows the same as Odd above
+				%%CLEARPAGE
+				%%SUBSUBSECTION Single sided documents
+				%% not used that often, shows the same as Odd pages above
 				\smash{\makebox[0pt][l]{%
 					\if@mainmatter
 						%%MINISEC inside mainmatter
@@ -250,10 +252,12 @@
 						%\makebox[6.2\hscale][c]{\rule[-2\vscale]{1pt}{27.4\vscale+\f@size mm}}%
 						%% Chapter number
 						\parbox[b]{47.7\hscale}{##2}%
+						%%
 					\else%
 						%%MINISEC outside mainmatter
 						%% Chapter title
 						\parbox[b]{170\hscale}{\centering{##3}}%
+						%%
 					\fi%
 				}}%
 			\fi%
@@ -262,63 +266,79 @@
 		%%SUBSECTION Margin layout
 		%% Set the chapter format
 		%%REFMACRO \chapterformat
+		%%REFMACRO \chapterformat
 		\renewcommand*{\chapterformat}{%
 			\mbox{\chapappifchapterprefix{\nobreakspace}\scalebox{2.85}{\thechapter\autodot}}%
 		}%
 		%% Set the chapterlinesformat
+		%%REFMACRO \chapterlinesformat
 		\renewcommand\chapterlinesformat[3]{%
-			% Here param 2 is chapter number, param 3 title
+			%% Here param 2 is chapter number, param 3 title
 			\vspace{3.5\vscale}%
 			\if@twoside%
+				%%SUBSUBSECTION Two sided documents
 				\Ifthispageodd{%
-					% Odd/Right-hand side, normal location
+					%%MINISEC Odd/Right-hand side, normal location
 					\smash{\makebox[0pt][l]{%
-						% Rule when in mainmatter
 						\if@mainmatter%
-							% Chapter title
+							%% Rule when in mainmatter
+							%% Chapter title
 							\parbox[b]{117\hscale}{\flushright{##3}}%
 							\makebox[\marginparsep][c]{\rule[-2\vscale]{1pt}{27.4\vscale+\f@size mm}}%
-							% Chapter number
+							%% Chapter number
 							\parbox[b]{\marginparwidth}{##2}%
+							%%
 						\else%
-							% Chapter title
+							%% Rule when not in mainmatter
+							%%
+							%% Chapter title
 							\parbox[b]{170\hscale}{\flushright{##3}}%
+							%%
 						\fi%
 					}}%
 				}{
-					% Even/Left-hand side, not used that often
+					%%MINISEC Even/Left-hand side, not used that often
 					\smash{\makebox[\textwidth][r]{%
-						% Rule when in mainmatter
 						\if@mainmatter%
-							% Chapter number
+							%% Rule when in mainmatter
+							%% Chapter number
 							\parbox[b]{\marginparwidth}{\flushright{##2}}%
 							\makebox[\marginparsep][c]{\rule[-2\vscale]{1pt}{27.4\vscale+\f@size mm}}%
-							% Chapter title
+							%% Chapter title
 							\parbox[b]{\textwidth}{\flushleft{##3}}%
+							%%
 						\else%
-							% Chapter number
+							%% Rule when not in mainmatter
+							%% Chapter number
 							\parbox[b]{170\hscale}{\flushright{##2}}%
+							%%
 						\fi%
 					}}%
 				}
 			\else%
-				% Single sided docs, not used that often, shows the same as Odd above
+				%%SUBSUBSECTION Single sided documents
+				%% not used that often, shows the same as Odd above
 				\smash{\makebox[0pt][l]{%
-					% Rule when in mainmatter
 					\if@mainmatter%
-						% Chapter title
+						%% Rule when in mainmatter
+						%% Chapter title
 						\parbox[b]{117\hscale}{\flushright{##3}}%
 						\makebox[\marginparsep][c]{\rule[-2\vscale]{1pt}{27.4\vscale+\f@size mm}}%
-						% Chapter number
+						%% Chapter number
 						\parbox[b]{\marginparwidth}{##2}%
+						%%
 					\else%
-						% Chapter title
+						%% Rule when not in mainmatter
+						%% Chapter title
 						\parbox[b]{170\hscale}{\flushright{##3}}%
+						%%
 					\fi%
 				}}%
 			\fi%
 		}%
 	}%
+	%% Finally redeclare the section command
+	%%REFMACRO \RedeclareSectionCommand
 	\RedeclareSectionCommand[beforeskip=0cm,afterskip=10\vscale]{chapter}%
 	\setlength{\mtocshift}{-3.5\vscale}%
 }
@@ -353,15 +373,18 @@
 %%START
 
 %% Make LaTeX produce the files required to compile the glossary
+%%REFMACRO \makeglossaries
 \makeglossaries
 %\input{glossary.tex} % Include the glossary definitions
 
 % Make LaTeX produce the files required to compile the nomenclature
+%%REFMACRO \makenomenclature
 \makenomenclature
 
 %% Reset sidenote counter at chapters
 %\counterwithin*{sidenote}{chapter}
 
+%%CLEARPAGE
 %%SECTION Front matter
 %% This generates the front matter including the TOC's.
 %%
@@ -395,6 +418,7 @@
 	%% Set our chapter stye
 	\chapterstyleretep%
 	%% Fix page number on chapter pages
+	%%
 	%% https://github.com/fmarotta/kaobook/issues/131#issuecomment-825535103
 	\renewcommand{\chapterpagestyle}{pagenum.scrheadings}%
 }
@@ -414,16 +438,16 @@
 	\@retep@fm@maketitle
 	%% Local scope for the following commands
 	\begingroup%
-	%% Define the style for the TOC, LOF, and LOT
+	%%STOP
+	% Define the style for the TOC, LOF, and LOT
 	%\setstretch{1} % Uncomment to modify line spacing in the ToC
 	%\hypersetup{linkcolor=blue} % Uncomment to set the colour of links in the ToC
+	%%START
 	%% Manually adjust the height of the ToC pages
 	\setlength{\textheight}{230\hscale}%
 	%%% Turn on compatibility mode for the etoc package
 	\etocclasstocstyle% "toc display" as if etoc was not loaded
-	% replaces \etocstandarddisplaystyle
 	\etocstandardlines % "toc lines as if etoc was not loaded
-	% TODO look at \etocsetstyle{part} for changing color of part headings
 }
 
 \gdef\@retep@fm@startIndex@a{% Start the index (eg toc, nomencl \etc) and ensure no blank pages until the end of the front matter. This runs only once.
