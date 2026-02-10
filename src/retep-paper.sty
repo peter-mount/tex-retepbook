@@ -1,102 +1,110 @@
-%----------------------------------------------------------------------------------------
-% retep-paper		Various graphics that are overlaid on a page, e.g. graphpaper
-%					These common definitions can be registered and then included
-%					on a page either at the current location or at a specific
-%					absolute position on the page - useful for note pages
+%%Various graphics that are overlaid on a page, \eg graphpaper
+%%
+%% These common definitions can be registered and then included on a page
+%% either at the current location or at a specific absolute position on the page,
+%% useful for note pages.
+%%
+%% It also provides rendering of page headers and footers using TikZ
 %----------------------------------------------------------------------------------------
 \ProvidesPackage{retep-paper}
-\usepackage{retep-common}
-\usepackage{retep-part}
-\usepackage{retep-color}
-\usepackage{pgfkeys}
-\usepackage{pgffor}
-\usepackage{tikz}
+\RequirePackage{retep-common}
+\RequirePackage{retep-part}
+\RequirePackage{retep-color}
+\RequirePackage{pgfkeys}
+\RequirePackage{pgffor}
+\RequirePackage{tikz}
 \usetikzlibrary{math,graphs,shapes.misc,positioning,arrows.meta}
 
-%----------------------------------------------------------------------------------------
-% \retepTwoPages simply runs it's argument twice with a \clearpage in between.
-%
-% We use it to render a table twice on left & right sides - the table will determine
-% which side it is on by checking \isodd{\thepage}
-%----------------------------------------------------------------------------------------
+%%MINISEC \textbackslash retepTwoPages
+%% This command simply runs it's argument twice with a \textbackshash clearpage between them.
+%%
+%% We use it to render a table twice on left & right sides - the table will determine
+%% which side it is on by checking \isodd{\thepage}.
+%%
+%% An example of this is generating an \ASCII table consisting of 16 columns,
+%% where the left hand page has columns $0\dots7$ and the right page columns $8\dots15$.
 \newcommand\retepTwoPages[1]{#1\clearpage#1}
 
-%----------------------------------------------------------------------------------------
-% \retepPaper	Primary api
-%----------------------------------------------------------------------------------------
-\long\def\retepPaper#1{\pgfkeys{/retep/paper/.cd, #1}}
+\long\def\retepPaper#1{\pgfkeys{/retep/paper/.cd, #1}}% Primary API
 
+%%STOP
 \pgfkeys{
+	%%START
 	/retep/paper/.cd,
-	% Title string for pages with titles
-	title/.initial=Notes,
-	title/.default=Notes,
-	% Select the paper type for clearing double pages
-	cleardoublepage/.code={
+	%%
+	title/.initial=Notes,% Title string for pages with titles
+	title/.default=Notes,% Default title
+	%%
+	cleardoublepage/.code={% Select the paper type for clearing double pages
 		\pgfkeyssetvalue{/retep/paper/int/pagestyle}{#1}
 		\KOMAoptions{cleardoublepage=#1}
 	},
-	int/pagestyle/.initial={scrheadings},
-	% Default page style
-	default/.style={/retep/paper/cleardoublepage=scrheadings},
-	% e,g, padding pages after the document so no page numbers required
-	blank page style/.style={
+	int/pagestyle/.initial={scrheadings},%% Initial page style in \KOMAScript\index{KOMAScript@\KOMAScript}
+	default/.style={/retep/paper/cleardoublepage=scrheadings},% Default page style
+	%%
+	blank page style/.style={% Simple style showing a blank page
 		/retep/paper/int/pagestyle={reteppaper.plain},
 	},
-	% repeat command twice with a clear page between
-	repeat twice/.code={\retepTwoPages{#1}},
-	% repeat command n times with a clear page between
-	% e.g. repeat={3}{Hello} will run Hello 3 times on 3 separate pages
-	repeat/.code 2 args={%
+	%%
+	repeat twice/.code={\retepTwoPages{#1}},%% repeat command twice with a clear page between
+
+
+	repeat/.code 2 args={% repeat command n times with a clear page between
 		\foreach \iteration in {1,...,#1} {%
 			\ifthenelse{\equal{\iteration}{1}}{}{\clearpage}%
 			{#2}%
 		}%
 	},
-	%
-	% various clear pages
-	% Clear to next page
-	clear page/.code={\clearpage},
+	%% \eg to run \texttt{Hello} $3$ times generating $3$ pages:
+	%% \begin{reteplstplain}
+	%%%    repeat={3}{Hello}
+	%% \end{reteplstplain}
+	%%
+	%%
+	clear page/.code={\clearpage},% Clear to next page
 	clear page/.value forbidden,
-	% Clear to next double page (right/odd page)
-	clear double page/.code={\cleardoublepage},
+	%%
+	clear double page/.code={\cleardoublepage},% Clear to next double page (right/odd page)
 	clear double page/.value forbidden,
-	% Clear to next odd page - e.g. the right hand side
-	clear odd page/.code={\cleardoubleoddpage},
+	%%
+	clear odd page/.code={\cleardoubleoddpage},% Clear to next odd page - e.g. the right hand side
 	clear odd page/.value forbidden,
-	% Clear to next even page - e.g. the left hand side
-	clear even page/.code={\cleardoubleevenpage},
+	%%
+	clear even page/.code={\cleardoubleevenpage},% Clear to next even page - e.g. the left hand side
 	clear even page/.value forbidden,
-	% start new chapter, same as \chapter{}
-	chapter/.code={\chapter{#1}},
-	% start new section, same as \section{}
-	section/.code={\clearpage\section{#1}},
-	% start new subsection, same as \subsection{}
-	subsection/.code={\clearpage\subsection{#1}},
-	% Content type
-	layout/.is choice,
-	layout/wide/.code={\pagelayout{wide}},
-	layout/margin/.code={\pagelayout{margin}},
+	%%
+	chapter/.code={\chapter{#1}},% start new chapter, same as \textbackslash chapter\index{chapter@\textbackslash chapter}
+	%%
+	section/.code={\clearpage\section{#1}},% start new section, same as \textbackslash section
+	%%
+	subsection/.code={\clearpage\subsection{#1}},% start new subsection, same as \subsection{}
+	%%
+	layout/.is choice,% Content type
+	layout/wide/.code={\pagelayout{wide}},% Select wide page layout
+	layout/margin/.code={\pagelayout{margin}},% Select margin page layout
+%%STOP
 }
+%%START
 
-%----------------------------------------------------------------------------------------
-% Page styles, based on kao but set here to ensure we keep them as we want them
-%
-% koma-script/scrguide-en.pdf Page 453 on the format of these
-%----------------------------------------------------------------------------------------
+%%SECTION Page Styles
+%% Page styles\sidenote{koma-script/scrguide-en.pdf Page 453 on the format of these},
+%% based on kao but set here to ensure we keep them as we want them.
 
 % \defaultpagefooter is included at the bottom of every page next to the bind
 % The default is to do nothing but the retepbook class overrides this to show
 % content on the bottom of every page to fix the "kindle" bug/feature
-\def\defaultpagefooter{}
+\def\defaultpagefooter{}% Deprecated
 
-% \definePageLayout defines the various page layouts
-\def\definePageLayout#1{\pgfkeys{/retep/paper/layout/.cd,#1}}
 
-\newif\if@retep@lay@hdr@bar
-\newif\if@retep@lay@foot@bar
+\def\definePageLayout#1{\pgfkeys{/retep/paper/layout/.cd,#1}}% Define the various page layouts
 
+\newif\if@retep@lay@hdr@bar% Show a vertical rule between page and mark text in the header
+\newif\if@retep@lay@foot@bar% Show a vertical rule between page and mark text in the footer
+
+%STOP
 \pgfkeys{
+%START
+	/retep/paper/layout/.code={\pgfkeys{/retep/paper/layout/.cd,#1}},
 	/retep/paper/layout/.cd,
 	%
 	% Headers

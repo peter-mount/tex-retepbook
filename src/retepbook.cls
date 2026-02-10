@@ -1,16 +1,6 @@
 %% \chapter{retepbook}
 %% This is a book document class that generates two-sided books
 %% on A5 paper.
-% %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% retepbook
-% LaTeX Class
-% Version 0.0.1 (2025/05/21)
-%
-% Authors:
-% Peter T Mount (peter@retep.org.uk)
-%
-% %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesClass{retepbook}[2025/04/21 v0.0.1 retepbook]
 \newcommand{\retepbook@baseclass}{retep-kaobook}
@@ -33,7 +23,6 @@
 
 %% Load the code common to all classes
 \RequirePackage{retep}
-%% Main dependencies
 \RequirePackage{pgfkeys}
 \RequirePackage{pgffor}
 \RequirePackage{tikz}
@@ -65,47 +54,61 @@
 
 \RequirePackage[disablepatch=caption]{tocbasic} % Required to customise the TOC
 
-%----------------------------------------------------------------------------------------
-\addbibresource{main.bib} % Bibliography file
+%% Bibliography file
+\addbibresource{main.bib}
 
-%----------------------------------------------------------------------------------------
-%	TOC, LOF & LOT
-%----------------------------------------------------------------------------------------
-% Show an entry for the TOC's in the TOC
+%%	TOC, LOF & LOT
 \setuptoc{toc}{totoc}
 \setuptoc{lof}{totoc}
 \setuptoc{lot}{totoc}
 \setuptoc{lol}{totoc}
 
-% Choose the levels in table of contents
+%% Choose the levels in table of contents
 \setcounter{tocdepth}{\subsectiontocdepth}
 
-%----------------------------------------------------------------------------------------
-% Environment which can temporarily switch to an alternate layout without having to
-% start a fresh page.
-%
-% see margincontent and widecontent
-%
-% Note:	This differs to the layout's as here we clear the page AFTER the content whilst
-%		the layouts clear the page before the content.
-%----------------------------------------------------------------------------------------
+%%SECTION Page Layouts
+
+%%SUBSECTION @retep@book@content environment
+%% \index{Environment!retepbookcontent@"@retep"@book"@content|indexdefinition}
+%% \index[environments]{retepbookcontent@"@retep"@book"@content|indexdefinition}
+%% Environment which can temporarily switch to an alternate layout without having to start a fresh page.
+%%
+%% see margincontent and widecontent
+%%
+%% Note:	This differs to the layout's as here we clear the page AFTER the content whilst
+%%		the layouts clear the page before the content.
 \newenvironment{@retep@book@content}[1]{%
-	\begingroup%							env uses group to save existing layout
-	\let\@retep@book@origCP=\clearpage%		save current \clearpage
-	\def\clearpage{}%						disable clear page so newgeometry doesn't start new page
-	#1%										set the geometry
-	\def\clearpage{\@retep@book@origCP}%	restore \clearpage for content
+	%% group to save existing layout
+	\begingroup%
+	%% save current \textbackslash clearpage then disable it so newgeometry doesn't start new page
+	\let\@retep@book@origCP=\clearpage%
+	\def\clearpage{}%
+	%%set the geometry
+	#1%
+	%% restore \textbackslash clearpage for content
+	\def\clearpage{\@retep@book@origCP}%
 }{%
-	\clearpage%								Clear the current page - needed else left pages with longtable do not align
-	\endgroup%								restore to original layout and settings
+	%% Clear the current page - needed else left pages with longtable do not align
+	\clearpage%
+	%% restore to original layout and settings
+	\endgroup%
 }
 
-%----------------------------------------------------------------------------------------
-% Reduce margins by 1cm to give us a bit more room for content with A5 paper
-%
-% We were able to add 10mm to textwidth pushing the unchanged margin towards the outer
-% edge of the page.
-%----------------------------------------------------------------------------------------
+%%SUBSECTION marginlayout environment
+%% \index{Environment!marginlayout|indexdefinition}
+%% \index[environments]{marginlayout|indexdefinition}
+%% This is the primary layout of all books.
+%% It consists of a page with the main content in the center and a margin on the outer
+%% edge of the page where margin notes can be placed.
+%%
+%% This margin also allows the reader somewhere to write notes if the book is a textbook.
+%%
+%% Note: from the orginal kao layout, we had to reduce the margins by 1cm to give us a
+%% bit more room for content with A5 paper.
+%%
+%% We were able to add 10mm to textwidth pushing the unchanged margin towards the outer
+%% edge of the page.
+%%
 \renewcommand{\marginlayout}{%
 	\newgeometry{
 		top=27.4\vscale,
@@ -288,9 +291,9 @@
 	\RedeclareSectionCommand[beforeskip=0cm,afterskip=10\vscale]{chapter}%
 	\setlength{\mtocshift}{-3.5\vscale}%
 }
-%----------------------------------------------------------------------------------------
-% Page footers
-%----------------------------------------------------------------------------------------
+
+%%STOP
+%% TODO is this used anymore? It's defined here and overridden in retep-paper
 \def\defaultpagefooter{
 	\if@twoside%
 	\Ifthispageodd{Odd \@subtitle%
@@ -301,11 +304,12 @@
 	\@subtitle%
 	\fi%
 }%
+%%START
 
-%----------------------------------------------------------------------------------------
-% Load mathematical packages for theorems and related environments
+%% Load mathematical packages for theorems and related environments
 \usepackage[framed=true]{retep-kaotheorems}
 
+%%STOP
 %\graphicspath{{examples/documentation/images/}{images/}} % Paths in which to look for images
 
 % Make LaTeX produce the files required to compile the index.
@@ -315,120 +319,126 @@
 %		we are going for from the 1980's and makes sense as there's not as much room
 %		with A5 compared to A4 where 3 columns look better
 %\makeindex[columns=2, title=Alphabetical Index, intoc, options=-s index]
+%%START
 
-\makeglossaries % Make LaTeX produce the files required to compile the glossary
+%% Make LaTeX produce the files required to compile the glossary
+\makeglossaries
 %\input{glossary.tex} % Include the glossary definitions
 
-\makenomenclature % Make LaTeX produce the files required to compile the nomenclature
+% Make LaTeX produce the files required to compile the nomenclature
+\makenomenclature
 
-% Reset sidenote counter at chapters
+%% Reset sidenote counter at chapters
 %\counterwithin*{sidenote}{chapter}
 
-%----------------------------------------------------------------------------------------
-% Front matter
-%
-% This generates the front matter including the TOC's.
-%
-% The list of Figures, Tables, Listings and Nomenclature will appear if their respective
-% aux files exist.
-%
-% For the notation/nomenclature page you need to run the following to generate the .nls file
-% from the .nlo file LaTeX will generate on the first pass:
-%
-%	makeindex main.nlo -s nomencl.ist -o main.nls
-%----------------------------------------------------------------------------------------
+%%SECTION Front matter
+%% This generates the front matter including the TOC's.
+%%
+%% The list of Figures, Tables, Listings and Nomenclature will appear if their respective aux files exist.
+%%
+%% For the notation/nomenclature page you need to run the following to generate the .nls file
+%% from the .nlo file LaTeX will generate on the first pass:
+%% \begin{reteplstplain}
+%%%    makeindex main.nlo -s nomencl.ist -o main.nls
+%% \end{reteplstplain}
 
-% Handles defining the dedication from pgfkeys, including it in the TOC
-\def\@retep@fm@dedi#1{\dedication{\addcontentsline{toc}{chapter}{Dedication}{#1}}}
+\def\@retep@fm@dedi#1{% Handles defining the dedication from pgfkeys, including it in the TOC
+	\dedication{\addcontentsline{toc}{chapter}{Dedication}{#1}}%
+}
 
-% save the existing \frontmatter and add a hook so we only run it once
-\let\retep@fm@oldfrontmatter\frontmatter % Store the old command
-\gdef\@retep@fm@frontmatter{
-	% ensure we run only once
+\let\retep@fm@oldfrontmatter\frontmatter% Save the original \textbackslash frontmatter command
+\gdef\@retep@fm@frontmatter{% Called from various locations to invoke the original frontmatter command but ensuring we only do this once.
+	%% ensure we run only once
 	\gdef\@retep@fm@frontmatter{}
+	%% Invoke the original frontmatter command
 	\retep@fm@oldfrontmatter
 }
 
-% \@retep@fm@maketitle make titles and configure chapters but only once
-\gdef\@retep@fm@maketitle{%
-	% ensure we run only once
+\gdef\@retep@fm@maketitle{% make titles and configure chapters but only once
+	%% ensure we run only once
 	\gdef\@retep@fm@maketitle{}%
-	\@retep@fm@frontmatter% If not yet run
+	%% Ensure frontmatter has started
+	\@retep@fm@frontmatter%
+	%% Make the title
 	\maketitle%
+	%% Set our chapter stye
 	\chapterstyleretep%
-	%----------------------------------------------------------------------------------------
-	% Page number on chapter pages
-	% https://github.com/fmarotta/kaobook/issues/131#issuecomment-825535103
-	%----------------------------------------------------------------------------------------
+	%% Fix page number on chapter pages
+	%% https://github.com/fmarotta/kaobook/issues/131#issuecomment-825535103
 	\renewcommand{\chapterpagestyle}{pagenum.scrheadings}%
 }
 
-% Handle the toc's
-\gdef\@retep@fm@endIndex{}% Default do nothing if endIndex called
-\gdef\@retep@fm@startIndex{
-	% get endIndex to close this group but only once
+\gdef\@retep@fm@endIndex{}% Default do nothing until startIndex is called
+\gdef\@retep@fm@startIndex{% Handle the toc's.
+	%% get endIndex to close this group but only once
 	\gdef\@retep@fm@endIndex{
-		% ensure we run only once
+		%% ensure we run only once
 		\gdef\@retep@fm@endIndex{}
-		% restore state
+		%% restore state
 		\endgroup
 	}
-	% ensure we run only once
+	%% ensure we run only once
 	\gdef\@retep@fm@startIndex{}
-	% run maketitle if not yet run
+	%% run maketitle if not yet run
 	\@retep@fm@maketitle
-	\begingroup % Local scope for the following commands
-	% Define the style for the TOC, LOF, and LOT
+	%% Local scope for the following commands
+	\begingroup%
+	%% Define the style for the TOC, LOF, and LOT
 	%\setstretch{1} % Uncomment to modify line spacing in the ToC
 	%\hypersetup{linkcolor=blue} % Uncomment to set the colour of links in the ToC
-	% Manually adjust the height of the ToC pages
+	%% Manually adjust the height of the ToC pages
 	\setlength{\textheight}{230\hscale}%
-	% Turn on compatibility mode for the etoc package
+	%%% Turn on compatibility mode for the etoc package
 	\etocclasstocstyle% "toc display" as if etoc was not loaded
-	% replaces \etocstandarddisplaystyle 
+	% replaces \etocstandarddisplaystyle
 	\etocstandardlines % "toc lines as if etoc was not loaded
 	% TODO look at \etocsetstyle{part} for changing color of part headings
 }
-% \@retep@fm@startIndex@a calls \@retep@fm@startIndex but then ensures we have
-% no blank pages from this point until the end of the frontmatter
-\gdef\@retep@fm@startIndex@a{
+
+\gdef\@retep@fm@startIndex@a{% Start the index (eg toc, nomencl \etc) and ensure no blank pages until the end of the front matter. This runs only once.
+	%% ensure we run only once
 	\gdef\@retep@fm@startIndex@a{}
+	%% Ensure startIndex has run
 	\@retep@fm@startIndex%
 	% Forces pages to follow without blanks
 	\let\cleardoublepage\clearpage%
 }
 
-% TOC run only once
-\gdef\@retep@fm@toc{
-	% ensure we run only once
+\gdef\@retep@fm@toc{% TOC run only once
+	%% ensure we run only once
 	\gdef\@retep@fm@toc{}
-	% Ensure startIndex has run
+	%% Ensure startIndex has run
 	\@retep@fm@startIndex
 	\tableofcontents
 }
 
-% Nomenclature run once
-\gdef\@retep@fm@nom{
-	% ensure we run only once
+\gdef\@retep@fm@nom{% Nomenclature runs just once
+	%% ensure we run only once
 	\gdef\@retep@fm@nom{}
-	% Ensure startIndex has run but also ensure pages follow with no blanks
+	%% Ensure startIndex has run but also ensure pages follow with no blanks
 	\@retep@fm@startIndex@a
 	\printnomenclature
 }
 
-\pgfkeys{/retep/book/front/.cd,
-	% Document settings
+%%STOP
+\pgfkeys{
+%%START
+	/retep/book/front/.cd,
+	%%
+	%%SUBSECTION Document settings
+	%%
 	subject/.code={\subject{#1}},
 	titlehead/.code={\titlehead{#1}},
 	title/.code={\title{#1}},
 	subtitle/.code={\subtitle{#1}},
 	author/.code={\author{#1}},
-	%author2/.code 2 args={\author[#1]{#2}},
 	date/.code={\date{#1}},
 	publishers/.code={\publishers{#1}},
 	edition/.code={\edition{#1}},
 	volume/.code={\volume{#1}},
-	% Front matter handlers
+	%%
+	%%SUBSECTION Front matter handlers
+	%%
 	extratitle/.code={\@retep@fm@frontmatter\extratitle{#1}},
 	frontispiece/.code={\@retep@fm@frontmatter\frontispiece{#1}},
 	lowertitleback/.code={\@retep@fm@frontmatter\lowertitleback{#1}},
@@ -436,82 +446,101 @@
 	dedication/.code={\@retep@fm@frontmatter\@retep@fm@dedi{#1}},
 	preface/.code={\@retep@fm@maketitle\addPreface{Preface}{#1}},
 	titled preface/.code 2 args={\@retep@fm@maketitle\addPreface{#1}{#2}},
-	% Front matter index handlers
-	toc/.code={\@retep@fm@toc},
-	% Nomenclature handlers
+	%%
+	%%SUBSECTION Front matter toc entries
+	%%
+	toc/.code={\@retep@fm@toc},% Include the toc at this point
+	%%
 	nomenclature/.code={\@retep@fm@nom},% Include the nomenclature at this point
-	% Select a paper for the blank pages
-	blank pages/.code={\pgfqkeys{/retep/paper}{#1}},
+	%%
+	%%SUBSECTION Miscelaneous
+	%%
+	blank pages/.code={\pgfqkeys{/retep/paper}{#1}},% Select a paper for the blank pages
+	%%
+	layout/.forward to=/retep/paper/layout,%% Define page layout during the frontmatter
 }
 
-% renew \frontmatter to run our version
+%%MINISEC Frontmatter
+%% renew \textslash frontmatter to run our version
 \renewcommand{\frontmatter}[1][]{%
+	%% Configure the front matter keys
 	\pgfqkeys{/retep/book/front}{#1}%
-	\@retep@fm@frontmatter% In case we haven't yet run
-	\@retep@fm@maketitle% Again if not yet run
-	\@retep@fm@toc% Output the table of contents if not yet done
-	\@retep@fm@endIndex%\endgroup created by toc or any other toc entries%
+	%% Ensure that frontmatter and maketitle run if they havent yet
+	\@retep@fm@frontmatter%
+	\@retep@fm@maketitle%
+	%% Output the table of contents if not yet done
+	\@retep@fm@toc%
+	%% End the group created by toc or any other toc entries
+	\@retep@fm@endIndex%
 }
 
-%----------------------------------------------------------------------------------------
-% mainmatter
-%
-% This ensures we have our specific styles configured before the content
-%----------------------------------------------------------------------------------------
+%%SECTION Mainmatter
+%% This ensures we have our specific styles configured before the content
 
-\pgfkeys{/retep/book/main/.cd,
-	% Select a paper for the blank pages
-	blank pages/.code={\pgfqkeys{/retep/paper}{#1}},
-	copy to part reverse/.forward to=/retep/paper/copy to part reverse,
+%%STOP
+\pgfkeys{
+	%%START
+	/retep/book/main/.cd,
+	%%
+	blank pages/.code={\pgfqkeys{/retep/paper}{#1}},% Paper style to show on blank pages
+	%%
+	copy to part reverse/.forward to=/retep/paper/copy to part reverse,% Sets the reverse
+	%%
+	layout/.forward to=/retep/paper/layout,% Page layout during the mainmatter
+	%%STOP
 }
+%%START
 
-% mainmatter doesn't need keys so we just pass any to retepPaper
-\let\retep@oldmainmatter\mainmatter
+\let\retep@oldmainmatter\mainmatter% Save a link to the original \textbackslash mainmatter
+
+%%MINISEC \textbackslash mainmatter
+%% Redefine mainmatter to accept an optional parameter
 \renewcommand{\mainmatter}[1][]{
-	\retep@oldmainmatter% run old command
+	%% Run the original mainmatter command
+	\retep@oldmainmatter%
+	%% Change chapter style
 	\chapterstyleretep%
-	\pgfqkeys{/retep/book/main}{#1}% any paper config
+	%% Run any config from the optional parameter
+	\pgfqkeys{/retep/book/main}{#1}%
 }
 
-%----------------------------------------------------------------------------------------
-% Back matter
-%
-% This generates the back matter including the LOx's & Indices.
-%
-% The list of Figures, Tables, Listings and Index will appear if their respective
-% aux files exist.
-%----------------------------------------------------------------------------------------
+%%SECTION Backmatter
+%% This generates the back matter including the LOx's & Indices.
+%%
+%% The list of Figures, Tables, Listings and Index will appear if their respective aux files exist.
+
 \newif\ifindexrecursion\indexrecursionfalse% Undocumented, figure it out in the source ;-)
 
-% \@retep@bm@start	starts the backmatter
-% \@retep@bm@end	ends the backmatter. Initially does nothing until \@retep@bm@start runs
-\gdef\@retep@bm@end{}
-\gdef\@retep@bm@start{\@retep@bm@start@b}
-\gdef\@retep@bm@start@b{
-	% Ensure we run only once and define \@retep@bm@end to end the backmatter
+
+\gdef\@retep@bm@end{}% ends the backmatter. Initially does nothing until \textbackslash @retep@bm@start runs
+\gdef\@retep@bm@start{\@retep@bm@start@b}% starts the backmatter
+\gdef\@retep@bm@start@b{% implementation of starting the backmatter
+	%% Ensure we run only once by clearing \textbackslash @retep@bm@start
+	%% and define \textbackslash @retep@bm@end to end the backmatter
 	\gdef\@retep@bm@start{}
 	\gdef\@retep@bm@end{
-		% Ensure end runs just once
+		%% Ensure end runs just once
 		\gdef\@retep@bm@end{}
-		% clean up
+		%% clean up
 		\endgroup
-		% Restore start so it can run again
+		%% Restore \textbackslash @retep@bm@start so it can run again
 		\gdef\@retep@bm@start{\@retep@bm@start@b}
 	}
-	\begingroup % Local scope for the following commands
-	% Define the style for the TOC, LOF, and LOT
-	% Manually adjust the height of the ToC pages
+	%% Local scope for the following commands. This ends when \textbackslash @retep@bm@end is run
+	\begingroup%
+	%% Define the style for the TOC, LOF, and LOT
+	%% Manually adjust the height of the ToC pages
 	\setlength{\textheight}{230\hscale}%
-	% Turn on compatibility mode for the etoc package
+	%% Turn on compatibility mode for the etoc package
 	\etocstandarddisplaystyle % "toc display" as if etoc was not loaded
 	\etocstandardlines % "toc lines as if etoc was not loaded
 }
 
-% used by lof,lol etc to inhibit double pages
-\gdef\@retep@bm@start@a{
+\gdef\@retep@bm@start@a{% used by lof,lol etc to inhibit double pages
+	%% Ensure we only run once
 	\gdef\@retep@bm@start@a{}
 	\@retep@bm@start
-	% see below but this forces pages to follow without blanks
+	%% see below but this forces pages to follow without blanks
 	\let\cleardoublepage\clearpage%
 }
 
@@ -537,7 +566,9 @@
 % \@retep@bm@lof runs \listoffigures just once, hence if in frontmatter then
 % it is not included in the backmatter.
 \gdef\@retep@bm@lof{
+	%% Ensure we only run once
 	\gdef\@retep@bm@lof{}
+	%% Disable double pages then generate the list
 	\@retep@bm@start@a
 	\listoffigures
 }
@@ -545,23 +576,25 @@
 % \@retep@bm@lol runs \listoflstlistings just once, hence if in frontmatter then
 % it is not included in the backmatter.
 \gdef\@retep@bm@lol{
+	%% Ensure we only run once
 	\gdef\@retep@bm@lol{}
+	%% Disable double pages then generate the list
 	\@retep@bm@start@a
 	\listoflstlistings
 }
 
-% \@retep@bm@lot runs \listoftables just once, hence if in frontmatter then
-% it is not included in the backmatter.
-\gdef\@retep@bm@lot{
+\gdef\@retep@bm@lot{% handles the list of tables just once. If it was included in the frontmatter then it is not included in the backmatter.
+	%% Ensure we only run once
 	\gdef\@retep@bm@lot{}
+	%% Disable double pages then generate the list
 	\@retep@bm@start@a
 	\listoftables
 }
 
-% \@retep@bm@bib handles the bibliography just once, hence if in frontmatter then
-% it is not included in the backmatter.
-\gdef\@retep@bm@bib{
+\gdef\@retep@bm@bib{% handles the bibliography just once. If it was included in the frontmatter then it is not included in the backmatter.
+	%% Ensure we only run once
 	\gdef\@retep@bm@bib{}
+	%% End the backmatter
 	\@retep@bm@end
 	% Prepend this text to the bibliography
 	\defbibnote{bibnote}{Here are the references in citation order.\par\bigskip}%
@@ -569,32 +602,33 @@
 	\printbibliography[heading=bibintoc, title=Bibliography, prenote=bibnote]%
 }
 
-% \@retep@bm@glos handles the glossary just once, hence if in frontmatter then
-% it is not included in the backmatter.
-\gdef\@retep@bm@glos{
+\gdef\@retep@bm@glos{% Generate the glossary just once. If it was included in the frontmatter then it is not included in the backmatter.
+	%% Ensure we only run once
 	\gdef\@retep@bm@glos{}
+	%% End the backmatter
 	\@retep@bm@end
-	% Set the style of the glossary (see https://en.wikibooks.org/wiki/LaTeX/Glossary for a reference)
+	%% Set the style of the glossary (see https://en.wikibooks.org/wiki/LaTeX/Glossary for a reference)
 	\setglossarystyle{listgroup}%
-	% Output the glossary, 'title' is the chapter heading for the glossary, toctitle is the table of contents heading
+	%% Output the glossary, 'title' is the chapter heading for the glossary, toctitle is the table of contents heading
 	\printglossary[title=Special Terms, toctitle=List of Terms]%
 }
 
-% \@retep@bm@index handles the index just once.
-\gdef\@retep@bm@index{
+
+\gdef\@retep@bm@index{% Generate the index just once.
+	%% Ensure we only run once
 	\gdef\@retep@bm@index{}
+	%% End the backmatter
 	\@retep@bm@end
-	%\printindex % Output the index
+	%% Output the index
 	\pgfkeys{/retep/index/print index}
 }
 
-% The default order of the backmatter. This is run in a couple of places to
-% ensure we keep things in the correct order
-\def\@retep@bm@finish{
-	% Incase none got run, run the defaults
+\def\@retep@bm@finish{% Finish the back matter
+	%% Incase none got run, run the defaults
 	\@retep@bm@backmatter
-	% This is the default order. If any of these have already been run then
-	% they are ignored here but those not yet run will be handled now
+	%% This is the default order. If any of these have already been run then
+	%% they are ignored here but those not yet run will be handled now
+	%%
 	\@retep@bm@lof%		1 List of Figures
 	\@retep@bm@lot%		2 List of Tables
 	\@retep@bm@lol%		3 List of Listings
@@ -602,55 +636,61 @@
 	\@retep@bm@glos%	5 Glossary
 	\@retep@bm@index%	6 Index(es)
 }
+%% This ensures that anything that's not been rendered already is done so utilising the default order
+%% of the backmatter.
+%% This is run in a couple of places to ensure we keep things in the correct order
 
-% \@retep@bm@pad{number}{style} pad to number pages using style
-\def\@retep@bm@pad#1#2{\pgfqkeys{/retep/paper}{#2,pad pages multiple=#1}}
+\def\@retep@bm@pad#1#2{\pgfqkeys{/retep/paper}{#2,pad pages multiple=#1}}% pad to \#1 number of pages using style \#2
 
-\pgfkeys{/retep/book/back/.cd,
-	% Include list of Figures at the point this is called
-	% instead of the default position in the backmatter
-	lof/.code={\@retep@bm@lof},
-	% Include list of Listings at the point this is called
-	% instead of the default position in the backmatter
-	lol/.code={\@retep@bm@lol},
-	% Include list of Tables at the point this is called
-	% instead of the default position in the backmatter
-	lot/.code={\@retep@bm@lot},
-	% Include Bibliography at the point this is called
-	% instead of the default position in the backmatter
-	bibliography/.code={\@retep@bm@bib},
-	bib/.code={\@retep@bm@bib},
-	% Include Glossary at the point this is called
-	% instead of the default position in the backmatter
-	glossary/.code={\@retep@bm@gloss},
-	glos/.code={\@retep@bm@gloss},
-	% Include Indices at the point this is called
-	% instead of the default position in the backmatter
-	index/.code={\@retep@bm@index},
-	% Lets leave this one undocumented ;-) Look at the source for what it does...
-	recursion/.is if=indexrecursion,
-	% Select a paper for the blank pages
-	blank pages/.code={\@retep@bm@backmatter\pgfqkeys{/retep/paper}{#1}},
-	% Pad pages with note paper
-	pad pages/.code={\@retep@bm@finish\@retep@bm@pad{4}{#1}},
-	pad pages multiple/.code 2 args={\@retep@bm@finish\@retep@bm@pad{#1}{#2}},
-	% Back cover
-	back cover/.code={\@retep@bm@finish{#1}},
+%%STOP
+\pgfkeys{
+%%START
+	/retep/book/back/.cd,
+	%%
+	layout/.forward to=/retep/paper/layout,% Page layout during the backmatter. If this is used then it must be the first key declared.
+	%%
+	lof/.code={\@retep@bm@lof},% Include list of Figures at the point this is called instead of the default position in the backmatter
+	%%
+	lol/.code={\@retep@bm@lol},% Include list of Listings at the point this is called instead of the default position in the backmatter
+	%%
+	lot/.code={\@retep@bm@lot},% Include list of Tables at the point this is called instead of the default position in the backmatter
+	%%
+	bibliography/.code={\@retep@bm@bib},% Include Bibliography at the point this is called instead of the default position in the backmatter
+	bib/.forward to=/retep/book/back/bibliography,
+	%%
+	glossary/.code={\@retep@bm@gloss},% Include Glossary at the point this is called instead of the default position in the backmatter
+	glos/.forward to=/retep/book/back/glossary,
+	%%
+	index/.code={\@retep@bm@index},% Include Indices at the point this is called instead of the default position in the backmatter
+	%%
+	recursion/.is if=indexrecursion,% Lets leave this one undocumented ;-) Look at the source for what it does...
+	%%
+	blank pages/.code={\@retep@bm@backmatter\pgfqkeys{/retep/paper}{#1}},% Select a paper for the blank pages
+	%%
+	pad pages/.code={\@retep@bm@finish\@retep@bm@pad{4}{#1}},% Pad pages with note paper
+	%% This will pad the document with $1\dots4$ pages ensuring that the final total page count
+	%% of the document is a multiple of 4.
+	%%
+	%% This ensures that, when printed in booklet format we use every physical page.
+	%% \eg 4 A5 pages fit on one physical A4 sheet of paper.
+	%%
+	pad pages multiple/.code 2 args={\@retep@bm@finish\@retep@bm@pad{#1}{#2}},% Pad to customisable number of pages
+	%% The first argument is the number of pages.
+	%% This should be a multiple of $4$ for this to be useful.
+	%%
+	back cover/.code={\@retep@bm@finish{#1}},% Back cover \TeX code
+%%STOP
 }
+%%START
 
-% Renew \backmatter to handle our version
-\renewcommand{\backmatter}[1][]{
+\renewcommand{\backmatter}[1][]{% Renew \backmatter to handle our version
 	\pgfqkeys{/retep/book/back}{#1}
 	\@retep@bm@finish% cleanup
 }
 
-%----------------------------------------------------------------------------------------
-% Page numbering
-%----------------------------------------------------------------------------------------
-
-% Set page style of blank pages
-% cleardoublepage handles normal pages inserted before going to a right hand page e.g. chapter, index etc
-% default is plain, we'll use scrheadings
+%%
+%%% Set page style of blank pages
+%%% cleardoublepage handles normal pages inserted before going to a right hand page
+%%% \eg chapter, index \etc
+%%
 \KOMAoptions{cleardoublepage=scrheadings}
-
-%----------------------------------------------------------------------------------------

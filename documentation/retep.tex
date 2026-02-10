@@ -11,9 +11,7 @@
 	header/page number,
 	% the chapter name on left and section on right pages
 	header/page mark,
-	% Footer has "Vol #" with the volume number
-%	footer/volume,
-	% Document subject for the mark
+	% Document title for the footer marks
 	footer/left/title,
 	footer/right/title,
 	% Show rules in both header and footer
@@ -23,6 +21,7 @@
 
 \manageindex[
 	make index={pgfkeys}{pgfkeys Key Index},
+	make index={environments}{Environment Index},
 	make index={macros}{Macro Index},
 ]
 
@@ -42,10 +41,18 @@
 		toc,
 		nomenclature,
 		titled preface={Acknowledgements}{\input{retepbook/acknowledgements.tex}}
+		% Not needed but ensure we have no footer page
+		layout={
+			footer/page={},
+		}
 	]
 	\mainmatter[
 		blank pages=intentionally blank,
 		copy to part reverse,
+		% In the main matter the footer page is the chapter number
+		layout={
+			footer/page={\thechapter},
+		}
 	]
 
 	\input{overview}
@@ -69,6 +76,9 @@
 	\input{build/content.tex}
 
 	\backmatter[
+		layout={
+			footer/page={Index},
+		}
 		blank pages=intentionally blank,
 		pad pages=ruled titled,
 	]
