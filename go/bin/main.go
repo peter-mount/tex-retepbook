@@ -4,7 +4,7 @@ import (
 	"context"
 	"flag"
 	"fmt"
-	"github.com/peter-mount/retep/parser"
+	"github.com/peter-mount/retep/go/parser"
 	"os"
 )
 

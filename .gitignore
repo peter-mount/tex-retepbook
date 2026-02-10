@@ -1,14 +1,12 @@
-
 *.appendices
 *.aux
 *.bbl
 *.bcf
 *.blg
-build
-dist
+/build
+/dist
 *.glg
 *.glo
-go.sum
 .idea
 *.idx
 *.ilg
@@ -22,7 +20,6 @@ metadata.tex
 *.nlo
 *.nls
 notes/*
-parsedoc
 *.pdf
 *-print.tex
 *.rf
@@ -30,7 +27,6 @@ parsedoc
 *.synctex*
 *.synctex.gz
 *.toc
-vol0/figure-index.tex
-vol0/picture-index.tex
-/work
 *.xdy
+/parsedoc
+/work/
