@@ -89,12 +89,20 @@ func pgfKeysDef(ctx context.Context, s []string) string {
 
 	case "code", "code 2 args", "code n args":
 
+	case "default":
+		comment += "Set the default value of the key, used if the keys .code is called with no argument."
+
 	case "forward to":
 		comment += fmt.Sprintf(
 			"\nThis key forwards to \\texttt{%s} defined at %s\n",
 			getKeyPath(arg, ctx),
 			util.VRef(util.LabelKey("key", arg)),
 		)
+
+	case "initial":
+		comment += "Set the initial value of the key."
+
+	case "is choice":
 
 	case "is if":
 		comment += fmt.Sprintf(
@@ -122,6 +130,12 @@ You can use the following to handle it's state:
 
 	case "style":
 		comment = "This defines a style which can be reused.\n" + comment
+
+	case "value forbidden":
+		comment += "This marks that the key cannot have a value set to it."
+
+	// TikZ
+	case "pic":
 
 	default:
 		fmt.Printf("pgfkeys %q\n  %q %q\n  %q\n", keyName, handlerName, arg, comment)
