@@ -51,11 +51,11 @@ $(PARSEDOC): go/bin/main.go $(wildcard go/*/*.go)
 #%% Rule to generate \textbf{content.tex} which itself contains a link to every file thats been documented
 #$(BUILD)/content.tex: ../retepbook.cls ../retep.sty $(wildcard ../retep-*.sty)
 $(BUILD)/content.tex: \
-		$(SRC)/retepbook.cls \
 		$(SRC)/retep-color.sty \
 		$(SRC)/retep-index.sty \
 		$(SRC)/retep-identifiers.sty \
 		$(SRC)/retep-paper.sty
+#		$(SRC)/retepbook.cls \
 	@$(call LOG,"PARSEDOC","$@")
 	@$(call EXEC,$(PARSEDOC) -o $@ -d $(DIST) $^)
 

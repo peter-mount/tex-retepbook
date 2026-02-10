@@ -1,7 +1,6 @@
 package util
 
 import (
-	"context"
 	"strings"
 )
 
@@ -82,7 +81,7 @@ func IndexMacro3(name, sortPrefix, title, titleStyle, reference string) string {
 }
 
 // MacroIndex returns \index to enable a macro to be indexed in the correct locations
-func MacroIndex(_ context.Context, macroName, reference string) string {
+func MacroIndex(macroName, reference string) string {
 	// Determine which index this goes under
 	isPublic := true
 	titleStyle := ""
@@ -104,4 +103,12 @@ func MacroIndex(_ context.Context, macroName, reference string) string {
 	r = append(r, IndexMacro2("macros", macroName, titleStyle, reference))
 
 	return strings.Join(r, "")
+}
+
+// EnvironmentIndex returns \index to enable a macro to be indexed in the correct locations
+func EnvironmentIndex(macroName, reference string) string {
+	return Join("",
+		IndexMacro2("environments", macroName, "", reference),
+		IndexMacro2("", "environments!"+macroName, "", reference),
+	)
 }

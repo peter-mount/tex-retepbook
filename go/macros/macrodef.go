@@ -19,5 +19,5 @@ func macroDefinition(ctx context.Context, s []string) string {
 		doc.Minisec(util.EscapeBackslash(macroName), comment)
 	}
 
-	return util.MacroIndex(ctx, s[1], util.IndexDefinition)
+	return util.MacroIndex(s[1], util.IndexDefinition)
 }

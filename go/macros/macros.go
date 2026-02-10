@@ -16,5 +16,6 @@ func MacroDefinitionsPhase1(a util.Task) util.Task {
 
 func MatchMacros(a util.Task) util.Task {
 	return a.
-		Match(macroReference, util.HasPrefix, macroReferencePrefix)
+		Match(macroReference, util.HasPrefix, macroReferencePrefix).
+		Match(environmentReference, util.HasPrefix, environmentReferencePrefix)
 }
