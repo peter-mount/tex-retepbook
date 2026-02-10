@@ -77,10 +77,10 @@
 	section/.code={\clearpage\section{#1}},% start new section, same as \textbackslash section
 	%%
 	subsection/.code={\clearpage\subsection{#1}},% start new subsection, same as \textbackslash subsection{}
-	%%STOP
-	layout/.is choice,% Content type
-	layout/wide/.code={\pagelayout{wide}},% Select wide page layout
-	layout/margin/.code={\pagelayout{margin}},% Select margin page layout
+	page orientation/.is choice,% Content type
+	page orientation/wide/.code={\pagelayout{wide}},% Select wide page layout
+	page orientation/margin/.code={\pagelayout{margin}},% Select margin page layout
+%%STOP
 }
 %%START
 
@@ -646,16 +646,16 @@
 %% \begin{itemize}
 %% \item[\{\#1\}\{\#2\}] The lower left corner of the grid
 %% \item[\{\#3\}\{\#4\}] The top right corner of the grid
-%% \item{\{\#5\}] dimension of the fine grid
-%% \item{\{\#6\}] dimension of the medium grid
-%% \item{\{\#7\}] dimension of the thick grid
+%% \item[\{\#5\}] dimension of the fine grid
+%% \item[\{\#6\}] dimension of the medium grid
+%% \item[\{\#7\}] dimension of the thick grid
 %% \end{itemize}
 
 %%SUBSECTION metric graph paper
 %% This shows the graphpaper grid full page, using $2 mm, 1 cm, 2cm cm$ squares
 \pgfkeys{
 	/tikz/.cd,
-		%% The grid, $11\times18 cm$ with ${.2, 1 and 2 cm^2$ squares
+		%% The grid, $11\times18 cm$ with $.2, 1 and 2 cm^2$ squares
 		notesGraphX/.pic={\retep@graphpaper{0}{0}{11}{18}{.2}{1}{2}},
 		%% The grid for titled pages, as above but $1 cm$ lower
 		notesGraphXTitled/.pic={
@@ -681,7 +681,7 @@
 %% this grid matches.
 \pgfkeys{
 	/tikz/.cd,
-		%% The grid, $11.2\times17.6 cm$ with ${2, 8 and 16 mm^2$ squares
+		%% The grid, $11.2\times17.6 cm$ with $2, 8 and 16 mm^2$ squares
 		notesGraphVIII/.pic={\retep@graphpaper{0}{0}{11.2}{17.6}{.2}{.8}{1.6}},
 		%% The grid for titled pages, as above but $8 mm$ lower
 		notesGraphVIIITitled/.pic={
