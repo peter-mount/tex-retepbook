@@ -60,7 +60,6 @@
 	%%%    repeat={3}{Hello}
 	%% \end{reteplstplain}
 	%%
-	%%
 	clear page/.code={\clearpage},% Clear to next page
 	clear page/.value forbidden,
 	%%
@@ -78,11 +77,10 @@
 	section/.code={\clearpage\section{#1}},% start new section, same as \textbackslash section
 	%%
 	subsection/.code={\clearpage\subsection{#1}},% start new subsection, same as \textbackslash subsection{}
-	%%
+	%%STOP
 	layout/.is choice,% Content type
 	layout/wide/.code={\pagelayout{wide}},% Select wide page layout
 	layout/margin/.code={\pagelayout{margin}},% Select margin page layout
-%%STOP
 }
 %%START
 
@@ -108,22 +106,10 @@
 	/retep/paper/layout/.cd,
 	%
 	% Headers
-	%
-	% Header page number for left/even pages - left of the |
-	%
-	header/left/page/.store in=\@retep@header@left@page,
-	%
-	% Header mark for left/even pages - right of the |
-	%
-	header/left/mark/.store in=\@retep@header@left@mark,
-	%
-	% Header page number for right/odd pages - right of the |
-	%
-	header/right/page/.store in=\@retep@header@right@page,
-	%
-	% Header mark for right/odd pages - left of the |
-	%
-	header/right/mark/.store in=\@retep@header@right@mark,
+	header/left/page/.store in=\@retep@header@left@page,% Header page number for left/even pages - left of the |
+	header/left/mark/.store in=\@retep@header@left@mark,% Header mark for left/even pages - right of the |
+	header/right/page/.store in=\@retep@header@right@page,% Header page number for right/odd pages - right of the |
+	header/right/mark/.store in=\@retep@header@right@mark,% Header mark for right/odd pages - left of the |
 	%
 	% Set both header page fields to the same value
 	%
@@ -353,45 +339,46 @@
 % Setup the defaults
 \definePageLayout{default}
 
-% \@retep@pap@lay@draw draws a header/footer
-%	#1 coordinate of inner point of rule separating page and mark
-%	#2 styles for node left of the rule
-%	#3 content for node left of the rule
-%	#4 styles for node right of the rule
-%	#5 content for node right of the rule
-%	#6 relative Y position of end of rule
-%	#7 hdr for header, foot for footer.
-%		This translates to if@retep@lay@#7@bar if statement for determining if
-%		the rule should be rendered or not
-\def\@retep@pap@lay@draw#1#2#3#4#5#6#7{
+\def\@retep@pap@lay@draw#1#2#3#4#5#6#7{% Draws a header/footer
 	\draw (#1) node[#2] {#3} node[#4] {#5};
 	\csuse{if@retep@lay@#7@bar}\draw[pagelayout/rule] (#1) -- +(0, #6);\fi
 }
-
+%% \begin{itemize}
+%% \item[\#1] coordinate of inner point of rule separating page and mark
+%% \item[\#2] styles for node left of the rule
+%% \item[\#3] content for node left of the rule
+%% \item[\#4] styles for node right of the rule
+%% \item[\#5] content for node right of the rule
+%% \item[\#6] relative Y position of end of rule
+%% \item[\#7] hdr for header, foot for footer.
+%% \end{itemize}
+%% This translates to if@retep@lay@\#7@bar if statement for determining if the rule should be rendered or not
 \tikzset {
-	% Font for both headers and footers
-	pagelayout/font/.style={font=\cabin\small},
-	% Rule style
-	pagelayout/rule/.style={color=black,semithick},
-	% Offsets for header/footer so that the baseline of the header
-	% is the same distance away from the inner end of the rule
-	% as from the top of capitals in the footer
-	pagelayout/header/.style={yshift=2mm},
-	pagelayout/footer/.style={yshift=-5mm},
-	% Offsets for nodes east/left of the rule
-	pagelayout/east/.style={anchor=base east,xshift=-1mm},
-	pagelayout/east/header/.style={pagelayout/east,pagelayout/header},
-	pagelayout/east/footer/.style={pagelayout/east,pagelayout/footer},
-	% Offsets for nodes west/right of the rule
-	pagelayout/west/.style={anchor=base west,xshift=1mm},
-	pagelayout/west/header/.style={pagelayout/west,pagelayout/header},
-	pagelayout/west/footer/.style={pagelayout/west,pagelayout/footer},
-	% Page number field for left and right pages
-	pagelayout/num/.style={pagelayout/font,color=pagenumbercolor},
-	% Mark field for left and right pages
-	pagelayout/mark/.style={pagelayout/font,color=headingmarkcolor},
-	% Top Left header with page number and leftmark
-	pagelayout/header/left/.pic={
+	%%
+	pagelayout/font/.style={font=\cabin\small},% Font for both headers and footers
+	%%
+	pagelayout/rule/.style={color=black,semithick},% Rule style
+	%%
+	%% Offsets for header/footer so that the baseline of the header
+	%% is the same distance away from the inner end of the rule
+	%% as from the top of capitals in the footer
+	pagelayout/header/.style={yshift=2mm},% Offset of header
+	pagelayout/footer/.style={yshift=-5mm},% Offset of footer
+	%%
+	%% Offsets for nodes east/left of the rule
+	pagelayout/east/.style={anchor=base east,xshift=-1mm},% Common styles for eastern nodes
+	pagelayout/east/header/.style={pagelayout/east,pagelayout/header},% Style of eastern header nodes
+	pagelayout/east/footer/.style={pagelayout/east,pagelayout/footer},% Style of eastern footer nodes
+	%% Offsets for nodes west/right of the rule
+	pagelayout/west/.style={anchor=base west,xshift=1mm},% Common styles for western nodes
+	pagelayout/west/header/.style={pagelayout/west,pagelayout/header},% Style of western header nodes
+	pagelayout/west/footer/.style={pagelayout/west,pagelayout/footer},% Style of western footer nodes
+	%%
+	pagelayout/num/.style={pagelayout/font,color=pagenumbercolor},% Page number field for left and right pages
+	%%
+	pagelayout/mark/.style={pagelayout/font,color=headingmarkcolor},% Mark field for left and right pages
+	%%
+	pagelayout/header/left/.pic={% Top Left header with page number and leftmark
 		\@retep@pap@lay@draw%
 			{17mm,-11.2mm}%
 			{pagelayout/num,pagelayout/east/header}{\@retep@header@left@page}%
@@ -399,8 +386,8 @@
 			{11.5mm}%
 			{hdr}
 	},
-	% Top Right header with rightmark and page number
-	pagelayout/header/right/.pic={
+	%%
+	pagelayout/header/right/.pic={% Top Right header with rightmark and page number
 		\@retep@pap@lay@draw%
 			{-17mm,-11.2mm}%
 			{pagelayout/mark,pagelayout/east/header}{\@retep@header@right@mark}%
@@ -408,8 +395,8 @@
 			{11.5mm}%
 			{hdr}
 	},
-	% Bottom Left header
-	pagelayout/footer/left/.pic={
+	%%
+	pagelayout/footer/left/.pic={% Bottom Left header
 		\@retep@pap@lay@draw%
 			{17mm,11.2mm}%
 			{pagelayout/num,pagelayout/east/footer}{\@retep@footer@left@page}%
@@ -417,8 +404,8 @@
 			{-11.5mm}%
 			{foot}
 	},
-	% Bottom Right Header
-	pagelayout/footer/right/.pic={
+	%%
+	pagelayout/footer/right/.pic={% Bottom Right Header
 		\@retep@pap@lay@draw%
 			{-17mm,11.2mm}%
 			{pagelayout/mark,pagelayout/east/footer}{\@retep@footer@right@mark}%
@@ -428,12 +415,7 @@
 	}]
 }
 
-% \@retep@pap@header{properties}{page anchor}{tikz pic id}
-%
-% e.g. \reteppageheader{north west}{pagelayout/header/left} will
-%		render the {pagelayout/header/left} tikz pic anchored to the
-%		pages north west corner.
-\def\@retep@pap@header#1#2#3{
+\def\@retep@pap@header#1#2#3{% draw the appropriate TikZ header/footer
 	\begingroup
 	\definePageLayout{#1}
 	\begin{tikzpicture}[remember picture, overlay, scale=1]
@@ -441,109 +423,100 @@
 	\end{tikzpicture}
 	\endgroup
 }
-
-% \newcodepagestyle{style name}{code} will use code for the footer of each page
-
+%% \textbackslash @retep@pap@header\{properties\}\{page anchor\}\{tikz pic id\}
+%%
+%% \eg \textbackslash reteppageheader\{north west\}\{pagelayout/header/left\} will render
+%% the \{pagelayout/header/left\} tikz pic anchored to the pages north west corner.
 \pgfkeys{/retep/paper/.cd,
-	newcodepagestyle/.code 2 args={\newcodepagestyle{#1}{#2}},
-	renewcodepagestyle/.code 2 args={\renewcodepagestyle{#1}{#2}},
+	newcodepagestyle/.code 2 args={\newcodepagestyle{#1}{#2}},% Create a new page style which will also execute code on each page.
+	renewcodepagestyle/.code 2 args={\renewcodepagestyle{#1}{#2}},% Renew an existing page style to also invoke code on eash page.
 }
 
-% create or renew a codepagestyle
-%
-%	\newcodepagestyle[properties]{name}{code}
-%	\renewcodepagestyle[properties]{name}{code}
-%
-%	properties	unique to this pagestyle. Any property not defined
-%				in here will use the global definitions.
-%
-%	name		name of the page style being created
-%
-%	code		Code to execute before rendering the footer.
-%				use {} for pagestyles that do not need any code running
-%
+%%SECTION create or renew a codepagestyle
+%%
+%%	\textbackslash newcodepagestyle\[properties\]\{name\}\{code\}
+%%	\textbackslash renewcodepagestyle\[properties\]\{name\}\{code\}
+%%
+%% \begin{itemize}
+%%	\item[properties]	unique to this pagestyle. Any property not defined in here will use the global definitions.
+%%	\item[name]			name of the page style being created
+%%	\item[code]			Code to execute before rendering the footer.
+%% \end{itemize}
+%%
+%% use \{\} for pagestyles that do not need any code running
+%%DEFMACRO \newcodepagestyle
 \newcommand\newcodepagestyle[3][]{\@newcodepagestyle\newpagestyle{#1}{#2}{#3}}
+%%DEFMACRO \renewcodepagestyle
 \newcommand\renewcodepagestyle[3][]{\@newcodepagestyle\renewpagestyle{#1}{#2}{#3}}
-\def\@newcodepagestyle#1#2#3#4{
+\def\@newcodepagestyle#1#2#3#4{% Used by \textbackslash newcodepagestyle and \textbackslash renewcodepagestyle
+	%% Declare the page headers
 	#1{#3}{%
+		%% Left hand/even page headers
 		{\@retep@pap@header{#2}{north west}{pagelayout/header/left}}%
+		%% Right hand/odd page headers
 		{\@retep@pap@header{#2}{north east}{pagelayout/header/right}}%
+		%% Page headers for single sided documents, identical to odd pages above
 		{\@retep@pap@header{#2}{north east}{pagelayout/header/right}}%
 	}{%
+		%% Declare the page footers. The same sequence as for headers but here we also include parameter \#4 which is the code to execute on each page.
 		{#4\@retep@pap@header{#2}{south west}{pagelayout/footer/left}}%
 		{#4\@retep@pap@header{#2}{south east}{pagelayout/footer/right}}%
 		{#4\@retep@pap@header{#2}{south east}{pagelayout/footer/right}}%
 	}%
 }
+%%
 
-%----------------------------------------------------------------------------------------
-% \drawtikzpage draws a tikz pic with the origin at the lower left of the page.
-% This will be aligned in such a way that the origin will align with the page markings
-% on the left hand page.
+%%SUBSECTION tikz codepagestyle
+%% \textbackslash drawtikzpage draws a tikz pic with the origin at the lower left of the page.
+%% This will be aligned in such a way that the origin will align with the page markings on the left hand page.
 \pgfkeys{
 	/retep/paper/.cd,
-	newtikzcenterpagestyle/.code 2 args={\newcodepagestyle{#1}{\drawtikzpagecenter{#2}}},
-	newtikzpagestyle/.code 2 args={\newcodepagestyle{#1}{\drawtikzpage{#2}}},
+	newtikzcenterpagestyle/.code 2 args={\newcodepagestyle{#1}{\drawtikzpagecenter{#2}}},% Create a new codepagestyle with the page center as the TikZ origin
+	newtikzpagestyle/.code 2 args={\newcodepagestyle{#1}{\drawtikzpage{#2}}},% Create a new codepagestyle with the pages south west corner as the TikZ origin
 }
-\def\drawtikzpage#1{%
+
+\def\drawtikzpage#1{% Used by the /retep/paper/newtikzpagestyle key
+	%% remember picture, overlay,scale=1 is required when anchoring to any absolute position on a page
 	\begin{tikzpicture}[remember picture, overlay,scale=1]%
+		%% Shift the origin by $1.74 cm \times 1.5 cm$ so it lines up with the lower left corner of the main text area
 		\pic at (current page.south west) [xshift=1.74cm,yshift=1.5cm] {#1};%
 	\end{tikzpicture}%
 }
-\def\drawtikzpagecenter#1{%
+
+\def\drawtikzpagecenter#1{% Used by the /retep/paper/newtikzcenterpagestyle key
 	\begin{tikzpicture}[remember picture, overlay,scale=1]%
 		\pic at (current page.center) {#1};%
 	\end{tikzpicture}%
 }
 
-%----------------------------------------------------------------------------------------
-% Interleaf page handling
+%%SUBSECTION Interleaf page handling
+%% This is done with tikz pictures, so define a pic with tikzset with origin (0,0) at the lower left.
+%%
+%% The boundaries will then be the rectangle (0,0)--(7,18).
 %
-% This is done with tikz pictures, so define a pic with tikzset with origin (0,0) at the
-% lower left.
-%
-% The boundaries will then be the rectangle (0,0)--(7,18).
-% This can be expanded as, for even pages, (-3,0)--(0,18) is the margin, whilst
-% for right pages, it's (8,0)=(11,18).
-%
-% To be precise, the text width is 11.7cm so there's 7mm extra to account for if you want
-% pages to align with the inner margin.
-%
-%	\newtikzpicstyle{pageStyle}{tikz pic name}
-%----------------------------------------------------------------------------------------
-\def\newcodepagepicstyle#1#2{\newtikzpagestyle{#1}{\drawtikzpage#2}}
+%% This can be expanded as, for even pages, (-3,0)--(0,18) is the margin, whilst for right pages, it's (8,0)=(11,18).
+%%
+%% To be precise, the text width is 11.7cm so there's 7mm extra to account for if you want pages to align with the inner margin.
+%%
+%%
+\def\newcodepagepicstyle#1#2{\newtikzpagestyle{#1}{\drawtikzpage#2}}% \textbackslash newtikzpicstyle{pageStyle}{tikz pic name}
 
-% \retep@graphpaper{x1}{y1}{x2}{y2}{fs}{ms}{bs}
-% todo replace this with something better but for now it will do
-\def\retep@graphpaper#1#2#3#4#5#6#7{
-\draw[draw=graphpaperFine]
-	foreach \x in {#1,#5,...,#3} { (\x,#2) -- (\x,#4) }
-	foreach \y in {#2,#5,...,#4} { (#1,\y) -- (#3,\y) };
-\draw[draw=graphpaperMedium,semithick]
-	foreach \x in {#1,#6,...,#3} { (\x,#2) -- (\x,#4) }
-	foreach \y in {#2,#6,...,#4} { (#1,\y) -- (#3,\y) };
-\draw[draw=graphpaperBold,thick]
-	foreach \x in {#1,#7,...,#3} { (\x,#2) -- (\x,#4) }
-	foreach \y in {#2,#7,...,#4} { (#1,\y) -- (#3,\y) }
-	(#1,#2) rectangle(#3,#4);
-}
-
-%----------------------------------------------------------------------------------------
-% Some predefined page styles
-%----------------------------------------------------------------------------------------
-
-% intentionallyBlank		Shows Page intentionally blank at page center
+%%SECTION Predefined Page Styles
+%%SUBSECTION intentionallyBlank
+%% Shows Page intentionally blank at page center
 \pgfkeys{
 	/tikz/.cd,
-		pageIntentionallyBlank/.pic={
-			\draw[color=pageIntentionallyBlank,font=\normalfont] node (0,0) {Page intentionally blank};
-		},
+	pageIntentionallyBlank/.pic={% Picture showing Page intentionally blank in the page center
+		\draw[color=pageIntentionallyBlank,font=\normalfont] node (0,0) {Page intentionally blank};
+	},
 	/retep/paper/.cd,
-		newtikzcenterpagestyle={intentionallyBlank}{pageIntentionallyBlank},
-		intentionally blank/.style={cleardoublepage=intentionallyBlank},
+	%% Create the intentionallyBlank paper style, centered on the page
+	newtikzcenterpagestyle={intentionallyBlank}{pageIntentionallyBlank},
+	intentionally blank/.style={cleardoublepage=intentionallyBlank},% Page style which user code will access to use this page style
 }
 
-% draft						Shows Draft Content diagonally across the page center
+%%SUBSECTION draft
+%% Shows Draft Content diagonally across the page center
 \pgfkeys{
 	/tikz/.cd,
 		pageDraft/.pic={
@@ -554,13 +527,19 @@
 		draft/.style={cleardoublepage=draft},
 }
 
-% notes.title				Actually used by all *title styles
+%%SUBSECTION titled
+%% This style is used by all *title styles, where those titles include this one as well as their own pic.
 \pgfkeys{
 	/tikz/.cd,
+		%% Pic which uses the value of the \texttt{/retep/paper/title} key for the text shown in the title.
+		%% The default for that key is "\textbf{Notes}"
 		notesTitle/.pic={
 			\draw[draw=notesTitle] (0,17) node [anchor=south west,font=\normalfont\bfseries\Large] {\pgfkeysvalueof{/retep/paper/title}};
 		},
 	/retep/paper/.cd,
+		%% The above pic is used by the other styles.
+		%% All this style does is expose it as a usable style.
+		%% Not that useful as it shows just the title text on the page.
 		newtikzpagestyle={plain.title}{notesTitle},
 		titled/.style={
 			title=Notes,
@@ -568,21 +547,26 @@
 		},
 }
 
+%%SUBSECTION square
 % Page with a single square covering the content area
 \pgfkeys{
 	/tikz/.cd,
+		%% Pic for untitled pages
 		notesSquare/.pic={
 			\draw[color=notesSquare] (0,0) rectangle(11.4,18);
 		},
+		%% Pic for titled pages, as need to make room for the title
 		notesSquareTitled/.pic={
 			\draw[draw=notesSquare] (0,0) rectangle(11.4,17);
 			\pic at (0,0) {notesTitle};
 		},
 	/retep/paper/.cd,
+		%% square with no title
 		newtikzpagestyle={notes.square}{notesSquare},
 		square/.style={
 			cleardoublepage=notes.square,
 		},
+		%% square with title
 		newtikzpagestyle={notes.square.titled}{notesSquareTitled},
 		square titled/.style={
 			title=Notes,
@@ -590,13 +574,15 @@
 		},
 }
 
-% Lined/Ruled paper, 8mm per row which matches the paper I have here
+%%SECTION ruled
+% Shows Lined/Ruled paper, $8 mm$ per row which matches the paper I have here which is usable for handwriting on.
 \pgfkeys{
 	/tikz/.cd,
-		% notesRuled is used for both types
+		%% notesRuled for untitled paper
 		notesRuled/.pic={
 			\draw[draw=notesRuled] foreach \y in {0,.8,...,17} { (0,\y) -- (11.4,\y) };
 		},
+		%% notesRuledTitled actually reuses notesRuled as well as notesTitle as the title fits nicely on the top line.
 		notesRuledTitled/.pic={
 			\pic at (0,0) {notesRuled};
 			\pic at (0,0) {notesTitle};
@@ -616,18 +602,22 @@
 %
 \pgfkeys{
 	/tikz/.cd,
+		%% Ruled but landscape
 		notesRuledLandscape/.pic={
 			\draw[draw=notesRuled] foreach \x in {0,.8,...,11.4} { (\x,0) -- (\x,18) };
 		},
+		%% With room for the title
 		notesRuledLandscapeTitled/.pic={
 			\draw[draw=notesRuled] foreach \x in {0,.8,...,11.4} { (\x,0) -- (\x,17) };
 			\pic at (0,0) {notesTitle};
 		},
 	/retep/paper/.cd,
+		%%
 		newtikzpagestyle={notes.ruled.landscape}{notesRuledLandscape},
 		ruled landscape/.style={
 			cleardoublepage=notes.ruled.landscape,
 		},
+		%% For completeness but the title is shown in it's portrait position
 		newtikzpagestyle={notes.ruled.landscape.titled}{notesRuledLandscapeTitled},
 		ruled landscape titled/.style={
 			title=Notes,
@@ -635,10 +625,39 @@
 		},
 }
 
-	% Graph paper, full page, 2mm,1cm,2cm squares
+%%SECTION Graph paper
+
+\def\retep@graphpaper#1#2#3#4#5#6#7{% Generate graph paper
+%% Fine grid, \eg $2 mm^2$ squares
+	\draw[draw=graphpaperFine]
+	foreach \x in {#1,#5,...,#3} { (\x,#2) -- (\x,#4) }
+	foreach \y in {#2,#5,...,#4} { (#1,\y) -- (#3,\y) };
+%% Medium grid, \eg $1 cm^2$ squares
+	\draw[draw=graphpaperMedium,semithick]
+	foreach \x in {#1,#6,...,#3} { (\x,#2) -- (\x,#4) }
+	foreach \y in {#2,#6,...,#4} { (#1,\y) -- (#3,\y) };
+%% Bold grid, \eg $2 cm^2$ squares
+	\draw[draw=graphpaperBold,thick]
+	foreach \x in {#1,#7,...,#3} { (\x,#2) -- (\x,#4) }
+	foreach \y in {#2,#7,...,#4} { (#1,\y) -- (#3,\y) }
+	(#1,#2) rectangle(#3,#4);
+}
+%% Parameters are:
+%% \begin{itemize}
+%% \item[\{\#1\}\{\#2\}] The lower left corner of the grid
+%% \item[\{\#3\}\{\#4\}] The top right corner of the grid
+%% \item{\{\#5\}] dimension of the fine grid
+%% \item{\{\#6\}] dimension of the medium grid
+%% \item{\{\#7\}] dimension of the thick grid
+%% \end{itemize}
+
+%%SUBSECTION metric graph paper
+%% This shows the graphpaper grid full page, using $2 mm, 1 cm, 2cm cm$ squares
 \pgfkeys{
 	/tikz/.cd,
+		%% The grid, $11\times18 cm$ with ${.2, 1 and 2 cm^2$ squares
 		notesGraphX/.pic={\retep@graphpaper{0}{0}{11}{18}{.2}{1}{2}},
+		%% The grid for titled pages, as above but $1 cm$ lower
 		notesGraphXTitled/.pic={
 			\retep@graphpaper{0}{0}{11}{17}{.2}{1}{2}
 			\pic at (0,0) {notesTitle};
@@ -655,10 +674,16 @@
 		},
 }
 
-% Graph paper like GraphX but with an 8x8 grid not 10x10 - i.e. for bitmap graphics
+%%SUBSECTION binary graph paper
+%% Graph paper like GraphX but with an $8\times8$ grid not $10\times10$.
+%%
+%% This is useful for bitmap graphics where each byte is 8 bits wide which
+%% this grid matches.
 \pgfkeys{
 	/tikz/.cd,
+		%% The grid, $11.2\times17.6 cm$ with ${2, 8 and 16 mm^2$ squares
 		notesGraphVIII/.pic={\retep@graphpaper{0}{0}{11.2}{17.6}{.2}{.8}{1.6}},
+		%% The grid for titled pages, as above but $8 mm$ lower
 		notesGraphVIIITitled/.pic={
 			\retep@graphpaper{0}{0}{11.2}{16.8}{.2}{.8}{1.6}
 			\pic at (0,0) {notesTitle};
