@@ -221,6 +221,7 @@
 						\fi%
 					}}%
 				}{
+					%%CLEARPAGE
 					%%MINISEC Even/Left-hand side, not used that often
 					%%
 					%% removed +6.2\hscale to fit on left
@@ -297,6 +298,7 @@
 						\fi%
 					}}%
 				}{
+					%%CLEARPAGE
 					%%MINISEC Even/Left-hand side, not used that often
 					\smash{\makebox[\textwidth][r]{%
 						\if@mainmatter%
@@ -316,6 +318,7 @@
 					}}%
 				}
 			\else%
+				%%CLEARPAGE
 				%%SUBSUBSECTION Single sided documents
 				%% not used that often, shows the same as Odd above
 				\smash{\makebox[0pt][l]{%
