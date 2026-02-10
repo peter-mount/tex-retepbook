@@ -71,14 +71,14 @@
 
 %%SECTION Page Layouts
 
-%%SUBSECTION @retep@book@content environment
-%%REFENVIRONMENT \@retep@book@content indexdefinition
 %% Environment which can temporarily switch to an alternate layout without having to start a fresh page.
 %%
 %% see margincontent and widecontent
 %%
 %% Note:	This differs to the layout's as here we clear the page AFTER the content whilst
 %%		the layouts clear the page before the content.
+%%SUBSECTION @retep@book@content environment
+%%REFENVIRONMENT @retep@book@content indexdefinition
 \newenvironment{@retep@book@content}[1]{%
 	%% group to save existing layout
 	\begingroup%
@@ -96,11 +96,7 @@
 	\endgroup%
 }
 
-%%ABORT
-
-%%SUBSECTION marginlayout environment
-%% \index{Environment!marginlayout|indexdefinition}
-%% \index[environments]{marginlayout|indexdefinition}
+%%SUBSECTION margincontent environment
 %% This is the primary layout of all books.
 %% It consists of a page with the main content in the center and a margin on the outer
 %% edge of the page where margin notes can be placed.
@@ -113,6 +109,7 @@
 %% We were able to add 10mm to textwidth pushing the unchanged margin towards the outer
 %% edge of the page.
 %%
+%%DEFMACRO \marginlayout
 \renewcommand{\marginlayout}{%
 	\newgeometry{
 		top=27.4\vscale,
@@ -126,8 +123,12 @@
 	\widelayoutfalse%
 }
 
+%% \index{Environment!marginlayout|indexdefinition}
+%% \index[environments]{marginlayout|indexdefinition}
 \def\margincontent{\@retep@book@content{\marginlayout}}% Start margincontent environment
 \def\endmargincontent{\end@retep@book@content}% End margincontent environment
+
+%%ABORT
 
 %%SUBSECTION widelayout environment
 %% \index{Environment!widelayout|indexdefinition}
