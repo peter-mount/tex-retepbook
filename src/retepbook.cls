@@ -563,7 +563,7 @@
 }
 
 %%SECTION Backmatter
-%% This generates the back matter including the LOx's & Indices.
+%% This generates the back matter including the LOx's and Indices.
 %%
 %% The list of Figures, Tables, Listings and Index will appear if their respective aux files exist.
 
