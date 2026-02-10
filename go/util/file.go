@@ -58,6 +58,9 @@ func FileScanner(task Task) Task {
 
 			err = task.Do(ctx)
 			if err != nil {
+				if err == AbortTask {
+					return nil
+				}
 				return err
 			}
 		}

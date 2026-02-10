@@ -42,6 +42,9 @@ func Parser(ctx context.Context) error {
 		// Start of matching %% style commands
 		// These should be ignored. If we do not do this then these
 		// end up in the
+		Match(func(_ context.Context) error {
+			return util.AbortTask
+		}, util.Equals, "%%ABORT").
 		Match(nil, util.HasPrefix, util.RegexMacroPrefix, util.DefineMacro).
 		// These match in this specific order, so changing the order can break things
 		Using(macros.MatchMacros).

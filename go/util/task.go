@@ -127,5 +127,6 @@ func LogTask(s string) Task {
 }
 
 var (
-	StopTask = errors.New("Stop")
+	StopTask  = errors.New("Stop")
+	AbortTask = errors.New("Abort")
 )

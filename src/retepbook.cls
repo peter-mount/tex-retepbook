@@ -1,4 +1,3 @@
-%% \chapter{retepbook}
 %% This is a book document class that generates two-sided books
 %% on A5 paper.
 %%SECTION Initialization
@@ -96,6 +95,8 @@
 	%% restore to original layout and settings
 	\endgroup%
 }
+
+%%ABORT
 
 %%SUBSECTION marginlayout environment
 %% \index{Environment!marginlayout|indexdefinition}
