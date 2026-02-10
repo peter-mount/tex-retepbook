@@ -26,7 +26,7 @@ var (
 	//	6	Comment text minus % prefix
 	pgfKeyDef = regexp.MustCompile(
 		// Key name
-		`([a-zA-Z /]+)/\.([a-zA-Z0-9 \t]+)` +
+		`([a-zA-Z0-9 /]+)/\.([a-zA-Z0-9 \t]+)` +
 			util.WhiteSpacePattern +
 			// config definition
 			`(=` + util.WhiteSpacePattern + `([^%,]+))?` +
