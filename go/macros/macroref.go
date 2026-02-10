@@ -9,49 +9,27 @@ import (
 )
 
 const (
-	macroReferencePrefix       = "%%REFMACRO "
-	environmentReferencePrefix = "%%REFENVIRONMENT "
+	macroReferencePrefix  = "%%REFMACRO "
+	macroDefinitionPrefix = "%%DEFMACRO "
 )
 
 func macroReference(ctx context.Context) error {
 	state := state2.GetState(ctx)
 	trimmed := state.TrimmedLine[len(macroReferencePrefix):]
 
+	reference := ""
+	if strings.HasPrefix(state.TrimmedLine, macroDefinitionPrefix) {
+		reference = util.IndexDefinition
+	}
 	doc := document.GetDocument(ctx)
 
 	for _, macro := range strings.Split(trimmed, " ") {
 		macro = strings.TrimSpace(macro)
 		if macro != "" {
-			idx := util.MacroIndex(macro, "")
+			idx := util.MacroIndex(macro, reference)
 			if idx != "" {
 				doc.Writeln(idx)
 			}
-		}
-	}
-
-	return nil
-}
-
-func environmentReference(ctx context.Context) error {
-	state := state2.GetState(ctx)
-	trimmed := state.TrimmedLine[len(environmentReferencePrefix):]
-
-	s := strings.SplitN(trimmed, " ", 2)
-
-	macro := strings.TrimSpace(s[0])
-
-	reference := ""
-	if len(s) > 1 {
-		reference = strings.ToLower(s[1])
-	}
-
-	doc := document.GetDocument(ctx)
-
-	if macro != "" {
-		idx := util.EnvironmentIndex(macro, reference) +
-			util.MacroIndex(macro, reference)
-		if idx != "" {
-			doc.Writeln(idx)
 		}
 	}
 
