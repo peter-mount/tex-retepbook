@@ -3,36 +3,59 @@
 This is my package for LaTeX used in all of my books.
 
 ## Contents
-* retep.sty core package
-* retepbook.cls documentclass
-* reteprefs.sty reference extensions
-* retepidentifiers.sty Common identifiers or programming languages or products
-* reteplistings.sty listings customisations
-* retepconsole.sty listings customisations for showing console output
 
-## Kaobook
+* src source files for the package
+* documentation the documentation
+* go source files for our tool to generate the documentation
+* Makefile gnu makefile to build the documentation and strip the sources
 
-As we have a dependency on kaobook but it's not part of texlive, I've included it in here with the retep-prefix, so the following are also used internally:
-* retep-kaobiblio.sty
-* retep-kaobook.cls
-* retep-kaohandt.cls
-* retep-kaorefs.sty
-* retep-kao.sty
-* retep-kaotheorems.sty
+## Requirements
 
-These are used by this package but only the package names have been changed (in the file and the package names.
-As such, this would make us incompatible if the kao packages/classes are also included in a document.
+* tex-live 2025 or later
+* go go1.24.0 or later for builds only
 
-If necessary, I will revert this and remove them once I see kaobook more easily available.
+Go is only required to build the package and the documentation.
 
-## Development notes
+However, you can use the sources directly so building is not necessary.
 
-I use tex-live and for me local packages are located on my Debian system under /usr/local/share/texmf/tex/latex
+## Local installation in tex-live
 
-I have this package installed in that directory (either as an actual directory or a symlink to the work copy).
+On my machine I have the sources linked into tex-live.
+Presuming this repository is checkout in the directory `/home/peter/area51/retep/`
+then the following points tex-live to it.
 
-If any changes are made, specifically a new .cls, .sty etc is added - or removed, then I have to run the following before LaTeX provided by tex-live detects it:
+    sudo mkdir -p /usr/local/share/texmf/tex/latex
+    cd /usr/local/share/texmf/tex/latex
+    sudo ln -s /home/peter/area51/retep/src/ retep
+    mktexlsr
+
+### Adding new packages
+
+Whenever I add a new package to the repository, the first time it's been created I have to run the following for tex-live to know about it.
 
     cd /usr/local/share/texmf/tex/latex
-    sudo mktexlsr
+    mktexlsr
 
+## Building
+
+To build simply run make:
+
+    make
+
+This will generate:
+* `dist`    directory containing the stripped version of the packages.
+* `build`   directory containing .tex files containing the implementation documentation included in the main documentation.
+* `retep.pdf` documentation in PDF format using A5 paper
+* `retep-print.pdf` documentation in PDF format suitable for printing duplex on A4 paper. Each physical sheet contains 4 pages.
+
+The aux files also exist in the repositories root directory.
+
+To remove these files, directories and aux files:
+
+    make clean
+
+### Other targets
+
+* `make clean all` clean and then build in one step
+* `make realclean` remove the compiled go tool as well as running `clean`
+* `make realclean all` if the build tool needs rebuilding, or it's not detecting a source change under the go directory

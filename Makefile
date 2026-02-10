@@ -11,7 +11,7 @@ DIST=dist
 SRC=src
 
 #%% Our own tool to build the documentation
-PARSEDOC=./build/parsedoc
+PARSEDOC=./parsedoc
 
 #%% Script to generate -print.tex
 PRINTPDF=./print.sh
@@ -40,7 +40,7 @@ include Makefile.inc
 
 #%% \subsection{Add the main book target}
 #%% This generates the retep, retep.pdf and retep-print.pdf targets
-$(eval $(call add_target, retep, $(PARSEDOC) build/content.tex))
+$(eval $(call add_target, retep, documentation/retep.tex, $(PARSEDOC) build/content.tex))
 
 #%% \section{Source documentation generation}
 #%% Our custom tool to generate documentation from \teX source files
@@ -53,3 +53,7 @@ $(PARSEDOC): go/bin/main.go $(wildcard go/*/*.go)
 $(BUILD)/content.tex: $(SRC)/retep-color.sty $(SRC)/retep-index.sty $(SRC)/retep-identifiers.sty
 	@$(call LOG,"PARSEDOC","$@")
 	@$(PARSEDOC) -o $@ -d $(DIST) $^
+
+
+realclean: clean
+	@$(call EXEC,$(RM) $(PARSEDOC))

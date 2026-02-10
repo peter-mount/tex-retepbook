@@ -28,3 +28,5 @@ notes/*
 *.synctex.gz
 *.toc
 *.xdy
+/parsedoc
+/work/

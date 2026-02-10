@@ -46,7 +46,6 @@ clean: cleanlog
 	@$(call LOG,"CLEAN")
 	@$(call EXEC,$(RM) -rf $(BUILD) $(DIST))
 	@$(call EXEC,$(RM) \
- 		$(PARSEDOC) \
 		*.pdf \
 		*.retep *.appendices \
 		*.log *.aux *.spl \
@@ -68,7 +67,7 @@ cleanlog:
 #%%
 #%% This will be run later to generate all of the rules necessary.
 #%%
-#%% \eg $(eval $(call add_target, retep, build/content.tex))
+#%% \eg $(eval $(call add_target, retep, retep.tex, build/content.tex))
 #%%
 #%% Here the target to generate is \textbf{retep} so it will compile \textbf{retep.tex}
 #%% into \textbf{retep.pdf}.
@@ -89,7 +88,7 @@ ${1}: cleanlog $(PARSEDOC) ${1}.pdf ${1}-print.pdf
 #%% \subsection{.pdf target}
 #%% Creates the .pdf target and ensures that make makes a draft run then build
 #%% any auxilary files and then finally compile the final pdf.
-${1}.pdf: ${1}.tex ${2} ${1}-pre ${1}.nls ${1}.idx ${1}.bbl ${1}.glo
+${1}.pdf: ${2} ${3} ${1}-pre ${1}.nls ${1}.idx ${1}.bbl ${1}.glo
 	@make -s ${1}-generate
 
 #%% This runs a draft before any index generation
@@ -127,5 +126,5 @@ ${1}-print.pdf: ${1}.pdf ${1}-print.tex
 .PHONY: ${1}-print.tex
 ${1}-print.tex:
 	@$(call LOG,"GENERATE",$$@)
-	@./print.sh ${1} >$$@
+	@(PRINTPDF) ${1} >$$@
 endef
