@@ -3,21 +3,30 @@ package macros
 import (
 	"context"
 	"github.com/peter-mount/retep/go/document"
+	state2 "github.com/peter-mount/retep/go/state"
 	"github.com/peter-mount/retep/go/util"
 	"regexp"
 )
 
 var (
-	macroPubRegDef  = regexp.MustCompile(`\\def(\\[a-zA-Z]+)[\\{[# \t]?` + `[^%]*` + util.CommentPattern)
-	macroPrivRegDef = regexp.MustCompile(`\\def(\\[a-zA-Z@]+)[\\{[# \t]?` + `[^%]*` + util.CommentPattern)
+	macroRegDef = regexp.MustCompile(`\\def(\\[a-zA-Z@]+)[\\{[# \t]?` + `[^%]*` + util.CommentPattern)
+	macroDefCmd = `\\def`
 )
 
-func macroDefinition(ctx context.Context, s []string) string {
-	macroName, comment := s[1], s[3]
-	if comment != "" {
-		doc := document.GetDocument(ctx)
-		doc.Minisec(util.EscapeBackslash(macroName), comment)
+func macroDefinition(ctx context.Context) error {
+	state := state2.GetState(ctx)
+	trimmed := state.TrimmedLine[len(macroDefCmd):]
+
+	match := macroRegDef.FindStringSubmatch(trimmed)
+	if match == nil {
+		return nil
 	}
 
-	return util.MacroIndex(s[1], util.IndexDefinition)
+	macroName, comment := match[1], match[3]
+
+	doc := document.GetDocument(ctx)
+	doc.Minisec(util.EscapeBackslash(macroName), comment)
+	doc.Writeln(util.MacroIndex(macroName, util.IndexDefinition))
+
+	return util.StopTask
 }

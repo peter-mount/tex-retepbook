@@ -26,7 +26,6 @@ func Parser(ctx context.Context) error {
 			//Run this util against each source file
 			Using(util.ScanArgs).
 			// After this point, these get run once
-			Using(macros.MacroDefinitionsPhase1).
 			Using(tex.PgfKeysPhase1).
 			Using(tex.RetepColorPhase1))
 
