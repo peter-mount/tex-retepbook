@@ -52,8 +52,9 @@ $(PARSEDOC): go/bin/main.go $(wildcard go/*/*.go)
 #$(BUILD)/content.tex: ../retepbook.cls ../retep.sty $(wildcard ../retep-*.sty)
 $(BUILD)/content.tex: $(SRC)/retep-color.sty $(SRC)/retep-index.sty $(SRC)/retep-identifiers.sty
 	@$(call LOG,"PARSEDOC","$@")
-	@$(PARSEDOC) -o $@ -d $(DIST) $^
+	@$(call EXEC,$(PARSEDOC) -o $@ -d $(DIST) $^)
 
-
-realclean: clean
+realclean:
+	@$(call LOG,"REALCLEAN")
 	@$(call EXEC,$(RM) $(PARSEDOC))
+	@make -s clean

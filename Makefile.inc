@@ -15,30 +15,7 @@ MKDIR=if [ ! -d "${1}" ];then $(call LOG,"MKDIR",${1});mkdir -p "${1}";fi
 PDFLATEX=pdflatex -interaction=batchmode -shell-escape
 PDFLATEX_DRAFT=$(PDFLATEX) -draftmode
 
-#%% \section{Auxilary file rules}
-#%% Build rules for the various aux files, indices etc
-
-#%% \subsection{Run Biber}
-#%% This runs biber to build the bibliography for a root tex file
-%.bbl: %.tex main.bib
-	@$(call LOG,"BIBER","$*")
-	@- $(call EXEC,biber -output-directory . $*)
-
-#%% \subsection{Nomenclature}
-#%% Build the nomenclature for a root tex file
-%.nls: %.tex
-	@$(call LOG,"NOMENCLATURE","$*.nlo")
-	@- $(call EXEC,makeindex $*.nlo -s nomencl.ist -o $@)
-
-# Build the index - usually \LaTeX does this internally so this doesn't get run
-%.idx: %.tex
-	@$(call LOG,"MAKEINDEX","$*.idx")
-	@- $(call EXEC,makeindex $*.idx -s index.ist -o $@)
-
-# Build the glossary for a root tex file
-%.glo: %.tex
-	@$(call LOG,"MAKEGLOSSARIES","$*")
-	@- $(call EXEC,makeglossaries $*)
+all:
 
 #%% \section{clean target}
 #%% Here we remove all temporary files as well as any generated PDF
@@ -56,6 +33,7 @@ clean: cleanlog
 		*.dvi *.ps *.hd *.rpi *.notes \
 		*.nls \
 		*.xdy *.mw *.nlo *.bcf )
+	@rm -f $(LOG_FILE)
 
 # cleanlog clears the log file. Always place this first in other clean's and in start targets
 cleanlog:
@@ -88,7 +66,7 @@ ${1}: cleanlog $(PARSEDOC) ${1}.pdf ${1}-print.pdf
 #%% \subsection{.pdf target}
 #%% Creates the .pdf target and ensures that make makes a draft run then build
 #%% any auxilary files and then finally compile the final pdf.
-${1}.pdf: ${2} ${3} ${1}-pre ${1}.nls ${1}.idx ${1}.bbl ${1}.glo
+${1}.pdf: ${2} ${3} ${1}-pre ${1}.nls ${1}.bbl ${1}.glo
 	@make -s ${1}-generate
 
 #%% This runs a draft before any index generation
@@ -112,6 +90,23 @@ ${1}-generate: ${1}-pre
 	   done; \
 	   exit 0
 
+#%% \subsection{Run Biber}
+#%% This runs biber to build the bibliography for a root tex file
+${1}.bbl: ${2} main.bib
+	@$(call LOG,"BIBER","${1}")
+	@- $(call EXEC,biber -output-directory . ${1})
+
+#%% \subsection{Nomenclature}
+#%% Build the nomenclature for a root tex file
+${1}.nls: ${2}
+	@$(call LOG,"NOMENCLATURE","${1}.nlo")
+	@- $(call EXEC,makeindex ${1}.nlo -s nomencl.ist -o $$@)
+
+# Build the glossary for a root tex file
+${1}.glo: ${2}
+	@$(call LOG,"MAKEGLOSSARIES","${1}")
+	@- $(call EXEC,makeglossaries -o $$@ ${2})
+
 #%% \subsection{-print.pdf target}
 #%% This target compiles a pdf based on the normal pdf file
 #%% but to allow for it to be printed on A4 paper.
@@ -126,5 +121,5 @@ ${1}-print.pdf: ${1}.pdf ${1}-print.tex
 .PHONY: ${1}-print.tex
 ${1}-print.tex:
 	@$(call LOG,"GENERATE",$$@)
-	@(PRINTPDF) ${1} >$$@
+	@$(PRINTPDF) ${1} >$$@
 endef
