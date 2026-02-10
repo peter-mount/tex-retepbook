@@ -118,6 +118,7 @@ func (a Task) EndMatch() Task {
 		return err
 	}
 }
+
 func LogTask(s string) Task {
 	return func(_ context.Context) error {
 		fmt.Println(s)

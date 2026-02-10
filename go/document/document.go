@@ -212,16 +212,16 @@ func (w *Document) MacroName(a string, s int) string {
 	return a[s+1 : s+i+1]
 }
 
-// DocumentLineRaw "%%%" lines are rendered as-is
-func DocumentLineRaw(ctx context.Context) error {
+// documentLineRaw "%%%" lines are rendered as-is
+func documentLineRaw(ctx context.Context) error {
 	state := state.GetState(ctx)
 	GetDocument(ctx).Writeln(state.TrimmedLine[3:])
 	return nil
 }
 
 var (
-	DocumentLine2 = DocumentLine(2)
-	DocumentLine3 = DocumentLine(3)
+	documentLine2 = DocumentLine(2)
+	documentLine3 = DocumentLine(3)
 )
 
 func DocumentLine(l int) util.Task {
@@ -233,7 +233,7 @@ func DocumentLine(l int) util.Task {
 	}
 }
 
-func DocumentNewline(ctx context.Context) error {
+func documentNewline(ctx context.Context) error {
 	GetDocument(ctx).Writeln()
 	return nil
 }
@@ -255,23 +255,14 @@ func DocumentSourceLine(ctx context.Context) error {
 	return nil
 }
 
-// DocumentSection handles "%% \section".
+// documentSection handles "%% \section".
 // This simply ensures we start wide mode on the first section
-func DocumentSection(ctx context.Context) error {
+func documentSection(ctx context.Context) error {
 	// Put document into wide mode
 	doc := GetDocument(ctx)
 	doc.endPreamble()
 	doc.endListing()
 	doc.startWide()
-	return nil
-}
-
-func DocumentSectionCmd(ctx context.Context) error {
-	// This splits "%SECTION my title" into ["%%SECTION","my title"]
-	state := state.GetState(ctx)
-	s := strings.SplitN(state.TrimmedLine, " ", 2)
-
-	GetDocument(ctx).Section(strings.ToLower(s[0][2:]), strings.TrimSpace(s[1]))
 	return nil
 }
 

@@ -6,7 +6,7 @@ import (
 	"strings"
 )
 
-func ListingModeCmd(ctx context.Context) error {
+func listingModeCmd(ctx context.Context) error {
 	state := state2.GetState(ctx)
 	wasDisabled := state.ListingDisabled
 	nowDisabled := strings.HasPrefix(state.TrimmedLine, "%%STOP")
