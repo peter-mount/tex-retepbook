@@ -1,22 +1,27 @@
-package parser
+package tex
 
 import (
 	"context"
+	"github.com/peter-mount/retep/go/document"
+	"github.com/peter-mount/retep/go/index"
+	"github.com/peter-mount/retep/go/regex"
+	state2 "github.com/peter-mount/retep/go/state"
+	"github.com/peter-mount/retep/go/util"
 	"regexp"
 	"strings"
 )
 
 // RetepColor parser rules for retep-color package
-func RetepColor(a Task) Task {
+func RetepColor(a util.Task) util.Task {
 	return a
 }
 
-func RetepColorPhase1(a Task) Task {
+func RetepColorPhase1(a util.Task) util.Task {
 	return a.Then(func(ctx context.Context) error {
-		GetIndex(ctx).
+		index.GetIndex(ctx).
 			AddDef(`\index{colours|see{retep-color}}`)
 
-		RegisterRegexImpl(&RegexMacro{Regex: retepColorRegDef, Impl: indexRetepColorDef})
+		regex.RegisterRegexImpl(&regex.RegexMacro{Regex: retepColorRegDef, Impl: indexRetepColorDef})
 		return nil
 	})
 }
@@ -31,7 +36,7 @@ var (
 	//	5	new/provide only: definition
 	//  6	Any comment
 	//	7	Comment text minus % prefix
-	retepColorRegDef = regexp.MustCompile(`(let|new|provide)` + WhiteSpacePattern + `=` + WhiteSpacePattern + BraceCapturePattern + BraceCapturePattern + OptionalBraceCapturePattern + CommentPattern)
+	retepColorRegDef = regexp.MustCompile(`(let|new|provide)` + util.WhiteSpacePattern + `=` + util.WhiteSpacePattern + util.BraceCapturePattern + util.BraceCapturePattern + util.OptionalBraceCapturePattern + util.CommentPattern)
 )
 
 // Whilst formatting the index, if the line being matched has a comment, e.g. Non-whitespace characters after the %
@@ -39,13 +44,13 @@ var (
 func indexRetepColorDef(ctx context.Context, s []string) string {
 	colorName, comment := s[2], s[7]
 	if comment != "" {
-		doc := GetDocument(ctx)
+		doc := document.GetDocument(ctx)
 		doc.Minisec(colorName, comment)
 
 		// Strip comment out of listing
-		state := GetState(ctx)
+		state := state2.GetState(ctx)
 		state.RawLine = strings.TrimSuffix(state.RawLine, s[6])
 	}
-	return IndexMacro("", colorName, IndexDefinition) +
-		IndexMacro("", "retep-color!"+colorName, IndexDefinition)
+	return util.IndexMacro("", colorName, util.IndexDefinition) +
+		util.IndexMacro("", "retep-color!"+colorName, util.IndexDefinition)
 }

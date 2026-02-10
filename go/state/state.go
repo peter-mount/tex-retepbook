@@ -1,4 +1,4 @@
-package parser
+package state
 
 import (
 	"context"
@@ -35,24 +35,4 @@ func (w *State) WithKey(ctx context.Context) context.Context {
 
 func GetState(ctx context.Context) *State {
 	return ctx.Value("State").(*State)
-}
-
-func ListingModeCmd(ctx context.Context) error {
-	state := GetState(ctx)
-	wasDisabled := state.ListingDisabled
-	nowDisabled := strings.HasPrefix(state.TrimmedLine, "%%STOP")
-
-	switch {
-	// Going from enabled to disabled then we need to write the listing so far
-	case !wasDisabled && nowDisabled:
-		GetDocument(ctx).endListing()
-	// Going from disabled to enabled then we need to skip the existing lines
-	case wasDisabled && !nowDisabled:
-		GetDocument(ctx).skipListing()
-	}
-
-	// Now set the new state
-	state.ListingDisabled = nowDisabled
-
-	return nil
 }

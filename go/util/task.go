@@ -1,9 +1,10 @@
-package parser
+package util
 
 import (
 	"context"
 	"errors"
 	"fmt"
+	state2 "github.com/peter-mount/retep/go/state"
 )
 
 type TaskDef struct {
@@ -91,11 +92,11 @@ func (a Task) Match(task Task, f Matcher, searches ...string) Task {
 			return err
 		}
 
-		state := GetState(ctx)
+		state := state2.GetState(ctx)
 
 		for _, search := range searches {
 			if f(state.TrimmedLine, search) {
-				// Run the task then stop searching
+				// Run the util then stop searching
 				err = task.Do(ctx)
 				if err == nil {
 					err = StopTask

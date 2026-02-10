@@ -4,23 +4,25 @@ import (
 	"context"
 	"flag"
 	"fmt"
+	"github.com/peter-mount/retep/go/index"
 	"github.com/peter-mount/retep/go/parser"
+	"github.com/peter-mount/retep/go/util"
 	"os"
 )
 
 func main() {
-	index := flag.String("o", "", "Target index tex file")
+	indexFile := flag.String("o", "", "Target index tex file")
 	distDir := flag.String("d", "", "Distribution directory")
 	flag.Parse()
 
-	if *index == "" || *distDir == "" {
+	if *indexFile == "" || *distDir == "" {
 		flag.PrintDefaults()
 		os.Exit(1)
 	}
 
-	err := parser.Of().
+	err := util.Of().
 		Then(parser.Parser).
-		Using(parser.NewIndex(*index, *distDir)).
+		Using(index.NewIndex(*indexFile, *distDir)).
 		Do(context.Background())
 
 	if err != nil {

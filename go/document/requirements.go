@@ -1,7 +1,9 @@
-package parser
+package document
 
 import (
 	"context"
+	state2 "github.com/peter-mount/retep/go/state"
+	"github.com/peter-mount/retep/go/util"
 	"regexp"
 	"sort"
 	"strings"
@@ -49,7 +51,7 @@ func PackageDefined(pkg string) bool {
 }
 
 func RequirePackage(ctx context.Context) error {
-	state := GetState(ctx)
+	state := state2.GetState(ctx)
 
 	matches := requirePackagePattern.FindAllStringSubmatch(state.RawLine, -1)
 	if len(matches) == 0 {
@@ -83,6 +85,6 @@ var (
 	requirePackageTrue     = `RequirePackage`
 	requirePackageFalse    = `usepackage`
 	requirePackagePrefix   = `\\(` + requirePackageTrue + `|` + requirePackageFalse + `)`
-	requirePackagePattern  = regexp.MustCompile(requirePackagePrefix + BraceCapturePattern)
-	requirePackagePattern2 = regexp.MustCompile(requirePackagePrefix + SquareCapturePattern + BraceCapturePattern)
+	requirePackagePattern  = regexp.MustCompile(requirePackagePrefix + util.BraceCapturePattern)
+	requirePackagePattern2 = regexp.MustCompile(requirePackagePrefix + util.SquareCapturePattern + util.BraceCapturePattern)
 )

@@ -1,23 +1,26 @@
-package parser
+package distribution
 
 import (
 	"context"
 	"fmt"
+	"github.com/peter-mount/retep/go/index"
+	state2 "github.com/peter-mount/retep/go/state"
+	"github.com/peter-mount/retep/go/util"
 	"path/filepath"
 	"strings"
 	"time"
 )
 
 type Distribution struct {
-	DocName string  // Path to document being generated
-	LineNo  int     // Line number in the final file
-	Writer  *Writer // Writer to file
+	DocName string       // Path to document being generated
+	LineNo  int          // Line number in the final file
+	Writer  *util.Writer // Writer to file
 }
 
-func Compile(task Task) Task {
+func Compile(task util.Task) util.Task {
 	return func(ctx context.Context) error {
-		index := GetIndex(ctx)
-		state := GetState(ctx)
+		index := index.GetIndex(ctx)
+		state := state2.GetState(ctx)
 
 		dist := &Distribution{
 			DocName: filepath.Join(index.DistDir, filepath.Base(state.FileName)),
@@ -26,7 +29,7 @@ func Compile(task Task) Task {
 		fmt.Printf("Creating: %s\n", dist.DocName)
 
 		var err error
-		dist.Writer, err = NewWriter(dist.DocName)
+		dist.Writer, err = util.NewWriter(dist.DocName)
 		if err != nil {
 			return err
 		}

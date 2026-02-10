@@ -1,8 +1,10 @@
-package parser
+package regex
 
 import (
 	"context"
 	"fmt"
+	state2 "github.com/peter-mount/retep/go/state"
+	"github.com/peter-mount/retep/go/util"
 	"regexp"
 	"strings"
 )
@@ -55,13 +57,13 @@ func ScanRegex(ctx context.Context, line string) []string {
 }
 
 func DeclareRegexMacroTask(ctx context.Context) error {
-	state := GetState(ctx)
+	state := state2.GetState(ctx)
 	trimmed := state.TrimmedLine
 
-	trimmed = strings.TrimSpace(trimmed[len(RegexMacroPrefix):])
+	trimmed = strings.TrimSpace(trimmed[len(util.RegexMacroPrefix):])
 	a := strings.SplitN(trimmed, " ", 2)
 	if len(a) != 2 {
-		return fmt.Errorf("%d: %s missing second arg", state.LineNo, RegexMacroPrefix)
+		return fmt.Errorf("%d: %s missing second arg", state.LineNo, util.RegexMacroPrefix)
 	}
 	return RegisterRegex(a[0], a[1], "")
 }

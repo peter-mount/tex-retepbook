@@ -1,4 +1,4 @@
-package parser
+package tex
 
 import (
 	"context"

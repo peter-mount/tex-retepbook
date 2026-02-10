@@ -1,14 +1,12 @@
-package parser
+package util
 
 import (
-	"context"
 	"fmt"
 	"io"
 )
 
 type Writer struct {
-	index *Index
-	w     io.WriteCloser // Writer to file being generated
+	w io.WriteCloser // Writer to file being generated
 }
 
 func NewWriter(destName string) (*Writer, error) {
@@ -17,14 +15,6 @@ func NewWriter(destName string) (*Writer, error) {
 		return nil, err
 	}
 	return &Writer{w: w}, nil
-}
-
-func (w *Writer) WithKey(key string, ctx context.Context) context.Context {
-	return context.WithValue(ctx, "WriterKey", key)
-}
-
-func GetWriter(key string, ctx context.Context) *Writer {
-	return ctx.Value(key).(*Writer)
 }
 
 func (w *Writer) Close() {

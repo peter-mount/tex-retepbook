@@ -1,55 +1,64 @@
 package parser
 
-import "context"
+import (
+	"context"
+	"github.com/peter-mount/retep/go/distribution"
+	"github.com/peter-mount/retep/go/document"
+	"github.com/peter-mount/retep/go/index"
+	"github.com/peter-mount/retep/go/macros"
+	"github.com/peter-mount/retep/go/regex"
+	"github.com/peter-mount/retep/go/tex"
+	"github.com/peter-mount/retep/go/util"
+)
 
 func Parser(ctx context.Context) error {
 	// Configure ourselves
-	phase1 := Of().
-		Then(LogTask("Pass 1: Initialising")).
-		Then(Of().
+	phase1 := util.Of().
+		Then(util.LogTask("Pass 1: Initialising")).
+		Then(util.Of().
 			// commands
-			Match(DeclareRegexMacroTask, HasPrefix, RegexMacroPrefix).
-			Match(DefineMacroTask, HasPrefix, DefineMacro).
+			Match(regex.DeclareRegexMacroTask, util.HasPrefix, util.RegexMacroPrefix).
+			Match(index.DefineMacroTask, util.HasPrefix, util.DefineMacro).
 			// Requirements
-			Then(RequirePackage).
+			Then(document.RequirePackage).
 			// Scan each line
-			Using(FileScanner).
-			//Run this task against each source file
-			Using(ScanArgs).
+			Using(util.FileScanner).
+			//Run this util against each source file
+			Using(util.ScanArgs).
 			// After this point, these get run once
-			Using(MacroDefinitionsPhase1).
-			Using(PgfKeysPhase1).
-			Using(RetepColorPhase1))
+			Using(macros.MacroDefinitionsPhase1).
+			Using(tex.PgfKeysPhase1).
+			Using(tex.RetepColorPhase1))
 
 	// Generate documentation
-	phase2 := Of().
+	phase2 := util.Of().
 		// ===================================
 		// Non-matching tasks first
 		// Index the start of a packages docs
-		Then(IndexPackage).
+		Then(document.IndexPackage).
 		// retep-color specific tasks
-		Using(RetepColor).
+		Using(tex.RetepColor).
 		// ===================================
 		// Start of matching %% style commands
 		// These should be ignored. If we do not do this then these
 		// end up in the
-		Match(nil, HasPrefix, RegexMacroPrefix, DefineMacro).
+		Match(nil, util.HasPrefix, util.RegexMacroPrefix, util.DefineMacro).
 		// These match in this specific order, so changing the order can break things
-		Using(MatchDocument).
+		Using(document.MatchDocument).
 		// Finally anything else is source code.
 		// Do not put anything between this and EndMatch()
-		Then(DocumentSourceLine).
+		Then(document.DocumentSourceLine).
 		EndMatch().
 		// ===================================
 		// Scan each line
-		Using(FileScanner).
+		Using(util.FileScanner).
 		// Create document
-		Using(NewDocument).
+		Using(document.NewDocument).
 		// Create distribution version
-		Using(Compile).
-		//Run this task against each source file
-		Using(ScanArgs).
-		RunFirst(LogTask("Pass 2: Generating documentation"))
+		Using(distribution.Compile).
+		//Run this util against each source file
+		Using(util.ScanArgs).
+		RunFirst(util.LogTask("Pass 2: Generating documentation"))
 
-	return Of(phase1, phase2).Do(ctx)
+	return util.Of(phase1, phase2).Do(ctx)
 }

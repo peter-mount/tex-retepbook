@@ -1,8 +1,12 @@
-package parser
+package tex
 
 import (
 	"context"
 	"fmt"
+	"github.com/peter-mount/retep/go/document"
+	"github.com/peter-mount/retep/go/regex"
+	"github.com/peter-mount/retep/go/state"
+	"github.com/peter-mount/retep/go/util"
 	"path/filepath"
 	"regexp"
 	"strings"
@@ -10,7 +14,7 @@ import (
 
 var (
 	// Used for start of \pgfkeys
-	pgfKeyStart = regexp.MustCompile(`^\\pgfkeys{` + CommentPattern)
+	pgfKeyStart = regexp.MustCompile(`^\\pgfkeys{` + util.CommentPattern)
 
 	// pgfkeys definition
 	//	0	Entire statement matched
@@ -23,18 +27,18 @@ var (
 	pgfKeyDef = regexp.MustCompile(
 		// Key name
 		`([a-zA-Z /]+)/\.([a-zA-Z0-9 \t]+)` +
-			WhiteSpacePattern +
+			util.WhiteSpacePattern +
 			// config definition
-			`(=` + WhiteSpacePattern + `([^%,]+))?` +
+			`(=` + util.WhiteSpacePattern + `([^%,]+))?` +
 			// , separator at end of line
 			`,?` +
-			CommentPattern)
+			util.CommentPattern)
 )
 
-func PgfKeysPhase1(a Task) Task {
+func PgfKeysPhase1(a util.Task) util.Task {
 	return a.Then(func(ctx context.Context) error {
-		RegisterRegexImpl(&RegexMacro{Regex: pgfKeyStart, Impl: pgfKeyStartDef})
-		RegisterRegexImpl(&RegexMacro{Regex: pgfKeyDef, Impl: pgfKeysDef})
+		regex.RegisterRegexImpl(&regex.RegexMacro{Regex: pgfKeyStart, Impl: pgfKeyStartDef})
+		regex.RegisterRegexImpl(&regex.RegexMacro{Regex: pgfKeyDef, Impl: pgfKeysDef})
 		return nil
 	})
 }
@@ -43,10 +47,10 @@ func pgfKeyStartDef(ctx context.Context, s []string) string {
 	comment := s[2]
 
 	// Set to / which pgfkeys actually does
-	GetState(ctx).KeyPath = "/"
+	state.GetState(ctx).KeyPath = "/"
 
 	if comment != "" {
-		GetDocument(ctx).Writef("\n%s\n", comment)
+		document.GetDocument(ctx).Writef("\n%s\n", comment)
 	}
 
 	return ""
@@ -59,8 +63,8 @@ func pgfKeysDef(ctx context.Context, s []string) string {
 
 	handlerName = strings.TrimSpace(handlerName)
 
-	state := GetState(ctx)
-	doc := GetDocument(ctx)
+	state := state.GetState(ctx)
+	doc := document.GetDocument(ctx)
 
 	// Full path to the ket
 	keyPath := getKeyPath(keyName, ctx)
@@ -72,7 +76,7 @@ func pgfKeysDef(ctx context.Context, s []string) string {
 		indexGroup = filepath.Dir(indexTitle)
 		indexTitle = filepath.Base(indexTitle)
 	}
-	pubTitle := Join("!", indexGroup, indexTitle)
+	pubTitle := util.Join("!", indexGroup, indexTitle)
 
 	switch handlerName {
 	case "cd":
@@ -89,7 +93,7 @@ func pgfKeysDef(ctx context.Context, s []string) string {
 		comment += fmt.Sprintf(
 			"\nThis key forwards to \\texttt{%s} defined at %s\n",
 			getKeyPath(arg, ctx),
-			VRef(LabelKey("key", arg)),
+			util.VRef(util.LabelKey("key", arg)),
 		)
 
 	case "is if":
@@ -111,7 +115,7 @@ You can use the following to handle it's state:
 	case "store in", "estore in":
 		comment += fmt.Sprintf(
 			"\nThis stores the value into the macro %s.",
-			EscapeBackslash(arg))
+			util.EscapeBackslash(arg))
 		if handlerName[0] == 'e' {
 			comment += " The value stored will be expanded first."
 		}
@@ -124,10 +128,10 @@ You can use the following to handle it's state:
 	}
 
 	doc.Minisec(keyPath, comment)
-	doc.Writef(`\label{%s}`, LabelKey("key", keyPath))
+	doc.Writef(`\label{%s}`, util.LabelKey("key", keyPath))
 
-	return IndexMacro3("", "retep", pubTitle, "", IndexDefinition) +
-		IndexMacro3("pgfkeys", "retep", pubTitle, "", IndexDefinition)
+	return util.IndexMacro3("", "retep", pubTitle, "", util.IndexDefinition) +
+		util.IndexMacro3("pgfkeys", "retep", pubTitle, "", util.IndexDefinition)
 }
 
 func getKeyPath(key string, ctx context.Context) string {
@@ -135,5 +139,5 @@ func getKeyPath(key string, ctx context.Context) string {
 		return key
 	}
 
-	return filepath.Join(GetState(ctx).KeyPath, key)
+	return filepath.Join(state.GetState(ctx).KeyPath, key)
 }

@@ -1,15 +1,16 @@
-package parser
+package util
 
 import (
 	"bufio"
 	"context"
 	"flag"
 	"fmt"
+	state2 "github.com/peter-mount/retep/go/state"
 	"os"
 	"strings"
 )
 
-// ScanArgs factory which will run task against each file with a State
+// ScanArgs factory which will run util against each file with a State
 // object present
 func ScanArgs(task Task) Task {
 	return func(ctx context.Context) error {
@@ -24,7 +25,7 @@ func ScanArgs(task Task) Task {
 				return fmt.Errorf("%q is a directory", fileName)
 			}
 
-			state := NewState(fileName)
+			state := state2.NewState(fileName)
 			err = task.Do(state.WithKey(ctx))
 			if err != nil {
 				return err
@@ -38,7 +39,7 @@ func ScanArgs(task Task) Task {
 // FileScanner generates a Task that will be passed each line in a file
 func FileScanner(task Task) Task {
 	return func(ctx context.Context) error {
-		state := GetState(ctx)
+		state := state2.GetState(ctx)
 
 		f, err := os.Open(state.FileName)
 		if err != nil {

@@ -1,8 +1,13 @@
-package parser
+package document
 
 import (
 	"context"
 	"fmt"
+	"github.com/peter-mount/retep/go/distribution"
+	"github.com/peter-mount/retep/go/index"
+	"github.com/peter-mount/retep/go/regex"
+	"github.com/peter-mount/retep/go/state"
+	"github.com/peter-mount/retep/go/util"
 	"path/filepath"
 	"regexp"
 	"strings"
@@ -11,33 +16,33 @@ import (
 
 // Document being generated
 type Document struct {
-	DocName            string        // Path to document being generated
-	InListing          bool          // true if we are in listing mode
-	Writer             *Writer       // Writer to document
-	Distribution       *Distribution // Distribution version we are documenting
-	State              *State        // link to state
-	listing            []string      // Hold source code before sending to document
-	wide               bool          // Set when entered into wide mode
-	inpreamble         bool          // in the preamble
-	listingStartLineNo int           // Line number at start of listing
+	DocName            string                     // Path to document being generated
+	InListing          bool                       // true if we are in listing mode
+	Writer             *util.Writer               // Writer to document
+	Distribution       *distribution.Distribution // Distribution version we are documenting
+	State              *state.State               // link to state
+	listing            []string                   // Hold source code before sending to document
+	wide               bool                       // Set when entered into wide mode
+	inpreamble         bool                       // in the preamble
+	listingStartLineNo int                        // Line number at start of listing
 }
 
-func NewDocument(task Task) Task {
+func NewDocument(task util.Task) util.Task {
 	return func(ctx context.Context) error {
-		index := GetIndex(ctx)
-		state := GetState(ctx)
+		index := index.GetIndex(ctx)
+		state := state.GetState(ctx)
 
 		doc := &Document{
 			DocName:      filepath.Join(index.BuildDir, state.PackageName+".tex"),
 			State:        state,
-			Distribution: GetDistribution(ctx),
+			Distribution: distribution.GetDistribution(ctx),
 			inpreamble:   true,
 		}
 
 		fmt.Printf("Creating: %s\n", doc.DocName)
 
 		var err error
-		doc.Writer, err = NewWriter(doc.DocName)
+		doc.Writer, err = util.NewWriter(doc.DocName)
 		if err != nil {
 			return err
 		}
@@ -98,16 +103,16 @@ func (w *Document) endListing() {
 	defer w.skipListing()
 
 	// Now split into individual lines
-	lines := SplitLines(w.listing)
+	lines := util.SplitLines(w.listing)
 
 	// Count the minimum number of leading whitespace to calculate gobble
 	gobble := 0
 	for i, line := range lines {
 		// Expand tabs with tab stops every 4 chars
-		line = ExpandTabs(line, 4)
+		line = util.ExpandTabs(line, 4)
 
 		// Count the leading spaces
-		c := CountLeadingSpace(line)
+		c := util.CountLeadingSpace(line)
 		if i == 0 {
 			gobble = c
 		} else {
@@ -115,7 +120,7 @@ func (w *Document) endListing() {
 		}
 
 		// Strip out any comments
-		line = StripComment(line)
+		line = util.StripComment(line)
 
 		// Update the output
 		lines[i] = line
@@ -185,7 +190,7 @@ func (w *Document) listingImpl(s, ref string) {
 	w.Distribution.AppendLine(s)
 
 	// Strip comments
-	s = StripComment(s)
+	s = util.StripComment(s)
 
 	if ref == "" {
 		w.listing = append(w.listing, s)
@@ -200,7 +205,7 @@ func (w *Document) ListingRef(s, ref string) {
 }
 
 func (w *Document) MacroName(a string, s int) string {
-	i := IndexOf(a[s+1:], `\`, "{", "[", "#", " ")
+	i := util.IndexOf(a[s+1:], `\`, "{", "[", "#", " ")
 	if i < 1 {
 		panic(fmt.Errorf("%d:invalid macro name %d %q", w.State.LineNo, s, a))
 	}
@@ -209,7 +214,7 @@ func (w *Document) MacroName(a string, s int) string {
 
 // DocumentLineRaw "%%%" lines are rendered as-is
 func DocumentLineRaw(ctx context.Context) error {
-	state := GetState(ctx)
+	state := state.GetState(ctx)
 	GetDocument(ctx).Writeln(state.TrimmedLine[3:])
 	return nil
 }
@@ -219,9 +224,9 @@ var (
 	DocumentLine3 = DocumentLine(3)
 )
 
-func DocumentLine(l int) Task {
+func DocumentLine(l int) util.Task {
 	return func(ctx context.Context) error {
-		state := GetState(ctx)
+		state := state.GetState(ctx)
 		trimmed := strings.TrimSpace(state.TrimmedLine)
 		GetDocument(ctx).Writeln(trimmed[l:])
 		return nil
@@ -236,8 +241,8 @@ func DocumentNewline(ctx context.Context) error {
 // DocumentSourceLine inserts source code into the document
 func DocumentSourceLine(ctx context.Context) error {
 	doc := GetDocument(ctx)
-	state := GetState(ctx)
-	matches := ScanRegex(ctx, state.TrimmedLine)
+	state := state.GetState(ctx)
+	matches := regex.ScanRegex(ctx, state.TrimmedLine)
 	switch {
 	// In listing but no matches then just write the line
 	case len(matches) == 0:
@@ -263,7 +268,7 @@ func DocumentSection(ctx context.Context) error {
 
 func DocumentSectionCmd(ctx context.Context) error {
 	// This splits "%SECTION my title" into ["%%SECTION","my title"]
-	state := GetState(ctx)
+	state := state.GetState(ctx)
 	s := strings.SplitN(state.TrimmedLine, " ", 2)
 
 	GetDocument(ctx).Section(strings.ToLower(s[0][2:]), strings.TrimSpace(s[1]))
@@ -282,7 +287,7 @@ func (w *Document) Section(macro, title string) {
 	// needSpace number of lines remaining before we should start a new page.
 	needSpace := 15
 	// Reduce for these as they tend not to need the space
-	if In(macro, "paragraph", "subparagraph", "minisec") {
+	if util.In(macro, "paragraph", "subparagraph", "minisec") {
 		needSpace = 10
 	}
 	w.Writef("\\Needspace{%d\\baselineskip}\\%s{%s}\n", needSpace, macro, title)
@@ -330,7 +335,7 @@ Package & Options\\ \midrule
 
 func IndexPackage(ctx context.Context) error {
 	doc := GetDocument(ctx)
-	state := GetState(ctx)
+	state := state.GetState(ctx)
 
 	matches := indexPackagePattern.FindAllStringSubmatch(state.RawLine, -1)
 
@@ -347,7 +352,7 @@ var (
 	providesPackageText = "ProvidesPackage"
 	providesClass       = "ProvidesClass"
 	indexPackagePrefix  = `\\(` + providesPackageText + "|" + providesClass + `)`
-	indexPackagePattern = regexp.MustCompile(indexPackagePrefix + BraceCapturePattern)
+	indexPackagePattern = regexp.MustCompile(indexPackagePrefix + util.BraceCapturePattern)
 )
 
 func (w *Document) Index(name, title string) {
@@ -355,41 +360,41 @@ func (w *Document) Index(name, title string) {
 }
 
 func (w *Document) IndexDefinition(name, title string) {
-	w.index(name, title, IndexDefinition)
+	w.index(name, title, util.IndexDefinition)
 }
 
 func (w *Document) index(name, title, reference string) {
 	// Use Writef as we do NOT want a new line
-	w.Writer.Writef("%s", IndexMacro(name, title, reference))
+	w.Writer.Writef("%s", util.IndexMacro(name, title, reference))
 }
 
-// MatchDocument adds all document based Match rules to a task
-func MatchDocument(a Task) Task {
+// MatchDocument adds all document based Match rules to a util
+func MatchDocument(a util.Task) util.Task {
 	return a.
 		// %%% documents a line as is but with trailing space removed
-		Match(DocumentLineRaw, HasPrefix, "%%%").
+		Match(DocumentLineRaw, util.HasPrefix, "%%%").
 		// Start wide mode on first LaTeX \section
 		Match(
-			Of().
+			util.Of().
 				Then(DocumentSection).
 				Then(DocumentLine2), // process everthing after the %%
-			HasPrefix,
+			util.HasPrefix,
 			"%% \\section").
 		// Simplify so %%section %%subsection etc can be used instead of \
 		Match(
 			DocumentSectionCmd,
-			HasPrefix,
+			util.HasPrefix,
 			"%%SECTION ", "%%SUBSECTION ", "%%SUBSUBSECTION ",
 			"%%PARAGRAPH ", "%%SUBPARAGRAPH ",
 			"%%MINISEC ").
 		// Listings
-		Match(ListingModeCmd, Equals, "%%START", "%%STOP").
+		Match(ListingModeCmd, util.Equals, "%%START", "%%STOP").
 		// "%% " Normal documentation text
-		Match(DocumentLine2, HasPrefix, "%%").
+		Match(DocumentLine2, util.HasPrefix, "%%").
 		// Prefix for Makefile, bash script documentation
-		Match(DocumentLine3, HasPrefix, "#%%").
+		Match(DocumentLine3, util.HasPrefix, "#%%").
 		// Lines with list these create a blank line
-		Match(DocumentNewline, Equals, "%%", "#%%")
+		Match(DocumentNewline, util.Equals, "%%", "#%%")
 }
 
 // Minisec writes a \minisec section. Text is appended to it before a line feed. Use "" if not needed

@@ -1,22 +1,24 @@
-package parser
+package index
 
 import (
 	"context"
+	state2 "github.com/peter-mount/retep/go/state"
+	"github.com/peter-mount/retep/go/util"
 	"path/filepath"
 	"time"
 )
 
 type Index struct {
-	DestName string   // File name of index
-	BuildDir string   // directory containing index and generated files
-	DistDir  string   //Directory to contain compiled files
-	w        *Writer  // Writer for index file
-	defs     []string // definitions to place in index file
-	files    []string // files for  LaTeX to input from the index
+	DestName string       // File name of index
+	BuildDir string       // directory containing index and generated files
+	DistDir  string       //Directory to contain compiled files
+	w        *util.Writer // Writer for index file
+	defs     []string     // definitions to place in index file
+	files    []string     // files for  LaTeX to input from the index
 }
 
-func NewIndex(name, distDir string) TaskFactory {
-	return func(task Task) Task {
+func NewIndex(name, distDir string) util.TaskFactory {
+	return func(task util.Task) util.Task {
 		return func(ctx context.Context) error {
 			i := &Index{
 				DestName: name,
@@ -24,7 +26,7 @@ func NewIndex(name, distDir string) TaskFactory {
 				DistDir:  distDir,
 			}
 
-			w, err := NewWriter(i.DestName)
+			w, err := util.NewWriter(i.DestName)
 			if err != nil {
 				return err
 			}
@@ -73,9 +75,9 @@ func (i *Index) AddFile(f string) {
 }
 
 func DefineMacroTask(ctx context.Context) error {
-	state := GetState(ctx)
+	state := state2.GetState(ctx)
 	GetIndex(ctx).
 		AddDef("% From " + state.FileName).
-		AddDef(state.TrimmedLine[len(DefineMacro):])
+		AddDef(state.TrimmedLine[len(util.DefineMacro):])
 	return nil
 }
