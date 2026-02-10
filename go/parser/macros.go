@@ -9,12 +9,14 @@ import (
 var (
 	macroPubRegDef  = regexp.MustCompile(`\\def(\\[a-zA-Z]+)[\\{[# \t]?` + `[^%]*` + CommentPattern)
 	macroPrivRegDef = regexp.MustCompile(`\\def(\\[a-zA-Z@]+)[\\{[# \t]?` + `[^%]*` + CommentPattern)
+	refMacroDef     = regexp.MustCompile(`%%REFMACRO ` + BraceCapturePattern + `+`)
 )
 
 func MacroDefinitionsPhase1(a Task) Task {
 	return a.Then(func(_ context.Context) error {
 		RegisterRegexImpl(&RegexMacro{Regex: macroPrivRegDef, Impl: macroDefinition, MustContain: "@"})
 		RegisterRegexImpl(&RegexMacro{Regex: macroPubRegDef, Impl: macroDefinition})
+		RegisterRegexImpl(&RegexMacro{Regex: refMacroDef, Impl: macroReference})
 		return nil
 	})
 }
@@ -26,16 +28,23 @@ func macroDefinition(ctx context.Context, s []string) string {
 		doc.Minisec(EscapeBackslash(macroName), comment)
 	}
 
-	return macroIndexDefinition(ctx, s, IndexDefinition)
+	return macroIndexDefinition(ctx, s[1], IndexDefinition)
 }
 
 func macroReference(ctx context.Context, s []string) string {
-	return macroIndexDefinition(ctx, s, "")
+	var r []string
+
+	for _, macro := range s[1:] {
+		idx := macroIndexDefinition(ctx, macro, "")
+		if idx != "" {
+			r = append(r, idx)
+		}
+	}
+
+	return strings.Join(r, "")
 }
 
-func macroIndexDefinition(_ context.Context, s []string, reference string) string {
-	macroName := s[1]
-
+func macroIndexDefinition(_ context.Context, macroName, reference string) string {
 	// Determine which index this goes under
 	isPublic := true
 	titleStyle := ""

@@ -122,18 +122,26 @@
 	\widelayoutfalse%
 }
 
-% margincontent environment
-\def\margincontent{\@retep@book@content{\marginlayout}}
-\def\endmargincontent{\end@retep@book@content}
+\def\margincontent{\@retep@book@content{\marginlayout}}% Start margincontent environment
+\def\endmargincontent{\end@retep@book@content}% End margincontent environment
 
-%----------------------------------------------------------------------------------------
+%%SUBSECTION widelayout environment
+%% \index{Environment!widelayout|indexdefinition}
+%% \index[environments]{widelayout|indexdefinition}
+%% This environment allows for content to use the full width of the page.
+%% It's used for content like source code listings.
+%%
+%% The down side is that there are no margins visible.
+%%
+%% Note: The page you are reading this on is in widelayout
+%%STOP
 % Update widelayout to fix positioning of header/footer so they match the updated
 % marginlayout changes.
 %
 % Here the original in kao set outer but not textwidth so here
 % we don't set outer and set textwidth to a value that includes
 % the textwidth+marginparsep+marginparwidth set in marginlayout so page numbers now match.
-%----------------------------------------------------------------------------------------
+%%START
 \renewcommand{\widelayout}{%
 	\newgeometry{
 		top=27.4\vscale,
@@ -148,93 +156,105 @@
 	\widelayouttrue%
 }
 
-% widecontent environment
-\def\widecontent{\@retep@book@content{\widelayout}}
-\def\endwidecontent{\end@retep@book@content}
+\def\widecontent{\@retep@book@content{\widelayout}}% Start widecontent environment
+\def\endwidecontent{\end@retep@book@content}% End widecontent environment
 
-%----------------------------------------------------------------------------------------
-% Our chapter style based on The Kao style.
-%
-% This has minor changes so that the chapter titles are in the same place if the
-% page uses either of our updated marginlayout or widelayout.
-%
-% Note:		The \if@mainmatter\else\f in here is so that the vertical rule that usually
-%			separates the Chapter title from the Chapter Number is only shown if
-%			the Chapter is in the mainmatter.
-%
-%			As Chapter's have no numbers in the frontmatter or backmatter there's no
-%			point in having that bit of styling and also, for some lists/indices it can
-%			cover other content in the header.
-%
-%			However, in either case, the Chapter's title is still rendered in the same
-%			position so they are consistent across all three matter's.
-%
-% That said, in general, this chapterstyle should probably only be used in the mainmatter
-% and perhaps either we change stiles within the matter or get this style to handle
-% a different rendering on non-mainmatter pages?
+%%SECTION Chapter style
+%% Our chapter style based on The Kao style.
+%%
+%% This has minor changes so that the chapter titles are in the same place if the
+%% page uses either of our updated marginlayout or widelayout.
+%%
+%% Note:
+%% The \textbackslash if@mainmatter\textbackslash else\textbackslash fi
+%% in here is so that the vertical rule that usually
+%% separates the Chapter title from the Chapter Number is only shown if
+%% the Chapter is in the mainmatter.
+%%
+%% As Chapter's have no numbers in the frontmatter or backmatter there's no
+%% point in having that bit of styling and also, for some lists/indices it can
+%% cover other content in the header.
+%%
+%% However, in either case, the Chapter's title is still rendered in the same
+%% position so they are consistent across all three matter's.
+%%
+%% That said, in general, this chapterstyle should probably only be used in the mainmatter
+%% and perhaps either we change stiles within the matter or get this style to handle
+%% a different rendering on non-mainmatter pages?
 %----------------------------------------------------------------------------------------
 \DeclareDocumentCommand{\chapterstyleretep}{}{%
     \IfWideLayout{%
-    	% WIDE LAYOUT
+		%%SUBSECTION Wide layout
+		%% Set the chapterformat
 		\renewcommand*{\chapterformat}{%
 			\mbox{\chapappifchapterprefix{\nobreakspace}\scalebox{2.85}{\thechapter\autodot}}%
 		}%
+		%% Set the lines format
 		\renewcommand\chapterlinesformat[3]{%
 			\vspace{3.5\vscale}%
 			\if@twoside%
+				%%SUBSUBSECTION two sided
 				\Ifthispageodd{%
-					% Odd/Right-hand side, normal location
-					\smash{\makebox[0pt][l]{% 117\hscale replacing \textwidth-6.2\hscale else chapter title is too far right
-						% Rule when in mainmatter
+					%%PARAGRAPH Odd/Right-hand side, normal location
+					%%
+					%% 117\hscale replacing \textwidth-6.2\hscale else chapter title is too far right
+					\smash{\makebox[0pt][l]{%
+						%% Rule when in mainmatter
 						\if@mainmatter%
-							% Chapter title
+							%% Chapter title
 							\parbox[b]{117\hscale}{\flushright{##3}}%
 							\makebox[6.2\hscale][c]{\rule[-2\vscale]{1pt}{27.4\vscale+\f@size mm}}%
-							% Chapter number
+							%% Chapter number
 							\parbox[b]{47.7\hscale}{##2}%
 						\else%
-							% Chapter title
+							%% Chapter title
 							\parbox[b]{170\hscale}{\centering{##3}}%
 						\fi%
 					}}%
 				}{
-					% Even/Left-hand side, not used that often
-					\smash{\makebox[\textwidth][r]{% removed +6.2\hscale to fit on left
-						% Chapter number
+					%%PARAGRAPH Even/Left-hand side, not used that often
+					%%
+					%% removed +6.2\hscale to fit on left
+					\smash{\makebox[\textwidth][r]{%
+						%% Chapter number
 						\parbox[b]{47.7\hscale + 6.2\hscale}{\flushright{##2}}%
-						% Rule when in mainmatter
+						%% Chapter title
 						\if@mainmatter
 							%\makebox[6.2\hscale][c]{\rule[-2\vscale]{1pt}{27.4\vscale+\f@size mm}}%
-							% Chapter title
+							%% Chapter title in mainmatter
 							\parbox[b]{117\hscale}{\flushleft{##3}}%
 						\else%
-							% Chapter title
+							%% Chapter title outside mainmatter
 							\parbox[b]{170\hscale}{\centering{##3}}%
 						\fi%
 					}}%
 				}
 			\else%
-				% Single sided docs, not used that often, shows the same as Odd above
+				%%SUBSUBSECTION Single sided docs, not used that often, shows the same as Odd above
 				\smash{\makebox[0pt][l]{%
-					% Rule when in mainmatter
 					\if@mainmatter
-						% Chapter title
+						%%PARAGRAPH inside mainmatter
+						%% Chapter title
 						\parbox[b]{117\hscale}{\flushright{##3}}%
 						%\makebox[6.2\hscale][c]{\rule[-2\vscale]{1pt}{27.4\vscale+\f@size mm}}%
-						% Chapter number
+						%% Chapter number
 						\parbox[b]{47.7\hscale}{##2}%
 					\else%
-						% Chapter title
+						%%PARAGRAPH outside mainmatter
+						%% Chapter title
 						\parbox[b]{170\hscale}{\centering{##3}}%
 					\fi%
 				}}%
 			\fi%
 		}%
 	}{%
-		% MARGIN LAYOUT
+		%%SUBSECTION Margin layout
+		%% Set the chapter format
+		%%REFMACRO \chapterformat
 		\renewcommand*{\chapterformat}{%
 			\mbox{\chapappifchapterprefix{\nobreakspace}\scalebox{2.85}{\thechapter\autodot}}%
 		}%
+		%% Set the chapterlinesformat
 		\renewcommand\chapterlinesformat[3]{%
 			% Here param 2 is chapter number, param 3 title
 			\vspace{3.5\vscale}%
