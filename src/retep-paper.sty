@@ -47,8 +47,7 @@
 	},
 	%%
 	repeat twice/.code={\retepTwoPages{#1}},%% repeat command twice with a clear page between
-
-
+	%%
 	repeat/.code 2 args={% repeat command n times with a clear page between
 		\foreach \iteration in {1,...,#1} {%
 			\ifthenelse{\equal{\iteration}{1}}{}{\clearpage}%
