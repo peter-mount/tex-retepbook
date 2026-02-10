@@ -123,16 +123,12 @@
 	\widelayoutfalse%
 }
 
-%% \index{Environment!marginlayout|indexdefinition}
-%% \index[environments]{marginlayout|indexdefinition}
+%%REFENVIRONMENT marginlayout indexdefinition
 \def\margincontent{\@retep@book@content{\marginlayout}}% Start margincontent environment
 \def\endmargincontent{\end@retep@book@content}% End margincontent environment
 
-%%ABORT
-
+%%CLEARPAGE
 %%SUBSECTION widelayout environment
-%% \index{Environment!widelayout|indexdefinition}
-%% \index[environments]{widelayout|indexdefinition}
 %% This environment allows for content to use the full width of the page.
 %% It's used for content like source code listings.
 %% The down side is that there are no margins visible.
@@ -143,13 +139,14 @@
 % Here the original in kao set outer but not textwidth so here
 % we don't set outer and set textwidth to a value that includes
 % the textwidth+marginparsep+marginparwidth set in marginlayout so page numbers now match.
+%
+% outer=24.8 hscale,		% Removed as causes everything to indent
 %%START
 \renewcommand{\widelayout}{%
 	\newgeometry{
 		top=27.4\vscale,
 		bottom=27.4\vscale,
 		inner=24.8\hscale,
-		%outer=24.8\hscale,		% Removed as causes everything to indent
 		textwidth=170.9\hscale, % = 117 + 47.7 + 6.2 from marginlayout
 		marginparsep=0mm,
 		marginparwidth=0mm,
@@ -158,9 +155,13 @@
 	\widelayouttrue%
 }
 
+%%REFENVIRONMENT widelayout indexdefinition
 \def\widecontent{\@retep@book@content{\widelayout}}% Start widecontent environment
 \def\endwidecontent{\end@retep@book@content}% End widecontent environment
 
+%%ABORT
+
+%%CLEARPAGE
 %%SECTION Chapter style
 %% Our chapter style based on The Kao style.
 %%
@@ -222,6 +223,8 @@
 						\fi%
 					}}%
 				}{
+
+%%ABORT
 					%%CLEARPAGE
 					%%MINISEC Even/Left-hand side, not used that often
 					%%
@@ -346,6 +349,8 @@
 	\RedeclareSectionCommand[beforeskip=0cm,afterskip=10\vscale]{chapter}%
 	\setlength{\mtocshift}{-3.5\vscale}%
 }
+
+%%ABORT
 
 %%STOP
 %% TODO is this used anymore? It's defined here and overridden in retep-paper

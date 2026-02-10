@@ -16,13 +16,14 @@
 \usetikzlibrary{math,graphs,shapes.misc,positioning,arrows.meta}
 
 %%MINISEC \textbackslash retepTwoPages
-%% This command simply runs it's argument twice with a \textbackshash clearpage between them.
+%% This command simply runs its argument twice with a \textbackslash clearpage between them.
 %%
-%% We use it to render a table twice on left & right sides - the table will determine
-%% which side it is on by checking \isodd{\thepage}.
+%% We use it to render a table twice on left and right sides - the table will determine
+%% which side it is on by checking \textbackslash isodd\{\textbackslash thepage\}.
 %%
 %% An example of this is generating an \ASCII table consisting of 16 columns,
 %% where the left hand page has columns $0\dots7$ and the right page columns $8\dots15$.
+%%DEFMACRO \retepTwoPages
 \newcommand\retepTwoPages[1]{#1\clearpage#1}
 
 \long\def\retepPaper#1{\pgfkeys{/retep/paper/.cd, #1}}% Primary API
@@ -76,7 +77,7 @@
 	%%
 	section/.code={\clearpage\section{#1}},% start new section, same as \textbackslash section
 	%%
-	subsection/.code={\clearpage\subsection{#1}},% start new subsection, same as \subsection{}
+	subsection/.code={\clearpage\subsection{#1}},% start new subsection, same as \textbackslash subsection{}
 	%%
 	layout/.is choice,% Content type
 	layout/wide/.code={\pagelayout{wide}},% Select wide page layout
@@ -838,7 +839,7 @@
 	\begingroup
 		% Ensure current page is completed before we start.
 		%
-		% Sometimes this causes the last page of the index to lose it's headers/footers
+		% Sometimes this causes the last page of the index to lose its headers/footers
 		% and show as blank. Also an extra page can be added causing the \totalPageCount
 		% to be incorrect.
 		\newpage
