@@ -6,7 +6,7 @@ import (
 
 func MatchMacros(a util.Task) util.Task {
 	return a.
-		Match(macroDefinition, util.HasPrefix, macroDefCmd).
+		Then(macroDefinition).
 		Match(macroReference, util.HasPrefix, macroReferencePrefix, macroDefinitionPrefix).
 		Match(environmentReference, util.HasPrefix, environmentReferencePrefix)
 }
