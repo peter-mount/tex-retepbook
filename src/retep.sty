@@ -454,3 +454,12 @@ first={% Set options inside the list before the first \item
 }
 
 %----------------------------------------------------------------------------------------
+
+%%SUBSECTION simple descriptions
+\newlength{\retep@desc@len}% Length of the label
+\def\retepSimpleDescSetup#1{%Set the description length
+	\settowidth{\retep@desc@len}{#1}
+}
+\def\retepSimpleDesc#1{%Set the description length
+	\makebox[\retep@desc@len]{#1}
+}

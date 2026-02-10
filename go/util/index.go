@@ -83,14 +83,7 @@ func IndexMacro3(name, sortPrefix, title, titleStyle, reference string) string {
 // MacroIndex returns \index to enable a macro to be indexed in the correct locations
 func MacroIndex(macroName, reference string) string {
 	// Determine which index this goes under
-	isPublic := true
-	titleStyle := ""
-	if strings.Contains(macroName, "@") {
-		// private macros (those with @) are emphasized.
-		// NB: IndexMacro2 will add the trailing }
-		titleStyle = `\emph{`
-		isPublic = false
-	}
+	isPublic, titleStyle := IsMacroPublic(macroName)
 
 	var r []string
 
@@ -107,8 +100,24 @@ func MacroIndex(macroName, reference string) string {
 
 // EnvironmentIndex returns \index to enable a macro to be indexed in the correct locations
 func EnvironmentIndex(macroName, reference string) string {
+	_, style := IsMacroPublic(macroName)
 	return Join("",
-		IndexMacro2("environments", macroName, "", reference),
-		IndexMacro2("", "environments!"+macroName, "", reference),
+		IndexMacro2("environments", macroName, style, reference),
+		IndexMacro2("", "environments!"+macroName, style, reference),
 	)
+}
+
+func LengthIndex(macroName, reference string) string {
+	_, style := IsMacroPublic(macroName)
+	return Join("",
+		IndexMacro2("dimensions", macroName, style, reference),
+		IndexMacro2("", macroName, style, reference),
+	)
+}
+
+func IsMacroPublic(macroName string) (bool, string) {
+	if strings.Contains(macroName, "*") {
+		return false, `\emph{`
+	}
+	return true, ""
 }

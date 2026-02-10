@@ -242,9 +242,8 @@
 %	#3	Entries for this index item
 \newcommand*\retepIdxItem[3]{\@retepIdxItem{#1}{#2}{#3}}
 
-% Length of label and reference
-\newlength{\@retep@idx@len@label}
-\newlength{\@retep@idx@len@text}
+\newlength{\@retep@idx@len@label}% Length of the index items label
+\newlength{\@retep@idx@len@text}% Length of the reference
 
 % True if the first entry, false otherwise
 \newif\ifretep@idx@first \retep@idx@firstfalse

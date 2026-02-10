@@ -85,82 +85,52 @@
 %%START
 
 %%SECTION Page Styles
-%% Page styles\sidenote{koma-script/scrguide-en.pdf Page 453 on the format of these},
-%% based on kao but set here to ensure we keep them as we want them.
+%% Page styles, based on kao but set here to ensure we keep them as we want them.
+%%
+%% koma-script/scrguide-en.pdf Page 453 on the format of these
 
-% \defaultpagefooter is included at the bottom of every page next to the bind
-% The default is to do nothing but the retepbook class overrides this to show
-% content on the bottom of every page to fix the "kindle" bug/feature
 \def\defaultpagefooter{}% Deprecated
-
 
 \def\definePageLayout#1{\pgfkeys{/retep/paper/layout/.cd,#1}}% Define the various page layouts
 
 \newif\if@retep@lay@hdr@bar% Show a vertical rule between page and mark text in the header
 \newif\if@retep@lay@foot@bar% Show a vertical rule between page and mark text in the footer
 
-%STOP
+%%STOP
 \pgfkeys{
-%START
+%%START
 	/retep/paper/layout/.code={\pgfkeys{/retep/paper/layout/.cd,#1}},
 	/retep/paper/layout/.cd,
-	%
-	% Headers
+	%%
 	header/left/page/.store in=\@retep@header@left@page,% Header page number for left/even pages - left of the |
 	header/left/mark/.store in=\@retep@header@left@mark,% Header mark for left/even pages - right of the |
 	header/right/page/.store in=\@retep@header@right@page,% Header page number for right/odd pages - right of the |
 	header/right/mark/.store in=\@retep@header@right@mark,% Header mark for right/odd pages - left of the |
-	%
-	% Set both header page fields to the same value
-	%
-	header/page/.style={
+	header/page/.style={% Set both header page fields to the same value
 		/retep/paper/layout/header/left/page={#1},
 		/retep/paper/layout/header/right/page={#1},
 	},
-	%
-	% Set both header mark fields to the same value
-	%
-	header/mark/.style={
+	header/mark/.style={% Set both header mark fields to the same value
 		/retep/paper/layout/header/left/mark={#1},
 		/retep/paper/layout/header/right/mark={#1},
 	},
-	%
-	% Footers
-	%
-	% Footer page number for left/even pages - left of the |
-	%
-	footer/left/page/.store in=\@retep@footer@left@page,
-	%
-	% Footer mark for left/even pages - right of the |
-	%
-	footer/left/mark/.store in=\@retep@footer@left@mark,
-	%
-	% Footer page number for right/odd pages - right of the |
-	%
-	footer/right/page/.store in=\@retep@footer@right@page,
-	%
-	% Footer mark for right/odd pages - left of the |
-	%
-	footer/right/mark/.store in=\@retep@footer@right@mark,
-	%
-	% Set both footer page fields to the same value
-	%
-	footer/page/.style={
+	%%
+	footer/left/page/.store in=\@retep@footer@left@page,% Footer page number for left/even pages - left of the |
+	footer/left/mark/.store in=\@retep@footer@left@mark,% Footer mark for left/even pages - right of the |
+	footer/right/page/.store in=\@retep@footer@right@page,% Footer page number for right/odd pages - right of the |
+	footer/right/mark/.store in=\@retep@footer@right@mark,% Footer mark for right/odd pages - left of the |
+	footer/page/.style={% Set both footer page fields to the same value
 		/retep/paper/layout/footer/left/page={#1},
 		/retep/paper/layout/footer/right/page={#1},
 	},
-	%
-	% Set both footer mark fields to the same value
-	%
-	footer/mark/.style={
+	footer/mark/.style={% Set both footer mark fields to the same value
 		/retep/paper/layout/footer/left/mark={#1},
 		/retep/paper/layout/footer/right/mark={#1},
 	},
-	%
-	% Common mark types
-	%
-	% Document title
-	%
+	%%
+	%% Common mark types
+	%%
+	%% Document title
 	header/left/title/.style		= {/retep/paper/layout/header/left/mark={\docTitle}},
 	header/right/title/.style		= {/retep/paper/layout/header/right/mark={\docTitle}},
 	header/title/.style				= {
@@ -173,9 +143,8 @@
 		/retep/paper/layout/footer/left/title,
 		/retep/paper/layout/footer/right/title,
 	},
-	%
-	% Document subject
-	%
+	%%
+	%% Document subject
 	header/left/subject/.style		= {/retep/paper/layout/header/left/mark={\docSubject}},
 	header/right/subject/.style		= {/retep/paper/layout/header/right/mark={\docSubject}},
 	header/subject/.style			= {
@@ -188,9 +157,8 @@
 		/retep/paper/layout/footer/left/subject,
 		/retep/paper/layout/footer/right/subject,
 	},
-	%
-	% Document subtitle
-	%
+	%%
+	%% Document subtitle
 	header/left/subtitle/.style		= {/retep/paper/layout/header/left/mark={\docSubtitle}},
 	header/right/subtitle/.style	= {/retep/paper/layout/header/right/mark={\docSubtitle}},
 	header/subtitle/.style			= {
@@ -599,7 +567,7 @@
 		},
 }
 
-%
+%%
 \pgfkeys{
 	/tikz/.cd,
 		%% Ruled but landscape
