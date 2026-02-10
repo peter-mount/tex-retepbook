@@ -44,6 +44,7 @@ func Parser(ctx context.Context) error {
 		// end up in the
 		Match(nil, util.HasPrefix, util.RegexMacroPrefix, util.DefineMacro).
 		// These match in this specific order, so changing the order can break things
+		Using(macros.MatchMacros).
 		Using(document.MatchDocument).
 		// Finally anything else is source code.
 		// Do not put anything between this and EndMatch()

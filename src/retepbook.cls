@@ -1,9 +1,11 @@
 %% \chapter{retepbook}
 %% This is a book document class that generates two-sided books
 %% on A5 paper.
+%%SECTION Initialization
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesClass{retepbook}[2025/04/21 v0.0.1 retepbook]
 \newcommand{\retepbook@baseclass}{retep-kaobook}
+%%SUBSECTION Class Options
 %% Set the default options
 \PassOptionsToClass{a5paper}{\retepbook@baseclass}
 \PassOptionsToClass{fontsize=10pt}{\retepbook@baseclass}
@@ -21,13 +23,16 @@
 %% Load the base class
 \LoadClass{\retepbook@baseclass}
 
-%% Load the code common to all classes
+%%MINISEC Load the code common to all classes
 \RequirePackage{retep}
 \RequirePackage{pgfkeys}
 \RequirePackage{pgffor}
+
+%%SUBSECTION tikz and default libraries
 \RequirePackage{tikz}
 \usetikzlibrary{math,graphs,shapes.misc,positioning,arrows.meta}
-%% Require our modules
+
+%%SUBSECTION Default modules
 \RequirePackage{retep-common}
 \RequirePackage{retep-color}
 \RequirePackage{retep-part}
@@ -39,6 +44,7 @@
 \RequirePackage{retep-listings}
 \RequirePackage{retep-console}
 
+%%SUBSECTION Initial config
 %% Choose the language
 \ifxetexorluatex
 	\usepackage{polyglossia}
@@ -57,7 +63,7 @@
 %% Bibliography file
 \addbibresource{main.bib}
 
-%%	TOC, LOF & LOT
+%% Ensure we include the toc, list of figures tables and listings in the toc.
 \setuptoc{toc}{totoc}
 \setuptoc{lof}{totoc}
 \setuptoc{lot}{totoc}
@@ -195,9 +201,10 @@
 			\if@twoside%
 				%%SUBSUBSECTION two sided
 				\Ifthispageodd{%
-					%%PARAGRAPH Odd/Right-hand side, normal location
+					%%MINISEC Odd/Right-hand side, normal location
 					%%
-					%% 117\hscale replacing \textwidth-6.2\hscale else chapter title is too far right
+					%% 117\textbackslash hscale replacing \textbackslash textwidth-6.2\textbackslash hscale
+					%% else chapter title is too far right
 					\smash{\makebox[0pt][l]{%
 						%% Rule when in mainmatter
 						\if@mainmatter%
@@ -206,13 +213,15 @@
 							\makebox[6.2\hscale][c]{\rule[-2\vscale]{1pt}{27.4\vscale+\f@size mm}}%
 							%% Chapter number
 							\parbox[b]{47.7\hscale}{##2}%
+							%%
 						\else%
 							%% Chapter title
 							\parbox[b]{170\hscale}{\centering{##3}}%
+							%%
 						\fi%
 					}}%
 				}{
-					%%PARAGRAPH Even/Left-hand side, not used that often
+					%%MINISEC Even/Left-hand side, not used that often
 					%%
 					%% removed +6.2\hscale to fit on left
 					\smash{\makebox[\textwidth][r]{%
@@ -223,9 +232,11 @@
 							%\makebox[6.2\hscale][c]{\rule[-2\vscale]{1pt}{27.4\vscale+\f@size mm}}%
 							%% Chapter title in mainmatter
 							\parbox[b]{117\hscale}{\flushleft{##3}}%
+							%%
 						\else%
 							%% Chapter title outside mainmatter
 							\parbox[b]{170\hscale}{\centering{##3}}%
+							%%
 						\fi%
 					}}%
 				}
@@ -233,14 +244,14 @@
 				%%SUBSUBSECTION Single sided docs, not used that often, shows the same as Odd above
 				\smash{\makebox[0pt][l]{%
 					\if@mainmatter
-						%%PARAGRAPH inside mainmatter
+						%%MINISEC inside mainmatter
 						%% Chapter title
 						\parbox[b]{117\hscale}{\flushright{##3}}%
 						%\makebox[6.2\hscale][c]{\rule[-2\vscale]{1pt}{27.4\vscale+\f@size mm}}%
 						%% Chapter number
 						\parbox[b]{47.7\hscale}{##2}%
 					\else%
-						%%PARAGRAPH outside mainmatter
+						%%MINISEC outside mainmatter
 						%% Chapter title
 						\parbox[b]{170\hscale}{\centering{##3}}%
 					\fi%

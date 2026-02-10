@@ -1,6 +1,9 @@
 package util
 
-import "strings"
+import (
+	"context"
+	"strings"
+)
 
 // IndexMacro generates a Tex index macro.
 //
@@ -76,4 +79,29 @@ func IndexMacro3(name, sortPrefix, title, titleStyle, reference string) string {
 	}
 	s = append(s, "}")
 	return strings.Join(s, "")
+}
+
+// MacroIndex returns \index to enable a macro to be indexed in the correct locations
+func MacroIndex(_ context.Context, macroName, reference string) string {
+	// Determine which index this goes under
+	isPublic := true
+	titleStyle := ""
+	if strings.Contains(macroName, "@") {
+		// private macros (those with @) are emphasized.
+		// NB: IndexMacro2 will add the trailing }
+		titleStyle = `\emph{`
+		isPublic = false
+	}
+
+	var r []string
+
+	// Only public macros go into the main index to remove clutter
+	if isPublic {
+		r = append(r, IndexMacro2("", macroName, titleStyle, reference))
+	}
+
+	// All go into the macros index
+	r = append(r, IndexMacro2("macros", macroName, titleStyle, reference))
+
+	return strings.Join(r, "")
 }
