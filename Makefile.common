@@ -17,7 +17,8 @@ MAKE=make -s
 MAKEQUIET=$(MAKE) --no-print-directory
 
 # Command name and arguments to invoke pdflatex both in final and draft modes
-PDFLATEX=pdflatex -interaction=batchmode -shell-escape
+# The INDEXSTYLE=.. is to set the environment for makeindex to pick up our index.ist
+PDFLATEX=INDEXSTYLE=.. pdflatex -interaction=batchmode -shell-escape
 PDFLATEX_DRAFT=$(PDFLATEX) -draftmode
 
 # Log to the console.

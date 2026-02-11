@@ -11,9 +11,5 @@ PARSEDOC=../parsedoc
 # Script to generate -print.tex
 PRINTPDF=../print.sh
 
-# Path to the index.ist file defining our index format.
-# This is an environment variable which makeindex uses as the search path for styles
-export INDEXSTYLE=..
-
 # Log file for everything in make
 LOG_FILE = ../make.log
