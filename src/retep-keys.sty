@@ -39,6 +39,7 @@
 }
 %%START
 
+%%SECTION Key definitions
 \def\retep@key@def#1#2#3#4{% Define a key definition
 	\begingroup%
 	\setlength{\fboxrule}{#1}%
@@ -60,13 +61,15 @@
 \newcommand\mediumKey[2][stdKey]{ \retep@key@def{0.8pt}{2em}{#1}{#2} }% medium width key, 2em wide
 \newcommand\namedKey[2][stdKey]{ \retep@key@def{0.8pt}{3em}{#1}{#2} }% name key, 3em wide. \eg \textbackslash namedKey{Enter}
 
-%%SECTION Shift keys
-\def\controlKey#1{\namedKey[ctrlKey]{CTRL~#1}}%		Control key, \eg \controlKey{} or \controlKey{Z}
+%%CLEARPAGE
+%%SUBSECTION Shift keys
+\def\controlKey#1{\namedKey[ctrlKey]{CTRL~#1}}%		Control key.\\Argument is either \{\} or a single character representing the key to press with the control key.\\~\\\eg \controlKey{} or \controlKey{Z}
 \def\shiftKey#1{\namedKey[ctrlKey]{SHIFT~#1}}%		Shift key, \eg \shiftKey{} or \shiftKey{A}
 \def\funcKey#1{\normalKey[funcKey]{F#1}}%			Function Key, PC style, \eg \funcKey{12}
 \def\prgFuncKey#1{\normalKey[prgFuncKey]{PF#1}}%	Program Function, seen on \IBM 3270 terminals, \eg \prgFuncKey{2}
 
-%%SECTION Standard keyboard
+%%CLEARPAGE
+%%SUBSECTION Standard keyboard
 %% Defined named keys.
 %% The cursor keys need work in finding suitable arrows
 \def\keyBackspace{\mediumKey{$\Leftarrow$}}% Backspace \keyBackspace
@@ -75,7 +78,8 @@
 \def\keyLeft{\normalKey{$\leftarrow$}}% Cursor Left \keyLeft
 \def\keyRight{\normalKey{$\rightarrow$}}% Cursor Right \keyRight
 
-%%SECTION BBC Micro keyboard
+%%CLEARPAGE
+%%SUBSECTION BBC Micro keyboard
 \def\bbcFkey#1{\normalKey[bbcFkey]{f#1}}%			BBC Micro Function Key, \eg \bbcFkey{0}, \bbcFkey{1}\dots \bbcFkey{9}
 \def\bbcCursorKey#1{\normalKey[bbcCursor]{#1}}%		BBC Micro Cursor Key, e.g. \bbcCursorKey{$V$}
 \def\bbcCopyKey{\mediumKey[bbcCursor]{COPY}}%		BBC Micro Copy Key \bbcCopyKey
