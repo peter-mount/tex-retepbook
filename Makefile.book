@@ -23,7 +23,7 @@
 all: book print
 
 # Generates the book by doing a draft, then any aux files, another draft then final pdf generation
-book:
+book: $(GENERATE_TARGETS)
 	@$(call LOG,"GENERATE PDF","$(BOOK)")
 	@$(MAKEQUIET) $(BOOK)-draft
 	@$(MAKEQUIET) $(BOOK).nls $(BOOK).bbl $(BOOK).glo
@@ -43,7 +43,7 @@ $(BOOK)-print.tex:
 
 clean:
 	@$(call LOGPWD,"CLEAN")
-	@$(call EXEC,$(RM) $(BOOK)-print.tex)
+	@$(call EXEC,$(RM) $(BOOK)-print.tex $(GENERATE_TARGETS))
 	@$(call EXEC,$(RM) \
 		*.pdf \
 		*.retep *.appendices \
@@ -78,7 +78,7 @@ $(BOOK)-final:
 
 # \subsection{Run Biber}
 # This runs biber to build the bibliography for a root tex file
-$(BOOK).bbl: $(BOOK).tex main.bib
+$(BOOK).bbl: $(BOOK).tex
 	@$(call LOG,"BIBER","$(BOOK)")
 	@- $(call EXEC,biber -output-directory . $(BOOK))
 
