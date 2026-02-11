@@ -18,6 +18,18 @@ Go is only required to build the package and the documentation.
 
 However, you can use the sources directly so building is not necessary.
 
+## Building
+
+To build simply run make
+
+    make
+
+Alternatively to ensure everything has been cleaned up before running:
+
+    make clean all
+
+You will find that the following will be generated:
+    
 ## Local installation in tex-live
 
 On my machine I have the sources linked into tex-live.
