@@ -20,5 +20,5 @@ build:
 	@$(MAKE) -C documentation print
 
 deploy:
-	@$(call LOG,"DEPLOY")
-	@$(call EXEC,cp -pv */*.pdf $(DIST))
+#	@$(call LOG,"DEPLOY")
+#	@$(call EXEC,cp -pv */*.pdf $(DIST))

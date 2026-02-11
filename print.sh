@@ -32,7 +32,7 @@ cat << EOF
 % With my copy of TeXlive 2025 (including updates as of for 2026-01-28)
 % pdfpages fails as the \IfPDFManagementActiveF macro is missing, so this
 % removes that issue
-\newcommand{\IfPDFManagementActiveF}[1]{}
+\providecommand{\IfPDFManagementActiveF}[1]{}
 
 % An alternate method instead of using flip-other-edge in \includepdf below is
 % to uncomment the following and remove flip-other-edge from \includepdf
