@@ -53,6 +53,7 @@ $(PARSEDOC): go/bin/main.go $(wildcard go/*/*.go)
 $(BUILD)/content.tex: \
 		$(SRC)/retepbook.cls \
 		$(SRC)/retep-color.sty \
+		$(SRC)/retep-keys.sty \
 		$(SRC)/retep-index.sty \
 		$(SRC)/retep-identifiers.sty \
 		$(SRC)/retep-paper.sty

@@ -5,41 +5,41 @@
 \RequirePackage{pgfkeys}
 \RequirePackage{retep-color}
 
+%%SECTION Key cap colours
+%%STOP
 \retepColor{
-	% Key border
-	let = {keyBorder}{black},
-	%
-	% Standard Keys
-	let = {stdKeyBackground}{black!5},
-	let = {stdKeyForeground}{black},
-	%
-	% Control keys - use same as standard
+	%%START
+	let = {keyBorder}{black},% Border colour for all key caps
+	%%
+	%%SUBSECTION Standard Keys
+	let = {stdKeyBackground}{black!5},% Standard background for key cap, this is a faint off-white
+	let = {stdKeyForeground}{black},%	Standard foreground for key cap
+	%%
+	%%SUBSECTION Control keys
+	%% These use the same as standard keys
 	let = {ctrlKeyBackground}{stdKeyBackground},
 	let = {ctrlKeyForeground}{stdKeyForeground},
-	%
-	% Function keys
+	%%
+	%%SUBSECTION Function keys
+	%% These use the same as standard keys
 	let = {funcKeyBackground}{stdKeyBackground},
 	let = {funcKeyForeground}{stdKeyForeground},
-	%
-	% PF (program function) keys
+	%%
+	%%SUBSECTION PF (program function) keys
+	%% These use the same as standard keys
 	let = {prgFuncKeyBackground}{stdKeyBackground},
 	let = {prgFuncKeyForeground}{stdKeyForeground},
-	%
-	% BBC Micro Red Function Keys
-	let = {bbcFkeyBackground}{red!70},
-	let = {bbcFkeyForeground}{white},
-	%
-	let = {bbcCursorBackground}{brown!25},
-	let = {bbcCursorForeground}{black},
-	%
+	%%
+	%%SUBSECTION BBC Micro
+	let = {bbcFkeyBackground}{red!70},%	BBC Function keys are a noticably Red
+	let = {bbcFkeyForeground}{white},% White text
+	let = {bbcCursorBackground}{brown!25},% Cursor and Copy keys are a brownish colour
+	let = {bbcCursorForeground}{black},% Original keys were white but black is more readable
+	%%STOP
 }
+%%START
 
-%
-%	#1	rule			0.8pt
-%	#2	width			1.5em
-%	#3	color prefix	stdkey
-%	#4	label
-\def\retep@key@def#1#2#3#4{%
+\def\retep@key@def#1#2#3#4{% Define a key definition
 	\begingroup%
 	\setlength{\fboxrule}{#1}%
 	\fcolorbox{keyBorder}{#3Background}{\makebox[#2]{%
@@ -49,33 +49,33 @@
 	}%
 	\endgroup%
 }
+%% \begin{itemize}
+%%	\item[\#1]	Border thickness
+%%	\item[\#2]	Width of the key
+%%	\item[\#3]	Prefix for the colour name, e.g. \#3Foregrouund for text and \#3Background fill colour
+%%	\item[\#4]	Label of the key
+%% \end{itemize}
 
-% \normalKey	standard single char key
-\newcommand\normalKey[2][stdKey]{ \retep@key@def{0.8pt}{1em}{#1}{#2} }
-\newcommand\mediumKey[2][stdKey]{ \retep@key@def{0.8pt}{2em}{#1}{#2} }
+\newcommand\normalKey[2][stdKey]{ \retep@key@def{0.8pt}{1em}{#1}{#2} }% standard single char key, 1em wide
+\newcommand\mediumKey[2][stdKey]{ \retep@key@def{0.8pt}{2em}{#1}{#2} }% medium width key, 2em wide
+\newcommand\namedKey[2][stdKey]{ \retep@key@def{0.8pt}{3em}{#1}{#2} }% name key, 3em wide. \eg \textbackslash namedKey{Enter}
 
-% \namedKey		wider key
-\newcommand\namedKey[2][stdKey]{ \retep@key@def{0.8pt}{3em}{#1}{#2} }
+%%SECTION Shift keys
+\def\controlKey#1{\namedKey[ctrlKey]{CTRL~#1}}%		Control key, \eg \controlKey{} or \controlKey{Z}
+\def\shiftKey#1{\namedKey[ctrlKey]{SHIFT~#1}}%		Shift key, \eg \shiftKey{} or \shiftKey{A}
+\def\funcKey#1{\normalKey[funcKey]{F#1}}%			Function Key, PC style, \eg \funcKey{12}
+\def\prgFuncKey#1{\normalKey[prgFuncKey]{PF#1}}%	Program Function, seen on \IBM 3270 terminals, \eg \prgFuncKey{2}
 
-% \controlKey	Control key
-\def\controlKey#1{\namedKey[ctrlKey]{CTRL~#1}}
+%%SECTION Standard keyboard
+%% Defined named keys.
+%% The cursor keys need work in finding suitable arrows
+\def\keyBackspace{\mediumKey{$\Leftarrow$}}% Backspace \keyBackspace
+\def\keyUp{\normalKey{$\wedge$}}% Cursor Up \keyUp
+\def\keyDown{\normalKey{$\vee$}}% Cursor Down \keyDown
+\def\keyLeft{\normalKey{$\leftarrow$}}% Cursor Left \keyLeft
+\def\keyRight{\normalKey{$\rightarrow$}}% Cursor Right \keyRight
 
-% \shiftKey		Shift key
-\def\shiftKey#1{\namedKey[ctrlKey]{SHIFT~#1}}
-
-% \funcKey		Function Key
-\def\funcKey#1{\normalKey[funcKey]{F#1}}
-
-\def\prgFuncKey#1{\normalKey[prgFuncKey]{PF#1}}
-
-% Standard keyboard
-\def\keyBackspace{\mediumKey{$\Leftarrow$}}
-\def\keyUp{\normalKey{$\wedge$}}
-\def\keyDown{\normalKey{$\vee$}}
-\def\keyLeft{\normalKey{$\leftarrow$}}
-\def\keyRight{\normalKey{$\rightarrow$}}
-
-% \bbcFkey		BBC Micro Function Key
-\def\bbcFkey#1{\normalKey[bbcFkey]{f#1}}
-\def\bbcCursorKey#1{\normalKey[bbcCursor]{#1}}
-\def\bbcCopyKey{\mediumKey[bbcCursor]{COPY}}
+%%SECTION BBC Micro keyboard
+\def\bbcFkey#1{\normalKey[bbcFkey]{f#1}}%			BBC Micro Function Key, \eg \bbcFkey{0}, \bbcFkey{1}\dots \bbcFkey{9}
+\def\bbcCursorKey#1{\normalKey[bbcCursor]{#1}}%		BBC Micro Cursor Key, e.g. \bbcCursorKey{$V$}
+\def\bbcCopyKey{\mediumKey[bbcCursor]{COPY}}%		BBC Micro Copy Key \bbcCopyKey
