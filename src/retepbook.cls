@@ -60,7 +60,14 @@
 
 %% Customise the TOCs and bibliography
 \RequirePackage[disablepatch=caption]{tocbasic} % Required to customise the TOC
-\addbibresource{main.bib}% Bibliography file
+
+%%MINISEC Bibliography file
+%% You need to add the bibliography file outside of the class, not as before.
+%% This allows for different naming and alternate locations rather than hardcoding it in the class.
+%% \begin{reteplstplain}
+%%%    % \addbibresource{main.bib}
+%% \end{reteplstplain}
+
 \setuptoc{toc}{totoc}% Ensure we include the toc, list of figures tables and listings in the toc.
 \setuptoc{lof}{totoc}
 \setuptoc{lot}{totoc}
