@@ -1,9 +1,10 @@
 include ../Makefile.inc
+include ../Makefile.common
 
 all: $(PARSEDOC)
 
 clean:
-	@$(call LOG,"CLEAN")
+	@$(call LOGPWD,"CLEAN")
 	@$(call EXEC,$(RM) $(PARSEDOC))
 
 #%% \section{Source documentation generation}

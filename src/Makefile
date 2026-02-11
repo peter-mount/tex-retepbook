@@ -1,10 +1,11 @@
 include ../Makefile.inc
+include ../Makefile.common
 
 all: $(BUILD)/content.tex
 
 clean:
-	@$(call LOG,"CLEAN")
-	@$(call EXEC,$(RM) $(BUILD))
+	@$(call LOGPWD,"CLEAN")
+	@$(call EXEC,$(RM) -rf $(BUILD))
 
 $(BUILD)/content.tex:\
 		retepbook.cls \
