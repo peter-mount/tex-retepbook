@@ -1,0 +1,123 @@
+% Global Nomenclature
+%
+\nomenclconfig{
+	reset,
+	% We need wider labels
+	label width=2cm,
+	group = {
+		key		= K,
+		label	= Keys,
+	},
+	group = {
+		key		= L,
+		clear page,
+		label	= Listings,
+		suffix	= {Symbols that appear within listings.},
+	},
+	group = {
+		key		= N,
+		clear page,
+		label	= Numbers,
+	},
+	%
+	group = {
+		key		= P,
+		label	= Synopsis,
+		suffix	= {Symbols that appear within Synopsis documentation.},
+	},
+	group = {
+		key		= Q,
+		clear page,
+		label	= Synopsis Function,
+		suffix	= {These appear within the \textbf{Function} section of a Synopsis.},
+	},
+	group = {
+		key		= Z,
+		label	= Commands,
+	},
+}
+
+%-------------------------------------------------------------------------
+% Numbers
+%
+\nomenclature[nBase02]{$1010_2$}{Binary number, base 2}
+\nomenclature[nBase08]{$1234_8$}{Octal number, base 8}
+\nomenclature[nBase10]{$1234_{10}$}{Decimal number, base 10}
+\nomenclature[nBase16]{$12FE_{16}$}{Hexadecimal number, base 16}
+
+\nomenclature[nBase16x]{\proghexaddress{FF}}{
+	Hexadecimal number used within this book outside of listings and formulae.\\
+	The prefix can be different in various languages or systems so will appear in those formats within listings targeting them.\\
+	\eg $\proghexaddress{FF} \equiv \progaddress{\$FF} \equiv \progaddress{\&FF}$
+}
+
+%-------------------------------------------------------------------------
+% Synopsis
+%
+\nomenclature[pCmd]{\programCommand{CMD}}{Command name}
+\nomenclature[pFunction]{\programFunction{OSWRCH}}{Function or subroutine name}
+\nomenclature[pStatement]{\programStatement{statement}}{Statement name in a language}
+\nomenclature[pOption]{\programOption{option}}{Required option Command or Statement}
+
+\nomenclature[pOptional]{\programOptional{value\dots}}{Optional option, parameter or value}
+\nomenclature[pOptionRequired]{\programRequired[n]{\color{programOption}option}}{Option, parameter or value that is required \emph{n} times}
+%\nomenclature[pOptionOptional]{\programOptionalOption{option}}{Optional option within a Command or Statement}
+
+\nomenclature[pString]{\programString{string}}{String value}
+\nomenclature[pIdent]{\programIdentifier{ident}}{Identifier in a language}
+
+%-------------------------------------------------------------------------
+% Synopsis Function
+%
+\nomenclature[qBitAnd]{$\wedge$}{Bitwise and}
+\nomenclature[qBitNand]{$\barwedge$}{Bitwise nand}
+\nomenclature[qBitNot]{$\neg$}{Bitwise Not / Negation}
+%%\nomenclature[mBitNor]{$\barvee \midbarvee$}{Bitwise Nor}
+\nomenclature[qBitOr{$\vee$}{Bitwise or}
+\nomenclature[qBitXor]{$\veebar$}{Bitwise exclusive or}
+
+\nomenclature[qCompliment]{$\overline{VAL}$}{Complement of a value}
+
+\nomenclature[qM]{$M$}{Memory location or register.\\\eg $A$, $X$, $HL$, $OSHWM$}
+\nomenclature[qMvalue]{$(M)$}{Value at Memory location or register}
+\nomenclature[qData]{$DATA$}{Constant data value}
+\nomenclature[qPflag]{$P_z$}{
+	The $Z$ flag in the status/flag register $P$.\\
+	$P$ and $Z$ will be specfic for each processor architecture
+}
+\nomenclature[qXbitNum]{$X_7$}{Bit 7 of a Register or Memory location}
+\nomenclature[qXbitRange]{$X_{4\dots7}$}{Bits 4\dots7 of a Register or Memory location}
+
+%-------------------------------------------------------------------------
+% from retep-listings and listings packages
+%
+\nomenclature[lComment]{{\color{listingcomments}\itshape; Comment}}{
+	Comment in a listing.\\
+	The \texttt{;} prefix could be language specific.
+	\eg \texttt{//}, \texttt{/* */} \etc are valid examples on multiple languages
+}
+\nomenclature[lKeyword1]{{\color{listingkeywords}\textbf{keyword}}}{Keyword}
+\nomenclature[lKeyword2]{{\color{listingkeywordsb}\textbf{keyword}}}{Library identifiers}
+\nomenclature[lKeyword3]{{\color{listingkeywordsc}\textbf{keyword}}}{Labels, special keywords}
+\nomenclature[lKeyword4]{{\color{listingkeywordsd}\textbf{keyword}}}{Function like macros, properties}
+\nomenclature[lKeyword5]{{\color{listingkeywordse}\textbf{keyword}}}{Compiler flags}
+\nomenclature[lKeyword6]{{\color{listingkeywordsf}\textbf{keyword}}}{Constants}
+\nomenclature[lNumbers]{{\color{listingnumbers}\textbf{1234}}}{Numbers}
+\nomenclature[lString]{{\color{listingstrings}\textbf{"string"}}}{Strings}
+
+%-------------------------------------------------------------------------
+% Keys
+\nomenclature[kaLetter]{\normalKey{A}}{Normal AlphaNumeric key}
+\nomenclature[kbCtrl]{\controlKey{L}}{Control key, here pressing Control and L at the same time}
+\nomenclature[kbShift]{\shiftKey{A}}{Shift key, here pressing Shift and A at the same time}
+\nomenclature[kdFunc]{\funcKey{12}}{Function key on a PC keyboard}
+\nomenclature[kmPfFunc]{\prgFuncKey{1}}{Program Function (PF) key on an \IBM 3270 terminal}
+
+\nomenclature[kqBackspace]{\keyBackspace}{Backspace}
+\nomenclature[kqCurUp]{\keyUp\ \keyDown}{Up and Down cursor keys}
+\nomenclature[kqCurLeft]{\keyLeft\ \keyRight}{Left and Right cursor keys}
+
+\nomenclature[kmzBBCfunc]{\bbcFkey{0}}{Function Key on the \BBCMicro keyboard}
+\nomenclature[kmzBBCcopy]{\bbcCopyKey}{Copy Key on the \BBCMicro keyboard}
+
+%-------------------------------------------------------------------------
