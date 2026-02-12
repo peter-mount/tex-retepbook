@@ -16,20 +16,23 @@ const (
 
 func macroReference(ctx context.Context) error {
 	state := state2.GetState(ctx)
-	trimmed := state.TrimmedLine[len(macroReferencePrefix):]
-
-	reference := ""
-	if strings.HasPrefix(state.TrimmedLine, macroDefinitionPrefix) {
-		reference = util.IndexDefinition
-	}
 
 	b := builder.TeX()
 
-	for _, macro := range strings.Split(trimmed, " ") {
-		macro = strings.TrimSpace(macro)
-		if macro != "" {
-			b.MacroIndex(macro, reference)
+	switch {
+	case strings.HasPrefix(state.TrimmedLine, macroReferencePrefix):
+		trimmed := state.TrimmedLine[len(macroReferencePrefix):]
+		for _, macro := range strings.Split(trimmed, " ") {
+			if macro = strings.TrimSpace(macro); macro != "" {
+				b.MacroIndex(macro, "")
+			}
 		}
+
+	default:
+		trimmed := strings.TrimSpace(state.TrimmedLine[len(macroDefinitionPrefix):])
+		b.MiniSec().Append(trimmed).End().
+			Label("src:macro:def:"+trimmed).
+			MacroIndex(trimmed, util.IndexDefinition)
 	}
 
 	document.GetDocument(ctx).Writef("%s", b.Build())
