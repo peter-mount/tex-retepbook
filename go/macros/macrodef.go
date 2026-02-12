@@ -66,6 +66,11 @@ var (
 func macroDefinition(ctx context.Context) error {
 	doc := document.GetDocument(ctx)
 	state := state2.GetState(ctx)
+
+	if state.IsBool(macroDisabledFlag) {
+		return nil
+	}
+
 	trimmed := state.TrimmedLine
 
 	match := macroRegDef.FindStringSubmatch(trimmed)
@@ -156,5 +161,6 @@ func macroDefinition(ctx context.Context) error {
 
 	doc.Writeln(b.Build())
 
+	macroDisableNext(ctx)
 	return task.StopTask
 }

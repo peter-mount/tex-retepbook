@@ -88,6 +88,7 @@
 %%		the layouts clear the page before the content.
 %%SUBSECTION @retep@book@content environment
 %%REFENVIRONMENT @retep@book@content indexdefinition
+%%STOPMACRO
 \newenvironment{@retep@book@content}[1]{%
 	%% group to save existing layout
 	\begingroup%
@@ -119,6 +120,7 @@
 %% edge of the page.
 %%
 %%DEFMACRO \marginlayout
+%%STOPMACRO
 \renewcommand{\marginlayout}{%
 	\newgeometry{
 		top=27.4\vscale,
@@ -133,6 +135,7 @@
 }
 
 %%REFENVIRONMENT marginlayout indexdefinition
+%%STARTMACRO
 \def\margincontent{\@retep@book@content{\marginlayout}}% Start margincontent environment
 \def\endmargincontent{\end@retep@book@content}% End margincontent environment
 
@@ -151,6 +154,7 @@
 %
 % outer=24.8 hscale,		% Removed as causes everything to indent
 %%START
+%%MACRODEF
 \renewcommand{\widelayout}{%
 	\newgeometry{
 		top=27.4\vscale,
@@ -165,6 +169,7 @@
 }
 
 %%REFENVIRONMENT widelayout indexdefinition
+%%STARTMACRO
 \def\widecontent{\@retep@book@content{\widelayout}}% Start widecontent environment
 \def\endwidecontent{\end@retep@book@content}% End widecontent environment
 
@@ -197,6 +202,7 @@
 %%MINISEC \textbackslash chapterstyleretep
 %% Declare new document command for our chapter style
 \DeclareDocumentCommand{\chapterstyleretep}{}{%
+	%%STOPMACRO
     \IfWideLayout{%
 		%%SUBSECTION Wide layout
 		%% Set the chapterformat
