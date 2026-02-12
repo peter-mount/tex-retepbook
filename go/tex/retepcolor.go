@@ -57,7 +57,9 @@ func indexRetepColorDef(ctx context.Context) error {
 			NL()
 	}
 
-	b.IndexMacro("", colorName, util.IndexDefinition).
+	b.
+		IndexMacro("colours", colorName, util.IndexDefinition).
+		IndexMacro("", colorName, util.IndexDefinition).
 		IndexMacro("", "retep-color!"+colorName, util.IndexDefinition)
 
 	document.GetDocument(ctx).Writef("%s", b.Build())
