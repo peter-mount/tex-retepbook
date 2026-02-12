@@ -1,4 +1,4 @@
-package util
+package file
 
 import (
 	"bufio"
@@ -6,13 +6,14 @@ import (
 	"flag"
 	"fmt"
 	state2 "github.com/peter-mount/retep/go/state"
+	task2 "github.com/peter-mount/retep/go/util/task"
 	"os"
 	"strings"
 )
 
 // ScanArgs factory which will run util against each file with a State
 // object present
-func ScanArgs(task Task) Task {
+func ScanArgs(task task2.Task) task2.Task {
 	return func(ctx context.Context) error {
 		for _, fileName := range flag.Args() {
 			var fi os.FileInfo
@@ -36,8 +37,8 @@ func ScanArgs(task Task) Task {
 	}
 }
 
-// FileScanner generates a Task that will be passed each line in a file
-func FileScanner(task Task) Task {
+// Scanner generates a Task that will be passed each line in a file
+func Scanner(task task2.Task) task2.Task {
 	return func(ctx context.Context) error {
 		state := state2.GetState(ctx)
 
@@ -58,7 +59,7 @@ func FileScanner(task Task) Task {
 
 			err = task.Do(ctx)
 			if err != nil {
-				if err == AbortTask {
+				if task2.IsAbort(err) {
 					return nil
 				}
 				return err

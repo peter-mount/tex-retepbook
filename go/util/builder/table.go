@@ -24,6 +24,18 @@ func (t *tex) Table(pos FloatPosBuilder, caption, label string) Builder {
 	return t.table("table", pos, caption, label)
 }
 
+func (t *tex) TableStar(pos FloatPosBuilder, caption, label string) Builder {
+	return t.table("table*", pos, caption, label)
+}
+
+func (t *tex) TableMargin(caption, label string) Builder {
+	return t.Table(FloatPos().Margin(), caption, label)
+}
+
+func (t *tex) TableWide(caption, label string) Builder {
+	return t.TableStar(FloatPos().Wide(), caption, label)
+}
+
 func (t *tex) table(env string, pos FloatPosBuilder, caption, label string) Builder {
 	t.Begin(env)
 

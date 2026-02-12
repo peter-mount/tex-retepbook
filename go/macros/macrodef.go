@@ -6,27 +6,32 @@ import (
 	state2 "github.com/peter-mount/retep/go/state"
 	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/builder"
+	"github.com/peter-mount/retep/go/util/task"
 	"regexp"
 	"strings"
 )
 
 const (
-	MacroDef        = "def"
-	MacroNewCounter = "newcounter"
-	MacroNewCount   = "newcount"
-	MacroNewIf      = "newif"
-	MacroNewLength  = "newlength"
+	MacroDef            = "def"
+	MacroNewCommand     = "newcommand"
+	MacroNewCommandStar = "newcommand+"
+	MacroNewCounter     = "newcounter"
+	MacroNewCount       = "newcount"
+	MacroNewIf          = "newif"
+	MacroNewLength      = "newlength"
 )
 
 const (
 	// Capture group id's for macroRegDef below
-	macroDefAll         = iota // Capture all
-	macroDefName               // Command name
-	macroDefMacroName          // Macro or counter being defined
-	macroDefOptionalAll        // Capture [optional]
-	macroDefOptional           // macroDefOptionalAll but just the content inside [ ]
-	macroDefCommentAll         // comment all
-	macroDefComment            // the content inside macroDefCommentAll
+	macroDefAll               = iota // Capture all
+	macroDefName                     // Command name
+	macroDefMacroNameWrapper         // Capture macro wrapper
+	macroDefMacroNameUnbraced        // Macro or counter being defined
+	macroDefMacroNameBraced          // Command in brace
+	macroDefOptionalAll              // Capture [optional]
+	macroDefOptional                 // macroDefOptionalAll but just the content inside [ ]
+	macroDefCommentAll               // comment all
+	macroDefComment                  // the content inside macroDefCommentAll
 )
 
 var (
@@ -47,8 +52,8 @@ var (
 				MacroNewLength,
 			),
 			`)`,
-			// macroName
-			`(\\[a-zA-Z@]+)[\\{[# \t]?`,
+			// macroName or {macroName}
+			`((\\[a-zA-Z@]+)[\\{[# \t]?|(\{\\[a-zA-Z@]+\}))`,
 			// optional [...] box, e.g. \newcounter{name}[super counter]
 			`(`+util.SquareCapturePattern+`)?`,
 			// Ignore rest of line
@@ -69,7 +74,10 @@ func macroDefinition(ctx context.Context) error {
 	}
 
 	defName := match[macroDefName]
-	macroName := match[macroDefMacroName]
+	macroName := match[macroDefMacroNameUnbraced]
+	if macroName == "" {
+		macroName = match[macroDefMacroNameBraced]
+	}
 
 	b := builder.TeX().
 		MiniSec().Append(macroName).End()
@@ -79,14 +87,20 @@ func macroDefinition(ctx context.Context) error {
 	}
 
 	switch defName {
-	case MacroDef:
-		b.MacroIndex(macroName, util.IndexDefinition)
+	case MacroDef, MacroNewCommand, MacroNewCommandStar:
+		b.
+			Label("src:macro:def:"+macroName).
+			MacroIndex(macroName, util.IndexDefinition)
 
 	case MacroNewCount:
-		b.CounterIndex(macroName, util.IndexDefinition)
+		b.
+			Label("src:counter:def:"+macroName).
+			CounterIndex(macroName, util.IndexDefinition)
 
 	case MacroNewCounter:
-		b.CounterIndex(macroName, util.IndexDefinition)
+		b.
+			Label("src:counter:def:"+macroName).
+			CounterIndex(macroName, util.IndexDefinition)
 		if superCounter := match[macroDefOptional]; superCounter != "" {
 			b.Append(`Whenever the counter`).
 				MacroName(superCounter).
@@ -95,7 +109,9 @@ func macroDefinition(ctx context.Context) error {
 		}
 
 	case MacroNewIf:
-		b.MacroIndex(macroName, util.IndexDefinition)
+		b.
+			Label("src:if:def:"+macroName).
+			MacroIndex(macroName, util.IndexDefinition)
 
 		// \newif\ifMyMacro also defines MyMacrotrue and MyMacrofalse so add those to the reference and comment about them
 		// strip \if and get the true and false macros
@@ -133,10 +149,12 @@ func macroDefinition(ctx context.Context) error {
 			NL()
 
 	case MacroNewLength:
-		b.LengthIndex(macroName, util.IndexDefinition)
+		b.
+			Label("src:length:def:"+macroName).
+			LengthIndex(macroName, util.IndexDefinition)
 	}
 
 	doc.Writeln(b.Build())
 
-	return util.StopTask
+	return task.StopTask
 }

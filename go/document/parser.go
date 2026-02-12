@@ -2,17 +2,18 @@ package document
 
 import (
 	"github.com/peter-mount/retep/go/util"
+	"github.com/peter-mount/retep/go/util/task"
 	"strings"
 )
 
 // MatchDocument adds all document based Match rules to a util
-func MatchDocument(a util.Task) util.Task {
+func MatchDocument(a task.Task) task.Task {
 	return a.
 		// %%% documents a line as is but with trailing space removed
 		Match(documentLineRaw, util.HasPrefix, "%%%").
 		// Start wide mode on first LaTeX \section
 		Match(
-			util.Of().
+			task.Of().
 				Then(documentSection).
 				Then(documentLine2), // process everthing after the %%
 			util.HasPrefix,

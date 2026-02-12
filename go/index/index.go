@@ -4,6 +4,7 @@ import (
 	"context"
 	state2 "github.com/peter-mount/retep/go/state"
 	"github.com/peter-mount/retep/go/util"
+	"github.com/peter-mount/retep/go/util/task"
 	"path/filepath"
 	"time"
 )
@@ -17,8 +18,8 @@ type Index struct {
 	files    []string     // files for  LaTeX to input from the index
 }
 
-func NewIndex(name, distDir string) util.TaskFactory {
-	return func(task util.Task) util.Task {
+func NewIndex(name, distDir string) task.TaskFactory {
+	return func(task task.Task) task.Task {
 		return func(ctx context.Context) error {
 			i := &Index{
 				DestName: name,

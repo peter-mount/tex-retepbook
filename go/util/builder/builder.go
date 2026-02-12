@@ -56,6 +56,11 @@ type Builder interface {
 	TextIT() Builder
 	TextTT() Builder
 
+	// TableMargin short for Table(FloatPos().Margin(), caption, label)
+	TableMargin(caption, label string) Builder
+	// TableWide short for TableStar(FloatPos().Wide(), caption, label)
+	TableWide(caption, label string) Builder
+
 	Figure(pos FloatPosBuilder, caption, label string) Builder
 	FigureStar(pos FloatPosBuilder, caption, label string) Builder
 	Table(pos FloatPosBuilder, caption, label string) Builder

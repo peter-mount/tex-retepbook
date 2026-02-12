@@ -114,7 +114,7 @@
 % Show reference in margin as either a sidenote or marginnote
 % Both take 2 args, first is before the : the other the reference key
 % \vrefSide{text}{label}	Note will not show the reference in the margin if it's on the same page
-\newcommand{\vrefSide}[2]{{#1}\vpagerefsamepage{#2}{}{\sidenote{\raggedright{#1}: \vref{#2}}}}
+\newcommand{\vrefSide}[2]{{#1}\vpagerefsamepage{#2}{}{\sidenote{\raggedright{#1: \vref{#2}}}}}
 
 \newcommand{\vrefSideS}[2]{{#1}\vpagerefsamepage{#2}{}{\sidenote{\raggedright{#1 \textsection~\vref{#2}}}}}
 \newcommand{\vrefSideQ}[2]{\vpagerefsamepage{#2}{}{\sidenote{\raggedright{#1 \textsection~\vref{#2}}}}}
@@ -122,10 +122,10 @@
 % \vrefSidePlain like \vrefSide but does not include the text in the margin, just the reference.
 \newcommand{\vrefSidePlain}[2]{{#1}\vpagerefsamepage{#2}{}{\sidenote{\vref{#2}}}}
 
-\newcommand{\vrefSideSection}[2]{{#1}\vpagerefsamepage{#2}{}{\sidenote{\emph{see} \textsection~\vref{#2}}}}
+\newcommand{\vrefSideSection}[2]{{#1}\vpagerefsamepage{#2}{}{\sidenote{\raggedright{\emph{see} \textsection~\vref{#2}}}}}
 
 % \vrefMargin{text}{label}	Note will not show the reference in the margin if it's on the same page
-\newcommand{\vrefMargin}[2]{{#1}\vpagerefsamepage{#2}{}{\marginnote{\raggedright{#1}: \vref{#2}}}}
+\newcommand{\vrefMargin}[2]{{#1}\vpagerefsamepage{#2}{}{\marginnote{\raggedright{#1: \vref{#2}}}}}
 
 %----------------------------------------------------------------------------------------
 % A simple named lookup table with various means of setting values

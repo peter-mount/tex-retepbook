@@ -3,20 +3,21 @@ package util
 import "regexp"
 
 const (
-	BaselineSkip    = `\baselineskip`
-	Chapter         = `\chapter`
-	LaTeX           = `\LaTeX`
-	MiniSec         = `\minisec`
-	NeedSpace       = `\Needspace`
-	Paragraph       = `\paragraph`
-	Part            = `\part`
-	Section         = `\section`
-	SubSection      = `\subsection`
-	SubSubSection   = `\subsubsection`
-	SubParagraph    = `\subparagraph`
-	TextBackSlash   = `\textbackslash`
-	TextAsciiTilde  = `\textasciitilde`
-	TextAsciiCircum = `\textasciicircum`
+	BaselineSkip     = `\baselineskip`
+	Chapter          = `\chapter`
+	LaTeX            = `\LaTeX`
+	MiniSec          = `\minisec`
+	NeedSpace        = `\Needspace`
+	Paragraph        = `\paragraph`
+	Part             = `\part`
+	Section          = `\section`
+	SubSection       = `\subsection`
+	SubSubSection    = `\subsubsection`
+	SubParagraph     = `\subparagraph`
+	TextBackSlash    = `\textbackslash`
+	TextAsciiTilde   = `\textasciitilde`
+	TextAsciiCircum  = `\textasciicircum`
+	TextVisibleSpace = `\textvisiblespace`
 )
 
 // Colours

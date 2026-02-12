@@ -1,5 +1,9 @@
 package builder
 
+import (
+	"strings"
+)
+
 func (t *tex) Caption(c string) Builder {
 	if c != "" {
 		t.append(`\caption{`, c, `}`)
@@ -12,6 +16,10 @@ func (t *tex) Index() Builder {
 }
 
 func (t *tex) Label(c string) Builder {
+	c = strings.ReplaceAll(c, `\`, "")
+	c = strings.ReplaceAll(c, `@`, ":")
+	c = strings.ReplaceAll(c, `!`, ":")
+	c = strings.TrimSpace(c)
 	if c != "" {
 		t.append(`\label{`, c, `}`)
 	}

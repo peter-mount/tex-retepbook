@@ -1,0 +1,108 @@
+%% This is a component of the files appendix
+\section{index.ist}
+\label{sec:index.ist}
+\index{index.ist|indexdefinition}
+The \texttt{index.ist}\sidenote{Listing \vref{src:index.ist}} file shown here is used alongside the retep-index package to configure \makeIndexIdent\index{makeindex} to use that package instead of the default macros.
+
+Table~\vref{tab:index.ist} shows the required settings whilst Listing~\vref{src:index.ist} shows the actual file used by this documentation.
+
+\begin{table}[ht]
+        \caption[Default retep-index configuration for index.ist]{\raggedright Default \mbox{retep-index} configuration for index.ist}
+        \label{tab:index.ist:defaults}
+        \def\valueCell#1{\texttt{\textquotedblright{#1}\textquotedblright}}
+        \begin{tabular*}{\textwidth}{p{2.3cm}l@{\extracolsep{\fill}}}
+                \toprule
+                Parameter       & Value                               \\ \midrule
+                preamble        & \valueCell{\textbackslash\textbackslash{}begin\{retepTheIndex\}\textbackslash{}n}          \\
+                postamble       & \valueCell{\textbackslash{}n\textbackslash{}n\textbackslash\textbackslash{}end\{retepTheIndex\}\textbackslash{}n}        \\
+                item\_0         & \valueCell{\textbackslash{}n\textbackslash\textbackslash{}retepIdxItem\{a\}\{}        \\
+                item\_1         & \valueCell{\textbackslash{}n\textbackslash\textbackslash{}retepIdxItem\{b\}\{}        \\
+                item\_01        & \valueCell{\textbackslash{}n\textbackslash\textbackslash{}retepIdxItem\{b\}\{}        \\
+                item\_x1        & \valueCell{\}\{\}\textbackslash{}n\textbackslash\textbackslash{}retepIdxItem\{b\}\{}        \\
+                item\_2         & \valueCell{\textbackslash{}n\textbackslash\textbackslash{}retepIdxItem\{c\}\{}        \\
+                item\_12        & \valueCell{\textbackslash{}n\textbackslash\textbackslash{}retepIdxItem\{c\}\{}        \\
+                item\_x2        & \valueCell{\}\{\}\textbackslash{}n\textbackslash\textbackslash{}retepIdxItem\{c\}\{}        \\
+                delim\_0        & \valueCell{\}\{}        \\
+                delim\_1        & \valueCell{\}\{}        \\
+                delim\_2        & \valueCell{\}\{}        \\
+                delim\_n        & \valueCell{}        \\
+                delim\_t        & \valueCell{\}}        \\
+                suffix\_2p      & \valueCell{\{\}} \\
+                line\_max       & \valueCell{10240} \\
+                group\_skip     & \valueCell{\textbackslash{}n\textbackslash{}n} \\
+                heading\_prefix & \valueCell{\textbackslash\textbackslash{}retepIdxHead\{} \\
+                heading\_suffix & \valueCell{\}} \\
+                \bottomrule
+        \end{tabular*}%
+        \index[environments]{retepTheIndex}\index{environments!retepTheIndex}%
+        \index[macros]{retepIdxItem}\index{macros!retepIdxItem}%
+        \index[macros]{retepIdxHead}\index{macros!retepIdxHead}%
+\end{table}
+
+\clearpagefit
+\subsection{item parameters}
+The various \texttt{item\_} parameters need to reference our \vrefSrcMacro{retepIdxItem} macro passing the item level to it as the first parameter.
+Table \vref{tab:index.ist:param1} shows the mapping for the first parameter.
+\begin{margintable}
+        \caption{Item level parameters}
+        \label{tab:index.ist:param1}
+        \begin{tabular}{lc}
+                \toprule
+                Level & Param 1 \\ \midrule
+                level\_0 & a \\ \midrule
+                level\_1 & \multirow{3}{*}{b} \\
+                level\_01 &  \\
+                level\_x1 &  \\ \midrule
+                level\_2 & \multirow{3}{*}{c} \\
+                level\_12 &  \\
+                level\_x2 &  \\
+                \bottomrule
+        \end{tabular}
+\end{margintable}
+
+Each one of those entries ends with the second parameter open with the trailing \texttt{\{}.
+This allows \makeIndexIdent to pass the index item's text to the second parameter.
+
+The three numbered \texttt{delim\_} parameters are invoked by \makeIndexIdent after the item's text so here we need \texttt{\}\{} to complete the macro's second argument and start the third.
+
+The third parameter contains the page numbers for this item.
+These are delimited with \texttt{delim\_n} but as we handle that internally, we set it to be blank\sidenote{This works as each page is a macro defined by hyperref\index{hyperref}} so \makeIndexIdent doesn't insert anything between the pages.
+
+The final \texttt{delim\_t} is written by \makeIndexIdent at all pages have been included, hence its defined as \texttt{\}}.
+
+\subsection{Item headers}
+This is how we format the headers within the index.
+To do this we need \makeIndexIdent to call our \vrefSrcMacro{retepIdxHeader} macro, and we do that with the \texttt{heading\_prefix} and \texttt{heading\_suffix} parameters.
+These are placed around the group text which we then format as the user requires.
+
+\texttt{headings\_flag} needs to be set to a value other than $0$.
+Usually $1$ suffices, although this can be a positive or negative number.
+The sole difference is that with a positive number, \makeIndexIdent returns ``Symbols'' as the group header for symbols and ``symbols'' when it's negative.
+
+\clearpage
+\subsection{Page numbers}
+The last two settings affect how page numbers are handled.
+\subsubsection{suffix\_2p}
+This affects how \makeIndexIdent processes page ranges when it detects an index item that occurs on subsequent pages.
+
+\eg if it detects an item exists on page 42, 43 and 44 it returns it as the page range 42--44.
+
+This doesn't cause any issues as page ranges are supported.
+However, if this happens for just two pages then instead of returning 42--43, \makeIndexIdent returns it as 42,\textvisiblespace43 where the \texttt{,\textvisiblespace} is the default value of \texttt{delim\_n}.
+This is a problem as we have that set to an empty string, hence it appears to us as $4243$.
+
+The solution to this problem is to set \texttt{suffix\_2p} to \texttt{\{\}}.
+As this is now set, \makeIndexIdent now returns just the first page.
+
+\subsection{line\_max}
+Normally \makeIndexIdent will wrap the output it generated, making it easier to read\sidenote{by a human}.
+This doesn't normally cause an issue with indices, except for us the extra whitespace being output actually causes a small amount of space before the delimiter separating page numbers.
+
+By setting this to a large value effectively causes \makeIndexIdent to never split the lines.
+I chose 10240 (10k) as I can't imagine any index item having that many pages\sidenote{this isn't just the page numbers, it's also macro names e.g. from \index{hyperref} or the \programCommand{see}, \programCommand{seealso} \etc macros}.
+
+\clearpage
+%\subsection{Listing}
+\begin{widecontent}
+\retepinputlisting[caption={index.ist},label={src:index.ist}]{../index.ist}
+\end{widecontent}

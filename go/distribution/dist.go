@@ -6,6 +6,7 @@ import (
 	"github.com/peter-mount/retep/go/index"
 	state2 "github.com/peter-mount/retep/go/state"
 	"github.com/peter-mount/retep/go/util"
+	"github.com/peter-mount/retep/go/util/task"
 	"path/filepath"
 	"strings"
 	"time"
@@ -17,7 +18,7 @@ type Distribution struct {
 	Writer  *util.Writer // Writer to file
 }
 
-func Compile(task util.Task) util.Task {
+func Compile(task task.Task) task.Task {
 	return func(ctx context.Context) error {
 		index := index.GetIndex(ctx)
 		state := state2.GetState(ctx)

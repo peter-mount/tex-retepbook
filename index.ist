@@ -1,55 +1,33 @@
-% -----------------------------------------------------------------
-% style file for makeindex with the retep-index package
-%
-% Use our wrapper to "theindex"
+% style to make makeindex use the retep-index package
+
 preamble  "\\begin{retepTheIndex}\n"
 postamble "\n\n\\end{retepTheIndex}\n"
-%
-% Define item's at each level.
-% item_x# is where the parent level is empty
 item_0    "\n\\retepIdxItem{a}{"
-item_1    "\n  \\retepIdxItem{b}{"
-item_01   "\n  \\retepIdxItem{b}{"
-item_x1  "}{}\n  \\retepIdxItem{b}{"
-item_2    "\n    \\retepIdxItem{c}{"
-item_12   "\n    \\retepIdxItem{c}{"
-item_x2  "}{}\n    \\retepIdxItem{c}{"
-%
-% delimeters between item text and first page entry at that level
+item_1    "\n\\retepIdxItem{b}{"
+item_01   "\n\\retepIdxItem{b}{"
+item_x1   "}{}\n\\retepIdxItem{b}{"
+item_2    "\n\\retepIdxItem{c}{"
+item_12   "\n\\retepIdxItem{c}{"
+item_x2   "}{}\n\\retepIdxItem{c}{"
 delim_0   "}{"
 delim_1   "}{"
 delim_2   "}{"
-%
-% delimiter between each entry. "" as we handle that internally
 delim_n   ""
-%
-% delimiter to end the item after the last page entry
 delim_t   "}"
-%
-% For when we have 2 sucessive page numbers for an entry.
-% makeindex merges these to "1,2" for 2 pages and "1--3" for 3 or more pages.
-% The latter is fine as it's handled by range, but as delim_n is ""
-% this shows up as "12" instead of "1,2".
-%
-% Options here are "{}" to show just the first page number,
-% or "~f." to show "1 f." as per example in makeindex.1
-% "" cannot be used here as thats the default which will include both numbers.
-suffix_2p "{}"
-%
-% Set this to a large figure to prevent makeindex from wrapping the
-% generated output. In normal use this is fine but for us this
-% wrapping inserts erroneous whitespace in the generated output.
-%
-% It took me a good part of a day to find where this was happening.
-line_max  10240
-% -----------------------------------------------------------------
 
-% -----------------------------------------------------------------
-% Headings by first character
-%
-% We have then on the left but this is up to the end user to setup.
 group_skip      "\n\n"
 heading_prefix  "\\retepIdxHead{"
 heading_suffix  "}"
 headings_flag   1
-% -----------------------------------------------------------------
+
+% Fix issue with 2-page lists where, as delim_n is now "" we get the pages
+% merged rather than comma separated.
+% {} causes makeindex to return just the first page, although you could
+% put anything in there as long as it is not "".
+% see makeindex.1 for more info
+suffix_2p "{}"
+
+% Set this to a large figure to prevent makeindex from wrapping the
+% generated output. In normal use this is fine but for us this inserts
+% erroneous whitespace in the generated output.
+line_max  10240

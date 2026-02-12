@@ -9,27 +9,30 @@ import (
 	"github.com/peter-mount/retep/go/regex"
 	"github.com/peter-mount/retep/go/tex"
 	"github.com/peter-mount/retep/go/util"
+	"github.com/peter-mount/retep/go/util/file"
+	"github.com/peter-mount/retep/go/util/task"
 )
 
 func Parser(ctx context.Context) error {
 	// Configure ourselves
-	phase1 := util.Of().
-		Then(util.LogTask("Pass 1: Initialising")).
-		Then(util.Of().
+	phase1 := task.Of().
+		Then(task.LogTask("Pass 1: Initialising")).
+		Then(task.Of().
 			// commands
 			Match(regex.DeclareRegexMacroTask, util.HasPrefix, util.RegexMacroPrefix).
 			Match(index.DefineMacroTask, util.HasPrefix, util.DefineMacro).
 			// Requirements
 			Then(document.RequirePackage).
 			// Scan each line
-			Using(util.FileScanner).
+			Using(file.Scanner).
 			//Run this util against each source file
-			Using(util.ScanArgs).
+			Using(file.ScanArgs).
 			// After this point, these get run once
+			Using(macros.MatchMacrosPhase1).
 			Using(tex.RetepColorPhase1))
 
 	// Generate documentation
-	phase2 := util.Of().
+	phase2 := task.Of().
 		// ===================================
 		// Non-matching tasks first
 		// Index the start of a packages docs
@@ -42,7 +45,7 @@ func Parser(ctx context.Context) error {
 		// These should be ignored. If we do not do this then these
 		// end up in the
 		Match(func(_ context.Context) error {
-			return util.AbortTask
+			return task.AbortTask
 		}, util.Equals, "%%ABORT").
 		Match(nil, util.HasPrefix, util.RegexMacroPrefix, util.DefineMacro).
 		// These match in this specific order, so changing the order can break things
@@ -54,14 +57,14 @@ func Parser(ctx context.Context) error {
 		EndMatch().
 		// ===================================
 		// Scan each line
-		Using(util.FileScanner).
+		Using(file.Scanner).
 		// Create document
 		Using(document.NewDocument).
 		// Create distribution version
 		Using(distribution.Compile).
 		//Run this util against each source file
-		Using(util.ScanArgs).
-		RunFirst(util.LogTask("Pass 2: Generating documentation"))
+		Using(file.ScanArgs).
+		RunFirst(task.LogTask("Pass 2: Generating documentation"))
 
-	return util.Of(phase1, phase2).Do(ctx)
+	return task.Of(phase1, phase2).Do(ctx)
 }

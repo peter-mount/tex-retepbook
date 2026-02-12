@@ -1,4 +1,4 @@
-package util
+package task
 
 import (
 	"context"
@@ -112,7 +112,7 @@ func (a Task) Match(task Task, f Matcher, searches ...string) Task {
 func (a Task) EndMatch() Task {
 	return func(ctx context.Context) error {
 		err := a.Do(ctx)
-		if err == StopTask {
+		if IsStop(err) {
 			return nil
 		}
 		return err
@@ -127,6 +127,14 @@ func LogTask(s string) Task {
 }
 
 var (
-	StopTask  = errors.New("Stop")
-	AbortTask = errors.New("Abort")
+	StopTask  = errors.New("stop")
+	AbortTask = errors.New("abort")
 )
+
+func IsAbort(err error) bool {
+	return errors.Is(err, AbortTask)
+}
+
+func IsStop(err error) bool {
+	return errors.Is(err, StopTask)
+}

@@ -9,6 +9,7 @@ import (
 	"github.com/peter-mount/retep/go/state"
 	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/builder"
+	"github.com/peter-mount/retep/go/util/task"
 	"path/filepath"
 	"regexp"
 	"strings"
@@ -28,7 +29,7 @@ type Document struct {
 	listingStartLineNo int                        // Line number at start of listing
 }
 
-func NewDocument(task util.Task) util.Task {
+func NewDocument(task task.Task) task.Task {
 	return func(ctx context.Context) error {
 		index := index.GetIndex(ctx)
 		state := state.GetState(ctx)
@@ -225,7 +226,7 @@ var (
 	documentLine3 = DocumentLine(3)
 )
 
-func DocumentLine(l int) util.Task {
+func DocumentLine(l int) task.Task {
 	return func(ctx context.Context) error {
 		state := state.GetState(ctx)
 		trimmed := strings.TrimSpace(state.TrimmedLine)

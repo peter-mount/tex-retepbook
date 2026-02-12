@@ -7,15 +7,16 @@ import (
 	state2 "github.com/peter-mount/retep/go/state"
 	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/builder"
+	"github.com/peter-mount/retep/go/util/task"
 	"regexp"
 )
 
 // RetepColor parser rules for retep-color package
-func RetepColor(a util.Task) util.Task {
+func RetepColor(a task.Task) task.Task {
 	return a.Then(indexRetepColorDef)
 }
 
-func RetepColorPhase1(a util.Task) util.Task {
+func RetepColorPhase1(a task.Task) task.Task {
 	return a.Then(func(ctx context.Context) error {
 		index.GetIndex(ctx).
 			AddDef(`\index{colours|see{retep-color}}`)

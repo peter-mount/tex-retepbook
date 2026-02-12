@@ -10,9 +10,9 @@ clean:
 $(BUILD)/content.tex:\
 		retepbook.cls \
 		retep-color.sty \
-		retep-keys.sty \
-		retep-index.sty \
 		retep-identifiers.sty \
+		retep-index.sty \
+		retep-keys.sty \
 		retep-paper.sty \
 		retep-part.sty
 	@$(call LOG,"PARSEDOC","$@")

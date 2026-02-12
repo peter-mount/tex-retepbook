@@ -1,5 +1,9 @@
 %% This package handles index generation based on \programCommand{makeindex} but with a
-%% lot of customisation.
+%% lot of customisation options available.
+%%
+%% To work correctly, \programCommand{makeindex} needs to be configured to use our index.ist file
+%% which a copy is included in Appendix \vref{src:index.ist}.
+
 \ProvidesPackage{retep-index}
 \RequirePackage{retep-color}
 \RequirePackage{etoolbox}
@@ -13,7 +17,7 @@
 %% Here we call entries like \emph{see} or \emph{see also} as a reference as they do not include a page number in the index item but instead refer to another item elsewhere.
 %%
 %% Anything that includes a page number, e.g making them \textbf{bold} or in a different colour
-%% like \indexdefinition{|indexdefinition}\index{indexdefinition@\textbackslash indexdefinition}\index[macros]{indexdefinition@\textbackslash indexdefinition}
+%% like \indexdefinition{|indexdefinition}\index{indexdefinition@indexdefinition}\index[macros]{indexdefinition@\textbackslash indexdefinition}
 %% are handled in a similar manner.
 %%
 %% The main difference is that, when they are included in the final index,
@@ -61,9 +65,9 @@
 	%% Patch \textbackslash seealso to emph the label and reference in color \index{retep-color!seealsocolor}seealsocolor
 	reference={\seealso}{\emph{\alsoname} \textcolor{seealsocolor}{#1}},% 
 	%%
-	%%  Highlight a page as a definition
-	page={indexdefinition}{\textbf{\hypersetup{linkcolor=indexdefinition}#1}},%
+	page={indexdefinition}{\textbf{\hypersetup{linkcolor=indexdefinition}#1}},% Highlight an index page as a definition
 	%% \label{ref:indexdefinition:definition}
+	%% \index{indexdefinition@indexdefinition|indexdefinition}\index[macros]{indexdefinition@\textbackslash indexdefinition|indexdefinition}
 	%% Here we decorate a page number in an index with the \index{retep-color!indexdefinition}indexdefinition
 	%% colour as well as showing it in bold.
 	%% This is used for index entries where the index item is being defined, rather than a reference to that item.
@@ -80,6 +84,7 @@
 \def\@retep@idx@def@prologue{% Declare the global prologue as empty so we can add to it later
 }
 
+%%CLEARPAGE
 %%SECTION Index Items
 %%STOP
 %----------------------------------------------------------------------------------------
@@ -141,104 +146,88 @@
 % % -----------------------------------------------------------------
 
 \pgfkeys{
-	%%START
-	/retep/index/item/.code={\pgfkeys{/retep/index/item/.cd,#1}},
-	%% Configuration items
+%%START
+	/retep/index/item/.code={\pgfkeys{/retep/index/item/.cd,#1}},% Apply key config against this key
+%%STOP
 	/retep/index/item/.cd,
-	%%MINISEC page number
-	%% Define the separator between page numbers
-	page number separator/.store in=\@retep@idx@sep,
-	% Code to invoke to break the line before a page reference like see or seealso
-	% Also invoked on the first page number after a page reference
-	reference separator/.store in=\@retep@idx@break@a,
-	%
-	% Configure each index level
-	%
-	%	item/indent		code to generate the start of each line
-	%	item/prefix		prefix before the entries label
-	%	item/suffix		suffix after the entries label
-	%
-	% Relationship to makeindex
-	%
-	%	item		item_0				first level		call \retepIdxItem{a}{}
-	%	subitem		item_1, 01 & x1		second level	call \retepIdxItem{b}{}
-	%	subsubitem	item_2, 12 & x2		third level		call \retepIdxItem{c}{}
-	%
-	item/indent/.store in=\@retep@idx@lev@a@i,
-	item/prefix/.store in=\@retep@idx@lev@a@p,
-	item/suffix/.store in=\@retep@idx@lev@a@s,
-	%
-	subitem/indent/.store in=\@retep@idx@lev@b@i,
-	subitem/prefix/.store in=\@retep@idx@lev@b@p,
-	subitem/suffix/.store in=\@retep@idx@lev@b@s,
-	%
-	subsubitem/indent/.store in=\@retep@idx@lev@c@i,
-	subsubitem/prefix/.store in=\@retep@idx@lev@c@p,
-	subsubitem/suffix/.store in=\@retep@idx@lev@c@s,
-	%
-}
-
-%----------------------------------------------------------------------
-% Set defaults
-%
-%		Separate page numbers & ranges with ", "
-%
-%		References are on a new line and indented, aligned to the next
-%			sublevel
-%
-%		Each sublevel is indented 1.5em  from the previous one
-%
-\pgfkeys{
-	%----------------------------------------------------------------------
-	/retep/index/item/.cd,
-	%----------------------------------------------------------------------
-	%
-	% page number separator
-	%
-	page number separator	= {, },
-	%
-	%
-	% reference separator
-	%
-	% Default should \hskip the common indent between levels,
-	% which is 1.5em with the default layout
-	%
-	reference separator		= {\hskip 1.5em},
-	%
-	% first level
-	%
-	%	\parindent	first line indented by 0em
-	%
-	%	\hangindent	if a line wraps then it will be indented by 3.5em,
-	%				e.g. 1.5em (from reference separator above) + 2em.
-	%
-	%				This allows for wrapped lines to be indented by
-	%				2em more then the next lower level so they are
-	%				obviously not the next level.
-	%
+%%START
+%% Table \vref{src:retep-index:index:layout} shows the default configuration for each level.
+%%
+%% There's two parameters which affects the entire table.
+%%% \paragraph{page number separator} which delimits each page number or range in an index item.
+%%% \paragraph{reference indent} which defines the indent a reference entry has against it's parent index item.
+%% Table \vref{src:retep-index:index:config}
+%%
+%% For the items themselves, there are three levels supported by makeindex: item, subitem and subsubitem,
+%% each with three properties:
+%% \begin{programSynopsis}
+%%	\item[indent]	the \textbackslash parindent and \textbackslash hangindent
+%%	\item[prefix]	Prefix to the item label
+%%	\item[suffix]	Suffix to the item label
+%%
+%% \end{programSynopsis}
+%% \begin{table}[ht]\caption{Default index layout configuration}\label{src:retep-index:index:config}
+%% \begin{tabular}{ll}\toprule
+%%% Key & Default value \\ \midrule
+%%% page number separator & \{,\textvisiblespace\} \\
+%%% reference indent      & \{\textbackslash hskip 1.5em\} \\
+%%% \bottomrule
+%% \end{tabular}
+%% \end{table}
+%% \begin{table}[ht]\caption{Default index layout configuration}\label{src:retep-index:index:layout}
+%% \begin{tabular}{lllll}\toprule
+%%% Level   & \textbackslash parindent & \textbackslash hangindent & Prefix & Suffix \\ \midrule
+%%% item    & 0em & 3.5em & \{\} & \{\textbackslash\textvisiblespace\textbackslash\textvisiblespace\} \\
+%%% subitem & 1.5em & 5em & \{\} & \{\textbackslash\textvisiblespace\textbackslash\textvisiblespace\} \\
+%%% subitem & 3em & 6.5em & \{\} & \{\textbackslash\textvisiblespace\textbackslash\textvisiblespace\} \\
+%%% \bottomrule
+%% \end{tabular}
+%% \end{table}
+	%%SUBSECTION Global configuration
+	page number separator/.store in=\@retep@idx@sep,% Define the separator between page numbers, initially ", "
+	page number separator = {, },
+	%%
+	reference indent/.store in=\@retep@idx@break@a,% Indentation of references, initially 1.5em
+	reference indent = {\hskip 1.5em},
+	%%
+	%%%%STARTPGFBLOCK
+	item/indent/.store in=\@retep@idx@lev@a@i,% Indent for the top level
 	item/indent = {\parindent=0em\hangindent=3.5em},
+	%%%%STARTPGFBLOCK
+	item/prefix/.store in=\@retep@idx@lev@a@p,% Prefix for the top level
 	item/prefix = {},
+	%%%%STARTPGFBLOCK
+	item/suffix/.store in=\@retep@idx@lev@a@s,% Suffix for the top level
 	item/suffix = {\ \ },
-	%
-	% second level	as first but add 1.5em to both values
-	%
+	%%%%STARTPGFBLOCK
+	subitem/indent/.store in=\@retep@idx@lev@b@i,% Indent for the middle level
 	subitem/indent = {\parindent=1.5em\hangindent=5em},
+	%%%%STARTPGFBLOCK
+	subitem/prefix/.store in=\@retep@idx@lev@b@p,% Prefix for the middle level
 	subitem/prefix = {},
+	%%%%STARTPGFBLOCK
+	subitem/suffix/.store in=\@retep@idx@lev@b@s,% Suffix for the middle level
 	subitem/suffix = {\ \ },
-	%
-	% third level	as second but again add 1.5em to both values
-	%
+	%%%%STARTPGFBLOCK
+	subsubitem/indent/.store in=\@retep@idx@lev@c@i,% Indent for the bottom level
 	subsubitem/indent = {\parindent=3em\hangindent=6.5em},
+	%%%%STARTPGFBLOCK
+	subsubitem/prefix/.store in=\@retep@idx@lev@c@p,% Prefix for the bottom level
 	subsubitem/prefix = {},
+	%%%%STARTPGFBLOCK
+	subsubitem/suffix/.store in=\@retep@idx@lev@c@s,% Suffix for the bottom level
 	subsubitem/suffix = {\ \ },
-	%
+	%%STARTPGF
+	%%STOP
 }
+%%START
 
-% makeindex uses these for each level
-%	#1	level a, b or c for 0, 1 or 2 - sadly cannot use numbers here
-%	#2	label of index item
-%	#3	Entries for this index item
-\newcommand*\retepIdxItem[3]{\@retepIdxItem{#1}{#2}{#3}}
+\newcommand*\retepIdxItem[3]{\@retepIdxItem{#1}{#2}{#3}}% Used my makeindex to represent an item within an index.
+%% \begin{programSynopsis}
+%%	\item[\#1]	level a, b or c for the item, subitem and subsubitem levels.
+%%	\item[\#2]	label of the index item
+%%	\item[\#3]	Entries for this index item
+%% \end{programSynopsis}
 
 \newlength{\@retep@idx@len@label}% Length of the index items label
 \newlength{\@retep@idx@len@text}% Length of the reference

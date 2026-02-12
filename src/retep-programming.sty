@@ -156,11 +156,11 @@
 
 % Used by wide and the environment, define the macros available within the environment
 %
-% \@retepSynopsysCommon{code before the item}{code to implement \wide macro}
+% \@retepSynopsisCommon{code before the item}{code to implement \wide macro}
 %
 % Note: these macros are only valid within the synopsys environment
 %
-\def\@retepSynopsysCommon#1#2{
+\def\@retepSynopsisCommon#1#2{
 	\def\item{%
 		#1%
 		% Next 2 lines from latex.ltx effectively the original item definition
@@ -196,34 +196,37 @@
 
 % Environment used by \wide which ensures that any of our custom statements within the synopsys are available
 % and those at the top level will resume the synopsys.
-\newenvironment{@retepSynopsysWide}{%
+\newenvironment{@retepSynopsisWide}{%
 % The following blank line is critical if \wide is not preceded with a blank line
 
 \end{programSynopsys}% Close the synopsys
 \begingroup%
-\@retepSynopsysCommon{\end@retepSynopsysWide}{\para}% If \wide is used inside wide then just cause a paragraph
+\@retepSynopsisCommon{\end@retepSynopsisWide}{\para}% If \wide is used inside wide then just cause a paragraph
 }{\endgroup\begin{programSynopsys}}
 
 % Code run by the list after initialisation but before the first item
 % 	Preserve the initial font settings so we restore after each item
 %	Disable \item within the synopsys
 %	Configure the macros valid within the synopsys
-\def\@retepSynopsysFirst{\retepSaveFont\@retepSynopsysCommon{\retepRestoreFont}{\@retepSynopsysWide}}
+\def\@retepSynopsisFirst{\retepSaveFont\@retepSynopsisCommon{\retepRestoreFont}{\@retepSynopsisWide}}
 
-\newlist{programSynopsys}{itemize}{1}
-\setlist[programSynopsys]{
+\newlist{programSynopsis}{itemize}{1}
+\setlist[programSynopsis]{
 	label={},
 	font=\normalfont\bfseries,
 	labelwidth=35\vscale,
 	leftmargin=35\vscale,
 	parsep=5pt,
 	before={\begingroup\retepSaveFont},
-	first={\@retepSynopsysFirst},
+	first={\@retepSynopsisFirst},
 	after={\endgroup},
 }
 
 \newcommand{\programAssemblySink}[1][]{}
 
+%% These allow old docs using the mispelt original name
+\let\programSynopsys\programSynopsis
+\let\endprogramSynopsys\endprogramSynopsis
 %----------------------------------------------------------------------------------------
 %	Assembly language definition Public API		Mostly used by 6502 & Z80 but reusable
 %

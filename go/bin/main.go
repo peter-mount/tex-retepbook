@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"github.com/peter-mount/retep/go/index"
 	"github.com/peter-mount/retep/go/parser"
-	"github.com/peter-mount/retep/go/util"
+	"github.com/peter-mount/retep/go/util/task"
 	"os"
 )
 
@@ -20,7 +20,7 @@ func main() {
 		os.Exit(1)
 	}
 
-	err := util.Of().
+	err := task.Of().
 		Then(parser.Parser).
 		Using(index.NewIndex(*indexFile, *distDir)).
 		Do(context.Background())
