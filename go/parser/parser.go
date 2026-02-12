@@ -26,7 +26,6 @@ func Parser(ctx context.Context) error {
 			//Run this util against each source file
 			Using(util.ScanArgs).
 			// After this point, these get run once
-			Using(tex.PgfKeysPhase1).
 			Using(tex.RetepColorPhase1))
 
 	// Generate documentation
@@ -37,6 +36,7 @@ func Parser(ctx context.Context) error {
 		Then(document.IndexPackage).
 		// retep-color specific tasks
 		Using(tex.RetepColor).
+		Using(tex.PgfKeys).
 		// ===================================
 		// Start of matching %% style commands
 		// These should be ignored. If we do not do this then these

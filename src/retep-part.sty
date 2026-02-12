@@ -1,38 +1,46 @@
-%----------------------------------------------------------------------------------------
-% retep-part		Advanced part management
-%----------------------------------------------------------------------------------------
+%% This package extends book Parts so that we can easily customise them.
 \ProvidesPackage{retep-part}
 \RequirePackage{etoolbox}
 \RequirePackage{pgfkeys}
 \RequirePackage{pgffor}
 \RequirePackage{retep-common}
 
-\def\@retep@part@set#1#2{\pgfkeyssetvalue{/retep/book/part/#1}{#2}}
-\def\@retep@part@valueof#1{\pgfkeysvalueof{/retep/book/part/#1}}
+\newif\if@retep@part@included\@retep@part@includedfalse% Set if we have included a part
 
-%----------------------------------------------------------------------------------------
-%	\beginPart		Start a part with \addPart but with additional configuration options
-%----------------------------------------------------------------------------------------
-\pgfkeys{/retep/book/part/.cd,%
-	int/part type/.initial={wide},
-	int/content type/.initial={margin},
-	% Part page type
-	part type/.is choice,
-	part type/wide/.code={\@retep@part@set{int/part type}{wide}},
-	part type/margin/.code={\@retep@part@set{int/part type}{margin}},
-	% Part content type
-	content type/.is choice,
-	content type/wide/.code={\@retep@part@set{int/content type}{wide}},
-	content type/margin/.code={\@retep@part@set{int/content type}{margin}},
-	% Title of the part
-	title/.initial={Part},
-}
+\def\@retep@part@set#1#2{\pgfkeyssetvalue{/retep/book/part/#1}{#2}}% Set the value of a key
+\def\@retep@part@valueof#1{\pgfkeysvalueof{/retep/book/part/#1}}% Get the value of a key
 
-\def\beginPart#1{
+%%REFMACRO \addPart
+\def\beginPart#1{% Defines the format of a part. This effectively replaces \textbackslash addPart
 	\begingroup%
 	\pgfqkeys{/retep/book/part}{#1}%
+	%% Add the part using the configured page layout
 	\pagelayout{\@retep@part@valueof{int/part type}}%
 	\addpart{\@retep@part@valueof{title}}%
+	%% Set the page layout for subsequent content
 	\pagelayout{\@retep@part@valueof{int/content type}}%
 	\endgroup%
+	%% Record we have added a part
+	\@retep@part@included%
 }
+
+%%STOP
+\pgfkeys{/retep/book/part/.cd,%
+	%%START
+	%% Internal keys holding the page layout of the part page and the content following it.
+	%%
+	%% The defaults are wide for the part and margin for the content.
+	int/part type/.initial={wide},
+	int/content type/.initial={margin},
+	part type/.is choice,% Choice of page layout for the part page
+	part type/wide/.code={\@retep@part@set{int/part type}{wide}},
+	part type/margin/.code={\@retep@part@set{int/part type}{margin}},
+	%%
+	content type/.is choice,% Choice of page layout for the content of the part
+	content type/wide/.code={\@retep@part@set{int/content type}{wide}},
+	content type/margin/.code={\@retep@part@set{int/content type}{margin}},
+	%%
+	title/.initial={Part},% Title of the part
+	%%STOP
+}
+%%START

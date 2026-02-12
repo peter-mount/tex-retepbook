@@ -1,14 +1,13 @@
-%----------------------------------------------------------------------------------------
-% retep-common package		Provides support code for packages using pgfkeys
-%----------------------------------------------------------------------------------------
+%%
+%%Provides support code for packages using pgfkeys
 \ProvidesPackage{retep-common}
-\usepackage{etoolbox}
-\usepackage{pgfkeys}
-\usepackage{pgffor}
-\usepackage{retep-math}
+\RequirePackage{etoolbox}
+\RequirePackage{pgfkeys}
+\RequirePackage{pgffor}
+\RequirePackage{retep-math}
 
-% Some other package overwrites \foreach from pgffor so keep a reference to the pgf one
-\let\@retepForeach\foreach
+%%REFMACRO \foreach
+\let\@retepForeach\foreach% Some other package overwrites \textbackslash foreach from pgffor so keep a reference to the pgf one
 
 %----------------------------------------------------------------------------------------
 %	\listlength{count}{macro}		Sets count to the number of entries in a list

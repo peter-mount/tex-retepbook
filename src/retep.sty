@@ -1,6 +1,4 @@
-%----------------------------------------------------------------------------------------
-% retep package
-%----------------------------------------------------------------------------------------
+%% Common macros for the retepbook class and, if we ever implement them, retepartcl, retepreprt etc.
 \ProvidesPackage{retep}
 
 \DefineFamily{retep}% Define the family name
@@ -8,9 +6,7 @@
 \DefineFamilyKey{retep}{secnumdepth}[1]{\setcounter{secnumdepth}{#1}\FamilyKeyStateProcessed}% Define a key and a default value
 \FamilyProcessOptions{retep}% Process the options
 
-%----------------------------------------------------------------------------------------
-% The packages we require
-%----------------------------------------------------------------------------------------
+%% The packages we require
 \RequirePackage{retep-color}%	Color definitions
 \RequirePackage{retep-kao}%		We base ourselves on kao
 \RequirePackage{retep-index}%	Index management
@@ -21,26 +17,16 @@
 %\usepackage{libertinus}
 \usepackage{cabin}%				Fonts
 
-%----------------------------------------------------------------------------------------
-% our options
-%----------------------------------------------------------------------------------------
-
-% Set up the package options
+%% Set up the package options
 \SetupKeyvalOptions{
 	family = retep,
 	prefix = retep@
 }
 
-%----------------------------------------------------------------------------------------
-% Index, glossary and nomenclature
-%----------------------------------------------------------------------------------------
-
+%% Index, glossary and nomenclature
 \ProcessKeyvalOptions{retep}
 
-%----------------------------------------------------------------------------------------
-% \addPreface{title}{content}	Add Prefaces
-%----------------------------------------------------------------------------------------
-\long\def\addPreface#1#2{
+\long\def\addPreface#1#2{% Add a Preface \#1 title, \#2 content
 	\cleardoubleoddpage
 	\pagelayout{margin}
 	\chapter{#1}{#2}
@@ -48,9 +34,7 @@
 	\cleardoubleoddpage
 }
 
-%----------------------------------------------------------------------------------------
-% Page format extensions to kao
-%----------------------------------------------------------------------------------------
+%% Page format extensions to kao
 
 % Force page break if there's not enough room
 \newcommand{\clearpagefit}{\Needspace{10\baselineskip}}

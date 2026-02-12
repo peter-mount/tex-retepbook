@@ -5,6 +5,7 @@ import (
 	"github.com/peter-mount/retep/go/document"
 	state2 "github.com/peter-mount/retep/go/state"
 	"github.com/peter-mount/retep/go/util"
+	"github.com/peter-mount/retep/go/util/builder"
 	"strings"
 )
 
@@ -21,17 +22,17 @@ func macroReference(ctx context.Context) error {
 	if strings.HasPrefix(state.TrimmedLine, macroDefinitionPrefix) {
 		reference = util.IndexDefinition
 	}
-	doc := document.GetDocument(ctx)
+
+	b := builder.TeX()
 
 	for _, macro := range strings.Split(trimmed, " ") {
 		macro = strings.TrimSpace(macro)
 		if macro != "" {
-			idx := util.MacroIndex(macro, reference)
-			if idx != "" {
-				doc.Writeln(idx)
-			}
+			b.MacroIndex(macro, reference)
 		}
 	}
+
+	document.GetDocument(ctx).Writef("%s", b.Build())
 
 	return nil
 }

@@ -3,8 +3,8 @@ package macros
 import (
 	"context"
 	"github.com/peter-mount/retep/go/document"
-	state2 "github.com/peter-mount/retep/go/state"
-	"github.com/peter-mount/retep/go/util"
+	"github.com/peter-mount/retep/go/state"
+	"github.com/peter-mount/retep/go/util/builder"
 	"strings"
 )
 
@@ -13,8 +13,9 @@ const (
 )
 
 func environmentReference(ctx context.Context) error {
-	state := state2.GetState(ctx)
-	trimmed := state.TrimmedLine[len(environmentReferencePrefix):]
+
+	trimmed := state.GetState(ctx).
+		TrimmedLine[len(environmentReferencePrefix):]
 
 	s := strings.SplitN(trimmed, " ", 2)
 
@@ -25,14 +26,9 @@ func environmentReference(ctx context.Context) error {
 	if len(s) > 1 {
 		reference = strings.ToLower(s[1])
 	}
-
-	doc := document.GetDocument(ctx)
-
 	if macro != "" {
-		idx := util.EnvironmentIndex(macro, reference)
-		if idx != "" {
-			doc.Writeln(idx)
-		}
+		document.GetDocument(ctx).
+			Writeln(builder.TeX().EnvironmentIndex(macro, reference).Build())
 	}
 
 	return nil

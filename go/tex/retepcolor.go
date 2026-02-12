@@ -4,24 +4,21 @@ import (
 	"context"
 	"github.com/peter-mount/retep/go/document"
 	"github.com/peter-mount/retep/go/index"
-	"github.com/peter-mount/retep/go/regex"
 	state2 "github.com/peter-mount/retep/go/state"
 	"github.com/peter-mount/retep/go/util"
+	"github.com/peter-mount/retep/go/util/builder"
 	"regexp"
-	"strings"
 )
 
 // RetepColor parser rules for retep-color package
 func RetepColor(a util.Task) util.Task {
-	return a
+	return a.Then(indexRetepColorDef)
 }
 
 func RetepColorPhase1(a util.Task) util.Task {
 	return a.Then(func(ctx context.Context) error {
 		index.GetIndex(ctx).
 			AddDef(`\index{colours|see{retep-color}}`)
-
-		regex.RegisterRegexImpl(&regex.RegexMacro{Regex: retepColorRegDef, Impl: indexRetepColorDef})
 		return nil
 	})
 }
@@ -41,16 +38,29 @@ var (
 
 // Whilst formatting the index, if the line being matched has a comment, e.g. Non-whitespace characters after the %
 // then strip it out of the source and use it as a minisec section
-func indexRetepColorDef(ctx context.Context, s []string) string {
-	colorName, comment := s[2], s[7]
-	if comment != "" {
-		doc := document.GetDocument(ctx)
-		doc.Minisec(colorName, comment)
+func indexRetepColorDef(ctx context.Context) error {
+	state := state2.GetState(ctx)
+	trimmed := state.TrimmedLine
 
-		// Strip comment out of listing
-		state := state2.GetState(ctx)
-		state.RawLine = strings.TrimSuffix(state.RawLine, s[6])
+	match := retepColorRegDef.FindStringSubmatch(trimmed)
+	if match == nil {
+		return nil
 	}
-	return util.IndexMacro("", colorName, util.IndexDefinition) +
-		util.IndexMacro("", "retep-color!"+colorName, util.IndexDefinition)
+
+	colorName, comment := match[2], match[7]
+
+	b := builder.TeX()
+
+	if comment != "" {
+		b.Minisec().Append(colorName).End().
+			Append(comment).
+			NL()
+	}
+
+	b.IndexMacro("", colorName, util.IndexDefinition).
+		IndexMacro("", "retep-color!"+colorName, util.IndexDefinition)
+
+	document.GetDocument(ctx).Writef("%s", b.Build())
+
+	return nil
 }

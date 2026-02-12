@@ -13,6 +13,7 @@ $(BUILD)/content.tex:\
 		retep-keys.sty \
 		retep-index.sty \
 		retep-identifiers.sty \
-		retep-paper.sty
+		retep-paper.sty \
+		retep-part.sty
 	@$(call LOG,"PARSEDOC","$@")
 	@$(call EXEC,$(PARSEDOC) -o $@ -d $(DIST) $^)

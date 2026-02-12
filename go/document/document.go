@@ -8,6 +8,7 @@ import (
 	"github.com/peter-mount/retep/go/regex"
 	"github.com/peter-mount/retep/go/state"
 	"github.com/peter-mount/retep/go/util"
+	"github.com/peter-mount/retep/go/util/builder"
 	"path/filepath"
 	"regexp"
 	"strings"
@@ -266,14 +267,18 @@ func documentSection(ctx context.Context) error {
 	return nil
 }
 
+func (w *Document) FirstSection() {
+	w.endPreamble()
+	w.endListing()
+	w.startWide()
+}
+
 // Section writs \clearpagefit\macro{title} to the document.
 // Usually used for document sectioning commands.
 //
 // This will ensure the document is in wide mode.
 func (w *Document) Section(macro, title string) {
-	w.endPreamble()
-	w.endListing()
-	w.startWide()
+	w.FirstSection()
 
 	// needSpace number of lines remaining before we should start a new page.
 	needSpace := 15
@@ -293,34 +298,42 @@ func (w *Document) endPreamble() {
 
 	reqs := GetRequirements(w.State.PackageName)
 	if len(reqs) > 0 {
-		w.Writer.Writef(`
-\begin{table}[ht]
-\caption{Requirements for %s}
-\begin{tabular*}{\textwidth}{p{3cm}l@{\extracolsep{\fill}}}
-\toprule
-Package & Options\\ \midrule
-`, w.State.PackageName)
+		b := builder.TeX()
+
+		b.Table("Requirements for "+w.State.PackageName, "").
+			TablularStar(`\textwidth`, `p{3cm}l@{\extracolsep{\fill}}`).
+			TopRule().
+			NL().
+			Append("Package").TabCellBreak().Append("Options").TabRowEnd().
+			MidRule().
+			NL()
+
 		for _, req := range reqs {
-			pkg := req.Package
-			if !req.Required {
-				pkg = `\itshape{}` + pkg
-			}
+			// Ensure we run the loop once
 			if len(req.Options) == 0 {
 				req.Options = []string{""}
 			}
-			for _, opt := range req.Options {
-				w.Writer.Writef("%s & %s \\\\\n", pkg, opt)
-				pkg = ""
+			for i, opt := range req.Options {
+				if i == 0 {
+					if !req.Required {
+						b.ItShape()
+					}
+					b.Append(req.Package)
+				}
+
+				b.TabCellBreak().Append(opt).TabRowEnd().NL()
 			}
 		}
-		w.Writer.Writeln("\\bottomrule\n\\end{tabular*}")
+
+		// End the tabular
+		b.BottomRule().NL().End()
 
 		// index entries referring to a package
 		for _, req := range reqs {
-			w.Index("", req.Package)
+			b.Index().Brace().Append(req.Package).End()
 		}
 
-		w.Writer.Writeln(`\end{table}`)
+		w.Writer.Writeln(b.Build())
 	}
 }
 
@@ -330,11 +343,15 @@ func IndexPackage(ctx context.Context) error {
 
 	matches := indexPackagePattern.FindAllStringSubmatch(state.RawLine, -1)
 
+	b := builder.TeX()
+
 	for _, m := range matches {
 		if len(m) > 2 {
-			doc.IndexDefinition("", m[2])
+			b.IndexMacro("", m[2], util.IndexDefinition)
 		}
 	}
+
+	doc.Writer.Writef("%s", b.Build())
 
 	return nil
 }
@@ -345,19 +362,6 @@ var (
 	indexPackagePrefix  = `\\(` + providesPackageText + "|" + providesClass + `)`
 	indexPackagePattern = regexp.MustCompile(indexPackagePrefix + util.BraceCapturePattern)
 )
-
-func (w *Document) Index(name, title string) {
-	w.index(name, title, "")
-}
-
-func (w *Document) IndexDefinition(name, title string) {
-	w.index(name, title, util.IndexDefinition)
-}
-
-func (w *Document) index(name, title, reference string) {
-	// Use Writef as we do NOT want a new line
-	w.Writer.Writef("%s", util.IndexMacro(name, title, reference))
-}
 
 // Minisec writes a \minisec section. Text is appended to it before a line feed. Use "" if not needed
 func (w *Document) Minisec(label, text string) {

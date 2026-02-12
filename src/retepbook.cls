@@ -584,7 +584,6 @@
 
 \newif\ifindexrecursion\indexrecursionfalse% Undocumented, figure it out in the source ;-)
 
-
 \gdef\@retep@bm@end{}% ends the backmatter. Initially does nothing until \textbackslash @retep@bm@start runs
 \gdef\@retep@bm@start{\@retep@bm@start@b}% starts the backmatter
 \gdef\@retep@bm@start@b{% implementation of starting the backmatter

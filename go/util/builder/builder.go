@@ -1,0 +1,168 @@
+package builder
+
+import (
+	"github.com/peter-mount/retep/go/util"
+	"strings"
+)
+
+type Builder interface {
+	Build() string
+	Using(h Handler) Builder
+
+	Append(s string) Builder
+	Macro(s string) Builder
+
+	End() Builder
+
+	If(b bool, true Handler) Builder
+	IfElse(b bool, true, false Handler) Builder
+
+	NL() Builder
+	NewLine() Builder
+	Para() Builder
+
+	Brace() Builder
+	Square() Builder
+
+	Comment(s string) Builder
+
+	Begin(env string) Builder
+	BeginListing() Listing
+	BeginListingPlain() Listing
+
+	Minisec() Builder
+
+	Caption(c string) Builder
+	Index() Builder
+	Label(c string) Builder
+
+	Color(c string) Builder
+	Emph() Builder
+	ItShape() Builder
+	TextBF() Builder
+	TextIT() Builder
+	TextTT() Builder
+
+	Table(caption, label string) Builder
+	Tablular(colDef string) Builder
+	TablularStar(width, colDef string) Builder
+	TopRule() Builder
+	MidRule() Builder
+	BottomRule() Builder
+	TabCellBreak() Builder
+	TabRowEnd() Builder
+
+	MacroName(macroName string) Builder
+	CounterIndex(macroName, reference string) Builder
+	EnvironmentIndex(macroName, reference string) Builder
+	IndexMacro(name, title, reference string) Builder
+	IndexMacro2(name, title, titleStyle, reference string) Builder
+	IndexMacro3(name, sortPrefix, title, titleStyle, reference string) Builder
+	LengthIndex(macroName, reference string) Builder
+	MacroIndex(macroName, reference string) Builder
+	ValueIndex(group, macroName, reference string) Builder
+
+	Space() Builder
+	NBSpace() Builder
+	XSpace() Builder
+	TextSection() Builder
+	VRef(label string) Builder
+}
+
+type tex struct {
+	s     []string
+	state *texState
+	stack []*texState
+}
+
+type texState struct {
+	terminator func()
+}
+
+func TeX() Builder {
+	return &tex{
+		state: &texState{},
+	}
+}
+
+func (t *tex) Build() string {
+	t.trace("Build")
+	// Terminate the stack
+	for len(t.stack) > 0 {
+		t.End()
+	}
+
+	return strings.Join(t.s, "")
+}
+
+func (t *tex) Using(h Handler) Builder {
+	return h.Do(t)
+}
+
+func (t *tex) Append(s string) Builder {
+	return t.append(util.TexEscape(s))
+}
+
+func (t *tex) append(s ...string) *tex {
+	t.s = append(t.s, s...)
+	return t
+}
+
+func (t *tex) Macro(s string) Builder {
+	return t.append(s)
+}
+
+func (t *tex) begin(terminator func()) *tex {
+	t.stack = append(t.stack, t.state)
+	t.state = &texState{
+		terminator: terminator,
+	}
+	t.trace("Begin")
+	return t
+}
+
+// trace used for debugging stacks
+func (t *tex) trace(s string) {
+	//fmt.Printf("%03d:%s\n", len(t.stack), s)
+}
+
+func (t *tex) End() Builder {
+	t.trace("End")
+	l := len(t.stack)
+	if l == 0 {
+		panic("Stack Empty")
+	}
+
+	if t.state.terminator != nil {
+		t.state.terminator()
+	}
+
+	t.state = t.stack[l-1]
+	t.stack = t.stack[:l-1]
+
+	return t
+}
+
+func (t *tex) Brace() Builder {
+	t.trace("Brace")
+	return t.
+		append(`{`).
+		begin(func() {
+			t.trace("End Brace")
+			t.append(`}`)
+		})
+}
+
+func (t *tex) Square() Builder {
+	t.trace("Square")
+	return t.
+		append(`[`).
+		begin(func() {
+			t.trace("End Square")
+			t.append(`]`)
+		})
+}
+
+func (t *tex) Comment(s string) Builder {
+	return t.Append(s).NL()
+}

@@ -134,3 +134,28 @@ func VRef(key string) string {
 func EscapeBackslash(s string) string {
 	return strings.ReplaceAll(s, "\\", "\\textbackslash{}")
 }
+
+// TexEscape escapes s so it has no reserved characters
+func TexEscape(s string) string {
+	for _, p := range escapeSequence {
+		s = strings.ReplaceAll(s, p[0], p[1])
+	}
+	return s
+}
+
+var (
+	escapeSequence = [][]string{
+		// Do \ first, so it doesn't break the following items
+		{`\`, `\textbackslash{}`},
+		// Simple reserved characters
+		{`#`, `\#`},
+		{`$`, `\$`},
+		{`%`, `\%`},
+		{`{`, `\{`}, {`}`, `\}`},
+		{`[`, `\[`}, {`]`, `\]`},
+		// Escape ~ to \textasciitilde{} but unescape if we now have \\ - e.g. we had it as \~a for ~ above a
+		{`~`, `\textasciitilde{}`}, {`\\textasciitilde{}`, `\~`},
+		// Same for ^
+		{`^`, `\textasciicircum{}`}, {`\\textasciicircum{}`, `\^`},
+	}
+)
