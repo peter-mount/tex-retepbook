@@ -43,9 +43,11 @@ type Builder interface {
 	TextIT() Builder
 	TextTT() Builder
 
-	Table(caption, label string) Builder
-	Tablular(colDef string) Builder
-	TablularStar(width, colDef string) Builder
+	Figure(pos, caption, label string) Builder
+	FigureStar(pos, caption, label string) Builder
+	Table(pos, caption, label string) Builder
+	Tabular(pos string, colDef ColDefBuilder) Builder
+	TabularStar(width, pos string, colDef ColDefBuilder) Builder
 	TopRule() Builder
 	MidRule() Builder
 	BottomRule() Builder

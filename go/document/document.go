@@ -298,15 +298,13 @@ func (w *Document) endPreamble() {
 
 	reqs := GetRequirements(w.State.PackageName)
 	if len(reqs) > 0 {
-		b := builder.TeX()
-
-		b.Table("Requirements for "+w.State.PackageName, "").
-			TablularStar(`\textwidth`, `p{3cm}l@{\extracolsep{\fill}}`).
+		b := builder.TeX().
+			Table(builder.Margin, "Requirements for "+w.State.PackageName, "").
+			TabularStar(`\textwidth`, "", builder.ColDef().P("3cm").Left().SepFill()).
 			TopRule().
 			NL().
 			Append("Package").TabCellBreak().Append("Options").TabRowEnd().
-			MidRule().
-			NL()
+			MidRule()
 
 		for _, req := range reqs {
 			// Ensure we run the loop once
@@ -314,6 +312,8 @@ func (w *Document) endPreamble() {
 				req.Options = []string{""}
 			}
 			for i, opt := range req.Options {
+				b.NL()
+
 				if i == 0 {
 					if !req.Required {
 						b.ItShape()
@@ -321,17 +321,25 @@ func (w *Document) endPreamble() {
 					b.Append(req.Package)
 				}
 
-				b.TabCellBreak().Append(opt).TabRowEnd().NL()
+				b.TabCellBreak().Append(opt).TabRowEnd()
 			}
 		}
 
 		// End the tabular
-		b.BottomRule().NL().End()
+		b.BottomRule().
+			NL().
+			End().
+			NL()
 
 		// index entries referring to a package
 		for _, req := range reqs {
-			b.Index().Brace().Append(req.Package).End()
+			b.IndexMacro("", req.Package, "")
 		}
+
+		// End the table
+		b.NL().
+			End().
+			NL()
 
 		w.Writer.Writeln(b.Build())
 	}
