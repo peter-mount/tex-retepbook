@@ -1,11 +1,11 @@
-%% Common macros for the retepbook class and, if we ever implement them, retepartcl, retepreprt etc.
+%% This package contains anything that is common for the various classes.
 \ProvidesPackage{retep}
-
 \DefineFamily{retep}% Define the family name
 \DefineFamilyMember{retep}% Add a member to the family
 \DefineFamilyKey{retep}{secnumdepth}[1]{\setcounter{secnumdepth}{#1}\FamilyKeyStateProcessed}% Define a key and a default value
 \FamilyProcessOptions{retep}% Process the options
 
+%%SECTION Requirements
 %% The packages we require
 \RequirePackage{retep-color}%	Color definitions
 \RequirePackage{retep-kao}%		We base ourselves on kao
@@ -14,8 +14,8 @@
 \RequirePackage{retep-paper}%	Page backgrounds
 \RequirePackage{retep-keys}%	Key definitions
 \RequirePackage{keycommand}%	For keys - deprecated
-%\usepackage{libertinus}
-\usepackage{cabin}%				Fonts
+\RequirePackage{cabin}%				Fonts
+\RequirePackage{postit}
 
 %% Set up the package options
 \SetupKeyvalOptions{
@@ -26,7 +26,9 @@
 %% Index, glossary and nomenclature
 \ProcessKeyvalOptions{retep}
 
-\long\def\addPreface#1#2{% Add a Preface \#1 title, \#2 content
+%%SECTION Page formatting
+
+\newcommand*{\addPreface}[2]{% Add a Preface to the document \#1 title, \#2 content
 	\cleardoubleoddpage
 	\pagelayout{margin}
 	\chapter{#1}{#2}
@@ -34,154 +36,146 @@
 	\cleardoubleoddpage
 }
 
-%% Page format extensions to kao
+\newcommand{\clearpagefit}{\Needspace{10\baselineskip}}% Force page break if there's not enough room
 
-% Force page break if there's not enough room
-\newcommand{\clearpagefit}{\Needspace{10\baselineskip}}
-
+%%STOP
 % Extend section etc to clear the page first.
 % *fit clears to a new page if there's not enough room
 % *paged clears to a new page
 % *pagedright clears so we appear on the right page
-
+%
+% These are deprecated
 \newcommand{\sectionfit}[1]{\clearpagefit\section{#1}}
 \newcommand{\sectionpaged}[1]{\clearpage\section{#1}}
 \newcommand{\sectionpagedright}[1]{\cleardoublepage\section{#1}}
-
 \newcommand{\subsectionfit}[1]{\clearpagefit\subsection{#1}}
 \newcommand{\subsectionpaged}[1]{\clearpage\subsection{#1}}
 \newcommand{\subsectionpagedright}[1]{\cleardoublepage\subsection{#1}}
-
 \newcommand{\subsubsectionfit}[1]{\clearpagefit\subsubsection{#1}}
 \newcommand{\subsubsectionpaged}[1]{\clearpage\subsubsection{#1}}
 \newcommand{\subsubsectionpagedright}[1]{\cleardoublepage\subsubsection{#1}}
-
 \newcommand{\paragraphfit}[1]{\clearpagefit\paragraph{#1}}
-
 % TODO Commented out as this doesn't always work
 % *pagedleft clears so we appear on the left page
 \newcommand*\cleartoleftpage{\clearpage\ifodd\value{page}\hbox{}\newpage\fi}
 \newcommand{\sectionpagedleft}[1]{\cleartoleftpage\section{#1}}
 \newcommand{\subsectionpagedleft}[1]{\cleartoleftpage\subsection{#1}}
 \newcommand{\subsubsectionpagedleft}[1]{\cleartoleftpage\subsubsection{#1}}
+%%START
 
-%----------------------------------------------------------------------------------------
+%%SECTION margin notes
 % marginnote extensions
 %----------------------------------------------------------------------------------------
-% Highlighted marginnote
-\newcommand{\marginnotehighlighted}[2][]{\marginnote{\begin{kaobox}[colback=Goldenrod!45!white,colbacktitle=Goldenrod!45!white,coltitle=black,colframe=black,#1]{#2}\end{kaobox}}}
+%% Highlighted marginnote
+\newcommand{\marginnotehighlighted}[2][]{% Highlighted margin note
+	\marginnote{\begin{kaobox}[colback=Goldenrod!45!white,colbacktitle=Goldenrod!45!white,coltitle=black,colframe=black,#1]{#2}\end{kaobox}}%
+}
+
+%%STOP
 % marginnote versions of kaotheorems environments
 \newcommand{\marginnoteremark}[2][]{\marginnote{\begin{remark}[#1]{#2}\end{remark}}}
 \newcommand{\marginnoteexercise}[2][]{\marginnote{\begin{exercise}[#1]{#2}\end{exercise}}}
 \newcommand{\marginnotedefinition}[2][]{\marginnote{\begin{definition}[#1]{#2}\end{definition}}}
+%%START
 
-%----------------------------------------------------------------------------------------
-% Utilities to expose the document info without having to use @ blocks
-%----------------------------------------------------------------------------------------
+%%SECTION Document meta data
+%% These macros expose the relevant value of the document to authors.
 \newcommand{\docTitle}{\@title}
 \newcommand{\docSubtitle}{\@subtitle}
 \newcommand{\docAuthor}{\@author}
 \newcommand{\docPublishers}{\@publishers}
 \newcommand{\docSubject}{\@subject}
 
-%----------------------------------------------------------------------------------------
-% Volume support
+%% These are our new features
+%%
+\newcommand{\docVolume}{\@volume}% Returns the documents volume number
 \newcommand{\@volume}{}
-\newcommand{\volume}[1]{\renewcommand\@volume{#1}}
-\newcommand{\docVolume}{\@volume}
-
-%----------------------------------------------------------------------------------------
-% Edition support, defaults to no edition
+\newcommand{\volume}[1]{\renewcommand\@volume{#1}}% TODO remove this
+%%
+\newcommand{\docEdition}{\@edition}% The documets Edition
 \newcommand{\@edition}{}
-\newcommand{\edition}[1]{\renewcommand\@edition{#1}}
-\newcommand{\docEdition}{\@edition}
-
+\newcommand{\edition}[1]{\renewcommand\@edition{#1}}% TODO remove this
+%%
+\newcommand{\docVersion}{\@docVersion}% The documents version, e.g. git commit id
 \newcommand{\@docVersion}{}
-\newcommand{\setDocVersion}[1]{\renewcommand\@docVersion{#1}}
-\newcommand{\docVersion}{\@docVersion}
+\newcommand{\setDocVersion}[1]{\renewcommand\@docVersion{#1}}% TODO remove this
 
-%----------------------------------------------------------------------------------------
-% Some additional font sizes, HUGE 36pt and HUMONGOUS 43pt
+
+%%SECTION Additional font sizes, HUGE 36pt and HUMONGOUS 43pt
 %----------------------------------------------------------------------------------------
 \providecommand\@xxxvipt{35.83}
 \providecommand\@xxxxvipt{45.83}
-\def\HUGE{\@setfontsize\HUGE\@xxxvipt{43}}
-\def\HUMONGOUS{\@setfontsize\HUMONGOUS\@xxxxvipt{53}}
+\def\HUGE{\@setfontsize\HUGE\@xxxvipt{43}}% HUGE 36pt text
+\def\HUMONGOUS{\@setfontsize\HUMONGOUS\@xxxxvipt{53}}% HUMONGOUS 53pt text
 
-% Set KOMA fonts for book-specific elements
-\addtokomafont{part}{\normalfont\scshape\bfseries\color{partcolor}}
-\addtokomafont{partentry}{\normalfont\scshape\bfseries\color{partcolor}}
+%%SECTION KOMA fonts
+%% Set KOMA fonts for book-specific elements.
+%% These use colours defined within the retep-color package.
+%%
+\addtokomafont{part}{\normalfont\scshape\bfseries\color{partcolor}}% \textbackslash part styling
+\addtokomafont{partentry}{\normalfont\scshape\bfseries\color{partcolor}}% Styles for parts in the TOC
+%%
+\addtokomafont{chapter}{\normalfont\bfseries\color{chaptercolor}}% \textbackslash chapter styling
+\addtokomafont{chapterentry}{\normalfont\bfseries}% Styles for chapters in the TOC
+%%
+\addtokomafont{section}{\normalfont\bfseries\color{sectioncolor}}% \textbackslash section styling
+\addtokomafont{subsection}{\normalfont\bfseries\color{subsectioncolor}}% \textbackslash subsection styling
+\addtokomafont{subsubsection}{\normalfont\bfseries\color{subsubsectioncolor}}% \textbackslash subsubsection styling
+\addtokomafont{paragraph}{\normalfont\bfseries\color{paragraphcolor}}% \textbackslash paragraph styling
+\addtokomafont{minisec}{\normalfont\bfseries\color{miniseccolor}}% \textbackslash minisec styling
+%%
+\setkomafont{descriptionlabel}{\normalfont\bfseries\color{descriptioncolor}}% styling for description labels
 
-\addtokomafont{chapter}{\normalfont\bfseries\color{chaptercolor}}
-\addtokomafont{chapterentry}{\normalfont\bfseries}
-
-% Set KOMA fonts for elements common to all classes
-\addtokomafont{section}{\normalfont\bfseries\color{sectioncolor}}
-\addtokomafont{subsection}{\normalfont\bfseries\color{subsectioncolor}}
-\addtokomafont{subsubsection}{\normalfont\bfseries\color{subsubsectioncolor}}
-\addtokomafont{paragraph}{\normalfont\bfseries\color{paragraphcolor}}
-\addtokomafont{minisec}{\normalfont\bfseries\color{miniseccolor}}
-\setkomafont{descriptionlabel}{\normalfont\bfseries\color{descriptioncolor}}
-
-%----------------------------------------------------------------------------------------
-% Our default layout with page number and page marks in the header
+%%SECTION Page layouts
+%% Our default layout with page number and page marks in the header.
+%% Refer to retep-paper on how these work.
+%%
 \definePageLayout{ default, header/page number, header/page mark}
-
-% Make scrheadings use the default page layout. This will use whatever the current
-% properties set in \definePageLayout above and in the end document.
+%% Make scrheadings use the default page layout.
+%% This will use whatever the current properties set in \textbackslash definePageLayout above and in the end document.
 \renewcodepagestyle{scrheadings}{}
-
-% Header style for special pages - this is now the same as scrheadings
+%% Header style for special pages - this is now the same as scrheadings
 \renewcodepagestyle{plain.scrheadings}{}
-
-% Header style with only the page number in the header.
-%
-% This is used on the first page of a chapter where only the page number
-% should be shown on the header.
-%
-% Any footers defined in \definePageLayout will be included on these pages
+%%
+%% Header style with only the page number in the header.
+%%
+%% This is used on the first page of a chapter where only the page number should be shown on the header.
+%%
+%% Any footers defined in \textbackslash definePageLayout will be included on these pages
 \renewcodepagestyle[header/unruled,header/mark={}]{pagenum.scrheadings}{}%
-
-% Set the default page style
+%%
+%% Set the default page style
 \pagestyle{plain.scrheadings}
-
-% Give blank pages some content
+%% Give blank pages some content
 \renewcommand\blankpage{%
 	\null%
 	\thispagestyle{scrheadings}%
 	\newpage%
 }
 
-%\KOMAoptions{cleardoublepage=plain.interleaf}
-
-%----------------------------------------------------------------------------------------
-% Set and retrieve metadata, usually passed from an external source like a Makefile
-%
-% e.g. in one Makefile I append the following to a .tex file
-%
-% \setretepmeta{vol3:asm:beebasm:dist}{developingmicro/extras/bbc/beebasm}
-% \setretepmeta{vol3:asm:lancs:dist}{developingmicro/extras/bbc/lancs}
-%
-% Then in a document I can reference them with \getretepmeta{vol3:asm:beebasm:dist}
-% which in this instance is the path to a specific directory which needs to be included
-% in the document but not hardcoded but defined by make.
-%
+%%SECTION Metadata
+%% Set and retrieve metadata, usually passed from an external source like a Makefile
+%%
+%% \eg in one Makefile I append the following to a .tex file
+%% \begin{reteplstplain}
+%%% \setretepmeta{vol3:asm:beebasm:dist}{developingmicro/extras/bbc/beebasm}
+%%% \setretepmeta{vol3:asm:lancs:dist}{developingmicro/extras/bbc/lancs}
+%% \end{reteplstplain}
+%%
+%% Then in a document I can reference them with \getretepmeta{vol3:asm:beebasm:dist}
+%% which in this instance is the path to a specific directory which needs to be included
+%% in the document but not hardcoded but defined by make.
 \newcommand\setretepmeta[2]{\csdef{@retepmeta:#1}{#2}}
 \newcommand\getretepmeta[1]{\csuse{@retepmeta:#1}}
 
-%----------------------------------------------------------------------------------------
-%	\retepSaveFont		Save the current font
-%	\retepRestoreFont	Restore the current font
-%
-% These are used to preserve the current font so that it can be restored later.
-% They are intended for use in the odd occasion where a group cannot be used.
-%
-% Note: you can only save a font once within a group/environment.
-%		Calling \retepSaveFont a second time will cause the state saved by the first time
-%		to be lost. e.g. they do not nest!
-%----------------------------------------------------------------------------------------
-
-\newcommand\retepSaveFont{%
+%%SECTION Font preservation
+%% These are used to preserve the current font so that it can be restored later.
+%% They are intended for use in the odd occasion where a group cannot be used.
+%%
+%% Note: you can only save a font once within a group/environment.
+%%		Calling \retepSaveFont a second time will cause the state saved by the first time
+%%		to be lost. \eg they do not nest!
+\newcommand\retepSaveFont{% Save the current font
 	\let\retep@f@encoding =\f@encoding%
 	\let\retep@f@family =\f@family%
 	\let\retep@f@series =\f@series%
@@ -190,7 +184,7 @@
 	\let\retep@f@baselineskip =\f@baselineskip%
 	\let\retep@f@linespread =\f@linespread%
 }
-\newcommand\retepRestoreFont{%
+\newcommand\retepRestoreFont{% Restore the current font
 	\fontencoding{\retep@f@encoding}%
 	\fontfamily{\retep@f@family}%
 	\fontseries{\retep@f@series}%
@@ -199,59 +193,54 @@
 	\@setfontsize{\retep@f@linespread}{\retep@f@size}{\retep@f@baselineskip}%
 }
 
-%----------------------------------------------------------------------------------------
-% \retepFigure{label}{caption}{figure code}			For main content
-% \retepMarginFigure{label}{caption}{figure code}	For margin figures
-% Embed a figure.
-%
-% This simply takes some of the boiler plate out of including figures but ensures we als
-% set a label & caption each time.
-%
-% \retepFigure also fixes an issue with \item where the figure would appear above rather
-% than next to or below the item label.
-%----------------------------------------------------------------------------------------
-\newcommand{\retepFigure}[3]{\mbox{}\begin{figure}[ht]\caption{#2}\label{#1}#3\end{figure}}
-\newcommand{\retepMarginFigure}[3]{\begin{marginfigure}\caption{#2}\label{#1}#3\end{marginfigure}}
+%%SECTION Tables and Figures
+%% These two macros takes some of the boiler plate out of including figures but ensures we also set a label & caption each time.
+%%
+%% Both take three parameters
+%% \pgfkeys{/retep/program/synopsis={%
+%%	\item[\#1] The label for the figure
+%%	\item[\#2] The caption for the figure
+%%	\item[\#3] The code for the figure
+%% }
+\newcommand{\retepFigure}[3]{% Insert a figure into the main content. It also fixes an issue with \textbackslash item where the figure would appear above rather than next to or below the item label.
+	\mbox{}\begin{figure}[ht]\caption{#2}\label{#1}#3\end{figure}%
+}
+\newcommand{\retepMarginFigure}[3]{% Insert a figure in the margin
+	\begin{marginfigure}\caption{#2}\label{#1}#3\end{marginfigure}%
+}
 
-%----------------------------------------------------------------------------------------
-% \retepTable{caption}{body}			Start a table with captions
-% \retepWideTable{caption}{body}		Start a wide table, ignoring margins
-%
-% These remove boiler plate, which I find causes so many errors when including tables
-% within our (or even kaobook) layout, usually the [ht] or [h!] options get missed out.
-%
-% Caption is optional, just use {} to skip it
-%----------------------------------------------------------------------------------------
-\newcommand{\retepTable}[2]{%
+%%STOP
+\newcommand{\retepTable}[2]{% Deprecated
 	\begin{table}[ht]%
 		\ifthenelse{\isempty{#1}}{}{\caption{#1}}%
 		#2%
 	\end{table}%
 }
-\newcommand{\retepWideTable}[2]{%
+\newcommand{\retepWideTable}[2]{% Deprecated
 	\begin{table*}[h!]%
 		\ifthenelse{\isempty{#1}}{}{\caption{#1}}%
 		#2%
 	\end{table*}%
 }
+%%START
 
-%----------------------------------------------------------------------------------------
-% commandLines environment to display a command in a standard way
-%
-% This environment takes a list of commands and renders them in a specific style,
-% separated from the main content.
-%
-% Each command within the environment must be started with \item
-%
-% e.g.
-%	\begin{commandLines}
-%		\item cd ~
-%		\item ls -l
-%	\end{commandLines}
-%
-% It's advised not to set the label with \item unless necessary.
-% If you want multiple commands, use \item and not \\ to separate them!
-%
+%%STOP
+%% commandLines environment Deprecated, will be replaced by retep-listings at some point
+%% This environment takes a list of commands and renders them in a specific style, separated from the main content.
+%%
+%% Each command within the environment must be started with \textbackslash item
+%%
+%% \eg
+%% \begin{reteplstplain}
+%%%    \begin{commandLines}
+%%%        \item cd ~
+%%%        \item ls -l
+%%%    \end{commandLines}
+%% \end{reteplstplain}
+%%
+%% It's advised not to set the label with \item unless necessary.
+%% If you want multiple commands, use \textbackslash item and not \textbackslash\textbackslash to separate them.
+%%
 % You can provide options via: \begin{commandLines}[options]
 %
 % The available options are:	Defaults shown
@@ -344,10 +333,9 @@
 % To test if it's set: \enit@ifunset{enit@commandFont}{unset code}{set code}
 %
 %----------------------------------------------------------------------------------------
-
 \newlist{commandLines}{enumerate}{1}
 
-\newcommand{\setCommandLines}[1]{\setlist[commandLines]{%
+\newcommand{\setCommandLines}[1]{%\setlist[commandLines]{%
 label={}, 			% Label, default is empty
 font=\scriptsize,	% Set font incase we set a label, mainly for numbering,
 % Set various lengths to 0pt to get our L&F
@@ -416,6 +404,8 @@ first={% Set options inside the list before the first \item
 \newcommand{\commandLineFilename}[1]{\mbox{#1}}
 %----------------------------------------------------------------------------------------
 
+%%STOP
+%% These are deprecated
 \pgfkeys{
 	/retep/book/.cd,
 	% Index entries
@@ -436,10 +426,9 @@ first={% Set options inside the list before the first \item
 	subsubsection/.code		 = {\subsubsection{#1}},
 	subsubsection fit/.code	 = {\subsubsectionfit{#1}},
 }
+%%START
 
-%----------------------------------------------------------------------------------------
-
-%%SUBSECTION simple descriptions
+%%SECTION simple descriptions
 \newlength{\retep@desc@len}% Length of the label
 \def\retepSimpleDescSetup#1{%Set the description length
 	\settowidth{\retep@desc@len}{#1}
@@ -450,7 +439,7 @@ first={% Set options inside the list before the first \item
 
 %%SECTION Table of Contents
 
-% Define the style for toc entries
+%% Define the style for toc entries
 \@ifpackagelater{scrbase}{2019/10/11}{%
 	\DeclareTOCStyleEntries[level=1,indent=0em,numwidth=2em,dynnumwidth=yes,pagenumberwidth=2.1em]{tocline}{figure,table,lstlisting,listing}%
 	\DeclareTOCStyleEntries[dynnumwidth=yes]{tocline}{subsubsection,subsection,section,chapter,part}%

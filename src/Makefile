@@ -9,6 +9,7 @@ clean:
 
 $(BUILD)/content.tex:\
 		retepbook.cls \
+		retep.sty \
 		retep-color.sty \
 		retep-identifiers.sty \
 		retep-index.sty \
