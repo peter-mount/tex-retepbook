@@ -1,6 +1,9 @@
 package builder
 
-import "strings"
+import (
+	"fmt"
+	"strings"
+)
 
 const (
 	// Margin special case for table pos, indicates we want a margin table
@@ -9,29 +12,23 @@ const (
 	Wide = "wide"
 )
 
-func (t *tex) Figure(pos, caption, label string) Builder {
+func (t *tex) Figure(pos FloatPosBuilder, caption, label string) Builder {
 	return t.table("figure", pos, caption, label)
 }
 
-func (t *tex) FigureStar(pos, caption, label string) Builder {
+func (t *tex) FigureStar(pos FloatPosBuilder, caption, label string) Builder {
 	return t.table("figure*", pos, caption, label)
 }
 
-func (t *tex) Table(pos, caption, label string) Builder {
+func (t *tex) Table(pos FloatPosBuilder, caption, label string) Builder {
 	return t.table("table", pos, caption, label)
 }
 
-func (t *tex) table(env, pos, caption, label string) Builder {
-	switch pos {
-	case Margin:
-		pos = "ht"
-	case Wide:
-		pos = "h!"
-	}
-
+func (t *tex) table(env string, pos FloatPosBuilder, caption, label string) Builder {
 	t.Begin(env)
-	if pos != "" {
-		t.Square().Macro(pos).End()
+
+	if reqPos := pos.Build(); reqPos != "" {
+		t.Square().Macro(reqPos).End()
 	}
 
 	t.Caption(caption).
@@ -50,10 +47,6 @@ func (t *tex) TabularStar(width string, pos TabularPos, colDef ColDefBuilder) Bu
 }
 
 func (t *tex) tabular(env, width string, pos TabularPos, colDef ColDefBuilder) Builder {
-	if colDef == nil {
-		panic("ColDefBuilder is mandatory")
-	}
-
 	t.Begin(env)
 
 	if width != "" {
@@ -61,12 +54,14 @@ func (t *tex) tabular(env, width string, pos TabularPos, colDef ColDefBuilder) B
 	}
 
 	switch pos {
+	case TabularPosDefault:
+		// Ignore the parameter
 	case TabularPosTop:
 		t.Square().Append("t").End()
 	case TabularPosBottom:
 		t.Square().Append("b").End()
 	default:
-		// Ignore the parameter
+		panic(fmt.Errorf("invalid TabularPos %d", pos))
 	}
 
 	t.Brace().Macro(colDef.Build()).End()
@@ -103,14 +98,32 @@ const (
 )
 
 type ColDefBuilder interface {
+
+	// Center justify column
 	Center() ColDefBuilder
+
+	// Left justify column
 	Left() ColDefBuilder
+
+	// P column is a parbox with the specified width
 	P(string) ColDefBuilder
+
+	// Right justify column
 	Right() ColDefBuilder
+
+	// Rule adds a vertical rule between columns
 	Rule() ColDefBuilder
+
+	// Sep the @{...} column separator width
 	Sep(string) ColDefBuilder
+
+	// SepFill Special Separator to fill the available space
 	SepFill() ColDefBuilder
 
+	// Build the ColDef for the tabular environments.
+	//
+	// If the builder is nil or no definitions were provided then this
+	// will panic with a meaningful message indicating nothing was defined.
 	Build() string
 }
 
@@ -124,6 +137,9 @@ type colDef struct {
 }
 
 func (c *colDef) Build() string {
+	if c == nil || len(c.s) == 0 {
+		panic("no columns defined for tabular")
+	}
 	return strings.Join(c.s, "")
 }
 
@@ -158,4 +174,99 @@ func (c *colDef) Sep(s string) ColDefBuilder {
 
 func (c *colDef) SepFill() ColDefBuilder {
 	return c.Sep(`\extracolsep{\fill}`)
+}
+
+type FloatPosBuilder interface {
+	Bottom() FloatPosBuilder
+	Here() FloatPosBuilder
+	PageOfFloats() FloatPosBuilder
+	Top() FloatPosBuilder
+
+	// ThisFloatOnly used with one of the above, e.g. Here().ThisFloatOnly() = "h!"
+	//
+	// This will panic if this is the first entry
+	ThisFloatOnly() FloatPosBuilder
+
+	// Margin for a normal table, equivalent to Here().Top() = "ht"
+	Margin() FloatPosBuilder
+
+	// Wide for a wide table, equivalent to Here().ThisFloatOnly() = "h!"
+	Wide() FloatPosBuilder
+
+	// Build the float pos config.
+	// If the builder is nil or has no settings defined then this will return ""
+	Build() string
+}
+
+func FloatPos() FloatPosBuilder {
+	return &floatPos{}
+}
+
+type floatPos struct {
+	s []string
+}
+
+func (c *floatPos) Build() string {
+	if c == nil {
+		return ""
+	}
+	return strings.Join(c.s, "")
+}
+
+func (c *floatPos) append(n string) FloatPosBuilder {
+	if c == nil {
+		panic("no FloatPosBuilder")
+	}
+
+	l := len(c.s)
+	switch {
+	// Order of these is important!
+	case
+		// h only allowed in first position
+		n == "h" && l == 0,
+		// ! only allowed in second position
+		n == "!" && l == 1,
+		// inserting into second position then first must be h
+		l == 1 && c.s[0] == "h",
+		// Anything other than ! can be inserted into  first position
+		l == 0 && n != "!":
+		c.s = append(c.s, n)
+		return c
+
+	default:
+		panic("cannot set conflicting option: " + n)
+	}
+}
+
+func (c *floatPos) reset() *floatPos {
+	c.s = nil
+	return c
+}
+
+func (c *floatPos) Top() FloatPosBuilder {
+	return c.append("t")
+}
+
+func (c *floatPos) Bottom() FloatPosBuilder {
+	return c.append("b")
+}
+
+func (c *floatPos) Here() FloatPosBuilder {
+	return c.append("h")
+}
+
+func (c *floatPos) PageOfFloats() FloatPosBuilder {
+	return c.append("p")
+}
+
+func (c *floatPos) ThisFloatOnly() FloatPosBuilder {
+	return c.append("!")
+}
+
+func (c *floatPos) Margin() FloatPosBuilder {
+	return c.reset().Here().Top()
+}
+
+func (c *floatPos) Wide() FloatPosBuilder {
+	return c.reset().Here().ThisFloatOnly()
 }

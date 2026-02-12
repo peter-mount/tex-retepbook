@@ -300,7 +300,7 @@ func (w *Document) endPreamble() {
 	if len(reqs) > 0 {
 		b := builder.TeX().
 			Table(
-				builder.Margin,
+				builder.FloatPos().Margin(),
 				"Requirements for "+w.State.PackageName,
 				"").
 			TabularStar(
