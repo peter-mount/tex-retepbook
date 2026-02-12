@@ -68,7 +68,9 @@
 %%%    % \addbibresource{main.bib}
 %% \end{reteplstplain}
 
-\setuptoc{toc}{totoc}% Ensure we include the toc, list of figures tables and listings in the toc.
+%%MINISEC inclusions to the toc
+%% Ensure we include the toc, list of figures tables and listings in the toc.
+\setuptoc{toc}{totoc}
 \setuptoc{lof}{totoc}
 \setuptoc{lot}{totoc}
 \setuptoc{lol}{totoc}
