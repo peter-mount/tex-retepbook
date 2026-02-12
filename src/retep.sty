@@ -27,7 +27,8 @@
 \ProcessKeyvalOptions{retep}
 
 %%SECTION Page formatting
-
+%%DEFMACRO \addPreface
+%%STOPMACRO
 \newcommand*{\addPreface}[2]{% Add a Preface to the document \#1 title, \#2 content
 	\cleardoubleoddpage
 	\pagelayout{margin}
@@ -36,7 +37,10 @@
 	\cleardoubleoddpage
 }
 
-\newcommand{\clearpagefit}{\Needspace{10\baselineskip}}% Force page break if there's not enough room
+%%DEFMACRO \clearpagefit
+%%STOPMACRO
+% Force page break if there's not enough room
+\newcommand{\clearpagefit}{\Needspace{10\baselineskip}}
 
 %%STOP
 % Extend section etc to clear the page first.
@@ -66,6 +70,8 @@
 %%SECTION margin notes
 % marginnote extensions
 %----------------------------------------------------------------------------------------
+%%DEFMACRO \clearpagefit
+%%STOPMACRO
 %% Highlighted marginnote
 \newcommand{\marginnotehighlighted}[2][]{% Highlighted margin note
 	\marginnote{\begin{kaobox}[colback=Goldenrod!45!white,colbacktitle=Goldenrod!45!white,coltitle=black,colframe=black,#1]{#2}\end{kaobox}}%
@@ -80,52 +86,69 @@
 
 %%SECTION Document meta data
 %% These macros expose the relevant value of the document to authors.
+%%STOPMACRO
+%%DEFMACRO \docTitledocTitle
 \newcommand{\docTitle}{\@title}
+%%DEFMACRO \docSubtitle
 \newcommand{\docSubtitle}{\@subtitle}
+%%DEFMACRO \docAuthor
 \newcommand{\docAuthor}{\@author}
+%%DEFMACRO \docPublishers
 \newcommand{\docPublishers}{\@publishers}
+%%DEFMACRO \docSubject
 \newcommand{\docSubject}{\@subject}
 
 %% These are our new features
-%%
+%%STOPMACRO
+%%DEFMACRO \docVolume
 \newcommand{\docVolume}{\@volume}% Returns the documents volume number
 \newcommand{\@volume}{}
 \newcommand{\volume}[1]{\renewcommand\@volume{#1}}% TODO remove this
-%%
+%%STOPMACRO
+%%DEFMACRO \docEdition
 \newcommand{\docEdition}{\@edition}% The documets Edition
 \newcommand{\@edition}{}
 \newcommand{\edition}[1]{\renewcommand\@edition{#1}}% TODO remove this
-%%
+%%STOPMACRO
+%%DEFMACRO \docVersion
 \newcommand{\docVersion}{\@docVersion}% The documents version, e.g. git commit id
 \newcommand{\@docVersion}{}
 \newcommand{\setDocVersion}[1]{\renewcommand\@docVersion{#1}}% TODO remove this
 
-
-%%SECTION Additional font sizes, HUGE 36pt and HUMONGOUS 43pt
-%----------------------------------------------------------------------------------------
+%%SECTION Additional font sizes
+%%STOPMACRO
+%%DEFMACRO \@xxxvipt
 \providecommand\@xxxvipt{35.83}
+%%DEFMACRO \@xxxxvipt
 \providecommand\@xxxxvipt{45.83}
-\def\HUGE{\@setfontsize\HUGE\@xxxvipt{43}}% HUGE 36pt text
-\def\HUMONGOUS{\@setfontsize\HUMONGOUS\@xxxxvipt{53}}% HUMONGOUS 53pt text
+%%DEFMACRO \HUGE
+%% HUGE 36pt text
+\def\HUGE{\@setfontsize\HUGE\@xxxvipt{43}}%
+%%DEFMACRO \HUMONGOUS
+%% HUMONGOUS 53pt text
+\def\HUMONGOUS{\@setfontsize\HUMONGOUS\@xxxxvipt{53}}%
 
 %%SECTION KOMA fonts
 %% Set KOMA fonts for book-specific elements.
 %% These use colours defined within the retep-color package.
 %%
-\addtokomafont{part}{\normalfont\scshape\bfseries\color{partcolor}}% \textbackslash part styling
-\addtokomafont{partentry}{\normalfont\scshape\bfseries\color{partcolor}}% Styles for parts in the TOC
-%%
-\addtokomafont{chapter}{\normalfont\bfseries\color{chaptercolor}}% \textbackslash chapter styling
-\addtokomafont{chapterentry}{\normalfont\bfseries}% Styles for chapters in the TOC
-%%
-\addtokomafont{section}{\normalfont\bfseries\color{sectioncolor}}% \textbackslash section styling
-\addtokomafont{subsection}{\normalfont\bfseries\color{subsectioncolor}}% \textbackslash subsection styling
-\addtokomafont{subsubsection}{\normalfont\bfseries\color{subsubsectioncolor}}% \textbackslash subsubsection styling
-\addtokomafont{paragraph}{\normalfont\bfseries\color{paragraphcolor}}% \textbackslash paragraph styling
-\addtokomafont{minisec}{\normalfont\bfseries\color{miniseccolor}}% \textbackslash minisec styling
-%%
-\setkomafont{descriptionlabel}{\normalfont\bfseries\color{descriptioncolor}}% styling for description labels
+%% Font's for \textbackslash part and it's TOC entry
+\addtokomafont{part}{\normalfont\scshape\bfseries\color{partcolor}}
+\addtokomafont{partentry}{\normalfont\scshape\bfseries\color{partcolor}}
+%% Font's for \textbackslash chapter and it's TOC entry
+\addtokomafont{chapter}{\normalfont\bfseries\color{chaptercolor}}
+\addtokomafont{chapterentry}{\normalfont\bfseries}
+%% These fonts define the appropriate section heading.
+%% Unlike for part or chapter we dont define the associated entry
+\addtokomafont{section}{\normalfont\bfseries\color{sectioncolor}}
+\addtokomafont{subsection}{\normalfont\bfseries\color{subsectioncolor}}
+\addtokomafont{subsubsection}{\normalfont\bfseries\color{subsubsectioncolor}}
+\addtokomafont{paragraph}{\normalfont\bfseries\color{paragraphcolor}}
+\addtokomafont{minisec}{\normalfont\bfseries\color{miniseccolor}}
+%% Description labels
+\setkomafont{descriptionlabel}{\normalfont\bfseries\color{descriptioncolor}}
 
+%%CLEARPAGE
 %%SECTION Page layouts
 %% Our default layout with page number and page marks in the header.
 %% Refer to retep-paper on how these work.
@@ -146,6 +169,8 @@
 %%
 %% Set the default page style
 \pagestyle{plain.scrheadings}
+%%STOPMACRO
+%%DEFMACRO \blankpage
 %% Give blank pages some content
 \renewcommand\blankpage{%
 	\null%
@@ -153,28 +178,36 @@
 	\newpage%
 }
 
+%%CLEARPAGE
 %%SECTION Metadata
 %% Set and retrieve metadata, usually passed from an external source like a Makefile
 %%
 %% \eg in one Makefile I append the following to a .tex file
 %% \begin{reteplstplain}
-%%% \setretepmeta{vol3:asm:beebasm:dist}{developingmicro/extras/bbc/beebasm}
-%%% \setretepmeta{vol3:asm:lancs:dist}{developingmicro/extras/bbc/lancs}
+%%%    \setretepmeta{vol3:asm:beebasm:dist}{developingmicro/extras/bbc/beebasm}
+%%%    \setretepmeta{vol3:asm:lancs:dist}{developingmicro/extras/bbc/lancs}
 %% \end{reteplstplain}
 %%
-%% Then in a document I can reference them with \getretepmeta{vol3:asm:beebasm:dist}
+%% Then in a document I can reference them with \textbackslash getretepmeta{vol3:asm:beebasm:dist}
 %% which in this instance is the path to a specific directory which needs to be included
 %% in the document but not hardcoded but defined by make.
+%%STOPMACRO
+%%DEFMACRO \setretepmeta
 \newcommand\setretepmeta[2]{\csdef{@retepmeta:#1}{#2}}
+%%STOPMACRO
+%%DEFMACRO \getretepmeta
 \newcommand\getretepmeta[1]{\csuse{@retepmeta:#1}}
 
+%%CLEARPAGE
 %%SECTION Font preservation
 %% These are used to preserve the current font so that it can be restored later.
 %% They are intended for use in the odd occasion where a group cannot be used.
 %%
 %% Note: you can only save a font once within a group/environment.
-%%		Calling \retepSaveFont a second time will cause the state saved by the first time
+%%		Calling \textbackslash retepSaveFont a second time will cause the state saved by the first time
 %%		to be lost. \eg they do not nest!
+%%STOPMACRO
+%%DEFMACRO \retepSaveFont
 \newcommand\retepSaveFont{% Save the current font
 	\let\retep@f@encoding =\f@encoding%
 	\let\retep@f@family =\f@family%
@@ -184,6 +217,8 @@
 	\let\retep@f@baselineskip =\f@baselineskip%
 	\let\retep@f@linespread =\f@linespread%
 }
+%%STOPMACRO
+%%DEFMACRO \retepRestoreFont
 \newcommand\retepRestoreFont{% Restore the current font
 	\fontencoding{\retep@f@encoding}%
 	\fontfamily{\retep@f@family}%
@@ -196,237 +231,42 @@
 %%SECTION Tables and Figures
 %% These two macros takes some of the boiler plate out of including figures but ensures we also set a label & caption each time.
 %%
-%% Both take three parameters
-%% \pgfkeys{/retep/program/synopsis={%
-%%	\item[\#1] The label for the figure
-%%	\item[\#2] The caption for the figure
-%%	\item[\#3] The code for the figure
-%% }
-\newcommand{\retepFigure}[3]{% Insert a figure into the main content. It also fixes an issue with \textbackslash item where the figure would appear above rather than next to or below the item label.
+%%STOPMACRO
+%%DEFMACRO \retepFigure
+%% Insert a figure into the main content.
+%% It also fixes an issue with \textbackslash item where the figure would appear above rather than next to or below the item label.
+%% Parameters are: the label, caption and then the code for the figure.
+\newcommand{\retepFigure}[3]{%
 	\mbox{}\begin{figure}[ht]\caption{#2}\label{#1}#3\end{figure}%
 }
-\newcommand{\retepMarginFigure}[3]{% Insert a figure in the margin
+%%STOPMACRO
+%%DEFMACRO \retepMarginFigure
+%% Insert a figure in the margin
+%% Parameters are: the label, caption and then the code for the figure.
+\newcommand{\retepMarginFigure}[3]{%
 	\begin{marginfigure}\caption{#2}\label{#1}#3\end{marginfigure}%
 }
 
-%%STOP
-\newcommand{\retepTable}[2]{% Deprecated
+%%STOPMACRO
+%%DEFMACRO \retepTable
+%% Create a table that fits the main text body.
+%% Parameters are: the caption and then the code for the table.
+\newcommand{\retepTable}[2]{%
 	\begin{table}[ht]%
 		\ifthenelse{\isempty{#1}}{}{\caption{#1}}%
 		#2%
 	\end{table}%
 }
-\newcommand{\retepWideTable}[2]{% Deprecated
+%%STOPMACRO
+%%DEFMACRO \retepWideTable
+%% Create a table that is wide on the page.
+%% Parameters are: the caption and then the code for the table.
+\newcommand{\retepWideTable}[2]{%
 	\begin{table*}[h!]%
 		\ifthenelse{\isempty{#1}}{}{\caption{#1}}%
 		#2%
 	\end{table*}%
 }
-%%START
-
-%%STOP
-%% commandLines environment Deprecated, will be replaced by retep-listings at some point
-%% This environment takes a list of commands and renders them in a specific style, separated from the main content.
-%%
-%% Each command within the environment must be started with \textbackslash item
-%%
-%% \eg
-%% \begin{reteplstplain}
-%%%    \begin{commandLines}
-%%%        \item cd ~
-%%%        \item ls -l
-%%%    \end{commandLines}
-%% \end{reteplstplain}
-%%
-%% It's advised not to set the label with \item unless necessary.
-%% If you want multiple commands, use \textbackslash item and not \textbackslash\textbackslash to separate them.
-%%
-% You can provide options via: \begin{commandLines}[options]
-%
-% The available options are:	Defaults shown
-%
-% commandFont=\ttfamily			The font to use for the command line
-%
-% These options are from enumitem that are useful:
-%
-% label={}						Label, displayed in the left margin.
-%								Possible useful options are:
-%								{arabic*}		Numbers: 1 2 3 etc
-%								{roman*}		Lower case roman numerals
-%								{Roman*}		Upper case roman numerals
-%								{alph*}			Lower case letters
-%								{Alph*}			Upper case letters
-%
-% font=\scriptsize				Font for label
-%
-% resume						Keep the numbering for commands running between multiple environments.
-%								default is to start from 1
-%								This is only useful if label is set
-%
-% To make global changes to these settings use:
-%
-% \setCommandLines[commandLines]{options}
-%
-% Do NOT use \setlist as that removes the specific options we require!
-% 			 \setCommandLines ensures those are included
-%
-% Examples
-%
-% To number each command in the current environment:
-%
-%	\begin{commandLines}[label={\arabic*}]
-%		\item command 1
-%		\item command 2
-%	\end{commandLines}
-%
-% To get every command numbered consecutively throughout the document:
-%
-%	\setCommandLines{label={\arabic*},resume}
-%	\begin{commandLines}
-%		\item command 1
-%		\item command 2
-%	\end{commandLines}
-%
-%	some other content
-%
-%	\begin{commandLines}
-%		\item command 3
-%		\item command 4
-%	\end{commandLines}
-%
-% You can restart the number sequence at any time with \restartCommandLines
-%	\setCommandLines{label={\arabic*},resume}
-%
-%	\begin{commandLines}
-%		\item command 1
-%		\item command 2
-%	\end{commandLines}
-%
-%	some other content
-%
-%	\begin{commandLines}
-%		\item command 3
-%		\item command 4
-%	\end{commandLines}
-%
-%	more content
-%
-%	\restartCommandLines
-%	\begin{commandLines}
-%		\item command 1
-%		\item command 2
-%	\end{commandLines}
-%
-%----------------------------------------------------------------------------------------
-
-% Define our custom options
-%
-% commandFont	Font to use for the command line
-\enitkv@key{}{commandFont}{\def\enit@commandFont{#1}}
-% Our global defaults for our keys
-\setlist{commandFont=\ttfamily}
-%
-% Notes:
-%
-% To use a key, e.g. commandFont, use \enit@commandFont
-%
-% To test if it's set: \enit@ifunset{enit@commandFont}{unset code}{set code}
-%
-%----------------------------------------------------------------------------------------
-\newlist{commandLines}{enumerate}{1}
-
-\newcommand{\setCommandLines}[1]{%\setlist[commandLines]{%
-label={}, 			% Label, default is empty
-font=\scriptsize,	% Set font incase we set a label, mainly for numbering,
-% Set various lengths to 0pt to get our L&F
-noitemsep,nosep,topsep=0pt,partopsep=0pt,%
-leftmargin=0pt,itemindent=0pt,labelwidth=0pt,% Remove the labels
-first={% Set options inside the list before the first \item
-	\enit@ifunset{enit@commandFont}{}{\enit@commandFont}% set commandFont if defined
-},%
-#1% Include any provided options to override the defaults
-}}
-% Set the initial defaults
-\setCommandLines{}
-
-% Command to restart command line sequence if resume option is set
-\newcommand{\restartCommandLines}{\restartlist{commandLines}}
-
-%----------------------------------------------------------------------------------------
-% \commandLine[options]{command}		Display a command in a standard way
-%
-% This is an inline version of the commandLines environment, used for when a single
-% command is required.
-%
-% This can be inline inside a paragraph. If so it will split the paragraph,
-% showing the command nicely formatted separately, and then start a new paragraph to
-% resume the paragraph.
-%
-% If you want multiple commands, either use the commandLines environment, or
-% prefix subsequent commands with \item.
-%
-% Do not use \\ as that will break command numbering if enabled.
-%
-% Only use \\ if you want to break a command into multiple lines in the output,
-% e.g the command is long and you want to make the result easy to read.
-%
-% This takes the same options as the commandLines environment.
-%
-% These two examples are exactly the same:
-%
-% \commandLine{ls -l}
-%
-% \begin{commandLines}
-%    \item ls -l
-% \end{commandLines}
-%
-%----------------------------------------------------------------------------------------
-\newcommand{\commandLine}[2][]{\begin{commandLines}[#1]\item#2\end{commandLines}}
-
-%----------------------------------------------------------------------------------------
-% Utility commands for use in a commandLines entry for delimiting various components
-% in a command.
-%
-% These are optional, but can change how various components are shown.
-% e.g. filenames or options are shown in different colours or fonts.
-%
-% \commandLineCommand		Command name	\commandLineCommand{ls}
-% \commandLineOption		Option			\commandLineOption{-l}
-% \commandLineFilename		Filename		\commandLineFilename{README.md}
-% \commandLineOptional		Optional arg	\commandLineOptional{-S}
-%
-% For now these just render their content with the assurance that the content will not be
-% hyphenated if word wrapped.
-%----------------------------------------------------------------------------------------
-\newcommand{\commandLineCommand}[1]{\mbox{#1}}
-\newcommand{\commandLineOption}[1]{\mbox{#1}}
-\newcommand{\commandLineOptional}[1]{\mbox{#1}}
-\newcommand{\commandLineFilename}[1]{\mbox{#1}}
-%----------------------------------------------------------------------------------------
-
-%%STOP
-%% These are deprecated
-\pgfkeys{
-	/retep/book/.cd,
-	% Index entries
-	index/.code					= {\index{#1}},
-	index definition/.code		= {\index{#1|indexdefinition}},
-	index group/.code 2 args	= {\index{#1!#2}},
-	index group definition/.code 2 args	= {\index{#1!#2|indexdefinition}},
-	% Labels
-	label/.code	= {\label{#1}},
-	%
-	clear page/.code		= {\clearpage},
-	clear page fit/.code	= {\clearpagefit},
-	%
-	section/.code			 = {\section{#1}},
-	section fit/.code		 = {\sectionfit{#1}},
-	subsection/.code		 = {\subsection{#1}},
-	subsection fit/.code	 = {\subsectionfit{#1}},
-	subsubsection/.code		 = {\subsubsection{#1}},
-	subsubsection fit/.code	 = {\subsubsectionfit{#1}},
-}
-%%START
 
 %%SECTION simple descriptions
 \newlength{\retep@desc@len}% Length of the label
