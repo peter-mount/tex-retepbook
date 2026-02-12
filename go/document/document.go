@@ -299,8 +299,14 @@ func (w *Document) endPreamble() {
 	reqs := GetRequirements(w.State.PackageName)
 	if len(reqs) > 0 {
 		b := builder.TeX().
-			Table(builder.Margin, "Requirements for "+w.State.PackageName, "").
-			TabularStar(`\textwidth`, "", builder.ColDef().P("3cm").Left().SepFill()).
+			Table(
+				builder.Margin,
+				"Requirements for "+w.State.PackageName,
+				"").
+			TabularStar(
+				`\textwidth`,
+				builder.TabularPosDefault,
+				builder.ColDef().P("3cm").Left().SepFill()).
 			TopRule().
 			NL().
 			Append("Package").TabCellBreak().Append("Options").TabRowEnd().

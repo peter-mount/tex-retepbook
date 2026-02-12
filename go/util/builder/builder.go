@@ -46,8 +46,8 @@ type Builder interface {
 	Figure(pos, caption, label string) Builder
 	FigureStar(pos, caption, label string) Builder
 	Table(pos, caption, label string) Builder
-	Tabular(pos string, colDef ColDefBuilder) Builder
-	TabularStar(width, pos string, colDef ColDefBuilder) Builder
+	Tabular(pos TabularPos, colDef ColDefBuilder) Builder
+	TabularStar(width string, pos TabularPos, colDef ColDefBuilder) Builder
 	TopRule() Builder
 	MidRule() Builder
 	BottomRule() Builder

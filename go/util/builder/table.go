@@ -41,15 +41,15 @@ func (t *tex) table(env, pos, caption, label string) Builder {
 	return t
 }
 
-func (t *tex) Tabular(pos string, colDef ColDefBuilder) Builder {
+func (t *tex) Tabular(pos TabularPos, colDef ColDefBuilder) Builder {
 	return t.tabular("tabular", "", pos, colDef)
 }
 
-func (t *tex) TabularStar(width, pos string, colDef ColDefBuilder) Builder {
+func (t *tex) TabularStar(width string, pos TabularPos, colDef ColDefBuilder) Builder {
 	return t.tabular("tabular*", width, pos, colDef)
 }
 
-func (t *tex) tabular(env, width, pos string, colDef ColDefBuilder) Builder {
+func (t *tex) tabular(env, width string, pos TabularPos, colDef ColDefBuilder) Builder {
 	if colDef == nil {
 		panic("ColDefBuilder is mandatory")
 	}
@@ -60,8 +60,13 @@ func (t *tex) tabular(env, width, pos string, colDef ColDefBuilder) Builder {
 		t.Brace().Macro(width).End()
 	}
 
-	if pos != "" {
-		t.Square().Macro(pos).End()
+	switch pos {
+	case TabularPosTop:
+		t.Square().Append("t").End()
+	case TabularPosBottom:
+		t.Square().Append("b").End()
+	default:
+		// Ignore the parameter
 	}
 
 	t.Brace().Macro(colDef.Build()).End()
@@ -88,6 +93,14 @@ func (t *tex) TabCellBreak() Builder {
 func (t *tex) TabRowEnd() Builder {
 	return t.append(` \\ `)
 }
+
+type TabularPos uint8
+
+const (
+	TabularPosDefault = iota
+	TabularPosTop
+	TabularPosBottom
+)
 
 type ColDefBuilder interface {
 	Center() ColDefBuilder
