@@ -127,35 +127,45 @@ func LabelKey(prefix, ref string) string {
 	return Join(":", prefix, ref)
 }
 
-func VRef(key string) string {
-	return `\textsection \vref{` + key + `}`
-}
-
-func EscapeBackslash(s string) string {
-	return strings.ReplaceAll(s, "\\", "\\textbackslash{}")
-}
-
 // TexEscape escapes s so it has no reserved characters
 func TexEscape(s string) string {
 	for _, p := range escapeSequence {
-		s = strings.ReplaceAll(s, p[0], p[1])
+		s = p.Replace(s)
 	}
 	return s
 }
 
+type texEscape struct {
+	find     string
+	replace  string
+	noRepair bool
+}
+
+func (te texEscape) Replace(s string) string {
+	n := strings.ReplaceAll(s, te.find, te.replace)
+
+	// If we have changed, and we have not disabled it,
+	// revert if the replacement is prefixed with \
+	// e.g. % -> \%, but \% needs to stay the same and not become \\%
+	if !te.noRepair && n != s {
+		n = strings.ReplaceAll(s, `\`+te.replace, te.find)
+	}
+	return n
+}
+
 var (
-	escapeSequence = [][]string{
+	escapeSequence = []texEscape{
 		// Do \ first, so it doesn't break the following items
-		{`\`, `\textbackslash{}`},
-		// Simple reserved characters
-		{`#`, `\#`},
-		{`$`, `\$`},
-		{`%`, `\%`},
-		{`{`, `\{`}, {`}`, `\}`},
-		{`[`, `\[`}, {`]`, `\]`},
-		// Escape ~ to \textasciitilde{} but unescape if we now have \\ - e.g. we had it as \~a for ~ above a
-		{`~`, `\textasciitilde{}`}, {`\\textasciitilde{}`, `\~`},
-		// Same for ^
-		{`^`, `\textasciicircum{}`}, {`\\textasciicircum{}`, `\^`},
+		{find: `\`, replace: TextBackSlash + ` `, noRepair: true},
+		// Reserved characters
+		{find: `#`, replace: `\#`},
+		{find: `$`, replace: `\$`},
+		{find: `%`, replace: `\%`},
+		{find: `{`, replace: `\{`},
+		{find: `}`, replace: `\}`},
+		{find: `[`, replace: `\[`},
+		{find: `]`, replace: `\]`},
+		{find: `~`, replace: TextAsciiTilde + ` `},
+		{find: `^`, replace: TextAsciiCircum + ` `},
 	}
 )

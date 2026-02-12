@@ -19,11 +19,9 @@
 %% The main difference is that, when they are included in the final index,
 %% unlike the normal index, the references are moved to the end of the list, after the page numbers.
 %%
-%% This if macro is used to determine if we want to show headings in the index
-\newif\ifretep@idx@headings \retep@idx@headingsfalse
+\newif\ifretep@idx@headings \retep@idx@headingsfalse% True to indicate we want to show headings in the index
 %%
-%% This one will be true if we are processing a reference in an index item.
-\newif\ifretep@idx@ref \retep@idx@reffalse
+\newif\ifretep@idx@ref \retep@idx@reffalse% This will be true if we are processing a reference in an index item.
 
 %%STOP
 \pgfkeys{

@@ -52,7 +52,7 @@ func indexRetepColorDef(ctx context.Context) error {
 	b := builder.TeX()
 
 	if comment != "" {
-		b.Minisec().Append(colorName).End().
+		b.MiniSec().Append(colorName).End().
 			Append(comment).
 			NL()
 	}

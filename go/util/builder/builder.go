@@ -1,13 +1,19 @@
 package builder
 
 import (
+	"fmt"
 	"github.com/peter-mount/retep/go/util"
 	"strings"
 )
 
 type Builder interface {
+	// Build the TeX output
 	Build() string
+	// Using Handler to create custom content
 	Using(h Handler) Builder
+
+	// Include another builders content in this one
+	Include(b Builder) Builder
 
 	Append(s string) Builder
 	Macro(s string) Builder
@@ -30,7 +36,14 @@ type Builder interface {
 	BeginListing() Listing
 	BeginListingPlain() Listing
 
-	Minisec() Builder
+	Part() Builder
+	Chapter() Builder
+	Section() Builder
+	SubSection() Builder
+	SubSubSection() Builder
+	Paragraph() Builder
+	SubParagraph() Builder
+	MiniSec() Builder
 
 	Caption(c string) Builder
 	Index() Builder
@@ -99,6 +112,15 @@ func (t *tex) Build() string {
 
 func (t *tex) Using(h Handler) Builder {
 	return h.Do(t)
+}
+
+func (t *tex) Include(b Builder) Builder {
+	if bT, ok := b.(*tex); ok {
+		t.s = append(t.s, bT.s...)
+	} else {
+		panic(fmt.Errorf("unsupported Builder %v", b))
+	}
+	return t
 }
 
 func (t *tex) Append(s string) Builder {

@@ -3,6 +3,39 @@ package util
 import "regexp"
 
 const (
+	BaselineSkip    = `\baselineskip`
+	Chapter         = `\chapter`
+	LaTeX           = `\LaTeX`
+	MiniSec         = `\minisec`
+	NeedSpace       = `\Needspace`
+	Paragraph       = `\paragraph`
+	Part            = `\part`
+	Section         = `\section`
+	SubSection      = `\subsection`
+	SubSubSection   = `\subsubsection`
+	SubParagraph    = `\subparagraph`
+	TextBackSlash   = `\textbackslash`
+	TextAsciiTilde  = `\textasciitilde`
+	TextAsciiCircum = `\textasciicircum`
+)
+
+// Colours
+const (
+	ParagraphColor = "paragraphcolor"
+)
+
+// Index references etc
+const (
+	IndexDefinition = "indexdefinition"
+)
+
+// our macros used in documentation only
+const (
+	OurDescSetup = `\retepSimpleDescSetup`
+	OurDesc      = `\retepSimpleDesc`
+)
+
+const (
 	DefineMacro      = "%%DEFINE "
 	RegexMacroPrefix = "%%REGEXMACRO "
 
@@ -27,8 +60,6 @@ const (
 	//
 	// This will add 2 groups. One for the entire comment including % and one for the comment sans %
 	CommentPattern = NoWhiteSpacePattern + `(` + WhiteSpacePattern + `%` + WhiteSpacePattern + `(.*))?$`
-
-	IndexDefinition = "indexdefinition"
 )
 
 var (

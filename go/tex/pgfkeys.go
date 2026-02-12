@@ -217,7 +217,7 @@ func pgfKeysDef(ctx context.Context) error {
 
 	if includeSection {
 		doc.FirstSection()
-		b.Minisec().Append(keyPath).End().
+		b.MiniSec().Append(keyPath).End().
 			Label(util.LabelKey("key", keyPath)).
 			Using(comment).
 			IndexMacro3("", "retep", pubTitle, "", util.IndexDefinition).

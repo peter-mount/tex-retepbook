@@ -7,6 +7,7 @@ import (
 	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/builder"
 	"regexp"
+	"strings"
 )
 
 const (
@@ -58,6 +59,7 @@ var (
 )
 
 func macroDefinition(ctx context.Context) error {
+	doc := document.GetDocument(ctx)
 	state := state2.GetState(ctx)
 	trimmed := state.TrimmedLine
 
@@ -68,12 +70,13 @@ func macroDefinition(ctx context.Context) error {
 
 	defName := match[macroDefName]
 	macroName := match[macroDefMacroName]
-	comment := match[macroDefComment]
 
-	b := builder.TeX()
+	b := builder.TeX().
+		MiniSec().Append(macroName).End()
 
-	doc := document.GetDocument(ctx)
-	doc.Minisec(util.EscapeBackslash(macroName), comment)
+	if comment := match[macroDefComment]; comment != "" {
+		b.Append(comment)
+	}
 
 	switch defName {
 	case MacroDef:
@@ -84,8 +87,7 @@ func macroDefinition(ctx context.Context) error {
 
 	case MacroNewCounter:
 		b.CounterIndex(macroName, util.IndexDefinition)
-		superCounter := match[macroDefOptional]
-		if superCounter != "" {
+		if superCounter := match[macroDefOptional]; superCounter != "" {
 			b.Append(`Whenever the counter`).
 				MacroName(superCounter).
 				Append(` is reset to incremented then this counter will be reset to zero.`).
@@ -93,27 +95,40 @@ func macroDefinition(ctx context.Context) error {
 		}
 
 	case MacroNewIf:
+		b.MacroIndex(macroName, util.IndexDefinition)
+
 		// \newif\ifMyMacro also defines MyMacrotrue and MyMacrofalse so add those to the reference and comment about them
 		// strip \if and get the true and false macros
 		prefix := `\` + macroName[3:]
 		macroTrue, macroFalse := prefix+"true", prefix+"false"
-		see := `see{` + util.EscapeBackslash(macroName) + `}`
-		b.MacroIndex(macroName, util.IndexDefinition).
-			Para().
-			Append("The ").
-			MacroName(`\newif`).
-			Append(`macro defines two additional macros to set the if's state:`).
+
+		// If we use macroTrue or macroFalse on the same line, then document the initial state.
+		// Remember to use the latter of the two if both are on there for some reason.
+		switch trueIdx, falseIdx := strings.LastIndex(trimmed, macroTrue), strings.LastIndex(trimmed, macroFalse); {
+		case trueIdx > -1 && falseIdx < 0,
+			trueIdx > -1 && falseIdx > -1 && trueIdx > falseIdx:
+			b.Para().Append("The initial state is true.")
+
+		case falseIdx > -1 && trueIdx < 0,
+			trueIdx > -1 && falseIdx > -1 && trueIdx < falseIdx:
+			b.Para().Append("The initial state is false.")
+		}
+
+		see := `see{` + util.TexEscape(macroName) + `}`
+		b.Para().
+			Append("The ").Macro(util.LaTeX).Space().MacroName(`\newif`).
+			Append(` macro defines two additional macros to set the state:`).
 			NewLine().
 			// Setup to longest of the two then write the true
-			Macro(`\retepSimpleDescSetup`).Brace().Append(macroFalse).End().
+			Macro(util.OurDescSetup).Brace().Append(macroFalse).End().
 			// Now the true macro
-			Macro(`\retepSimpleDesc`).Brace().Color("paragraphcolor").Append(macroTrue).End().
-			Append("set the if to it's true state.").
+			Macro(util.OurDesc).Brace().Color(util.ParagraphColor).Append(macroTrue).End().
+			Append("set it to true.").
 			MacroIndex(macroTrue, see).
 			NewLine().
 			// Now the false macro
-			Macro(`\retepSimpleDesc`).Brace().Color("paragraphcolor").Append(macroFalse).End().
-			Append(" set the if to it's false state.").
+			Macro(util.OurDesc).Brace().Color(util.ParagraphColor).Append(macroFalse).End().
+			Append("set it to false.").
 			MacroIndex(macroFalse, see).
 			NL()
 

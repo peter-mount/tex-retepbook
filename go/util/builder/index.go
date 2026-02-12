@@ -5,7 +5,7 @@ import (
 )
 
 func (t *tex) MacroName(macroName string) Builder {
-	return t.TextBF().Append(macroName).End()
+	return t.TextBF().Append(macroName).XSpace().End()
 }
 
 func (t *tex) CounterIndex(macroName, reference string) Builder {

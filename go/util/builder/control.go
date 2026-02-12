@@ -16,4 +16,4 @@ func (t *tex) NL() Builder { return t.append("\n") }
 
 func (t *tex) Para() Builder { return t.append("\n\n") }
 
-func (t *tex) NewLine() Builder { return t.append(`\\`) }
+func (t *tex) NewLine() Builder { return t.append("\\\\\n") }
