@@ -79,17 +79,17 @@
 	\fi
 \fi
 
-%%DEFMACRO \kao@defaultfontmethod
+%%DEFMACRO \retep@defaultfontmethod
 %%STOPMACRO
 %% Define the font method based on what form of \TeX we are running under
 \ifxetexorluatex
-	\newcommand{\kao@defaultfontmethod}{modern}
+	\newcommand{\retep@defaultfontmethod}{modern}
 \else
-	\newcommand{\kao@defaultfontmethod}{tex}
+	\newcommand{\retep@defaultfontmethod}{tex}
 \fi
 
 %% Set default based on rendering engine
-\DeclareStringOption[\kao@defaultfontmethod]{fontmethod}
+\DeclareStringOption[\retep@defaultfontmethod]{fontmethod}
 
 %% Index, glossary and nomenclature
 \ProcessKeyvalOptions{retep}
@@ -184,15 +184,26 @@
 
 %%DEFMACRO \marginlayout
 %%STOPMACRO
-%% Primary layout with large margins
+%% This is the primary layout of all books.
+%% It consists of a page with the main content in the center and a margin on the outer
+%% edge of the page where margin notes can be placed.
+%%
+%% This margin also allows the reader somewhere to write notes if the book is a textbook.
+%%
+%% Note: from the original kao layout, we had to reduce the margins by 1cm to give us a
+%% bit more room for content with A5 paper.
+%%
+%% We were able to add 10mm to textwidth pushing the unchanged margin towards the outer
+%% edge of the page.
+%%
 \newcommand{\marginlayout}{%
 	\newgeometry{
 		top=27.4\vscale,
 		bottom=27.4\vscale,
 		inner=24.8\hscale,
-		textwidth=107\hscale,
+		textwidth=117\hscale, % was 107
 		marginparsep=6.2\hscale,
-		marginparwidth=47.7\hscale,
+		marginparwidth=47.7\hscale, % was 47.7
 	}%
 	\recalchead%
 	\widelayoutfalse%
@@ -206,7 +217,7 @@
 		top=27.4\vscale,
 		bottom=27.4\vscale,
 		inner=24.8\hscale,
-		outer=24.8\hscale,
+		textwidth=170.9\hscale, % = 117 + 47.7 + 6.2 from marginlayout
 		marginparsep=0mm,
 		marginparwidth=0mm,
 	}%
@@ -352,15 +363,6 @@
 \DeclareStringOption[listings]{listing}
 \ProcessKeyvalOptions{retep}
 
-\newif\iflistings% Are we using listings package instead of minted
-\newif\ifminted% Are we using minted package instead of listings
-%%DEFMACRO \kao@listingfloattype
-%%STOPMACRO
-%% Type of listing package
-\listingstrue
-\mintedfalse
-\newcommand{\kao@listingfloattype}{lstlisting}
-
 \RequirePackage{graphicx} % Include figures
 \setkeys{Gin}{width=\linewidth,totalheight=\textheight,keepaspectratio} % Improves figure scaling
 \RequirePackage{tikz} % Allows to draw custom shapes
@@ -371,13 +373,7 @@
 \RequirePackage{multirow} % Cells occupying multiple rows in tables
 \RequirePackage{multicol} % Multiple columns in dictionary
 \RequirePackage{rotating} % Allows tables and figures to be rotated
-\iflistings
 \RequirePackage{listings} % Print code listings
-\fi
-\ifminted
-\RequirePackage{minted} % (must be loaded after floatrow and before scrhack)
-\AtBeginDocument{\counterwithin{listing}{chapter}}
-\fi
 \let\c@abspage\relax
 % Improve the figure placing (see https://www.overleaf.com/learn/latex/Tips)
 %%STOPMACRO
@@ -455,7 +451,7 @@
 	\marginskip{\kaomarginskipabove}%
 	\begin{lrbox}{\@sidenotes@marginlistingbox}%
 		\begin{minipage}{\marginparwidth}%
-			\captionsetup{type=\kao@listingfloattype, format=margin}%
+			\captionsetup{type=lstlisting, format=margin}%
 			}{%
 		\end{minipage}%
 	\end{lrbox}%
@@ -709,59 +705,6 @@
 	}
 }
 
-\iflistings
-%% Define a fancy style
-\lstdefinestyle{kaolst}{
-	aboveskip=0.7\topskip,
-	belowskip=0.1\topskip,
-	basicstyle=\small\ttfamily,
-	commentstyle=\color{listingcomments}\itshape,
-	keywordstyle=\color{listingkeywords}\bfseries,
-	numberstyle=\scriptsize\color{listingnumbers}\ttfamily,
-	stringstyle=\color{listingstrings},
-	identifierstyle=\color{listingidentifiers},
-	backgroundcolor=\color{White},
-	breakatwhitespace=false,
-	breaklines=true,
-	captionpos=t,
-	keepspaces=true,
-	showspaces=false,
-	showstringspaces=false,
-	showtabs=false,
-	numbers=left,
-	numbersep=1em,
-%frame=lines,
-	frame=l,
-	framerule=.7pt,
-	tabsize=4,
-	defaultdialect=[LaTeX]Tex,
-}
-%% Define a plain style as well
-\lstdefinestyle{kaolstplain}{
-	aboveskip=0.6\topskip,
-	belowskip=-0.1\topskip,
-	basicstyle=\small\ttfamily,
-	commentstyle=\color{listingcomments}\itshape,
-	keywordstyle=\color{listingkeywords}\bfseries,
-	numberstyle=\scriptsize\color{listingnumbers}\ttfamily,
-	stringstyle=\color{listingstrings},
-	identifierstyle=\color{listingidentifiers},
-	backgroundcolor=\color{White},
-	breakatwhitespace=false,
-	breaklines=true,
-	captionpos=b,
-	keepspaces=true,
-	showspaces=false,
-	showstringspaces=false,
-	showtabs=false,
-	numbers=none,
-	frame=none,
-	tabsize=4,
-	defaultdialect=[LaTeX]Tex,
-}
-\lstset{style=kaolst}% Use the fancy style
-\fi
-
 %%SECTION Table of Contents, List of Figures and Tables
 %% Required to customise the TOC
 \RequirePackage[disablepatch=caption]{tocbasic}
@@ -771,23 +714,9 @@
 \setcounter{tocdepth}{\subsectiontocdepth}
 %% Customise the list of listings
 \newcommand{\lstlistingtocdepth}{\sectiontocdepth}% Set the depth
-\iflistings
 \renewcommand{\lstlistlistingname}{List of Listings}% Change the title
 \newcommand{\listoflistings}{\lstlistoflistings}% Provide the alias \textbackslash listoflistings
 \newcommand{\listoflstlistings}{\lstlistoflistings}% Provide the alias \textbackslash listoflstlistings
-\fi
-\ifminted
-\newcommand{\lstlistoflistings}{\listoflistings}% Provide the alias \textbackslash lstlistoflistings
-\newcommand{\listoflstlistings}{\listoflistings}% Provide the alias \textbackslash listoflstlistings
-\fi
-
-%%STOP
-% Define the names for the headings
-% \renewcaptionname{english}{\contentsname}{Detailed Contents}
-% \renewcaptionname{english}{\listfigurename}{Figures}
-% \renewcaptionname{english}{\listtablename}{Tables}
-% \newcaptionname{english}{\listtheoremname}{Theorems}
-%%START
 
 %%SUBSECTION Margin Table of Contents
 %% Required to insert local tables of contents
@@ -953,9 +882,9 @@
 }
 
 %%SECTION Encoding and Fonts
-%%DEFMACRO \kao@fontmethodModern
+%%DEFMACRO \retep@fontmethodModern
 %%STOPMACRO
-\newcommand{\kao@fontmethodModern}{%
+\newcommand{\retep@fontmethodModern}{%
 	\RequirePackage{amssymb} % Must be loaded before unicode-math
 	\RequirePackage[force]{filehook} % Fixes an error
 	\RequirePackage{unicode-math} % Math fonts in xetexorluatex
@@ -974,9 +903,9 @@
 	\RequirePackage{morewrites} % Fix some errors related to floats (not necessary with LuaLaTeX
 	\fi%
 }
-%%DEFMACRO \kao@fontmethodTex
+%%DEFMACRO \retep@fontmethodTex
 %%STOPMACRO
-\newcommand{\kao@fontmethodTex}{%
+\newcommand{\retep@fontmethodTex}{%
 	\RequirePackage[utf8]{inputenc} % utf8 encoding in the input (.tex) file
 	\RequirePackage[T1]{fontenc} % utf8 encoding in the output (.pdf) file
 
@@ -989,12 +918,12 @@
 }
 %% Select the relevant font method
 \ifthenelse%
-{\equal{modern}{\kao@fontmethod}}{\kao@fontmethodModern}%
+{\equal{modern}{\retep@fontmethod}}{\retep@fontmethodModern}%
 {\ifthenelse%
-{\equal{tex}{\kao@fontmethod}}{\kao@fontmethodTex}%
+{\equal{tex}{\retep@fontmethod}}{\retep@fontmethodTex}%
 {
 	\PackageError{kao}{%
-		Invalid fontmethod choice \kao@fontmethod.%
+		Invalid fontmethod choice \retep@fontmethod.%
 	}{%
 		Should be one of "modern" or "tex"%
 	}
@@ -1103,85 +1032,26 @@
 \setlist[description]{noitemsep}
 
 %%SECTION Environments
-%%SUBSECTION Boxed environment
-\RequirePackage[most]{tcolorbox}
-%% Define a new environment using the style created above
-%%REFENVIRONMENT kaobox
-\newtcolorbox{kaobox}[1][]{
-	breakable,
-	before skip=1.5\topskip,
-	after skip=1.5\topskip,
-	left skip=0pt,
-	right skip=0pt,
-	left=4pt,
-	right=4pt,
-	top=2pt,
-	bottom=2pt,
-	lefttitle=4pt,
-	righttitle=4pt,
-	toptitle=2pt,
-	bottomtitle=2pt,
-	sharp corners,
-	boxrule=0pt,
-	titlerule=.4pt,
-	colback=RoyalBlue!25!White,
-	colbacktitle=RoyalBlue!25!White,
-	coltitle=black,
-	colframe=black,
-	fonttitle=\bfseries,
-	#1
-}
 
 %%SUBSECTION Environment with a counter
 %% Define an environment titled 'Comment' and numbered incrementally
 %%REFENVIRONMENT kaocounter
-\newenvironment{kaocounter}{
-	\refstepcounter{kaocounter}
-	\begin{kaobox}[title=Comment~\thekaocounter\autodot]
-	}{
-	\end{kaobox}
-}
+%\newenvironment{kaocounter}{
+%	\refstepcounter{kaocounter}
+%	\begin{kaobox}[title=Comment~\thekaocounter\autodot]
+%	}{
+%	\end{kaobox}
+%}
 %% Define the commands to manage the counter for the 'kaocounter' environment
-\newcounter{kaocounter}
-\counterwithin{kaocounter}{section}
+%\newcounter{kaocounter}
+%\counterwithin{kaocounter}{section}
 %%DEFMACRO \kaocounterformat
 %%STOPMACRO
-\newcommand*{\kaocounterformat}{% Format for the caption
-	Comment~\thekaocounter\csname autodot\endcsname}
+%\newcommand*{\kaocounterformat}{% Format for the caption
+%	Comment~\thekaocounter\csname autodot\endcsname}
 %%DEFMACRO \fnum@kaocounter
 %%STOPMACRO
-\newcommand*{\fnum@kaocounter}{\kaocounterformat}
-
-%%SECTION Floating environment with Table of Contents entries
-%% Define a floating environment
-%%REFENVIRONMENT kaofloating
-\newenvironment{kaofloating}{%
-	\@float{kaofloating}%
-	}{%
-	\end@float%
-}
-%% Configure the environment
-%%
-%% Allowed positions for the environment (top, bottom, own page, here)
-\newcommand*{\fps@floatingbox}{tbph}
-%% Set the type of float (floats of the same type cannot change their order; figures and tables are type 1 and 2 respectively)
-\newcommand*{\ftype@floatingbox}{5}
-%% Set a title of the environment
-\newcommand*{\floatingboxformat}{
-	Insight~\thefloatingbox\csname autodot\endcsname}
-%% Use the environment title
-\newcommand*{\fnum@floatingbox}{\floatingboxformat}
-%% Choose the extension of the auxiliary file for this environment
-\newcommand*{\ext@floatingbox}{loi}
-
-%% Keep track of 'kaofloating' environments for a "List of Insights"
-\addtotoclist[float]{loi}
-%% Choose the title for the "List of Insights"
-\newcommand*{\listofloiname}{List of Insights}
-%% Format the LOI
-\newcommand*{\l@floatingbox}{\l@figure}
-%% User-friendly command to print the LOI
-\newcommand*{\listofinsights}{\listoftoc{loi}}
+%\newcommand*{\fnum@kaocounter}{\kaocounterformat}
 
 %%SECTION Additional Packages
 
@@ -1322,10 +1192,10 @@ November\or December\fi\space\number\year}
 %\RequirePackage[marginnote=true]{snotez} % Provides options for sidenotes
 %%START
 
-%%DEFMACRO \kao@if@nblskip
+%%DEFMACRO \retep@if@nblskip
 %%STOPMACRO
 %% Copied from snotez's \textbackslash sidenote
-\def\kao@if@nblskip#1{%
+\def\retep@if@nblskip#1{%
 	\expandafter\ifx\@car#1\@nil*%
 	\expandafter\@firstoftwo%
 	\else%
@@ -1334,8 +1204,9 @@ November\or December\fi\space\number\year}
 }
 
 %% Command to detect whether we are inside a tcolorbox environment
-\newif\ifinfloat % First, set this flag whenever we are in a tcolorbox environment...
-\AtBeginEnvironment{tcolorbox}{\infloattrue\renewcommand{\marginnotevadjust}{-1.4\vscale}}
+\newif\ifinfloat
+%% First, set this flag whenever we are in a tcolorbox environment...
+%\AtBeginEnvironment{tcolorbox}{\infloattrue\renewcommand{\marginnotevadjust}{-1.4\vscale}}
 \AtBeginEnvironment{minipage}{\infloattrue}
 %%DEFMACRO \IfInFloatingEnvir
 %%STOPMACRO
@@ -1362,7 +1233,7 @@ November\or December\fi\space\number\year}
 			\marginpar{\@margin@par#2}%
 		}%
 	}{%
-		\oldmarginnote{#2}[\kao@if@nblskip{#1}{\@cdr#1\@nil\baselineskip}{#1}]%
+		\oldmarginnote{#2}[\retep@if@nblskip{#1}{\@cdr#1\@nil\baselineskip}{#1}]%
 	}%
 }
 
@@ -1411,7 +1282,8 @@ November\or December\fi\space\number\year}
 %%STOPMACRO
 %% Highlighted marginnote
 \newcommand{\marginnotehighlighted}[2][]{% Highlighted margin note
-	\marginnote{\begin{kaobox}[colback=Goldenrod!45!white,colbacktitle=Goldenrod!45!white,coltitle=black,colframe=black,#1]{#2}\end{kaobox}}%
+%% FIXME replace kaobox tcolorbox with postit?
+%	\marginnote{\begin{kaobox}[colback=Goldenrod!45!white,colbacktitle=Goldenrod!45!white,coltitle=black,colframe=black,#1]{#2}\end{kaobox}}%
 }
 
 %%DEFMACRO \margintikzwidth

@@ -7,6 +7,9 @@
 %% It also provides rendering of page headers and footers using TikZ
 %----------------------------------------------------------------------------------------
 \ProvidesPackage{retep-paper}
+%% Required for \textbackslash newpagestyle which is no longer automatically imported
+\RequirePackage{scrlayer-scrpage}
+%% Our requirements
 \RequirePackage{retep-common}
 \RequirePackage{retep-part}
 \RequirePackage{retep-color}
@@ -38,7 +41,8 @@
 	%%
 	cleardoublepage/.code={% Select the paper type for clearing double pages
 		\pgfkeyssetvalue{/retep/paper/int/pagestyle}{#1}
-		\KOMAoptions{cleardoublepage=#1}
+		%% We used to do this but now it breaks as koma doesn't kn
+		%%\textbackslash KOMAoptions{cleardoublepage=#1}
 	},
 	int/pagestyle/.initial={scrheadings},%% Initial page style in \KOMAScript\index{KOMAScript@\KOMAScript}
 	default/.style={/retep/paper/cleardoublepage=scrheadings},% Default page style
@@ -171,12 +175,12 @@
 		/retep/paper/layout/footer/left/subtitle,
 		/retep/paper/layout/footer/right/subtitle,
 	},
-	%
-	% The pages leftmark and right mark fields appropriate for each page side.
-	%
-	% Usually this means that the left/even page has the current chapter title,
-	% whilst the right/odd pages have the current section title.
-	%
+	%%
+	%% The pages leftmark and right mark fields appropriate for each page side.
+	%%
+	%% Usually this means that the left/even page has the current chapter title,
+	%% whilst the right/odd pages have the current section title.
+	%%
 	header/left/page mark/.style	= {/retep/paper/layout/header/left/mark={\leftmark}},
 	header/right/page mark/.style	= {/retep/paper/layout/header/right/mark={\rightmark}},
 	header/page mark/.style			= {
@@ -189,38 +193,29 @@
 		/retep/paper/layout/footer/left/page mark,
 		/retep/paper/layout/footer/right/page mark,
 	},
-	%
-	% Common page types
-	%
-	% These are usually simpler than the marks as we usually set these for both sides
-	% at the same time
-	%
-	% The current page number
-	%
+	%%
+	%% Common page types
+	%%
+	%% These are usually simpler than the marks as we usually set these for both sides
+	%% at the same time
+	%%
+	%% The current page number
 	header/page number/.style={/retep/paper/layout/header/page={\thepage}},
 	footer/page number/.style={/retep/paper/layout/footer/page={\thepage}},
-	%
-	% Document Volume  with "Vol" prefixed
-	%
+	%% Document Volume  with "Vol" prefixed
 	header/volume/.style={/retep/paper/layout/header/page={Vol \docVolume}},
 	footer/volume/.style={/retep/paper/layout/footer/page={Vol \docVolume}},
-	%
-	% Document Volume as is
-	%
+	%% Document Volume as is
 	header/volume plain/.style={/retep/paper/layout/header/page={\docVolume}},
 	footer/volume plain/.style={/retep/paper/layout/footer/page={\docVolume}},
-	%
-	% Header Defaults
-	%
-	% Here we have the page number on the outside and the page mark on the inside
-	%
+	%% Header Defaults
+	%%
+	%%Here we have the page number on the outside and the page mark on the inside
 	header/default/.style={
 		/retep/paper/layout/header/page number,
 		/retep/paper/layout/header/page mark,
 	},
-	%
-	% Blank headers
-	%
+	%% Blank headers
 	header/left/blank/.style={
 		/retep/paper/layout/header/left/page={},
 		/retep/paper/layout/header/left/mark={},
@@ -233,9 +228,7 @@
 		/retep/paper/layout/header/left/blank,
 		/retep/paper/layout/header/right/blank,
 	},
-	%
-	% Blank footers
-	%
+	%% Blank footers
 	footer/left/blank/.style={
 		/retep/paper/layout/footer/left/page={},
 		/retep/paper/layout/footer/left/mark={},
@@ -248,45 +241,40 @@
 		/retep/paper/layout/footer/left/blank,
 		/retep/paper/layout/footer/right/blank,
 	},
-	%
-	% Footer Defaults
-	%
-	% These default to blank but written in a way so that they can be overwritten
-	%
+	%% Footer Defaults
+	%%
+	%% These default to blank but written in a way so that they can be overwritten
 	footer/left/default/.style	= { /retep/paper/layout/footer/left/blank },
 	footer/right/default/.style	= { /retep/paper/layout/footer/right/blank },
 	footer/default/.style		= {
 		/retep/paper/layout/footer/left/default,
 		/retep/paper/layout/footer/right/default,
 	},
-	%
-	% Affect both headers and footers
-	%
-	% Default headers and footers
-	%
+	%%
+	%% Affect both headers and footers
+	%%
+	%% Default headers and footers
 	default/.style={
 		% Use absolute path here as this style could be called from anywhere
 		/retep/paper/layout/header/default,
 		/retep/paper/layout/footer/default,
 	},
-	%
-	% Blank headers and footers
-	%
+	%%
+	%% Blank headers and footers
+	%%
 	blank/.style={
-		% Use absolute path here as this style could be called from anywhere
+		%% Use absolute path here as this style could be called from anywhere
 		/retep/paper/layout/header/blank,
 		/retep/paper/layout/footer/blank,
 	},
-	%
-	% Render rules or not
-	%
+	%%
+	%% Render rules or not
 	header/ruled/.is if=@retep@lay@hdr@bar,
 	header/unruled/.style={/retep/paper/layout/header/ruled=false},
 	%
 	footer/ruled/.is if=@retep@lay@foot@bar,
 	footer/unruled/.style={/retep/paper/layout/footer/ruled=false},
-	%
-	% Set both headers and footers at the same time
+	%% Set both headers and footers at the same time
 	ruled/.style={
 		/retep/paper/layout/header/ruled,
 		/retep/paper/layout/footer/ruled,
@@ -297,6 +285,8 @@
 	},
 }
 
+%%STOPMACRO
+%%DEFMACRO \@retep@header@default
 \def\@retep@header@default{%
 	\gdef\leftPageHeaderNumber{\thepage}%
 	\def\leftPageHeaderMark{\leftmark}%
@@ -304,9 +294,11 @@
 	\gdef\rightPageHeaderMark{\rightmark}%
 }
 
-% Setup the defaults
+%% Setup the defaults
 \definePageLayout{default}
 
+%%STOPMACRO
+%%DEFMACRO \@retep@pap@lay@draw
 \def\@retep@pap@lay@draw#1#2#3#4#5#6#7{% Draws a header/footer
 	\draw (#1) node[#2] {#3} node[#4] {#5};
 	\csuse{if@retep@lay@#7@bar}\draw[pagelayout/rule] (#1) -- +(0, #6);\fi
@@ -383,6 +375,8 @@
 	}]
 }
 
+%%STOPMACRO
+%%DEFMACRO \@retep@pap@header
 \def\@retep@pap@header#1#2#3{% draw the appropriate TikZ header/footer
 	\begingroup
 	\definePageLayout{#1}
@@ -443,6 +437,8 @@
 	newtikzpagestyle/.code 2 args={\newcodepagestyle{#1}{\drawtikzpage{#2}}},% Create a new codepagestyle with the pages south west corner as the TikZ origin
 }
 
+%%STOPMACRO
+%%DEFMACRO \drawtikzpage
 \def\drawtikzpage#1{% Used by the /retep/paper/newtikzpagestyle key
 	%% remember picture, overlay,scale=1 is required when anchoring to any absolute position on a page
 	\begin{tikzpicture}[remember picture, overlay,scale=1]%
@@ -451,6 +447,8 @@
 	\end{tikzpicture}%
 }
 
+%%STOPMACRO
+%%DEFMACRO \drawtikzpagecenter
 \def\drawtikzpagecenter#1{% Used by the /retep/paper/newtikzcenterpagestyle key
 	\begin{tikzpicture}[remember picture, overlay,scale=1]%
 		\pic at (current page.center) {#1};%
@@ -466,7 +464,9 @@
 %%
 %% To be precise, the text width is 11.7cm so there's 7mm extra to account for if you want pages to align with the inner margin.
 %%
-%%
+%%STOPMACRO
+%%DEFMACRO \newcodepagepicstyle
+%%REFMACRO \newtikzpagestyle \drawtikzpage
 \def\newcodepagepicstyle#1#2{\newtikzpagestyle{#1}{\drawtikzpage#2}}% \textbackslash newtikzpicstyle{pageStyle}{tikz pic name}
 
 %%SECTION Predefined Page Styles
@@ -779,6 +779,7 @@
 }
 
 % Now make the parts follow our styles
+%%REFMACRO \partpagestyle \partheademptypage
 \renewcommand*{\partpagestyle}{\pgfkeysvalueof{/retep/paper/int/partstyle}}
 \renewcommand*{\partheademptypage}{%
 	\if@twoside\if@openright
@@ -788,13 +789,14 @@
 	\fi\fi
 }
 
-%----------------------------------------------------------------------------------------
-% blank pages		Generate a specified number of blank pages
-%----------------------------------------------------------------------------------------
+%%SECTION blank pages
+%% Generate a specified number of blank pages
 \pgfkeys{
 	/retep/paper/.cd,
 	blank pages/.code={\@retep@pap@blank{#1}},
 }
+%%STOPMACRO
+%%DEFMACRO \@retep@pap@blank
 \def\@retep@pap@blank#1{
 	\begingroup
 		\foreach \x in {1,...,#1} {
@@ -804,22 +806,15 @@
 	\endgroup
 }
 
-%----------------------------------------------------------------------------------------
-% Pad pages		add 1 or more pages up to a multiple to a page based on the current page
-%				number. This will always do 1 but no more than multiple.
-%
-%				Remember this works on physical pages, not book pages, so it always uses
-%				up to multiple physical sheets.
-%
-%				e.g. With the default of 4, when printed as a booklet then there would
-%				be 4 book pages per physical sheet of paper, hence padding would use up
-%				any blank areas of the last sheet.
-%
-%				If there was none then this would add a blank sheet with all four sides
-%				showing the paper style chosen - which is by design.
-%	
-%----------------------------------------------------------------------------------------
-
+%%MINISEC Pad pages
+%% add 1 or more pages up to a multiple to a page based on the current page number. This will always do 1 but no more than multiple.
+%%
+%%%% Remember this works on physical pages, not book pages, so it always uses up to multiple physical sheets.
+%%
+%% \eg With the default of 4, when printed as a booklet then there would be 4 book pages per physical sheet of paper, hence padding would use up any blank areas of the last sheet.
+%%
+%% If there was none then this would add a blank sheet with all four sides showing the paper style chosen - which is by design.
+%%
 \pgfkeys{
 	/retep/paper/.cd,
 	% Pad pages to a multiple of 4
@@ -827,7 +822,8 @@
 	% Pad pages to a provided multiple
 	pad pages multiple/.code={\@retep@pap@pad{#1}},
 }
-
+%%STOPMACRO
+%%DEFMACRO \@retep@pap@pad
 \def\@retep@pap@pad#1{
 	\begingroup
 		% Ensure current page is completed before we start.
@@ -853,5 +849,3 @@
 		\newpage
 	\endgroup
 }
-
-%----------------------------------------------------------------------------------------

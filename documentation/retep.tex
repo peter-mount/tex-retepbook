@@ -52,46 +52,36 @@
 		toc,
 		nomenclature,
 		titled preface={Acknowledgements}{\input{retepbook/acknowledgements.tex}}
-		% Not needed but ensure we have no footer page
-		layout={
-			footer/page={},
-		}
 	]
 	\mainmatter[
 		blank pages=intentionally blank,
 		copy to part reverse,
-		% In the main matter the footer page is the chapter number
-		layout={
-			footer/page={\thechapter},
-		}
 	]
 
-	\appendix[group=files,append={filesappendix.tex}]
+	\chapter{hello world}
+
+%	\appendix[group=files,append={filesappendix.tex}]
 
 	\input{overview}
 
 	\beginPart{title=Books}
-	\input{retepbook/content}
-	\input{retep/content}
+%	\input{retepbook/content}
+%	\input{retep/content}
 
-	\beginPart{title=Utilities}
-	
-	\input{retep-appendix/content}
-	\input{retep-common/content}
-	\input{retep-index/content}
-	\input{retep-listings/content}
-	\input{retep-math/content}
-	\input{retep-paper/content}
-	\input{retep-refs/content}
+%	\beginPart{title=Utilities}
 
-	\beginPart{title={Implementation}}
-	\input{build/content}
+%	\input{retep-appendix/content}
+%	\input{retep-common/content}
+%	\input{retep-index/content}
+%	\input{retep-listings/content}
+%	\input{retep-math/content}
+%	\input{retep-paper/content}
+%	\input{retep-refs/content}
 
+%	\beginPart{title={Implementation}}
+%	\input{build/content}
 
 	\backmatter[
-		layout={
-			footer/page={Index},
-		},
 		blank pages=intentionally blank,
 		pad pages=ruled titled,
 	]

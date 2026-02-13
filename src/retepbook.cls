@@ -105,67 +105,10 @@
 	\endgroup%
 }
 
-%%SUBSECTION margincontent environment
-%% This is the primary layout of all books.
-%% It consists of a page with the main content in the center and a margin on the outer
-%% edge of the page where margin notes can be placed.
-%%
-%% This margin also allows the reader somewhere to write notes if the book is a textbook.
-%%
-%% Note: from the original kao layout, we had to reduce the margins by 1cm to give us a
-%% bit more room for content with A5 paper.
-%%
-%% We were able to add 10mm to textwidth pushing the unchanged margin towards the outer
-%% edge of the page.
-%%
-%%DEFMACRO \marginlayout
-%%STOPMACRO
-\renewcommand{\marginlayout}{%
-	\newgeometry{
-		top=27.4\vscale,
-		bottom=27.4\vscale,
-		inner=24.8\hscale,
-		textwidth=117\hscale, % was 107
-		marginparsep=6.2\hscale,
-		marginparwidth=47.7\hscale, % was 47.7
-	}%
-	\recalchead%
-	\widelayoutfalse%
-}
-
 %%REFENVIRONMENT marginlayout indexdefinition
 %%STARTMACRO
 \def\margincontent{\@retep@book@content{\marginlayout}}% Start margincontent environment
 \def\endmargincontent{\end@retep@book@content}% End margincontent environment
-
-%%CLEARPAGE
-%%SUBSECTION widelayout environment
-%% This environment allows for content to use the full width of the page.
-%% It's used for content like source code listings.
-%% The down side is that there are no margins visible.
-%%STOP
-% Update widelayout to fix positioning of header/footer so they match the updated
-% marginlayout changes.
-%
-% Here the original in kao set outer but not textwidth so here
-% we don't set outer and set textwidth to a value that includes
-% the textwidth+marginparsep+marginparwidth set in marginlayout so page numbers now match.
-%
-% outer=24.8 hscale,		% Removed as causes everything to indent
-%%START
-%%MACRODEF
-\renewcommand{\widelayout}{%
-	\newgeometry{
-		top=27.4\vscale,
-		bottom=27.4\vscale,
-		inner=24.8\hscale,
-		textwidth=170.9\hscale, % = 117 + 47.7 + 6.2 from marginlayout
-		marginparsep=0mm,
-		marginparwidth=0mm,
-	}%
-	\recalchead%
-	\widelayouttrue%
-}
 
 %%REFENVIRONMENT widelayout indexdefinition
 %%STARTMACRO
@@ -484,9 +427,6 @@
 	\fi%
 }%
 %%START
-
-%% Load mathematical packages for theorems and related environments
-\usepackage[framed=true]{retep-kaotheorems}
 
 %%STOP
 %\graphicspath{{examples/documentation/images/}{images/}} % Paths in which to look for images
