@@ -117,21 +117,22 @@ func ShortRequirementTable(w *util.Writer, packageName string, reqs []Requiremen
 
 func LongRequirementTable(w *util.Writer, packageName string, reqs []Requirement) {
 	b := builder.TeX().
+		ClearPage().
 		LongTable(
 			builder.ColDef().P("3cm").Left().SepFill(),
 			"Requirements for "+packageName,
 			"tab:src:"+packageName+":requirements").
 		// Headers
-		TopRule().NL().
-		Append("Package").TabCellBreak().Append("Options").TabRowEnd().MidRule().NL().
+		Hline().NL().
+		Append("Package").TabCellBreak().Append("Options").TabRowEnd().Hline().NL().
 		EndFirstHead().NL().
-		TopRule().NL().
-		Append("Package").TabCellBreak().Append("Options").TabRowEnd().MidRule().NL().
+		Hline().NL().
+		Append("Package").TabCellBreak().Append("Options").TabRowEnd().Hline().NL().
 		EndHead().NL().
 		// Footers
-		BottomRule().
+		Hline().
 		EndFoot().NL().
-		BottomRule().
+		Hline().
 		EndLastFoot().NL().
 		// Table content
 		Using(func(b builder.Builder) builder.Builder {

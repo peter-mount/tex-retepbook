@@ -547,7 +547,7 @@
 	belowskip=6pt, % Increase the space between the caption and the table
 }
 
-%% Needed to have continued figures and tables (https://en.wikibooks.org/wiki/LaTeX/Floats,_Figures_and_Captions#Figures_in_multiple_parts)
+%% Needed to have continued figures and tables
 \DeclareCaptionLabelFormat{cont}{#1~#2\alph{ContinuedFloat}}
 \captionsetup[ContinuedFloat]{labelformat=cont}
 
@@ -1497,7 +1497,7 @@ November\or December\fi\space\number\year}
 
 
 
-%% These two macros takes some of the boiler plate out of including figures but ensures we also set a label & caption each time.
+%% These two macros takes some of the boiler plate out of including figures but ensures we also set a label and caption each time.
 %%
 %%STOPMACRO
 %%DEFMACRO \retepFigure

@@ -71,8 +71,16 @@ func (w *Document) startWide() {
 	if !w.wide {
 		w.endPreamble()
 		w.wide = true
-		//w.Writer.Writef(`\pagelayout{wide}`)
-		w.Writer.Writeln(`\begin{widepar}`)
+		w.Writer.Writef(`\pagelayout{wide}`)
+		//w.Writer.Writeln(`\begin{widepar}`)
+	}
+}
+
+func (w *Document) endWide() {
+	if w.wide {
+		//w.Writer.Writeln(`\end{widepar}`)
+		w.Writer.Writef(`\pagelayout{margin}`)
+		w.wide = false
 	}
 }
 
@@ -156,12 +164,7 @@ func (w *Document) endListing() {
 func (w *Document) Close() {
 	if w.Writer != nil {
 		w.endListing()
-
-		if w.wide {
-			//w.Writer.Writef(`\pagelayout{margin}`)
-			w.Writer.Writeln(`\end{widepar}`)
-			w.wide = false
-		}
+		w.endWide()
 
 		w.Writer.Close()
 		w.Writer = nil
@@ -284,11 +287,11 @@ func (w *Document) endPreamble() {
 
 	w.inpreamble = false
 
-	reqs := GetRequirements(w.State.PackageName)
-	if len(reqs) > 0 {
+	if reqs := GetRequirements(w.State.PackageName); len(reqs) > 0 {
 		LongRequirementTable(w.Writer, w.State.PackageName, reqs)
-		//ShortRequirementTable(w.Writer, w.State.PackageName, reqs)
 	}
+
+	w.startWide()
 }
 
 func IndexPackage(ctx context.Context) error {

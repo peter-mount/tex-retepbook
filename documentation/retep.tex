@@ -58,28 +58,24 @@
 		copy to part reverse,
 	]
 
-	\chapter{hello world}
-
-%	\appendix[group=files,append={filesappendix.tex}]
+	\appendix[group=files,append={filesappendix.tex}]
 
 	\input{overview}
 
 	\beginPart{title=Books}
-%	\input{retepbook/content}
-%	\input{retep/content}
+	\input{retepbook/content}
+	\input{retep/content}
 
-%	\beginPart{title=Utilities}
+	\input{retep-appendix/content}
+	\input{retep-common/content}
+	\input{retep-index/content}
+	\input{retep-listings/content}
+	\input{retep-math/content}
+	\input{retep-paper/content}
+	\input{retep-refs/content}
 
-%	\input{retep-appendix/content}
-%	\input{retep-common/content}
-%	\input{retep-index/content}
-%	\input{retep-listings/content}
-%	\input{retep-math/content}
-%	\input{retep-paper/content}
-%	\input{retep-refs/content}
-
-%	\beginPart{title={Implementation}}
-%	\input{build/content}
+	\beginPart{title={Implementation}}
+	\input{build/content}
 
 	\backmatter[
 		blank pages=intentionally blank,

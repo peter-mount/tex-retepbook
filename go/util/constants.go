@@ -6,12 +6,14 @@ const (
 	BaselineSkip     = `\baselineskip`
 	BottomRule       = `\bottomrule`
 	Chapter          = `\chapter`
+	ClearPage        = `\clearpage`
 	Color            = `\color`
 	Emph             = `\emph`
 	EndHead          = `\endhead`
 	EndFirstHead     = `\endfirsthead`
 	EndFoot          = `\endfoot`
 	EndLastFoot      = `\endlastfoot`
+	Hline            = `\hline`
 	ItShape          = `\itshape{}`
 	LaTeX            = `\LaTeX`
 	MidRule          = `\midrule`
@@ -32,6 +34,12 @@ const (
 	TextVisibleSpace = `\textvisiblespace`
 	TopRule          = `\toprule`
 	XSpace           = `\xspace`
+)
+
+// Environments
+const (
+	FullWidthPar = `fullwidthpar`
+	WidePar      = `widepar`
 )
 
 // Colours

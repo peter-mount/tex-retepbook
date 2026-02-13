@@ -20,6 +20,10 @@ func (t *tex) NeedSpace(s string) Builder {
 	return t.Macro(util.NeedSpace).Brace().Macro(s).End()
 }
 
+func (t *tex) ClearPage() Builder {
+	return t.Macro(util.ClearPage)
+}
+
 func (t *tex) section(name string) Builder {
 	return t.NeedSpace(name).Macro(name).Brace()
 }

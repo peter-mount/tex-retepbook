@@ -38,13 +38,20 @@ func (t *tex) TableWide(caption, label string) Builder {
 }
 
 func (t *tex) LongTable(colDef ColDefBuilder, caption, label string) Builder {
-	return t.Begin("longtable").
+	return t.
+		Begin("longtable").
 		Brace().Macro(colDef.Build()).End().
 		Caption(caption).
 		Label(label).
 		NL()
 }
 
+func (t *tex) assetNotInLongTable() Builder {
+	if t.inLongTable {
+		panic("Cannot use this option inside a long table!")
+	}
+	return t
+}
 func (t *tex) table(env string, pos FloatPosBuilder, caption, label string) Builder {
 	t.Begin(env)
 
@@ -88,6 +95,10 @@ func (t *tex) tabular(env, width string, pos TabularPos, colDef ColDefBuilder) B
 	t.Brace().Macro(colDef.Build()).End()
 
 	return t.NL()
+}
+
+func (t *tex) Hline() Builder {
+	return t.append(util.Hline)
 }
 
 func (t *tex) TopRule() Builder {

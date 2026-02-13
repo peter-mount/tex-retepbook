@@ -36,6 +36,7 @@ type Builder interface {
 	BeginListing() Listing
 	BeginListingPlain() Listing
 
+	ClearPage() Builder
 	Part() Builder
 	Chapter() Builder
 	Section() Builder
@@ -67,6 +68,7 @@ type Builder interface {
 	LongTable(colDef ColDefBuilder, caption, label string) Builder
 	Tabular(pos TabularPos, colDef ColDefBuilder) Builder
 	TabularStar(width string, pos TabularPos, colDef ColDefBuilder) Builder
+	Hline() Builder
 	TopRule() Builder
 	MidRule() Builder
 	BottomRule() Builder
@@ -93,12 +95,16 @@ type Builder interface {
 	VisibleSpace() Builder
 	TextSection() Builder
 	VRef(label string) Builder
+
+	WidePar() Builder
+	FullWidthPar() Builder
 }
 
 type tex struct {
-	s     []string
-	state *texState
-	stack []*texState
+	s           []string
+	state       *texState
+	stack       []*texState
+	inLongTable bool
 }
 
 type texState struct {

@@ -18,11 +18,11 @@ func Parser(ctx context.Context) error {
 	phase1 := task.Of().
 		Then(task.LogTask("Pass 1: Initialising")).
 		Then(task.Of().
+			// Requirements
+			Then(document.RequirePackage).
 			// commands
 			Match(regex.DeclareRegexMacroTask, util.HasPrefix, util.RegexMacroPrefix).
 			Match(index.DefineMacroTask, util.HasPrefix, util.DefineMacro).
-			// Requirements
-			Then(document.RequirePackage).
 			// Scan each line
 			Using(file.Scanner).
 			//Run this util against each source file

@@ -41,8 +41,8 @@
 	%%
 	cleardoublepage/.code={% Select the paper type for clearing double pages
 		\pgfkeyssetvalue{/retep/paper/int/pagestyle}{#1}
-		%% We used to do this but now it breaks as koma doesn't kn
-		%%\textbackslash KOMAoptions{cleardoublepage=#1}
+		%% We used to do this but now it breaks as koma doesn't know it
+		%%\textbackslash KOMAoptions{cleardoublepage=\#1}
 	},
 	int/pagestyle/.initial={scrheadings},%% Initial page style in \KOMAScript\index{KOMAScript@\KOMAScript}
 	default/.style={/retep/paper/cleardoublepage=scrheadings},% Default page style
