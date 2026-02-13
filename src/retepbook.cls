@@ -69,10 +69,10 @@
 
 %%MINISEC inclusions to the toc
 %% Ensure we include the toc, list of figures tables and listings in the toc.
-\setuptoc{toc}{totoc}
-\setuptoc{lof}{totoc}
-\setuptoc{lot}{totoc}
-\setuptoc{lol}{totoc}
+\setuptoc{toc}{totoc, nobabel}
+\setuptoc{lof}{totoc, nobabel}
+\setuptoc{lot}{totoc, nobabel}
+\setuptoc{lol}{totoc, nobabel}
 
 %% Set the levels in table of contents
 \setcounter{tocdepth}{\subsectiontocdepth}
