@@ -85,6 +85,7 @@ type Builder interface {
 	Space() Builder
 	NBSpace() Builder
 	XSpace() Builder
+	VisibleSpace() Builder
 	TextSection() Builder
 	VRef(label string) Builder
 }

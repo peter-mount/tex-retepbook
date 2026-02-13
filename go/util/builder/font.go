@@ -1,25 +1,27 @@
 package builder
 
+import "github.com/peter-mount/retep/go/util"
+
 func (t *tex) Color(c string) Builder {
-	return t.append(`\color{`, c, `}`)
+	return t.append(util.Color, `{`, c, `}`)
 }
 
 func (t *tex) Emph() Builder {
-	return t.append(`\emph`).Brace()
+	return t.append(util.Emph).Brace()
 }
 
 func (t *tex) ItShape() Builder {
-	return t.append(`\itshape`)
+	return t.append(util.ItShape)
 }
 
 func (t *tex) TextBF() Builder {
-	return t.append(`\textbf`).Brace()
+	return t.append(util.TextBF).Brace()
 }
 
 func (t *tex) TextIT() Builder {
-	return t.append(`\textit`).Brace()
+	return t.append(util.TextIT).Brace()
 }
 
 func (t *tex) TextTT() Builder {
-	return t.append(`\texttt`).Brace()
+	return t.append(util.TextTT).Brace()
 }

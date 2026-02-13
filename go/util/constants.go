@@ -5,6 +5,9 @@ import "regexp"
 const (
 	BaselineSkip     = `\baselineskip`
 	Chapter          = `\chapter`
+	Color            = `\color`
+	Emph             = `\emph`
+	ItShape          = `\itshape{}`
 	LaTeX            = `\LaTeX`
 	MiniSec          = `\minisec`
 	NeedSpace        = `\Needspace`
@@ -14,10 +17,14 @@ const (
 	SubSection       = `\subsection`
 	SubSubSection    = `\subsubsection`
 	SubParagraph     = `\subparagraph`
-	TextBackSlash    = `\textbackslash`
 	TextAsciiTilde   = `\textasciitilde`
 	TextAsciiCircum  = `\textasciicircum`
+	TextBackSlash    = `\textbackslash`
+	TextBF           = `\textbf`
+	TextIT           = `\textit`
+	TextTT           = `\texttt`
 	TextVisibleSpace = `\textvisiblespace`
+	XSpace           = `\xspace`
 )
 
 // Colours
