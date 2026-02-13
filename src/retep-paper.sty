@@ -907,15 +907,15 @@
 	%%
 	chapter heading/font/.style={color=chaptercolor},% Use the chaptercolor for the header
 	chapter heading/rule/.style={chapter heading/font,thick},% Style for the vertical rule in the header
-	chapter heading/text/.style={chapter heading/font,yshift=1.5mm},% Style of the text. yshift is from the bottom of the rule
+	chapter heading/text/.style={chapter heading/font,yshift=1.5mm,text width=\textwidth},% Style of the text. yshift is from the bottom of the rule
 	%%
 	%%%% Styles for left (even), right (odd, single sided) main matter pages.
 	%%
 	%% center is used for all pages outside the main matter.
 	%%
 	%% The key name is that of the type parameter passed
-	chapter heading/left/.style={chapter heading/text,anchor=base east},
-	chapter heading/right/.style={chapter heading/text,anchor=base west},
+	chapter heading/left/.style={chapter heading/text,anchor=base east,align=right},
+	chapter heading/right/.style={chapter heading/text,anchor=base west,align=left},
 	chapter heading/center/.style={chapter heading/text,anchor=base},
 	%%
 	%% Styles which handle the position of the heading.
