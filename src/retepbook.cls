@@ -141,167 +141,46 @@
 %% and perhaps either we change stiles within the matter or get this style to handle
 %% a different rendering on non-mainmatter pages?
 %%
-%%MINISEC \textbackslash chapterstyleretep
+%%STOPMACRO
+%%DEFMACRO \chapterstyleretep
 %% Declare new document command for our chapter style
 \DeclareDocumentCommand{\chapterstyleretep}{}{%
 	%%STOPMACRO
-    \IfWideLayout{%
-		%%SUBSECTION Wide layout
-		%% Set the chapterformat
-		%%REFMACRO \chapterformat
-		\renewcommand*{\chapterformat}{%
-			\mbox{\chapappifchapterprefix{\nobreakspace}\scalebox{2.85}{\thechapter\autodot}}%
-		}%
-		%% Set the lines format
-		%%REFMACRO \chapterlinesformat
-		\renewcommand\chapterlinesformat[3]{%
-			\vspace{3.5\vscale}%
-			\if@twoside%
-				%%SUBSUBSECTION Two sided documents
-				\Ifthispageodd{%
-					%%MINISEC Odd/Right-hand side, normal location
-					%%
-					%% 117\textbackslash hscale replacing \textbackslash textwidth-6.2\textbackslash hscale
-					%% else chapter title is too far right
-					\smash{\makebox[0pt][l]{%
-						\if@mainmatter%
-							%% Rule when in mainmatter
-							%% Chapter title
-							\parbox[b]{117\hscale}{\flushright{##3}}%
-							\makebox[6.2\hscale][c]{\rule[-2\vscale]{1pt}{27.4\vscale+\f@size mm}}%
-							%% Chapter number
-							\parbox[b]{47.7\hscale}{##2}%
-							%%
-						\else%
-							%% Rule when not in mainmatter
-							%% Chapter title
-							\parbox[b]{170\hscale}{\centering{##3}}%
-							%%
-						\fi%
-					}}%
-				}{
-
-%%ABORT
-					%%CLEARPAGE
-					%%MINISEC Even/Left-hand side, not used that often
-					%%
-					\smash{\makebox[\textwidth][r]{%
-						%% Chapter number
-						\parbox[b]{47.7\hscale + 6.2\hscale}{\flushright{##2}}%
-						%% Chapter title
-						\if@mainmatter
-							%% Chapter title in mainmatter
-							\parbox[b]{117\hscale}{\flushleft{##3}}%
-							%%
-						\else%
-							%% Chapter title outside mainmatter
-							\parbox[b]{170\hscale}{\centering{##3}}%
-							%%
-						\fi%
-					}}%
-				}
-			\else%
-				%%CLEARPAGE
-				%%SUBSUBSECTION Single sided documents
-				%% not used that often, shows the same as Odd pages above
-				\smash{\makebox[0pt][l]{%
-					\if@mainmatter
-						%%MINISEC inside mainmatter
-						%% Chapter title
-						\parbox[b]{117\hscale}{\flushright{##3}}%
-						%% Chapter number
-						\parbox[b]{47.7\hscale}{##2}%
-						%%
-					\else%
-						%%MINISEC outside mainmatter
-						%% Chapter title
-						\parbox[b]{170\hscale}{\centering{##3}}%
-						%%
-					\fi%
-				}}%
-			\fi%
-		}%
-	}{%
-		%%SUBSECTION Margin layout
-		%% Set the chapter format
-		%%REFMACRO \chapterformat
-		%%REFMACRO \chapterformat
-		\renewcommand*{\chapterformat}{%
-			\mbox{\chapappifchapterprefix{\nobreakspace}\scalebox{2.85}{\thechapter\autodot}}%
-		}%
-		%% Set the chapterlinesformat
-		%%REFMACRO \chapterlinesformat
-		\renewcommand\chapterlinesformat[3]{%
-			%% Here param 2 is chapter number, param 3 title
-			\vspace{3.5\vscale}%
-			\if@twoside%
-				%%SUBSUBSECTION Two sided documents
-				\Ifthispageodd{%
-					%%MINISEC Odd/Right-hand side, normal location
-					\smash{\makebox[0pt][l]{%
-						\if@mainmatter%
-							%% Rule when in mainmatter
-							%% Chapter title
-							\parbox[b]{117\hscale}{\flushright{##3}}%
-							\makebox[\marginparsep][c]{\rule[-2\vscale]{1pt}{27.4\vscale+\f@size mm}}%
-							%% Chapter number
-							\parbox[b]{\marginparwidth}{##2}%
-							%%
-						\else%
-							%% Rule when not in mainmatter
-							%%
-							%% Chapter title
-							\parbox[b]{170\hscale}{\flushright{##3}}%
-							%%
-						\fi%
-					}}%
-				}{
-					%%CLEARPAGE
-					%%MINISEC Even/Left-hand side, not used that often
-					\smash{\makebox[\textwidth][r]{%
-						\if@mainmatter%
-							%% Rule when in mainmatter
-							%% Chapter number
-							\parbox[b]{\marginparwidth}{\flushright{##2}}%
-							\makebox[\marginparsep][c]{\rule[-2\vscale]{1pt}{27.4\vscale+\f@size mm}}%
-							%% Chapter title
-							\parbox[b]{\textwidth}{\flushleft{##3}}%
-							%%
-						\else%
-							%% Rule when not in mainmatter
-							%% Chapter number
-							\parbox[b]{170\hscale}{\flushright{##2}}%
-							%%
-						\fi%
-					}}%
-				}
-			\else%
-				%%CLEARPAGE
-				%%SUBSUBSECTION Single sided documents
-				%% not used that often, shows the same as Odd above
-				\smash{\makebox[0pt][l]{%
-					\if@mainmatter%
-						%% Rule when in mainmatter
-						%% Chapter title
-						\parbox[b]{117\hscale}{\flushright{##3}}%
-						\makebox[\marginparsep][c]{\rule[-2\vscale]{1pt}{27.4\vscale+\f@size mm}}%
-						%% Chapter number
-						\parbox[b]{\marginparwidth}{##2}%
-						%%
-					\else%
-						%% Rule when not in mainmatter
-						%% Chapter title
-						\parbox[b]{170\hscale}{\flushright{##3}}%
-						%%
-					\fi%
-				}}%
-			\fi%
-		}%
+	%% Set the chapterformat
+	%%REFMACRO \chapterformat
+	\renewcommand*{\chapterformat}{%
+		\mbox{\chapappifchapterprefix{\nobreakspace}\scalebox{2.85}{\thechapter\autodot}}%
 	}%
+	%% Set the lines format
+	%%REFMACRO \chapterlinesformat
+	\renewcommand\chapterlinesformat[3]{\retepPagesChapterlinesformat{##1}{##2}{##3}}%
 	%% Finally redeclare the section command
 	%%REFMACRO \RedeclareSectionCommand
 	\RedeclareSectionCommand[beforeskip=0cm,afterskip=10\vscale]{chapter}%
 	\setlength{\mtocshift}{-3.5\vscale}%
+}
+
+\newcommand\chapterstyleretepformat[3]{%
+%% Move down the page to make room for the chapter header
+	\vspace{3.5\vscale}%
+	\if@mainmatter%
+		%% In the main matter so display the pretty chapter headings
+		\if@twoside%
+			%% Two sided document so handle the position based on which side it is
+			\Ifthispageodd{%
+				\pgfkeys{/retep/book/chapter/.cd,anchor={north east},type={margin},left={#3},right={#2},draw}%
+			}{%
+				\pgfkeys{/retep/book/chapter/.cd,anchor={north west},type={margin},left={#2},right={#3},draw}%
+			}
+		%% Single sided so show as the odd page
+		\else%
+			\pgfkeys{/retep/book/chapter/.cd,anchor={north east},type={margin},left={#3},right={#2},draw}%
+		\fi%
+	%% Not in the main matter so center on either type of page
+	\else%
+		\pgfkeys{/retep/book/chapter/.cd,anchor={north},type={center},left={#3},draw}%
+	\fi%
+%%
 }
 
 %%STOPMACRO

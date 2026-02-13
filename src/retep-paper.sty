@@ -849,3 +849,98 @@
 		\newpage
 	\endgroup
 }
+
+%%SECTION Chapter headings
+%% This key exposes our chapter headings shown at the start of every chapter in the retepbook class.
+%%
+%%STOPMACRO
+%%DEFMACRO \retepPagesChapterlinesformat
+%%
+%% This is a plugin replacement for the \textbackslash chapterlinesformat which is used by \KOMAScript to render the chaper headings.
+%%
+%% Refer to the \textbackslash chapterstyleretep macro in the retepbook class on how to use this.
+%%
+%%REFMACRO \chapterlinesformat \chapterstyleretep
+\newcommand\retepPagesChapterlinesformat[3]{%
+%% Move down the page to make room for the chapter header
+	\vspace{3.5\vscale}%
+	\if@mainmatter%
+	%% In the main matter so display the pretty chapter headings
+	\if@twoside%
+	%% Two sided document so handle the position based on which side it is
+	\Ifthispageodd{%
+		\pgfkeys{/retep/book/chapter/.cd,anchor={north east},type={margin},left={#3},right={#2},draw}%
+	}{%
+		\pgfkeys{/retep/book/chapter/.cd,anchor={north west},type={margin},left={#2},right={#3},draw}%
+	}
+	%% Single sided so show as the odd page
+	\else%
+	\pgfkeys{/retep/book/chapter/.cd,anchor={north east},type={margin},left={#3},right={#2},draw}%
+	\fi%
+	%% Not in the main matter so center on either type of page
+	\else%
+	\pgfkeys{/retep/book/chapter/.cd,anchor={north},type={center},left={#3},draw}%
+	\fi%
+%%
+}
+
+%%STOP
+\pgfkeys{
+	/retep/book/chapter/.code={\pgfkeys{/retep/book/chapter/.cd,#1}},
+	%%START
+	/retep/book/chapter/.cd,
+	%% Define keys to store the details whilst we render them
+	anchor/.store in=\retep@chap@anch,
+	type/.store in=\retep@chap@type,
+	left/.store in=\retep@chap@left,
+	right/.store in=\retep@chap@right,
+	%% Key to draw the configured chapter heading
+	draw/.code={
+		\begin{tikzpicture}[remember picture, overlay, scale=1]%
+			/tikz/pics/.cd,
+			\pic at (current page.\retep@chap@anch) {chapter heading \retep@chap@type};
+		\end{tikzpicture}
+	},
+	%%
+	%% TikZ of the chapter headings
+	/tikz/.cd,
+	%%
+	chapter heading/font/.style={color=chaptercolor},% Use the chaptercolor for the header
+	chapter heading/rule/.style={chapter heading/font,thick},% Style for the vertical rule in the header
+	chapter heading/text/.style={chapter heading/font,yshift=1.5mm},% Style of the text. yshift is from the bottom of the rule
+	%%
+	%%%% Styles for left (even), right (odd, single sided) main matter pages.
+	%%
+	%% center is used for all pages outside the main matter.
+	%%
+	%% The key name is that of the type parameter passed
+	chapter heading/left/.style={chapter heading/text,anchor=base east},
+	chapter heading/right/.style={chapter heading/text,anchor=base west},
+	chapter heading/center/.style={chapter heading/text,anchor=base},
+	%%
+	%% Styles which handle the position of the heading.
+	%%
+	%% Here 46mm is the distance of the vertical rule from the nearest page edge, hence positive for left pages
+	%% and negative for odd/single pages.
+	%%
+	%% Center pages uses yshift instead which is the distance from the top edge of the page to the bottom of the rule.
+	%%
+	%% Key is that of the anchor passed.
+	%%
+	chapter heading/north west/.style={xshift=46mm},
+	chapter heading/north east/.style={xshift=-46mm},
+	chapter heading/north/.style={yshift=-27mm},
+	%%
+	%% Picture to render main mater chapter headings
+	chapter heading margin/.pic={
+		\draw[chapter heading/rule,chapter heading/\retep@chap@anch] (0,0) -- +(0,-27mm)
+			node[chapter heading/left] {\retep@chap@left}
+			node[chapter heading/right] {\retep@chap@right};
+	},
+	%%
+	%% Picture to render chapter headings outside of the main matter.
+	chapter heading center/.pic={
+		\draw[chapter heading/\retep@chap@anch] (0,0)
+			node[chapter heading/center] {\retep@chap@left};
+	},
+}
