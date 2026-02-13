@@ -17,6 +17,29 @@
 \RequirePackage{cabin}%				Fonts
 \RequirePackage{postit}
 
+%% For footnotes, marginnotes and sidenotes
+\RequirePackage[section]{placeins} % Prevent floats to cross sections
+%% Require more floats
+\extrafloats{100}
+%% Provides options for margin notes
+\RequirePackage{marginnote}
+%% Use sidenotes
+\RequirePackage{sidenotes}
+%% Reset counters at sections
+\RequirePackage{chngcntr}
+%% Required to set up the footnotes
+\RequirePackage[bottom,symbol*,hang,flushmargin,stable,]{footmisc}
+%% Creates back references from footnotes to text
+\RequirePackage{footnotebackref}
+
+%% For paragraphs
+\RequirePackage{ragged2e} % Required to achieve better ragged paragraphs
+\RequirePackage{setspace} % Required to easily set the space between lines
+\RequirePackage{hyphenat} % Hyphenation for special fonts
+\RequirePackage{microtype} % Improves character and word spacing
+\RequirePackage{needspace} % Required to prevent page break right after a sectioning command
+\RequirePackage{xspace} % Better print trailing whitespace
+
 %% Set up the package options
 \SetupKeyvalOptions{
 	family = retep,
@@ -26,10 +49,51 @@
 %% Index, glossary and nomenclature
 \ProcessKeyvalOptions{retep}
 
+%%CLEARPAGE
 %%SECTION Page formatting
+
+%%DEFMACRO \@body@par
+%%STOPMACRO
+%% Settings for a normal paragraph
+\newcommand{\@body@par}{%
+	%% Justify text
+	\justifying%
+	%% Set the interline space to a single line
+	\singlespacing%
+	%%  No additional space after periods
+	\frenchspacing%
+	%% Use the default font and size
+	\normalfont%
+	\normalsize%
+}
+
+%%DEFMACRO \@margin@par
+%%STOPMACRO
+%% Settings for paragraphs in the margins
+\newcommand{\@margin@par}{%
+	%% justify text
+	\justifying%
+	%% Suppress indentation
+	\setlength{\RaggedRightParindent}{0em}%
+	\setlength{\parindent}{0em}%
+	%% Set the space between paragraphs to 0.5pc
+	\setlength{\parskip}{0.5pc}%
+%\singlespacing% Set the space between lines
+	%%  No additional space after periods
+	\frenchspacing
+	%% Use the default font but footnotesize
+	\normalfont%
+	\footnotesize% Use a smaller size
+}
+
+%% By default, use @body@par settings
+\@body@par
+
+%%SECTION Pages and breaks
 %%DEFMACRO \addPreface
 %%STOPMACRO
-\newcommand*{\addPreface}[2]{% Add a Preface to the document \#1 title, \#2 content
+%% Add a Preface to the document \#1 title, \#2 content
+\newcommand*{\addPreface}[2]{%
 	\cleardoubleoddpage
 	\pagelayout{margin}
 	\chapter{#1}{#2}
@@ -39,7 +103,7 @@
 
 %%DEFMACRO \clearpagefit
 %%STOPMACRO
-% Force page break if there's not enough room
+%% Force a page break if there's not enough room
 \newcommand{\clearpagefit}{\Needspace{10\baselineskip}}
 
 %%STOP
@@ -67,14 +131,144 @@
 \newcommand{\subsubsectionpagedleft}[1]{\cleartoleftpage\subsubsection{#1}}
 %%START
 
-%%SECTION margin notes
-% marginnote extensions
-%----------------------------------------------------------------------------------------
-%%DEFMACRO \clearpagefit
+%%CLEARPAGE
+%%SECTION Footnotes, Marginnotes and Sidenotes
+%% Fix the color of the footnote marker when back-referenced
+\patchcmd{\footref}{\ref}{\hypersetup{colorlinks=black}\ref}{}{}%
+%% Workaround to fix back references
+\edef\BackrefFootnoteTag{bhfn:\theBackrefHyperFootnoteCounter}%
+
+%% Justify and format margin notes
+%%DEFMACRO \raggedleftmarginnote
+%%STOPMACRO
+%% Suppress left margin
+\renewcommand*{\raggedleftmarginnote}{}
+%%DEFMACRO \raggedrightmarginnote
+%%STOPMACRO
+%% Suppress right margin
+\renewcommand*{\raggedrightmarginnote}{}
+%%DEFMACRO \marginfont
+%%STOPMACRO
+%% Format marginnotes according to \@marginpar (see above)
+\renewcommand*{\marginfont}{\@margin@par}
+%%DEFMACRO \marginnotevadjust
+%%STOPMACRO
+%% Bring all marginnotes downwards a bit
+\renewcommand{\marginnotevadjust}{0.8\vscale}
+%%STOP
+%\marginposadjustment=1\vscale % Bring downwards also the marginpars
+%\marginheightadjustment=10cm % Adjust the height of the margins for each page
+%\RequirePackage[marginnote=true]{snotez} % Provides options for sidenotes
+%%START
+
+%%DEFMACRO \kao@if@nblskip
+%%STOPMACRO
+%% Copied from snotez's \sidenote
+\def\kao@if@nblskip#1{%
+	\expandafter\ifx\@car#1\@nil*%
+	\expandafter\@firstoftwo%
+	\else%
+	\expandafter\@secondoftwo%
+	\fi%
+}
+
+%% Command to detect whether we are inside a tcolorbox environment
+\newif\ifinfloat % First, set this flag whenever we are in a tcolorbox environment...
+\AtBeginEnvironment{tcolorbox}{\infloattrue\renewcommand{\marginnotevadjust}{-1.4\vscale}}
+\AtBeginEnvironment{minipage}{\infloattrue}
+%%DEFMACRO \IfInFloatingEnvir
+%%STOPMACRO
+\def\IfInFloatingEnvir{% ...Then, detect the flag
+	\ifinfloat%
+	\expandafter\@firstoftwo%
+	\else%
+	\expandafter\@secondoftwo%
+	\fi%
+}
+
+%%DEFMACRO \marginnote
+%%STOPMACRO
+% Redefine the command to print marginnotes:
+% (a) the optional offset argument goes at the first position
+% (b) the offset can also be a multiple of baselineskip, like for snotez's \sidenote
+% Usage: \marginnote[<offset>]{Text of the note.}
+\let\oldmarginnote\marginnote%
+\RenewDocumentCommand\marginnote{ o m }{%
+	\IfNoValueOrEmptyTF{#1}{%
+		\IfInFloatingEnvir{%
+			\oldmarginnote{#2}%
+		}{%
+			\marginpar{\@margin@par#2}%
+		}%
+	}{%
+		\oldmarginnote{#2}[\kao@if@nblskip{#1}{\@cdr#1\@nil\baselineskip}{#1}]%
+	}%
+}
+
+%% Initially set the sidenote counter to zero instead of 1, and update it before printing the sidenote.
+\setcounter{sidenote}{0}%
+%%DEFMACRO \sidenote
+%%STOPMACRO
+\RenewDocumentCommand\sidenote{ o o +m }{%
+	\IfNoValueOrEmptyTF{#1}{%
+		\refstepcounter{sidenote}% This command has been moved here
+	}{%
+	}%
+	\sidenotemark[#1]%
+	\sidenotetext[#1][#2]{#3}%
+	\@sidenotes@multimarker%
+}
+
+%%DEFMACRO \@sidenotes@thesidenotemark
+%%STOPMACRO
+%% Formatting sidenote markers
+\RenewDocumentCommand\@sidenotes@thesidenotemark{ m }{% Format the marker
+	\leavevmode%
+	\ifhmode%
+	\edef\@x@sf{\the\spacefactor}%
+	\nobreak%
+	\fi%
+	\hbox{\@textsuperscript{\normalfont#1}}%
+	\ifhmode%
+	\spacefactor\@x@sf%
+	\fi%
+	\relax%
+}%
+
+%%DEFMACRO \sidenotetext
+%%STOPMACRO
+% Formatting the sidenote text
+\RenewDocumentCommand\sidenotetext{ o o +m }{% number, offset, text
+	\IfNoValueOrEmptyTF{#1}{%
+		\marginnote[#2]{\thesidenote:\enskip#3}%
+	}{%
+		\marginnote[#2]{#1:\enskip#3}%
+	}%
+}
+
+%%DEFMACRO \marginnotehighlighted
 %%STOPMACRO
 %% Highlighted marginnote
 \newcommand{\marginnotehighlighted}[2][]{% Highlighted margin note
 	\marginnote{\begin{kaobox}[colback=Goldenrod!45!white,colbacktitle=Goldenrod!45!white,coltitle=black,colframe=black,#1]{#2}\end{kaobox}}%
+}
+
+%%DEFMACRO \margintikzwidth
+%%STOPMACRO
+%% The width of the margin suitable for use in TikZ pictures.
+%% The margin is 3.5cm in width.
+\def\margintikzwidth{3.5cm}
+
+%%DEFMACRO \marginpostit
+%%STOPMACRO
+%% Inserts a PostIt note into the margin
+\newcommand\marginpostit[2][]{%
+\begin{marginfigure}%
+\begin{PostItNote}[Render=tikz,Color=yellow,Width=\margintikzwidth,FontTitle={\normalfont\footnotesize\bfseries},#1]%
+\normalfont\footnotesize%
+#2%
+\end{PostItNote}%
+\end{marginfigure}%
 }
 
 %%STOP
@@ -84,6 +278,7 @@
 \newcommand{\marginnotedefinition}[2][]{\marginnote{\begin{definition}[#1]{#2}\end{definition}}}
 %%START
 
+%%CLEARPAGE
 %%SECTION Document meta data
 %% These macros expose the relevant value of the document to authors.
 %%STOPMACRO
@@ -128,6 +323,7 @@
 %% HUMONGOUS 53pt text
 \def\HUMONGOUS{\@setfontsize\HUMONGOUS\@xxxxvipt{53}}%
 
+%%CLEARPAGE
 %%SECTION KOMA fonts
 %% Set KOMA fonts for book-specific elements.
 %% These use colours defined within the retep-color package.

@@ -1,0 +1,42 @@
+\section{Margin Notes}
+\label{sec:retep:margin-notes}
+
+Margin notes are blocks of text which go into the side margin.
+
+\subsection{Plain margin notes}
+\label{sec:retep:margin-notes:plain}
+\marginnote{This is a simple example of a plain margin note}
+This kind of note is for simple short notes which are intended to add information but not distract the reader away from the content.
+
+\begin{reteplst}[caption={Simple margin note},label={lst:retep:margin-notes:plain}]
+    \marginnote{This is a simple example of a plain margin note}
+\end{reteplst}
+
+\subsection{Simple highlighted notes}
+\label{sec:retep:margin-notes:highlighted}
+\marginnotehighlighted{This is a simple example of a highlighted margin note}
+This is like the plain margin notes, except it is a simple plain coloured box.
+The default is Goldenrod but that can be changed as a parameter.
+
+\begin{reteplst}[caption={Simple margin note},label={lst:retep:margin-notes:highlighted}]
+    \marginnotehighlighted{This is a simple example of a highlighted margin note}
+\end{reteplst}
+
+\clearpagefit
+\subsection{Margin PostIt note}
+\label{sec:retep:margin-notes:postit}
+\marginpostit{This is a simple example of a PostIt note in the margin.}
+Postit notes are possible via the \textit{postit}\index{postit} package.
+
+The \programCommand{\textbackslash marginpostit} macro does all the work ensuring the note will fit into our margins.
+However, you can add configuration to it to change how it looks.
+
+The default is a Yellow PostIt with a pin on it.
+
+\begin{reteplst}[caption={Simple margin note},label={lst:retep:margin-notes:postit}]
+    \marginpostit{This is a simple example of a PostIt note in the margin.}
+\end{reteplst}
+
+All the options available for styling the PostIt are available, although it's best not to change Width or the text font otherwise it won't fit in the margin any more and potentially overlap content.
+
+\marginpostit[Pin=Scotch,Title={Titled PostIt},Color=orange,Rotate=-10]{This is a simple example of a PostIt note in the margin.}
