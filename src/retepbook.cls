@@ -4,24 +4,23 @@
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesClass{retepbook}[2025/04/21 v0.0.1 retepbook]
 %% Declare the base class
-\newcommand{\retepbook@baseclass}{retep-kaobook}
+\newcommand{\@baseclass}{scrbook} % Base class name
 %%SUBSECTION Class Options
 %% Set the default options
-\PassOptionsToClass{a5paper}{\retepbook@baseclass}
-\PassOptionsToClass{fontsize=10pt}{\retepbook@baseclass}
-\PassOptionsToClass{twoside=true}{\retepbook@baseclass}
-\PassOptionsToClass{numbers=noenddot}{\retepbook@baseclass}
-\PassOptionsToClass{fontmethod=tex}{\retepbook@baseclass}
-\PassOptionsToClass{titlepage=true}{\retepbook@baseclass}
-
+\PassOptionsToClass{a5paper}{\@baseclass}
+\PassOptionsToClass{fontsize=10pt}{\@baseclass}
+\PassOptionsToClass{twoside=true}{\@baseclass}
+\PassOptionsToClass{numbers=noenddot}{\@baseclass}
+\PassOptionsToClass{fontmethod=tex}{\@baseclass}
+\PassOptionsToClass{titlepage=true}{\@baseclass}
+\PassOptionsToClass{parskip=half}{\@baseclass}
+\PassOptionsToClass{headings=optiontoheadandtoc}{\@baseclass}
 %% Pass through any other options to the base class
-\DeclareOption*{\PassOptionsToClass{\CurrentOption}{\retepbook@baseclass}}
-
+\DeclareOption*{\PassOptionsToClass{\CurrentOption}{\@baseclass}}
 %% Process the options
 \ProcessOptions\relax
-
 %% Load the base class
-\LoadClass{\retepbook@baseclass}
+\LoadClass{\@baseclass}
 
 %%MINISEC Load the code common to all classes
 \RequirePackage{retep}
@@ -62,7 +61,7 @@
 \RequirePackage[disablepatch=caption]{tocbasic} % Required to customise the TOC
 
 %%MINISEC Bibliography file
-%% You need to add the bibliography file outside of the class, not as before.
+%% You need to add the bibliography file outside of the class, not in here as before.
 %% This allows for different naming and alternate locations rather than hardcoding it in the class.
 %% \begin{reteplstplain}
 %%%    % \addbibresource{main.bib}
@@ -243,13 +242,11 @@
 					%%CLEARPAGE
 					%%MINISEC Even/Left-hand side, not used that often
 					%%
-					%% removed +6.2\hscale to fit on left
 					\smash{\makebox[\textwidth][r]{%
 						%% Chapter number
 						\parbox[b]{47.7\hscale + 6.2\hscale}{\flushright{##2}}%
 						%% Chapter title
 						\if@mainmatter
-							%\makebox[6.2\hscale][c]{\rule[-2\vscale]{1pt}{27.4\vscale+\f@size mm}}%
 							%% Chapter title in mainmatter
 							\parbox[b]{117\hscale}{\flushleft{##3}}%
 							%%
@@ -269,7 +266,6 @@
 						%%MINISEC inside mainmatter
 						%% Chapter title
 						\parbox[b]{117\hscale}{\flushright{##3}}%
-						%\makebox[6.2\hscale][c]{\rule[-2\vscale]{1pt}{27.4\vscale+\f@size mm}}%
 						%% Chapter number
 						\parbox[b]{47.7\hscale}{##2}%
 						%%
@@ -365,6 +361,114 @@
 	\setlength{\mtocshift}{-3.5\vscale}%
 }
 
+%%STOPMACRO
+%%DEFMACRO \setchapterstyle
+%% Command to easily switch between chapter styles
+\DeclareDocumentCommand{\setchapterstyle}{m}{%
+	\ifthenelse{\equal{plain}{#1}}{\chapterstyleplain}{}
+	\ifthenelse{\equal{bar}{#1}}{\chapterstylebar}{}
+	\ifthenelse{\equal{lines}{#1}}{\chapterstylelines}{}
+	\ifthenelse{\equal{retep}{#1}}{\chapterstyleretep}{}
+}
+
+%%STOPMACRO
+%%DEFMACRO \chapterstyleplain
+%% The default definition in KOMA script
+\DeclareDocumentCommand{\chapterstyleplain}{}{%
+	\renewcommand{\chapterlinesformat}[3]{%
+		\@hangfrom{##2}{##3}}
+	\renewcommand*{\chapterformat}{%
+		\mbox{\chapappifchapterprefix{\nobreakspace}\thechapter%
+		\autodot\IfUsePrefixLine{}{\enskip}}}
+	\RedeclareSectionCommand[beforeskip=0cm,afterskip=10\vscale]{chapter}
+	\setlength{\mtocshift}{-1\vscale}
+}
+
+%%STOPMACRO
+%%DEFMACRO \chapterstylebar
+% Grey bar
+\DeclareDocumentCommand{\chapterstylebar}{}{%
+	\renewcommand*{\chapterformat}{%
+		\mbox{\chapappifchapterprefix{\nobreakspace}\thechapter%
+		\autodot\IfUsePrefixLine{}{\enskip}}%
+	}
+	\renewcommand{\chapterlinesformat}[3]{%
+		\begin{tikzpicture}[remember picture, overlay]
+			\node[
+				anchor=south west,
+				xshift=\dimexpr - \hoffset - \oddsidemargin - 1in -1mm,%-30\textbackslash hscale,
+				yshift=4.3mm,
+				rectangle,
+				fill=gray!20!white,
+				fill opacity=0.8,
+				inner ysep=5\vscale,
+				inner xsep=\dimexpr \hoffset + \oddsidemargin + 1in,%30\textbackslash hscale,
+				text opacity=1,
+				text width=\paperwidth-40\hscale,
+			]{\@hangfrom{##2}{##3}};
+		\end{tikzpicture}
+	}
+	\RedeclareSectionCommand[beforeskip=-55\vscale,afterskip=6\vscale]{chapter}
+	\setlength{\mtocshift}{-1\vscale}
+}
+
+%%STOPMACRO
+%%DEFMACRO \hrulefill
+\renewcommand{\hrulefill}[1][0.4pt]{%
+	\leavevmode\leaders\hrule height #1\hfill\kern\z@%
+}
+%%STOPMACRO
+%%DEFMACRO \chapterstylelines
+\DeclareDocumentCommand{\chapterstylelines}{}{%
+	\renewcommand*{\chapterformat}{%
+		\chapappifchapterprefix{\nobreakspace}\scalebox{3.5}{\thechapter\autodot}%
+	}%
+	\renewcommand\chapterlinesformat[3]{%
+		\leavevmode%
+		\makebox[0pt][l]{%
+			\makebox[\textwidth][l]{\hrulefill[1pt]##2}%
+			\makebox[\marginparsep][l]{}%
+			\makebox[\marginparwidth][l]{}%
+		}\\
+		\makebox[0pt][l]{%
+			\makebox[\textwidth][l]{##3}%
+			\makebox[\marginparsep][l]{}%
+			\makebox[\marginparwidth][l]{}%
+		}\\
+		\makebox[0pt][l]{%
+			\makebox[\textwidth+\marginparsep+\marginparwidth][l]{\hrulefill[1.1pt]}%
+		}%
+	}%
+	\RedeclareSectionCommand[beforeskip=0cm,afterskip=10\vscale]{chapter}
+	\setlength{\mtocshift}{-1\vscale}%
+}
+
+%%STOPMACRO
+%%DEFMACRO \setchapterimage
+%% Takes as input the image path and optionally the "beforeskip"
+\DeclareDocumentCommand{\setchapterimage}{O{55\vscale} m}{%
+	\setchapterpreamble[o]{%
+		\vspace*{-27\vscale}\hspace*{\dimexpr - \hoffset - \oddsidemargin - 1in}%
+		\includegraphics[width=\paperwidth,height=#1+27\vscale,keepaspectratio=false]{#2}%
+	}%
+	\chapterstylebar%
+	% beforeskip=-(figure_height-top_margin)
+	\RedeclareSectionCommand[beforeskip=-#1, afterskip=6\vscale]{chapter}%
+	\setlength{\mtocshift}{0cm}%
+}
+
+%% By default start with the plain style
+\chapterstyleplain
+
+%% Set default options regarding the table of contents
+\PassOptionsToClass{toc=listof}{\@baseclass}
+\PassOptionsToClass{toc=index}{\@baseclass}
+\PassOptionsToClass{toc=bibliography}{\@baseclass}
+
+%% SECTION Numbering
+%% Reset the sidenote counter at each chapter
+\counterwithin*{sidenote}{chapter}
+
 %%ABORT
 
 %%STOP
@@ -430,6 +534,10 @@
 	\gdef\@retep@fm@frontmatter{}
 	%% Invoke the original frontmatter command
 	\retep@fm@oldfrontmatter
+	% Configure default setup for frontmatter pages
+	\pagestyle{plain.scrheadings}
+	\pagelayout{wide}
+	\setchapterstyle{plain}
 }
 
 \gdef\@retep@fm@maketitle{% make titles and configure chapters but only once
@@ -462,11 +570,6 @@
 	\@retep@fm@maketitle
 	%% Local scope for the following commands
 	\begingroup%
-	%%STOP
-	% Define the style for the TOC, LOF, and LOT
-	%\setstretch{1} % Uncomment to modify line spacing in the ToC
-	%\hypersetup{linkcolor=blue} % Uncomment to set the colour of links in the ToC
-	%%START
 	%% Manually adjust the height of the ToC pages
 	\setlength{\textheight}{230\hscale}%
 	%%% Turn on compatibility mode for the etoc package
@@ -577,6 +680,10 @@
 \renewcommand{\mainmatter}[1][]{
 	%% Run the original mainmatter command
 	\retep@oldmainmatter%
+	%% Initial page styles for mainmatter pages
+	\pagestyle{scrheadings}
+	\pagelayout{margin}
+	\setchapterstyle{retep}
 	%% Change chapter style
 	\chapterstyleretep%
 	%% Run any config from the optional parameter
@@ -622,23 +729,28 @@
 	\let\cleardoublepage\clearpage%
 }
 
-% \@retep@bm@backmatter is our implementation of \backmatter which we
-% will override later in this file
+%%STOPMACRO
+%%DEFMACRO \@retep@bm@backmatter
+%% Our implementation of \textbackslash backmatter which we will override later in this file
 \let\@retep@oldbackmatter\backmatter% store old command
-\gdef\@retep@bm@backmatter{
-	% clear \@retep@bm@backmatter so it will only run once
-	\gdef\@retep@bm@backmatter{}
-	% This inserts any appendices before the backmatter truely starts
+\gdef\@retep@bm@backmatter{%
+	%% clear \textbackslash @retep@bm@backmatter so it will only run once
+	\gdef\@retep@bm@backmatter{}%
+	%% This inserts any appendices before the backmatter truely starts
 	\@retep@appdx@insert%
-	% recursion, see the index entry for recursion in the first edition of the
-	% C reference manual on what it does
-	% Must be on last page of content before backmatter starts
+	%% recursion, see the index entry for recursion in the first edition of the
+	%% C reference manual on what it does
+	%% Must be on last page of content before backmatter starts
 	\ifindexrecursion\newcommand\recursionindex[1]{\thepage}\index{recursion|recursionindex}\fi%
-	%
-	\@retep@oldbackmatter% Run the original command
-	\pagestyle{scrheadings}% set normal page style
-	\chapterstyleretep% chapter styles
-	\pgfqkeys{/retep/paper}{default}% default paper
+	%% Run the original command
+	\@retep@oldbackmatter%
+	%%  Reset the bookmark depth
+	\bookmarksetup{startatroot}%
+	%% Set normal page style
+	\pagestyle{scrheadings}%
+	\chapterstyleretep%
+	%% Default paper
+	\pgfqkeys{/retep/paper}{default}%
 }
 
 % \@retep@bm@lof runs \listoffigures just once, hence if in frontmatter then
@@ -746,8 +858,7 @@
 	blank pages/.code={\@retep@bm@backmatter\pgfqkeys{/retep/paper}{#1}},% Select a paper for the blank pages
 	%%
 	pad pages/.code={\@retep@bm@finish\@retep@bm@pad{4}{#1}},% Pad pages with note paper
-	%% This will pad the document with $1\dots4$ pages ensuring that the final total page count
-	%% of the document is a multiple of 4.
+	%% This will pad the document with $1\dots4$ pages ensuring that the final total page count of the document is a multiple of 4.
 	%%
 	%% This ensures that, when printed in booklet format we use every physical page.
 	%% \eg 4 A5 pages fit on one physical A4 sheet of paper.
@@ -762,9 +873,7 @@
 %%START
 
 %%MINISEC \textbackslash backmatter
-%% This replaces the original \textbackslash backmatter macro with it handling our options
-%% before running itself.
-%%REFMACRO \backmatter
+%% This replaces the original \textbackslash backmatter macro with it handling our options before running itself.
 \renewcommand{\backmatter}[1][]{%
 	\pgfqkeys{/retep/book/back}{#1}
 	\@retep@bm@finish% cleanup

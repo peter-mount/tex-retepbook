@@ -82,7 +82,10 @@
 
 \pgfkeys{/retep/book/appendix/.cd,
 	% Used internally so \appendix with no argument does the old command
-	int/noarg/.code={\@retep@appdx@oldAppendix},
+	int/noarg/.code={
+		\@retep@appdx@oldAppendix
+		\bookmarksetup{startatroot}% Reset the bookmark depth
+	},
 	% show part = set to true to call addpart before the appendices
 	show part/.is if=ifshowappendixpart,
 	% The title of the part containing the appendices if used

@@ -2,6 +2,7 @@ package builder
 
 import (
 	"fmt"
+	"github.com/peter-mount/retep/go/util"
 	"strings"
 )
 
@@ -34,6 +35,14 @@ func (t *tex) TableMargin(caption, label string) Builder {
 
 func (t *tex) TableWide(caption, label string) Builder {
 	return t.TableStar(FloatPos().Wide(), caption, label)
+}
+
+func (t *tex) LongTable(colDef ColDefBuilder, caption, label string) Builder {
+	return t.Begin("longtable").
+		Brace().Macro(colDef.Build()).End().
+		Caption(caption).
+		Label(label).
+		NL()
 }
 
 func (t *tex) table(env string, pos FloatPosBuilder, caption, label string) Builder {
@@ -82,15 +91,31 @@ func (t *tex) tabular(env, width string, pos TabularPos, colDef ColDefBuilder) B
 }
 
 func (t *tex) TopRule() Builder {
-	return t.append(`\toprule`)
+	return t.append(util.TopRule)
 }
 
 func (t *tex) MidRule() Builder {
-	return t.append(`\midrule`)
+	return t.append(util.MidRule)
 }
 
 func (t *tex) BottomRule() Builder {
-	return t.append(`\bottomrule`)
+	return t.append(util.BottomRule)
+}
+
+func (t *tex) EndFirstHead() Builder {
+	return t.append(util.EndFirstHead)
+}
+
+func (t *tex) EndHead() Builder {
+	return t.append(util.EndHead)
+}
+
+func (t *tex) EndFoot() Builder {
+	return t.append(util.EndFoot)
+}
+
+func (t *tex) EndLastFoot() Builder {
+	return t.append(util.EndLastFoot)
 }
 
 func (t *tex) TabCellBreak() Builder {

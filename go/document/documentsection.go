@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"github.com/peter-mount/retep/go/state"
+	"github.com/peter-mount/retep/go/util"
 	"strings"
 )
 
@@ -34,4 +35,20 @@ func documentSectionCmd(ctx context.Context) error {
 	}
 
 	return nil
+}
+
+// Section writs \clearpagefit\macro{title} to the document.
+// Usually used for document sectioning commands.
+//
+// This will ensure the document is in wide mode.
+func (w *Document) Section(macro, title string) {
+	w.FirstSection()
+
+	// needSpace number of lines remaining before we should start a new page.
+	needSpace := 15
+	// Reduce for these as they tend not to need the space
+	if util.In(macro, "paragraph", "subparagraph", "minisec") {
+		needSpace = 10
+	}
+	w.Writef("\\Needspace{%d\\baselineskip}\\%s{%s}\n", needSpace, macro, title)
 }

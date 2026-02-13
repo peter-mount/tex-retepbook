@@ -4,11 +4,17 @@ import "regexp"
 
 const (
 	BaselineSkip     = `\baselineskip`
+	BottomRule       = `\bottomrule`
 	Chapter          = `\chapter`
 	Color            = `\color`
 	Emph             = `\emph`
+	EndHead          = `\endhead`
+	EndFirstHead     = `\endfirsthead`
+	EndFoot          = `\endfoot`
+	EndLastFoot      = `\endlastfoot`
 	ItShape          = `\itshape{}`
 	LaTeX            = `\LaTeX`
+	MidRule          = `\midrule`
 	MiniSec          = `\minisec`
 	NeedSpace        = `\Needspace`
 	Paragraph        = `\paragraph`
@@ -24,6 +30,7 @@ const (
 	TextIT           = `\textit`
 	TextTT           = `\texttt`
 	TextVisibleSpace = `\textvisiblespace`
+	TopRule          = `\toprule`
 	XSpace           = `\xspace`
 )
 

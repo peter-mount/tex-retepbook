@@ -64,11 +64,16 @@ type Builder interface {
 	Figure(pos FloatPosBuilder, caption, label string) Builder
 	FigureStar(pos FloatPosBuilder, caption, label string) Builder
 	Table(pos FloatPosBuilder, caption, label string) Builder
+	LongTable(colDef ColDefBuilder, caption, label string) Builder
 	Tabular(pos TabularPos, colDef ColDefBuilder) Builder
 	TabularStar(width string, pos TabularPos, colDef ColDefBuilder) Builder
 	TopRule() Builder
 	MidRule() Builder
 	BottomRule() Builder
+	EndFirstHead() Builder
+	EndHead() Builder
+	EndFoot() Builder
+	EndLastFoot() Builder
 	TabCellBreak() Builder
 	TabRowEnd() Builder
 

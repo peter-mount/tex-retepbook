@@ -71,7 +71,8 @@ func (w *Document) startWide() {
 	if !w.wide {
 		w.endPreamble()
 		w.wide = true
-		w.Writer.Writef(`\pagelayout{wide}`)
+		//w.Writer.Writef(`\pagelayout{wide}`)
+		w.Writer.Writeln(`\begin{widepar}`)
 	}
 }
 
@@ -79,6 +80,7 @@ func (w *Document) startListing() {
 	if !w.InListing {
 		w.endPreamble()
 		w.InListing = true
+		w.listing = nil
 		w.listing = nil
 
 		// First line number in distribution file for this listing once we append it
@@ -156,7 +158,8 @@ func (w *Document) Close() {
 		w.endListing()
 
 		if w.wide {
-			w.Writer.Writef(`\pagelayout{margin}`)
+			//w.Writer.Writef(`\pagelayout{margin}`)
+			w.Writer.Writeln(`\end{widepar}`)
 			w.wide = false
 		}
 
@@ -274,22 +277,6 @@ func (w *Document) FirstSection() {
 	w.startWide()
 }
 
-// Section writs \clearpagefit\macro{title} to the document.
-// Usually used for document sectioning commands.
-//
-// This will ensure the document is in wide mode.
-func (w *Document) Section(macro, title string) {
-	w.FirstSection()
-
-	// needSpace number of lines remaining before we should start a new page.
-	needSpace := 15
-	// Reduce for these as they tend not to need the space
-	if util.In(macro, "paragraph", "subparagraph", "minisec") {
-		needSpace = 10
-	}
-	w.Writef("\\Needspace{%d\\baselineskip}\\%s{%s}\n", needSpace, macro, title)
-}
-
 func (w *Document) endPreamble() {
 	if !w.inpreamble {
 		return
@@ -299,56 +286,8 @@ func (w *Document) endPreamble() {
 
 	reqs := GetRequirements(w.State.PackageName)
 	if len(reqs) > 0 {
-		b := builder.TeX().
-			Table(
-				builder.FloatPos().Margin(),
-				"Requirements for "+w.State.PackageName,
-				"").
-			TabularStar(
-				`\textwidth`,
-				builder.TabularPosDefault,
-				builder.ColDef().P("3cm").Left().SepFill()).
-			TopRule().
-			NL().
-			Append("Package").TabCellBreak().Append("Options").TabRowEnd().
-			MidRule()
-
-		for _, req := range reqs {
-			// Ensure we run the loop once
-			if len(req.Options) == 0 {
-				req.Options = []string{""}
-			}
-			for i, opt := range req.Options {
-				b.NL()
-
-				if i == 0 {
-					if !req.Required {
-						b.ItShape()
-					}
-					b.Append(req.Package)
-				}
-
-				b.TabCellBreak().Append(opt).TabRowEnd()
-			}
-		}
-
-		// End the tabular
-		b.BottomRule().
-			NL().
-			End().
-			NL()
-
-		// index entries referring to a package
-		for _, req := range reqs {
-			b.IndexMacro("", req.Package, "")
-		}
-
-		// End the table
-		b.NL().
-			End().
-			NL()
-
-		w.Writer.Writeln(b.Build())
+		LongRequirementTable(w.Writer, w.State.PackageName, reqs)
+		//ShortRequirementTable(w.Writer, w.State.PackageName, reqs)
 	}
 }
 

@@ -4,6 +4,7 @@ import (
 	"context"
 	state2 "github.com/peter-mount/retep/go/state"
 	"github.com/peter-mount/retep/go/util"
+	"github.com/peter-mount/retep/go/util/builder"
 	"regexp"
 	"sort"
 	"strings"
@@ -88,3 +89,83 @@ var (
 	requirePackagePattern  = regexp.MustCompile(requirePackagePrefix + util.BraceCapturePattern)
 	requirePackagePattern2 = regexp.MustCompile(requirePackagePrefix + util.SquareCapturePattern + util.BraceCapturePattern)
 )
+
+func ShortRequirementTable(w *util.Writer, packageName string, reqs []Requirement) {
+	b := builder.TeX().
+		TableWide("Requirements for "+packageName, "tab:src:"+packageName+":requirements").
+		TabularStar(
+			`\textwidth`,
+			builder.TabularPosDefault,
+			builder.ColDef().P("3cm").Left().SepFill()).
+		NL().
+		TopRule().NL().
+		Append("Package").TabCellBreak().Append("Options").TabRowEnd().
+		MidRule().NL().
+		// Table content
+		Using(func(b builder.Builder) builder.Builder {
+			requirementTableRows(b, reqs)
+			return b
+		}).
+		// End the tabular
+		BottomRule().NL().
+		End().NL().
+		// End the table
+		End().NL()
+
+	w.Writeln(b.Build())
+}
+
+func LongRequirementTable(w *util.Writer, packageName string, reqs []Requirement) {
+	b := builder.TeX().
+		LongTable(
+			builder.ColDef().P("3cm").Left().SepFill(),
+			"Requirements for "+packageName,
+			"tab:src:"+packageName+":requirements").
+		// Headers
+		TopRule().NL().
+		Append("Package").TabCellBreak().Append("Options").TabRowEnd().MidRule().NL().
+		EndFirstHead().NL().
+		TopRule().NL().
+		Append("Package").TabCellBreak().Append("Options").TabRowEnd().MidRule().NL().
+		EndHead().NL().
+		// Footers
+		BottomRule().
+		EndFoot().NL().
+		BottomRule().
+		EndLastFoot().NL().
+		// Table content
+		Using(func(b builder.Builder) builder.Builder {
+			requirementTableRows(b, reqs)
+			return b
+		}).
+		// End the table
+		End().NL()
+
+	w.Writeln(b.Build())
+}
+
+func requirementTableRows(b builder.Builder, reqs []Requirement) {
+	for _, req := range reqs {
+		// Ensure we run the loop once
+		if len(req.Options) == 0 {
+			req.Options = []string{""}
+		}
+
+		first := true
+		for _, opt := range req.Options {
+			opt = strings.TrimSpace(opt)
+			if opt != "" {
+				if first {
+					first = false
+					if !req.Required {
+						b.ItShape()
+					}
+					b.Append(req.Package).
+						IndexMacro("", req.Package, "")
+				}
+
+				b.TabCellBreak().Append(opt).TabRowEnd().NL()
+			}
+		}
+	}
+}
