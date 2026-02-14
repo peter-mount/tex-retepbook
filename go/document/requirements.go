@@ -2,6 +2,7 @@ package document
 
 import (
 	"context"
+	"fmt"
 	state2 "github.com/peter-mount/retep/go/state"
 	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/builder"
@@ -91,6 +92,10 @@ var (
 )
 
 func ShortRequirementTable(w *util.Writer, packageName string, reqs []Requirement) {
+	if len(reqs) == 0 {
+		return
+	}
+
 	b := builder.TeX().
 		TableWide("Requirements for "+packageName, "tab:src:"+packageName+":requirements").
 		TabularStar(
@@ -116,6 +121,11 @@ func ShortRequirementTable(w *util.Writer, packageName string, reqs []Requiremen
 }
 
 func LongRequirementTable(w *util.Writer, packageName string, reqs []Requirement) {
+	fmt.Printf("\n**** %s   %d\n\n", packageName, len(reqs))
+	if len(reqs) == 0 {
+		return
+	}
+
 	b := builder.TeX().
 		ClearPage().
 		LongTable(
@@ -155,7 +165,7 @@ func requirementTableRows(b builder.Builder, reqs []Requirement) {
 		first := true
 		for _, opt := range req.Options {
 			opt = strings.TrimSpace(opt)
-			if opt != "" {
+			if first || opt != "" {
 				if first {
 					first = false
 					if !req.Required {
