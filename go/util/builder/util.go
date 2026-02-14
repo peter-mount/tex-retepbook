@@ -18,6 +18,10 @@ func (t *tex) VisibleSpace() Builder {
 	return t.Macro(util.TextVisibleSpace)
 }
 
+func (t *tex) Dots() Builder {
+	return t.Macro(`\dots`)
+}
+
 func (t *tex) TextSection() Builder {
 	return t.Macro(`\textsection`)
 }

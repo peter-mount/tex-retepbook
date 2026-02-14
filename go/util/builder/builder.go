@@ -87,6 +87,7 @@ type Builder interface {
 	TopicLongTable(colDef ColDefBuilder, caption, label string) Builder
 	Topic(string) Builder
 	TopicLine() Builder
+	TopicSetContinuationCode() Builder
 
 	MacroName(macroName string) Builder
 	CounterIndex(macroName, reference string) Builder
@@ -98,6 +99,7 @@ type Builder interface {
 	MacroIndex(macroName, reference string) Builder
 	ValueIndex(group, macroName, reference string) Builder
 
+	Dots() Builder
 	Space() Builder
 	NBSpace() Builder
 	XSpace() Builder

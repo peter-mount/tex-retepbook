@@ -6,7 +6,6 @@ import (
 	state2 "github.com/peter-mount/retep/go/state"
 	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/regex"
-	"strings"
 )
 
 var (
@@ -27,10 +26,7 @@ var (
 func RequirePackage(ctx context.Context) error {
 	state := state2.GetState(ctx)
 
-	// Take upto and excluding any comment
-	line := strings.SplitN(state.TrimmedLine, "%", 2)
-
-	matches := packageDefPattern.FindAllStringSubmatch(line[0], -1)
+	matches := packageDefPattern.FindAllStringSubmatch(state.TrimmedLine, -1)
 	if len(matches) == 0 {
 		return nil
 	}

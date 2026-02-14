@@ -136,7 +136,7 @@ const (
 )
 
 // Split like strings.Split except it removes any elements that are "".
-// Also, the returned slice is never nil but could be an empty slice.
+// If the slice is empty then one with a single "" element is returned.
 func Split(s, sep string) []string {
 	var r []string
 
@@ -147,7 +147,7 @@ func Split(s, sep string) []string {
 	}
 
 	if r == nil {
-		return []string{}
+		return []string{""}
 	}
 	return r
 }

@@ -14,6 +14,11 @@ func Table(w *util.Writer, packageName string) {
 	}
 
 	b := builder.TeX().
+		// add cont... on start of new page
+		TopicSetContinuationCode().
+		Space().TextIT().Append("cont").Dots().End().
+		End().
+		//
 		TopicLongTable(
 			builder.ColDef().
 				TopicLongTable().
@@ -47,39 +52,37 @@ func Table(w *util.Writer, packageName string) {
 
 func requirementTableRows(b builder.Builder, reqs *Requirements) {
 	reqs.ForEach(func(req Requirement) {
-		for optN, opt := range req.Options {
-			firstOpt := optN == 0
+		firstOpt := true
+		for _, opt := range req.Options {
 			opt = strings.TrimSpace(opt)
 			switch {
-			// Skip blank options
-			case optN > 0 && opt == "":
-				continue
+			// Not the first then show a blank
+			case !firstOpt:
+				b.Topic("")
 
-			// Bold and link our packages
-			case firstOpt && PackageDefined(req.Package):
+			// Bold and link to our own packages
+			case PackageDefined(req.Package):
 				b.
 					BFSeries().
 					Topic(req.Package)
 
+			// Normal if we used \RequirePackage
+			case req.Required:
+				b.Topic(req.Package)
+
 			// Italic names if we used \usepackage
-			case firstOpt && !req.Required:
+			default:
 				b.
 					ItShape().
 					Topic(req.Package)
-
-			// Normal if we used \RequirePackage
-			case firstOpt:
-				b.Topic(req.Package)
-
-			// Default show a topic
-			default:
-				b.Topic("")
 			}
 
 			b.TabCellBreak().
 				Append(opt).
 				TabRowEnd().
 				NL()
+
+			firstOpt = false
 		}
 	})
 }

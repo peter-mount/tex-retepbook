@@ -50,6 +50,10 @@ func (t *tex) TopicLine() Builder {
 	return t.Macro(util.TopicLine)
 }
 
+func (t *tex) TopicSetContinuationCode() Builder {
+	return t.Macro(util.TopicSetContinuationCode).Brace()
+}
+
 func (t *tex) longTable(env string, colDef ColDefBuilder, caption, label string) Builder {
 	return t.
 		Begin(env).
