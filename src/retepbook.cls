@@ -594,9 +594,10 @@
 	\@retep@oldbackmatter%
 	%%  Reset the bookmark depth
 	\bookmarksetup{startatroot}%
-	%% Set normal page style
+	%% Set normal page style, our chapter style and wide layout
 	\pagestyle{scrheadings}%
 	\chapterstyleretep%
+	\pagelayout{wide}
 	%% Default paper
 	\pgfqkeys{/retep/paper}{default}%
 }
