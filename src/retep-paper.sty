@@ -863,24 +863,29 @@
 %% Move down the page to make room for the chapter header
 	\vspace{3.5\vscale}%
 	\if@mainmatter%
-	%% In the main matter so display the pretty chapter headings
-	\if@twoside%
-	%% Two sided document so handle the position based on which side it is
-	\Ifthispageodd{%
-		\pgfkeys{/retep/book/chapter/.cd,anchor={north east},type={margin},left={#3},right={#2},draw}%
-	}{%
-		\pgfkeys{/retep/book/chapter/.cd,anchor={north west},type={margin},left={#2},right={#3},draw}%
-	}
-	%% Single sided so show as the odd page
-	\else%
-	\pgfkeys{/retep/book/chapter/.cd,anchor={north east},type={margin},left={#3},right={#2},draw}%
-	\fi%
+		%% In the main matter so display the pretty chapter headings
+		\if@twoside%
+			%% Two sided document so handle the position based on which side it is
+			\Ifthispageodd{%
+				\retep@book@chapter{anchor={north east},type={margin},left={#3},right={#2},draw}%
+			}{%
+				\retep@book@chapter{anchor={north west},type={margin},left={#2},right={#3},draw}%
+			}
+		%% Single sided so show as the odd page
+		\else%
+			\retep@book@chapter{anchor={north east},type={margin},left={#3},right={#2},draw}%
+		\fi%
 	%% Not in the main matter so center on either type of page
 	\else%
-	\pgfkeys{/retep/book/chapter/.cd,anchor={north},type={center},left={#3},draw}%
+		\retep@book@chapter{anchor={north},type={center},left={#3},draw}%
 	\fi%
 %%
 }
+
+%%DEFMACRO \retep@book@chapter
+%%STOPMACRO
+%% Used by \retepPagesChapterlinesformat to access it's pgfkeys
+\def\retep@book@chapter#1{\pgfkeys{/retep/book/chapter/.cd,#1}}
 
 %%STOP
 \pgfkeys{
@@ -914,7 +919,7 @@
 	%% The key name is that of the type parameter passed
 	chapter heading/left/.style={chapter heading/text,anchor=base east,align=right},
 	chapter heading/right/.style={chapter heading/text,anchor=base west,align=left},
-	chapter heading/center/.style={chapter heading/text,anchor=base},
+	chapter heading/center/.style={chapter heading/text,anchor=base,align=flush center},
 	%%
 	%% Styles which handle the position of the heading.
 	%%
