@@ -22,7 +22,8 @@
 %%STOPMACRO
 %% This is the man entry point for the author to the package.
 %% It accepts a single parameter which is a set of keys defining the actions to perform.
-\long\def\retepPaper#1{\pgfkeys{/retep/paper/.cd, #1}}% Primary API
+%%\long
+\def\retepPaper#1{\pgfkeys{/retep/paper/.cd,#1}}% Primary API
 
 %%MINISEC \textbackslash retepTwoPages
 %% This command simply runs its argument twice with a \textbackslash clearpage between them.
@@ -46,8 +47,7 @@
 	%%
 	cleardoublepage/.code={% Select the paper type for clearing double pages
 		\pgfkeyssetvalue{/retep/paper/int/pagestyle}{#1}
-		%% We used to do this but now it breaks as koma doesn't know it
-		%%\textbackslash KOMAoptions{cleardoublepage=\#1}
+		\KOMAoptions{cleardoublepage=#1}
 	},
 	int/pagestyle/.initial={scrheadings},%% Initial page style in \KOMAScript\index{KOMAScript@\KOMAScript}
 	default/.style={/retep/paper/cleardoublepage=scrheadings},% Default page style
