@@ -12,7 +12,6 @@ import (
 	"github.com/peter-mount/retep/go/util/builder"
 	"github.com/peter-mount/retep/go/util/task"
 	"path/filepath"
-	"regexp"
 	"strings"
 	"time"
 )
@@ -315,29 +314,3 @@ func (w *Document) endPreamble() {
 
 	w.startWide()
 }
-
-func IndexPackage(ctx context.Context) error {
-	doc := GetDocument(ctx)
-	state := state.GetState(ctx)
-
-	matches := indexPackagePattern.FindAllStringSubmatch(state.RawLine, -1)
-
-	b := builder.TeX()
-
-	for _, m := range matches {
-		if len(m) > 2 {
-			b.IndexMacro("", m[2], util.IndexDefinition)
-		}
-	}
-
-	doc.Writer.Writef("%s", b.Build())
-
-	return nil
-}
-
-var (
-	providesPackageText = "ProvidesPackage"
-	providesClass       = "ProvidesClass"
-	indexPackagePrefix  = `\\(` + providesPackageText + "|" + providesClass + `)`
-	indexPackagePattern = regexp.MustCompile(indexPackagePrefix + util.BraceCapturePattern)
-)

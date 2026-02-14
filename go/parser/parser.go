@@ -36,8 +36,6 @@ func Parser(ctx context.Context) error {
 	phase2 := task.Of().
 		// ===================================
 		// Non-matching tasks first
-		// Index the start of a packages docs
-		Then(document.IndexPackage).
 		// retep-color specific tasks
 		Using(tex.RetepColor).
 		Using(tex.PgfKeys).
