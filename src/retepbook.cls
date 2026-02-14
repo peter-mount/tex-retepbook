@@ -687,7 +687,6 @@
 	layout/.forward to=/retep/paper/layout,% Page layout during the backmatter. If this is used then it must be the first key declared.
 	%%
 	part/show/.code={\@retep@part@includedtrue},% Preprend indices with a part. Implied if a part has already been added
-	part/hide/.code={\@retep@part@includedfalse},% Disable the part before indices generated, regardless if part has included it
 	part/title/.estore in=\@retep@bm@part@title,% Set the title of the part generated
 	part/title={Indices},% Default value of the part if shown
 	%%
