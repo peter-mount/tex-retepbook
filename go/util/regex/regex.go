@@ -1,7 +1,6 @@
 package regex
 
 import (
-	"github.com/peter-mount/retep/go/util"
 	"regexp"
 	"strings"
 )
@@ -22,6 +21,32 @@ type Builder interface {
 	Compile() (*regexp.Regexp, error)
 	MustCompile() *regexp.Regexp
 }
+
+const (
+
+	// WhiteSpacePattern match 0 or more whitespace - specifically that in .tex files
+	WhiteSpacePattern = `[ \t]*`
+	// NoWhiteSpacePattern match 0 or more non-whitespace - specifically that in .tex files
+	NoWhiteSpacePattern = `[^ \t]*`
+
+	SquareCapturePattern         = `\[([^\]]+)\]`
+	OptionalSquareCapturePattern = `(` + SquareCapturePattern + `)?`
+	// BraceCapturePattern captures {content} - note does not capture {}.
+	// Content is in the added group
+	BraceCapturePattern = `\{([^}]+)\}`
+	// OptionalBraceCapturePattern is BraceCapturePattern but wrapped in ( )? to make it optional.
+	// This adds 2 groups, content in second, first with {}
+	OptionalBraceCapturePattern = `(` + BraceCapturePattern + `)?`
+
+	// CommentPattern optional comment at end of the line.
+	// The `[^ \t]*` at the start ensures we ignore any non-whitespace before the comment.
+	// This relives us from having to do this in patterns including this one.
+	//
+	// Only the whitespace and % starting the comment is included in the match.
+	//
+	// This will add 2 groups. One for the entire comment including % and one for the comment sans %
+	CommentPattern = NoWhiteSpacePattern + `(` + WhiteSpacePattern + `%` + WhiteSpacePattern + `(.*))?$`
+)
 
 func New() Builder {
 	return &builder{}
@@ -58,40 +83,40 @@ func (b *builder) capture(v *int) *builder {
 }
 
 func (b *builder) WhiteSpace() Builder {
-	return b.append(util.WhiteSpacePattern)
+	return b.append(WhiteSpacePattern)
 }
 
 func (b *builder) NoWhiteSpace() Builder {
-	return b.append(util.NoWhiteSpacePattern)
+	return b.append(NoWhiteSpacePattern)
 }
 
 func (b *builder) Comment(v *int) Builder {
 	return b.
 		capture(nil). // Skip outer capture group
 		capture(v).   // capture inner group
-		append(util.CommentPattern)
+		append(CommentPattern)
 }
 
 func (b *builder) Brace(v *int) Builder {
-	return b.capture(v).append(util.BraceCapturePattern)
+	return b.capture(v).append(BraceCapturePattern)
 }
 
 func (b *builder) OptionalBrace(v *int) Builder {
 	return b.
 		capture(nil). // Skip outer capture group
 		capture(v).   // capture inner group
-		append(util.OptionalBraceCapturePattern)
+		append(OptionalBraceCapturePattern)
 }
 
 func (b *builder) Square(v *int) Builder {
-	return b.capture(v).append(util.SquareCapturePattern)
+	return b.capture(v).append(SquareCapturePattern)
 }
 
 func (b *builder) OptionalSquare(v *int) Builder {
 	return b.
 		capture(nil). // Skip outer capture group
 		capture(v).   // capture inner group
-		append(util.OptionalSquareCapturePattern)
+		append(OptionalSquareCapturePattern)
 }
 
 func (b *builder) OneOf(v *int, options ...string) Builder {
