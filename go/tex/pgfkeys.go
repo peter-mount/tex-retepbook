@@ -7,21 +7,19 @@ import (
 	"github.com/peter-mount/retep/go/state"
 	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/builder"
+	"github.com/peter-mount/retep/go/util/regex"
 	"github.com/peter-mount/retep/go/util/task"
 	"path/filepath"
-	"regexp"
 	"strings"
 )
 
 var (
 	// Used for start of \pgfkeys
-	pgfKeyStart = regexp.MustCompile(`^\\pgfkeys{` + util.CommentPattern)
-)
-
-const (
-	pgfKeyStartAll          = iota
-	pgfKeyStartCommentOuter //
-	pgfKeyStartComment      // Comment text
+	pgfKeyStartComment int // Comment text
+	pgfKeyStart        = regex.New().
+				Append(`^\\pgfkeys{`).
+				Comment(&pgfKeyStartComment).
+				MustCompile()
 )
 
 const (
@@ -31,32 +29,19 @@ const (
 
 var (
 	// pgfkeys definition
-	//	0	Entire statement matched
-	//	1	key name
-	//	2	key handler name
-	//	3	definition start
-	//	4	definition start
-	//  5	Any comment
-	//	6	Comment text minus % prefix
-	pgfKeyDef = regexp.MustCompile(
-		// pgfKeyDefKeyName / pgfKeyDefHandlerName
-		`([a-zA-Z0-9 /]+)/\.([a-zA-Z0-9 \t]+)` +
-			util.WhiteSpacePattern +
-			// pgfKeyDefDefinition & pgfKeyDefDefinitionValue
-			`(=` + util.WhiteSpacePattern + `([^%,]+))?` +
-			// , separator at end of line
-			`,?` +
-			util.CommentPattern)
-)
-
-const (
-	pgfKeyDefAll             = iota
-	pgfKeyDefKeyName         // key name including the path
-	pgfKeyDefHandlerName     // key handler name
-	pgfKeyDefDefinition      //
-	pgfKeyDefDefinitionValue // First {} value, e.g. number of args in "code n args"
-	pgfKeyDefCommentOuter    //
-	pgfKeyDefComment         // Comment text
+	pgfKeyDefKeyName         int // key name including the path
+	pgfKeyDefHandlerName     int // key handler name
+	pgfKeyDefDefinitionValue int // First {} value, e.g. number of args in "code n args"
+	pgfKeyDefComment         int // Comment text
+	pgfKeyDef                = regex.New().
+					Group(&pgfKeyDefKeyName).Append(`[a-zA-Z0-9 /]+)/\.([a-zA-Z0-9 \t]+`).End().
+					WhiteSpace().
+					OptionalGroup(nil).Append(`=`).
+					Group(&pgfKeyDefHandlerName).WhiteSpace().Append(`[^%,]+`).End().
+					End().
+					Append(`,?`).
+					Comment(&pgfKeyDefComment).
+					MustCompile()
 )
 
 func PgfKeys(a task.Task) task.Task {

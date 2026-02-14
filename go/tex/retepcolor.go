@@ -7,8 +7,8 @@ import (
 	state2 "github.com/peter-mount/retep/go/state"
 	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/builder"
+	"github.com/peter-mount/retep/go/util/regex"
 	"github.com/peter-mount/retep/go/util/task"
-	"regexp"
 )
 
 // RetepColor parser rules for retep-color package
@@ -34,7 +34,19 @@ var (
 	//	5	new/provide only: definition
 	//  6	Any comment
 	//	7	Comment text minus % prefix
-	retepColorRegDef = regexp.MustCompile(`(let|new|provide)` + util.WhiteSpacePattern + `=` + util.WhiteSpacePattern + util.BraceCapturePattern + util.BraceCapturePattern + util.OptionalBraceCapturePattern + util.CommentPattern)
+	pColorMacroName  int // let, new or provide
+	pColorName       int // colour being defined
+	pColorSpec       int // definition for let, colour space for new or defined
+	pColorDef        int // "" for let, colour definition for new or defined
+	pColorComment    int // comment
+	retepColorRegDef = regex.New().
+				OneOf(&pColorMacroName, `let`, `new`, `provide`).
+				WhiteSpace().Append(`=`).WhiteSpace().
+				Brace(&pColorName).
+				Brace(&pColorSpec).
+				OptionalBrace(&pColorDef).
+				Comment(&pColorComment).
+				MustCompile()
 )
 
 // Whilst formatting the index, if the line being matched has a comment, e.g. Non-whitespace characters after the %
@@ -48,7 +60,7 @@ func indexRetepColorDef(ctx context.Context) error {
 		return nil
 	}
 
-	colorName, comment := match[2], match[7]
+	colorName, comment := match[pColorName], match[pColorComment]
 
 	b := builder.TeX()
 

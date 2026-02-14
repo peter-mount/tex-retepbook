@@ -6,8 +6,8 @@ import (
 	state2 "github.com/peter-mount/retep/go/state"
 	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/builder"
+	"github.com/peter-mount/retep/go/util/regex"
 	"github.com/peter-mount/retep/go/util/task"
-	"regexp"
 	"strings"
 )
 
@@ -21,46 +21,31 @@ const (
 	MacroNewLength      = "newlength"
 )
 
-const (
-	// Capture group id's for macroRegDef below
-	macroDefAll               = iota // Capture all
-	macroDefName                     // Command name
-	macroDefMacroNameWrapper         // Capture macro wrapper
-	macroDefMacroNameUnbraced        // Macro or counter being defined
-	macroDefMacroNameBraced          // Command in brace
-	macroDefOptionalAll              // Capture [optional]
-	macroDefOptional                 // macroDefOptionalAll but just the content inside [ ]
-	macroDefCommentAll               // comment all
-	macroDefComment                  // the content inside macroDefCommentAll
-)
-
 var (
-	macroRegDef = regexp.MustCompile(
-		util.Join("",
-			// Start of line with any whitespace
-			`^`+util.WhiteSpacePattern,
-			// Capture the command name
-			`\\(`,
-			// Command names.
-			// If words start the same put the longest first, e.g. newcounter, newcount
-			// Otherwise order doesn't matter
-			util.Join("|",
-				MacroDef,
-				MacroNewCounter,
-				MacroNewCount,
-				MacroNewIf,
-				MacroNewLength,
-			),
-			`)`,
-			// macroName or {macroName}
-			`((\\[a-zA-Z@]+)[\\{[# \t]?|(\{\\[a-zA-Z@]+\}))`,
-			// optional [...] box, e.g. \newcounter{name}[super counter]
-			`(`+util.SquareCapturePattern+`)?`,
-			// Ignore rest of line
-			`[^%]*`,
-			// Capture the comment so we can include the documentation
-			util.CommentPattern,
-		))
+	macroDefName              int // Command name
+	macroDefMacroNameUnbraced int // Macro or counter being defined
+	macroDefMacroNameBraced   int // Command in brace
+	macroDefOptional          int // macroDefOptionalAll but just the content inside [ ]
+	macroDefComment           int // the content inside macroDefCommentAll
+	macroRegDef               = regex.New().
+		// Start of line with any whitespace
+		StartOfLine().WhiteSpace().
+		// Capture the command name
+		Append(`\\`).
+		OneOf(&macroDefName, MacroDef, MacroNewCounter, MacroNewCount, MacroNewIf, MacroNewLength).
+		// macroName or {macroName}
+		Group(nil).
+		Group(&macroDefMacroNameUnbraced).Append(`\\[a-zA-Z@]+`).End().Append(`[\\{[# \t]?`).
+		Or().
+		Brace(&macroDefMacroNameBraced). //Group(&macroDefMacroNameBraced).Append(`\{\\[a-zA-Z@]+\}`).End().
+		End().
+		// optional [...] box, e.g. \newcounter{name}[super counter]
+		OptionalSquare(&macroDefOptional).
+		// Ignore rest of line
+		Append(`[^%]*`).
+		// Capture the comment so we can include the documentation
+		Comment(&macroDefComment).
+		MustCompile()
 )
 
 func macroDefinition(ctx context.Context) error {

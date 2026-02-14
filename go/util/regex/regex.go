@@ -6,47 +6,35 @@ import (
 )
 
 type Builder interface {
+	Append(string) Builder
+
+	OptionalGroup(*int) Builder
+	Group(*int) Builder
+
+	begin(t string) Builder
+	End() Builder
+
 	Brace(*int) Builder
 	OptionalBrace(*int) Builder
-
-	OptionalSquare(*int) Builder
 	Square(*int) Builder
+	OptionalSquare(*int) Builder
 
 	WhiteSpace() Builder
 	NoWhiteSpace() Builder
 
+	Comment(*int) Builder
+
 	OneOf(*int, ...string) Builder
+
+	Or() Builder
+
+	StartOfLine() Builder
+	EndOfLine() Builder
 
 	String() string
 	Compile() (*regexp.Regexp, error)
 	MustCompile() *regexp.Regexp
 }
-
-const (
-
-	// WhiteSpacePattern match 0 or more whitespace - specifically that in .tex files
-	WhiteSpacePattern = `[ \t]*`
-	// NoWhiteSpacePattern match 0 or more non-whitespace - specifically that in .tex files
-	NoWhiteSpacePattern = `[^ \t]*`
-
-	SquareCapturePattern         = `\[([^\]]+)\]`
-	OptionalSquareCapturePattern = `(` + SquareCapturePattern + `)?`
-	// BraceCapturePattern captures {content} - note does not capture {}.
-	// Content is in the added group
-	BraceCapturePattern = `\{([^}]+)\}`
-	// OptionalBraceCapturePattern is BraceCapturePattern but wrapped in ( )? to make it optional.
-	// This adds 2 groups, content in second, first with {}
-	OptionalBraceCapturePattern = `(` + BraceCapturePattern + `)?`
-
-	// CommentPattern optional comment at end of the line.
-	// The `[^ \t]*` at the start ensures we ignore any non-whitespace before the comment.
-	// This relives us from having to do this in patterns including this one.
-	//
-	// Only the whitespace and % starting the comment is included in the match.
-	//
-	// This will add 2 groups. One for the entire comment including % and one for the comment sans %
-	CommentPattern = NoWhiteSpacePattern + `(` + WhiteSpacePattern + `%` + WhiteSpacePattern + `(.*))?$`
-)
 
 func New() Builder {
 	return &builder{}
@@ -55,6 +43,60 @@ func New() Builder {
 type builder struct {
 	s        []string
 	groupNum int
+	term     string
+	terms    []string
+}
+
+func (b *builder) begin(t string) Builder {
+	b.terms = append(b.terms, b.term)
+	b.term = t
+	return b
+}
+
+func (b *builder) End() Builder {
+	if b.term != "" {
+		b.Append(b.term)
+	}
+	l := len(b.terms) - 1
+	if l < 0 {
+		panic("Stack empty")
+	}
+	b.term = b.terms[l]
+	b.terms = b.terms[:l]
+	return b
+}
+
+func (b *builder) Append(s string) Builder {
+	b.s = append(b.s, s)
+	return b
+}
+
+func (b *builder) OptionalGroup(i *int) Builder {
+	return b.group(i, `)?`)
+}
+
+func (b *builder) Group(i *int) Builder {
+	return b.group(i, `)`)
+}
+
+func (b *builder) group(i *int, t string) Builder {
+	b.groupNum++
+	if i != nil {
+		*i = b.groupNum
+	}
+	return b.Append(`(`).begin(t)
+}
+
+func (b *builder) StartOfLine() Builder {
+	return b.Append(`^`)
+}
+
+func (b *builder) EndOfLine() Builder {
+	return b.Append(`$`)
+}
+
+func (b *builder) Or() Builder {
+	return b.Append(`|`)
 }
 
 func (b *builder) String() string {
@@ -69,64 +111,61 @@ func (b *builder) MustCompile() *regexp.Regexp {
 	return regexp.MustCompile(b.String())
 }
 
-func (b *builder) append(s ...string) *builder {
-	b.s = append(b.s, s...)
-	return b
-}
-
-func (b *builder) capture(v *int) *builder {
-	b.groupNum++
-	if v != nil {
-		*v = b.groupNum
-	}
-	return b
-}
-
+// WhiteSpace match 0 or more whitespace - specifically that in .tex files
 func (b *builder) WhiteSpace() Builder {
-	return b.append(WhiteSpacePattern)
+	return b.Append(`[ \t]*`)
 }
 
+// NoWhiteSpace match 0 or more non-whitespace - specifically that in .tex files
 func (b *builder) NoWhiteSpace() Builder {
-	return b.append(NoWhiteSpacePattern)
+	return b.Append(`[^ \t]*`)
 }
 
 func (b *builder) Comment(v *int) Builder {
 	return b.
-		capture(nil). // Skip outer capture group
-		capture(v).   // capture inner group
-		append(CommentPattern)
+		NoWhiteSpace().
+		OptionalGroup(nil).
+		WhiteSpace().Append(`%`).WhiteSpace().
+		Group(v).Append(`.*`).End().
+		End().
+		EndOfLine()
 }
 
 func (b *builder) Brace(v *int) Builder {
-	return b.capture(v).append(BraceCapturePattern)
+	return b.Append(`\{`).
+		Group(v).Append(`[^}]+`).End().
+		Append(`\}`)
 }
 
 func (b *builder) OptionalBrace(v *int) Builder {
-	return b.
-		capture(nil). // Skip outer capture group
-		capture(v).   // capture inner group
-		append(OptionalBraceCapturePattern)
+	return b.OptionalGroup(nil).Brace(v).End()
 }
 
 func (b *builder) Square(v *int) Builder {
-	return b.capture(v).append(SquareCapturePattern)
+	return b.Append(`\[`).
+		Group(v).Append(`[^\]]+`).End().
+		Append(`\]`)
 }
 
 func (b *builder) OptionalSquare(v *int) Builder {
-	return b.
-		capture(nil). // Skip outer capture group
-		capture(v).   // capture inner group
-		append(OptionalSquareCapturePattern)
+	return b.OptionalGroup(nil).Square(v).End()
 }
 
 func (b *builder) OneOf(v *int, options ...string) Builder {
-	var s []string
-	// Ensure s is regex safe
-	for _, opt := range options {
-		s = append(s, regexp.QuoteMeta(opt))
-	}
+	switch len(options) {
+	// Generate nothing
+	case 0:
+		return b
 
-	return b.
-		capture(v).
-		append(`(`, strings.Join(s, `|`), `)`)
+		// A single entry group
+	case 1:
+		return b.Group(v).Append(regexp.QuoteMeta(options[0])).End()
+
+	default:
+		b1 := b.Group(v).Append(regexp.QuoteMeta(options[0]))
+		for _, opt := range options[1:] {
+			b1 = b1.Or().Append(regexp.QuoteMeta(opt))
+		}
+		return b1.End()
+	}
 }
