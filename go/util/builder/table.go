@@ -151,7 +151,7 @@ func (t *tex) TabCellBreak() Builder {
 }
 
 func (t *tex) TabRowEnd() Builder {
-	return t.append(` \\ `)
+	return t.append(` \\`).NL()
 }
 
 type TabularPos uint8
