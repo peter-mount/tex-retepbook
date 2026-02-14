@@ -26,6 +26,7 @@ notes/*
 *.run.xml
 *.synctex*
 *.synctex.gz
+*.tlt
 *.toc
 *.xdy
 /parsedoc

@@ -54,7 +54,8 @@ clean:
 		*.lot *.bbl *.blg *.gls \
 		*.dvi *.ps *.hd *.rpi *.notes \
 		*.nls \
-		*.xdy *.mw *.nlo *.bcf )
+		*.xdy *.mw *.nlo *.bcf \
+		*.tlt)
 
 # Creates the .pdf target and ensures that make makes a draft run then build
 # any auxilary files and then finally compile the final pdf.
