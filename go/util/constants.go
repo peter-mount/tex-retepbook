@@ -4,7 +4,9 @@ import "regexp"
 
 const (
 	BaselineSkip     = `\baselineskip`
+	BFSeries         = `\bfseries`
 	BottomRule       = `\bottomrule`
+	Caption          = `\caption`
 	Chapter          = `\chapter`
 	ClearPage        = `\clearpage`
 	Color            = `\color`
@@ -13,15 +15,22 @@ const (
 	EndFirstHead     = `\endfirsthead`
 	EndFoot          = `\endfoot`
 	EndLastFoot      = `\endlastfoot`
+	FootNote         = `\footnote`
 	Hline            = `\hline`
+	Index            = `\index`
 	ItShape          = `\itshape{}`
+	Label            = `\label`
 	LaTeX            = `\LaTeX`
 	MidRule          = `\midrule`
 	MiniSec          = `\minisec`
 	NeedSpace        = `\Needspace`
 	Paragraph        = `\paragraph`
 	Part             = `\part`
+	ProvidesClass    = `\ProvidesClass`
+	ProvidesPackage  = `\ProvidesPackage`
+	RequirePackage   = `\RequirePackage`
 	Section          = `\section`
+	SideNote         = `\sidenote`
 	SubSection       = `\subsection`
 	SubSubSection    = `\subsubsection`
 	SubParagraph     = `\subparagraph`
@@ -32,14 +41,25 @@ const (
 	TextIT           = `\textit`
 	TextTT           = `\texttt`
 	TextVisibleSpace = `\textvisiblespace`
+	Topic            = `\Topic`
+	TopicLine        = `\TopicLine`
 	TopRule          = `\toprule`
+	UsePackage       = `\usepackage`
 	XSpace           = `\xspace`
 )
 
 // Environments
 const (
-	FullWidthPar = `fullwidthpar`
-	WidePar      = `widepar`
+	Figure         = `figure`
+	FigureStar     = `figure*`
+	FullWidthPar   = `fullwidthpar`
+	LongTable      = `longtable`
+	Table          = "table"
+	TableStar      = "table*"
+	Tabular        = `tabular`
+	TabularStar    = `tabular*`
+	TopicLongTable = `topiclongtable`
+	WidePar        = `widepar`
 )
 
 // Colours
@@ -67,7 +87,8 @@ const (
 	// NoWhiteSpacePattern match 0 or more non-whitespace - specifically that in .tex files
 	NoWhiteSpacePattern = `[^ \t]*`
 
-	SquareCapturePattern = `\[([^\]]+)\]`
+	SquareCapturePattern         = `\[([^\]]+)\]`
+	OptionalSquareCapturePattern = `(` + SquareCapturePattern + `)?`
 	// BraceCapturePattern captures {content} - note does not capture {}.
 	// Content is in the added group
 	BraceCapturePattern = `\{([^}]+)\}`

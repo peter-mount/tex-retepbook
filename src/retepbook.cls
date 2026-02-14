@@ -51,8 +51,13 @@
 \else
 	\usepackage[english]{babel} % Load characters and hyphenation
 \fi
-\usepackage[english=british]{csquotes}	% English quotes
-\usepackage{longtable}
+
+%% English quotes
+\usepackage[english=british]{csquotes}
+
+%% Table extensions
+\RequirePackage{longtable}
+\RequirePackage{topiclongtable}
 
 %% numprint forced into English as it default to German otherwise
 \usepackage{numprint}\npstyleenglish
@@ -88,7 +93,9 @@
 %%SUBSECTION @retep@book@content environment
 %%REFENVIRONMENT @retep@book@content indexdefinition
 %%STOPMACRO
-\newenvironment{@retep@book@content}[1]{%
+\newenvironment{@retep@book@content}[1]%%
+%%MINISEC Begin the environment
+{%
 	%% group to save existing layout
 	\begingroup%
 	%% save current \textbackslash clearpage then disable it so newgeometry doesn't start new page
@@ -98,22 +105,40 @@
 	#1%
 	%% restore \textbackslash clearpage for content
 	\def\clearpage{\@retep@book@origCP}%
-}{%
+}%
+%%MINISEC End the environment
+{%
 	%% Clear the current page - needed else left pages with longtable do not align
 	\clearpage%
 	%% restore to original layout and settings
 	\endgroup%
 }
 
-%%REFENVIRONMENT marginlayout indexdefinition
-%%STARTMACRO
-\def\margincontent{\@retep@book@content{\marginlayout}}% Start margincontent environment
-\def\endmargincontent{\end@retep@book@content}% End margincontent environment
+%%SUBSECTION margincontent environment
+%%REFENVIRONMENT margincontent indexdefinition
+%%STOPMACRO
+\newenvironment{margincontent}%%
+%%MINISEC Begin the environment
+{%
+	\begin{@retep@book@content}{\marginlayout}%
+}%
+%%MINISEC End the environment
+{%
+	\end{@retep@book@content}% End margincontent environment
+}
 
+%%SUBSECTION margincontent environment
 %%REFENVIRONMENT widelayout indexdefinition
-%%STARTMACRO
-\def\widecontent{\@retep@book@content{\widelayout}}% Start widecontent environment
-\def\endwidecontent{\end@retep@book@content}% End widecontent environment
+%%STOPMACRO
+\newenvironment{widecontent}%
+{%
+	\begin{@retep@book@content}{\widelayout}%
+}%
+%%MINISEC End the environment
+{%
+	\end{@retep@book@content}%
+}
+
 
 %%ABORT
 

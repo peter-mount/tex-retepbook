@@ -110,12 +110,7 @@ func pgfKeyStartDef(ctx context.Context) error {
 	state.KeyPath = "/"
 
 	if comment != "" {
-		document.GetDocument(ctx).
-			Writef("%s",
-				builder.TeX().
-					NL().
-					Comment(comment).
-					Build())
+		document.GetDocument(ctx).Write(builder.TeX().NL().Comment(comment))
 	}
 
 	return nil
@@ -253,7 +248,7 @@ func pgfKeysDef(ctx context.Context) error {
 			IndexMacro3("pgfkeys", "retep", pubTitle, "", util.IndexDefinition)
 	}
 
-	doc.Writef("%s", b.Build())
+	doc.Write(b)
 
 	// Fall through to handle disable next
 	return pgfKeyDisableNext(ctx)

@@ -2,6 +2,10 @@ package builder
 
 import "github.com/peter-mount/retep/go/util"
 
+func (t *tex) BFSeries() Builder {
+	return t.append(util.BFSeries)
+}
+
 func (t *tex) Color(c string) Builder {
 	return t.append(util.Color, `{`, c, `}`)
 }

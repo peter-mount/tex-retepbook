@@ -117,14 +117,46 @@ func Join(sep string, s ...string) string {
 	return strings.Join(s, sep)
 }
 
+// LabelKey converts ref into a label.
+// Any \, /, @ or ! are transformed into :
+// The label is guaranteed not to start with a :
+// Prefix, if provided is prepended to the result with a : after it
 func LabelKey(prefix, ref string) string {
-	// Strip leading /
-	if HasPrefix(ref, "/") {
-		ref = ref[1:]
+	ref = ReplaceAllChars(ref, labelKeyDelimiters, labelKeyDelimiter)
+	ref = strings.TrimLeft(ref, labelKeyDelimiter)
+	if prefix = strings.Trim(prefix, labelKeyDelimiter+" "); prefix != "" {
+		ref = Join(":", prefix, ref)
 	}
-	// replace / with :
-	ref = strings.ReplaceAll(ref, "/", ":")
-	return Join(":", prefix, ref)
+	return ref
+}
+
+const (
+	labelKeyDelimiter  = ":"
+	labelKeyDelimiters = `\/@!~`
+)
+
+// Split like strings.Split except it removes any elements that are "".
+// Also, the returned slice is never nil but could be an empty slice.
+func Split(s, sep string) []string {
+	var r []string
+
+	for _, e := range strings.Split(s, sep) {
+		if e = strings.TrimSpace(e); e != "" {
+			r = append(r, e)
+		}
+	}
+
+	if r == nil {
+		return []string{}
+	}
+	return r
+}
+
+func ReplaceAllChars(s, chars, new string) string {
+	for _, c := range chars {
+		s = strings.ReplaceAll(s, string(c), new)
+	}
+	return s
 }
 
 // TexEscape escapes s so it has no reserved characters

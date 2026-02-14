@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"github.com/peter-mount/retep/go/distribution"
+	"github.com/peter-mount/retep/go/document/requirements"
 	"github.com/peter-mount/retep/go/index"
 	"github.com/peter-mount/retep/go/regex"
 	"github.com/peter-mount/retep/go/state"
@@ -50,8 +51,31 @@ func NewDocument(task task.Task) task.Task {
 		}
 		defer doc.Close()
 
-		doc.Writer.Comment("Created at %s", time.Now().Format(time.RFC1123))
-		doc.Writer.Writef("\\chapter{%s}", state.PackageName)
+		b := builder.TeX().
+			Comment(fmt.Sprintf("Created at %s", time.Now().Format(time.RFC1123))).
+			Chapter().Append(state.PackageName).End().NL().
+			Label(util.LabelKey("src:package", state.PackageName)).NL().
+			IndexMacro("", state.PackageName, util.IndexDefinition).NL().
+			IndexMacro("packages", state.PackageName, util.IndexDefinition).
+			NL()
+
+		if reqs := requirements.Get(state.PackageName); reqs != nil {
+			// As we cannot index within the TopicLongTable (it inserts a blank line somehow)
+			// Add the relevant index references here pointing to the start of the table
+			reqs.ForEach(func(req requirements.Requirement) {
+				b.
+					IndexMacro("", req.Package, "").
+					IndexMacro("packages", req.Package, "")
+				if req.Required {
+					b.IndexMacro("", `\RequirePackage!`+req.Package, "")
+				} else {
+					b.IndexMacro("", `\usepackage!`+req.Package, "")
+				}
+				b.NL()
+			})
+		}
+
+		doc.Write(b)
 
 		index.AddFile(doc.DocName)
 
@@ -181,9 +205,9 @@ func (w *Document) Writef(format string, args ...any) {
 	w.Writer.Writef(format, args...)
 }
 
-func (w *Document) Comment(format string, args ...any) {
+func (w *Document) Write(b builder.Builder) {
 	w.endListing()
-	w.Writef("%% "+format+"\n", args...)
+	w.Writer.Writef("%s", b.Build())
 }
 
 func (w *Document) Listing(s string) {
@@ -287,9 +311,7 @@ func (w *Document) endPreamble() {
 
 	w.inpreamble = false
 
-	if reqs := GetRequirements(w.State.PackageName); len(reqs) > 0 {
-		LongRequirementTable(w.Writer, w.State.PackageName, reqs)
-	}
+	requirements.Table(w.Writer, w.State.PackageName)
 
 	w.startWide()
 }
@@ -319,9 +341,3 @@ var (
 	indexPackagePrefix  = `\\(` + providesPackageText + "|" + providesClass + `)`
 	indexPackagePattern = regexp.MustCompile(indexPackagePrefix + util.BraceCapturePattern)
 )
-
-// Minisec writes a \minisec section. Text is appended to it before a line feed. Use "" if not needed
-func (w *Document) Minisec(label, text string) {
-	w.Section("minisec", label)
-	w.Writef("%s\n", text)
-}

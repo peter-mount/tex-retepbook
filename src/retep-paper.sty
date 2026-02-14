@@ -18,6 +18,12 @@
 \RequirePackage{tikz}
 \usetikzlibrary{math,graphs,shapes.misc,positioning,arrows.meta}
 
+%%DEFMACRO \retepPaper
+%%STOPMACRO
+%% This is the man entry point for the author to the package.
+%% It accepts a single parameter which is a set of keys defining the actions to perform.
+\long\def\retepPaper#1{\pgfkeys{/retep/paper/.cd, #1}}% Primary API
+
 %%MINISEC \textbackslash retepTwoPages
 %% This command simply runs its argument twice with a \textbackslash clearpage between them.
 %%
@@ -27,9 +33,8 @@
 %% An example of this is generating an \ASCII table consisting of 16 columns,
 %% where the left hand page has columns $0\dots7$ and the right page columns $8\dots15$.
 %%DEFMACRO \retepTwoPages
+%%STOPMACRO
 \newcommand\retepTwoPages[1]{#1\clearpage#1}
-
-\long\def\retepPaper#1{\pgfkeys{/retep/paper/.cd, #1}}% Primary API
 
 %%STOP
 \pgfkeys{
@@ -283,16 +288,9 @@
 		/retep/paper/layout/header/ruled=false,
 		/retep/paper/layout/footer/ruled=false,
 	},
+%%STOP
 }
-
-%%STOPMACRO
-%%DEFMACRO \@retep@header@default
-\def\@retep@header@default{%
-	\gdef\leftPageHeaderNumber{\thepage}%
-	\def\leftPageHeaderMark{\leftmark}%
-	\gdef\rightPageHeaderNumber{\leftPageHeaderNumber}%
-	\gdef\rightPageHeaderMark{\rightmark}%
-}
+%%START
 
 %% Setup the defaults
 \definePageLayout{default}

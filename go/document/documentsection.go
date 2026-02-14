@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"github.com/peter-mount/retep/go/state"
 	"github.com/peter-mount/retep/go/util"
+	"github.com/peter-mount/retep/go/util/builder"
 	"strings"
 )
 
@@ -37,7 +38,7 @@ func documentSectionCmd(ctx context.Context) error {
 	return nil
 }
 
-// Section writs \clearpagefit\macro{title} to the document.
+// Section writes \clearpagefit\macro{title} to the document.
 // Usually used for document sectioning commands.
 //
 // This will ensure the document is in wide mode.
@@ -50,5 +51,7 @@ func (w *Document) Section(macro, title string) {
 	if util.In(macro, "paragraph", "subparagraph", "minisec") {
 		needSpace = 10
 	}
-	w.Writef("\\Needspace{%d\\baselineskip}\\%s{%s}\n", needSpace, macro, title)
+	w.Write(builder.TeX().
+		Macro(util.NeedSpace).Brace().AppendN(needSpace).Macro(util.BaselineSkip).End().
+		Macro(`\` + macro).Brace().Append(title).End())
 }

@@ -35,7 +35,7 @@ func macroReference(ctx context.Context) error {
 			MacroIndex(trimmed, util.IndexDefinition)
 	}
 
-	document.GetDocument(ctx).Writef("%s", b.Build())
+	document.GetDocument(ctx).Write(b)
 
 	return nil
 }

@@ -6,27 +6,20 @@ import (
 	"strings"
 )
 
-const (
-	// Margin special case for table pos, indicates we want a margin table
-	Margin = "margin"
-	// Wide special case for table pos, indicates we want a wide table
-	Wide = "wide"
-)
-
 func (t *tex) Figure(pos FloatPosBuilder, caption, label string) Builder {
-	return t.table("figure", pos, caption, label)
+	return t.table(util.Figure, pos, caption, label)
 }
 
 func (t *tex) FigureStar(pos FloatPosBuilder, caption, label string) Builder {
-	return t.table("figure*", pos, caption, label)
+	return t.table(util.FigureStar, pos, caption, label)
 }
 
 func (t *tex) Table(pos FloatPosBuilder, caption, label string) Builder {
-	return t.table("table", pos, caption, label)
+	return t.table(util.Table, pos, caption, label)
 }
 
 func (t *tex) TableStar(pos FloatPosBuilder, caption, label string) Builder {
-	return t.table("table*", pos, caption, label)
+	return t.table(util.TableStar, pos, caption, label)
 }
 
 func (t *tex) TableMargin(caption, label string) Builder {
@@ -38,8 +31,28 @@ func (t *tex) TableWide(caption, label string) Builder {
 }
 
 func (t *tex) LongTable(colDef ColDefBuilder, caption, label string) Builder {
+	return t.longTable(util.LongTable, colDef, caption, label)
+}
+
+func (t *tex) TopicLongTable(colDef ColDefBuilder, caption, label string) Builder {
+	return t.longTable(util.TopicLongTable, colDef, caption, label)
+}
+
+func (t *tex) Topic(s string) Builder {
+	t.Macro(util.Topic)
+	if s = strings.TrimSpace(s); s != "" {
+		t.Square().Append(s).End()
+	}
+	return t
+}
+
+func (t *tex) TopicLine() Builder {
+	return t.Macro(util.TopicLine)
+}
+
+func (t *tex) longTable(env string, colDef ColDefBuilder, caption, label string) Builder {
 	return t.
-		Begin("longtable").
+		Begin(env).
 		Brace().Macro(colDef.Build()).End().
 		Caption(caption).
 		Label(label).
@@ -67,11 +80,11 @@ func (t *tex) table(env string, pos FloatPosBuilder, caption, label string) Buil
 }
 
 func (t *tex) Tabular(pos TabularPos, colDef ColDefBuilder) Builder {
-	return t.tabular("tabular", "", pos, colDef)
+	return t.tabular(util.Tabular, "", pos, colDef)
 }
 
 func (t *tex) TabularStar(width string, pos TabularPos, colDef ColDefBuilder) Builder {
-	return t.tabular("tabular*", width, pos, colDef)
+	return t.tabular(util.TabularStar, width, pos, colDef)
 }
 
 func (t *tex) tabular(env, width string, pos TabularPos, colDef ColDefBuilder) Builder {
@@ -168,6 +181,10 @@ type ColDefBuilder interface {
 	// SepFill Special Separator to fill the available space
 	SepFill() ColDefBuilder
 
+	// TopicLongTable sets the ColDefBuilder to generate definition compatible with
+	// the topiclongtable package
+	TopicLongTable() ColDefBuilder
+
 	// Build the ColDef for the tabular environments.
 	//
 	// If the builder is nil or no definitions were provided then this
@@ -177,11 +194,15 @@ type ColDefBuilder interface {
 
 // ColDef provides a builder that builds the column definitions for a tabular
 func ColDef() ColDefBuilder {
-	return &colDef{}
+	return &colDef{
+		prefix: defaultColDefPrefix,
+	}
 }
 
 type colDef struct {
-	s []string
+	s           []string
+	prefix      func() string
+	notFirstCmd bool
 }
 
 func (c *colDef) Build() string {
@@ -196,20 +217,44 @@ func (c *colDef) append(s ...string) ColDefBuilder {
 	return c
 }
 
+func (c *colDef) appendField(s ...string) ColDefBuilder {
+	if f := c.prefix(); f != "" {
+		c.append(f)
+	}
+	return c.append(s...)
+}
+
+func defaultColDefPrefix() string {
+	return ""
+}
+
+func (c *colDef) TopicLongTable() ColDefBuilder {
+	c.prefix = c.topicLongTablePrefix
+	return c
+}
+
+func (c *colDef) topicLongTablePrefix() string {
+	if c.notFirstCmd {
+		return "T"
+	}
+	c.notFirstCmd = true
+	return "F"
+}
+
 func (c *colDef) Left() ColDefBuilder {
-	return c.append("l")
+	return c.appendField("l")
 }
 
 func (c *colDef) Center() ColDefBuilder {
-	return c.append("c")
+	return c.appendField("c")
 }
 
 func (c *colDef) Right() ColDefBuilder {
-	return c.append("r")
+	return c.appendField("r")
 }
 
 func (c *colDef) P(s string) ColDefBuilder {
-	return c.append("p{", s, "}")
+	return c.appendField("p{", s, "}")
 }
 
 func (c *colDef) Rule() ColDefBuilder {

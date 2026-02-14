@@ -4,6 +4,7 @@ import (
 	"context"
 	"github.com/peter-mount/retep/go/distribution"
 	"github.com/peter-mount/retep/go/document"
+	"github.com/peter-mount/retep/go/document/requirements"
 	"github.com/peter-mount/retep/go/index"
 	"github.com/peter-mount/retep/go/macros"
 	"github.com/peter-mount/retep/go/regex"
@@ -19,7 +20,7 @@ func Parser(ctx context.Context) error {
 		Then(task.LogTask("Pass 1: Initialising")).
 		Then(task.Of().
 			// Requirements
-			Then(document.RequirePackage).
+			Then(requirements.RequirePackage).
 			// commands
 			Match(regex.DeclareRegexMacroTask, util.HasPrefix, util.RegexMacroPrefix).
 			Match(index.DefineMacroTask, util.HasPrefix, util.DefineMacro).

@@ -311,11 +311,15 @@
 \@body@par
 
 %%SUBSECTION Wide Paragraphs
+%%REFENVIRONMENT widepar indexdefinition
 %%STOPMACRO
-%%MINISEC widepar
-%% \index{environments!widepar|indexdefinition}\index[environments]{widepar|indexdefinition}
 %% Environment for a wide paragraph
-\NewDocumentEnvironment{widepar}{}{%
+\NewDocumentEnvironment{widepar}%
+%%MINISEC Begin the environment
+{%
+}%
+%%MINISEC End the environment
+{%
 	\if@twoside%
 	\Ifthispageodd{%
 		\begin{addmargin}[0cm]{-\marginparwidth-\marginparsep}%
@@ -329,10 +333,16 @@
 	\end{addmargin}%
 }
 
-%%MINISEC fullwidthpar
-%% \index{environments!fullwidthpar|indexdefinition}\index[environments]{fullwidthpar|indexdefinition}
+%%SUBSECTION Full width paragraphs
+%%REFENVIRONMENT fullwidthpar indexdefinition
+%%STOPMACRO
 %% Environment for a full width paragraph
-\NewDocumentEnvironment{fullwidthpar}{}{%
+\NewDocumentEnvironment{fullwidthpar}%
+%%MINISEC Begin the environment
+{%
+}%
+%%MINISEC End the environment
+{%
 	\if@twoside%
 	\Ifthispageodd{%
 		\begin{addmargin}[-1in-\hoffset-\oddsidemargin]{-\paperwidth+1in+\hoffset+\oddsidemargin+\textwidth}%

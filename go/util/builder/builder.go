@@ -3,6 +3,7 @@ package builder
 import (
 	"fmt"
 	"github.com/peter-mount/retep/go/util"
+	"strconv"
 	"strings"
 )
 
@@ -16,6 +17,7 @@ type Builder interface {
 	Include(b Builder) Builder
 
 	Append(s string) Builder
+	AppendN(i int) Builder
 	Macro(s string) Builder
 
 	End() Builder
@@ -49,7 +51,10 @@ type Builder interface {
 	Caption(c string) Builder
 	Index() Builder
 	Label(c string) Builder
+	FootNote() Builder
+	SideNote() Builder
 
+	BFSeries() Builder
 	Color(c string) Builder
 	Emph() Builder
 	ItShape() Builder
@@ -79,6 +84,10 @@ type Builder interface {
 	TabCellBreak() Builder
 	TabRowEnd() Builder
 
+	TopicLongTable(colDef ColDefBuilder, caption, label string) Builder
+	Topic(string) Builder
+	TopicLine() Builder
+
 	MacroName(macroName string) Builder
 	CounterIndex(macroName, reference string) Builder
 	EnvironmentIndex(macroName, reference string) Builder
@@ -94,7 +103,14 @@ type Builder interface {
 	XSpace() Builder
 	VisibleSpace() Builder
 	TextSection() Builder
+
 	VRef(label string) Builder
+	VRefSide(name, label string) Builder
+	VRefSideS(name, label string) Builder
+	VRefSideQ(name, label string) Builder
+	VRefSidePlain(name, label string) Builder
+	VRefSideSection(name, label string) Builder
+	VRefMargin(name, label string) Builder
 
 	WidePar() Builder
 	FullWidthPar() Builder
@@ -142,6 +158,10 @@ func (t *tex) Include(b Builder) Builder {
 
 func (t *tex) Append(s string) Builder {
 	return t.append(util.TexEscape(s))
+}
+
+func (t *tex) AppendN(i int) Builder {
+	return t.append(strconv.Itoa(i))
 }
 
 func (t *tex) append(s ...string) *tex {
@@ -205,5 +225,5 @@ func (t *tex) Square() Builder {
 }
 
 func (t *tex) Comment(s string) Builder {
-	return t.Append(s).NL()
+	return t.Macro("% ").Append(s).NL()
 }
