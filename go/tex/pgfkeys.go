@@ -34,11 +34,13 @@ var (
 	pgfKeyDefDefinitionValue int // First {} value, e.g. number of args in "code n args"
 	pgfKeyDefComment         int // Comment text
 	pgfKeyDef                = regex.New().
-					Group(&pgfKeyDefKeyName).Append(`[a-zA-Z0-9 /]+)/\.([a-zA-Z0-9 \t]+`).End().
+					Group(&pgfKeyDefKeyName).Append(`[a-zA-Z0-9 /]+`).End().
+					Append(`/\.`).
+					Group(&pgfKeyDefHandlerName).Append(`[a-zA-Z0-9 \t]+`).End().
 					WhiteSpace().
-					OptionalGroup(nil).Append(`=`).
-					Group(&pgfKeyDefHandlerName).WhiteSpace().Append(`[^%,]+`).End().
-					End().
+					OptionalGroup(nil).Append(`=`).WhiteSpace().
+					Group(&pgfKeyDefDefinitionValue).Append(`[^%,]+`).End().
+					End(). // end optional
 					Append(`,?`).
 					Comment(&pgfKeyDefComment).
 					MustCompile()
