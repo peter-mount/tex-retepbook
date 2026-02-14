@@ -9,8 +9,8 @@ import (
 )
 
 var (
-	packageDefPattern = regex.
-				New().
+	packageDefPattern = regex.New().
+				StartOfLine().NotInComment().
 				OneOf(&pMacroName, util.RequirePackage, util.UsePackage, util.ProvidesPackage, util.ProvidesClass).
 				OptionalSquare(&pPackageOptions).
 				Brace(&pPackageName).

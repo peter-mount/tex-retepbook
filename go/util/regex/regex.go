@@ -8,20 +8,35 @@ import (
 type Builder interface {
 	Append(string) Builder
 
-	OptionalGroup(*int) Builder
+	// Group (...) must be closed with an .End()
 	Group(*int) Builder
+	// OptionalGroup (...)? must be closed with an .End()
+	OptionalGroup(*int) Builder
 
+	// begin a section, append t when End() invoked
 	begin(t string) Builder
+	// End a block begun with begin, e.g. Group etc
 	End() Builder
 
+	// Brace {(...)} must be closed with an .End()
 	Brace(*int) Builder
+	// OptionalBrace ({(...)})? must be closed with an .End()
 	OptionalBrace(*int) Builder
+
+	// Square [(...)] must be closed with an .End()
 	Square(*int) Builder
+	// OptionalSquare ([(...)])? must be closed with an .End()
 	OptionalSquare(*int) Builder
 
+	// WhiteSpace 0 or more whitespace characters
 	WhiteSpace() Builder
+	// NoWhiteSpace 0 or more non-whitespace characters
 	NoWhiteSpace() Builder
 
+	// NotInComment ensure what follows does not have a % before it
+	NotInComment() Builder
+
+	// Comment Everything after % on a line
 	Comment(*int) Builder
 
 	OneOf(*int, ...string) Builder
@@ -31,8 +46,11 @@ type Builder interface {
 	StartOfLine() Builder
 	EndOfLine() Builder
 
+	// String version of the regex
 	String() string
+	// Compile the regex
 	Compile() (*regexp.Regexp, error)
+	// MustCompile the regex, panics on error
 	MustCompile() *regexp.Regexp
 }
 
@@ -119,6 +137,10 @@ func (b *builder) WhiteSpace() Builder {
 // NoWhiteSpace match 0 or more non-whitespace - specifically that in .tex files
 func (b *builder) NoWhiteSpace() Builder {
 	return b.Append(`[^ \t]*`)
+}
+
+func (b *builder) NotInComment() Builder {
+	return b.Group(nil).Append(`[^%]*`).End()
 }
 
 func (b *builder) Comment(v *int) Builder {
