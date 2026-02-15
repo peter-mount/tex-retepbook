@@ -24,7 +24,6 @@ type Document struct {
 	Distribution       *distribution.Distribution // Distribution version we are documenting
 	State              *state.State               // link to state
 	listing            []string                   // Hold source code before sending to document
-	wide               bool                       // Set when entered into wide mode
 	inpreamble         bool                       // in the preamble
 	listingStartLineNo int                        // Line number at start of listing
 }
@@ -52,6 +51,7 @@ func NewDocument(task task.Task) task.Task {
 
 		b := builder.TeX().
 			Comment(fmt.Sprintf("Created at %s", time.Now().Format(time.RFC1123))).
+			PageLayout(util.Wide).
 			Chapter().Append(state.PackageName).End().NL().
 			Label(util.LabelKey("src:package", state.PackageName)).NL().
 			IndexMacro("", state.PackageName, util.IndexDefinition).NL().
@@ -88,23 +88,6 @@ func (w *Document) WithKey(ctx context.Context) context.Context {
 
 func GetDocument(ctx context.Context) *Document {
 	return ctx.Value("Document").(*Document)
-}
-
-func (w *Document) startWide() {
-	if !w.wide {
-		w.endPreamble()
-		w.wide = true
-		w.Writer.Writef(`\pagelayout{wide}`)
-		//w.Writer.Writeln(`\begin{widepar}`)
-	}
-}
-
-func (w *Document) endWide() {
-	if w.wide {
-		//w.Writer.Writeln(`\end{widepar}`)
-		w.Writer.Writef(`\pagelayout{margin}`)
-		w.wide = false
-	}
 }
 
 func (w *Document) startListing() {
@@ -187,8 +170,8 @@ func (w *Document) endListing() {
 func (w *Document) Close() {
 	if w.Writer != nil {
 		w.endListing()
-		w.endWide()
-
+		w.Write(builder.TeX().
+			PageLayout(util.Margin))
 		w.Writer.Close()
 		w.Writer = nil
 	}
@@ -293,14 +276,12 @@ func documentSection(ctx context.Context) error {
 	doc := GetDocument(ctx)
 	doc.endPreamble()
 	doc.endListing()
-	doc.startWide()
 	return nil
 }
 
 func (w *Document) FirstSection() {
 	w.endPreamble()
 	w.endListing()
-	w.startWide()
 }
 
 func (w *Document) endPreamble() {
@@ -311,6 +292,4 @@ func (w *Document) endPreamble() {
 	w.inpreamble = false
 
 	requirements.Table(w.Writer, w.State.PackageName)
-
-	w.startWide()
 }
