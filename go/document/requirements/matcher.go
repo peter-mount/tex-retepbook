@@ -2,7 +2,6 @@ package requirements
 
 import (
 	"context"
-	"fmt"
 	state2 "github.com/peter-mount/retep/go/state"
 	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/regex"
@@ -10,13 +9,14 @@ import (
 
 var (
 	packageDefPattern = regex.New().
-				StartOfLine().NotInComment().
+				StartOfLine().NotInComment(&pInComment).
 				OneOf(&pMacroName, util.RequirePackage, util.UsePackage, util.ProvidesPackage, util.ProvidesClass).
 				OptionalSquare(&pPackageOptions).
 				Brace(&pPackageName).
 				OptionalSquare(&pClassOptions).
 				MustCompile()
 
+	pInComment      int // "" then valid
 	pMacroName      int // Macro performing the definition
 	pPackageOptions int // [options} without [ ]
 	pPackageName    int // Package Name
@@ -32,6 +32,11 @@ func RequirePackage(ctx context.Context) error {
 	}
 
 	for _, m := range matches {
+		// Skip if in a comment
+		if m[pInComment] != "" {
+			continue
+		}
+
 		macroName := m[pMacroName]
 		packageName := m[pPackageName]
 
@@ -53,14 +58,6 @@ func RequirePackage(ctx context.Context) error {
 			reqs := GetOrCreate(state.PackageName)
 			reqs.requirementsType = TypePackage
 		}
-
-		r := Get(state.PackageName)
-		fmt.Printf("%s: %s: %s\n%v\n\n",
-			state.PackageName,
-			macroName,
-			r.PackageName,
-			r.Requirements(),
-		)
 	}
 
 	return nil
