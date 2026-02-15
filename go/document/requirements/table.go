@@ -17,9 +17,7 @@ func Table(w *util.Writer, packageName string) {
 		LongTable(
 			builder.ColDef().
 				P("3cm").
-				P("5.5cm"),
-			//Left(),
-			//SepFill(),
+				P("8cm"),
 			"Requirements for "+reqs.Type()+" "+packageName,
 			"tab:src:"+packageName+":requirements").
 		// Headers
