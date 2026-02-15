@@ -29,23 +29,36 @@ type Builder interface {
 	NewLine() Builder
 	Para() Builder
 
+	// Brace needs End() called to complete
 	Brace() Builder
+	// Square needs End() called to complete
 	Square() Builder
 
 	Comment(s string) Builder
 
+	// Begin needs End() called to complete
 	Begin(env string) Builder
+	// BeginListing needs End() called to complete
 	BeginListing() Listing
+	// BeginListingPlain needs End() called to complete
 	BeginListingPlain() Listing
 
 	ClearPage() Builder
+	// Part needs End() called to complete
 	Part() Builder
+	//Chapter needs End() called to complete
 	Chapter() Builder
+	//Section needs End() called to complete
 	Section() Builder
+	//SubSection needs End() called to complete
 	SubSection() Builder
+	//SubSubSection needs End() called to complete
 	SubSubSection() Builder
+	//Paragraph needs End() called to complete
 	Paragraph() Builder
+	//SubParagraph needs End() called to complete
 	SubParagraph() Builder
+	//MiniSec needs End() called to complete
 	MiniSec() Builder
 
 	Caption(c string) Builder
@@ -100,6 +113,8 @@ type Builder interface {
 	ValueIndex(group, macroName, reference string) Builder
 
 	Dots() Builder
+	//MBox needs End() called to complete
+	MBox() Builder
 	Space() Builder
 	NBSpace() Builder
 	XSpace() Builder

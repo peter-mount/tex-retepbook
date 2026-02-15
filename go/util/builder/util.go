@@ -19,7 +19,11 @@ func (t *tex) VisibleSpace() Builder {
 }
 
 func (t *tex) Dots() Builder {
-	return t.Macro(`\dots`)
+	return t.Macro(util.Dots)
+}
+
+func (t *tex) MBox() Builder {
+	return t.Macro(util.MBox).Brace()
 }
 
 func (t *tex) TextSection() Builder {

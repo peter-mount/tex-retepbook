@@ -8,6 +8,7 @@ const (
 	Chapter                  = `\chapter`
 	ClearPage                = `\clearpage`
 	Color                    = `\color`
+	Dots                     = `\dots`
 	Emph                     = `\emph`
 	EndHead                  = `\endhead`
 	EndFirstHead             = `\endfirsthead`
@@ -19,6 +20,7 @@ const (
 	ItShape                  = `\itshape{}`
 	Label                    = `\label`
 	LaTeX                    = `\LaTeX`
+	MBox                     = `\mbox`
 	MidRule                  = `\midrule`
 	MiniSec                  = `\minisec`
 	NeedSpace                = `\Needspace`
