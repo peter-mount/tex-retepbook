@@ -19,22 +19,28 @@
 	%%
 	%% \eg
 	%% \begin{reteplstplain}
-	%%%    \pgfkeys{/retep/color={
-	%%%      let = {mycolor}{black!50},
-	%%%    }}
+	%%%    \pgfkeys{
+	%%%        /retep/color = {
+	%%%            let = {mycolor}{black!50},
+	%%%        }
+	%%%    }
 	%% \end{reteplstplain}
 	%%
 	%% Alternatively this can be configured within another section of code using \textt{forward to}.
 	%% \eg
 	%% \begin{reteplstplain}
-	%%%    \pgfkeys{/my/project/.cd,
+	%%%    \pgfkeys{
+	%%%        /my/project/.cd,
 	%%%        define color/.forward to=/retep/color,
 	%%%    }
 	%% \end{reteplstplain}
 	%% Which you can then later use with the collowing:
 	%% \begin{reteplstplain}
-	%%%    \pgfkeys{/my/project/.cd,
-	%%%        define color={new = {mycolor}{rgb}{0.25, 0.5, 0.5}},
+	%%%    \pgfkeys{
+	%%%        /my/project/.cd,
+	%%%        define color={
+	%%%            new = {mycolor}{rgb}{0.25, 0.5, 0.5},
+	%%%        },
 	%%%    }
 	%% \end{reteplstplain}
 	%%
