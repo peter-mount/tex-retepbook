@@ -17,9 +17,11 @@ var (
 	// Used for start of \pgfkeys
 	pgfKeyStartComment int // Comment text
 	pgfKeyStart        = regex.New().
-				Append(`^\\pgfkeys{`).
-				Comment(&pgfKeyStartComment).
-				MustCompile()
+		//NotInComment(&pgfKeyStartInComment).
+		StartOfLine().WhiteSpace().
+		Append(`\\pgfkeys{`).
+		Comment(&pgfKeyStartComment).
+		MustCompile()
 )
 
 const (
@@ -34,6 +36,7 @@ var (
 	pgfKeyDefDefinitionValue int // First {} value, e.g. number of args in "code n args"
 	pgfKeyDefComment         int // Comment text
 	pgfKeyDef                = regex.New().
+					StartOfLine().WhiteSpace().
 					Group(&pgfKeyDefKeyName).Append(`[a-zA-Z0-9 /]+`).End().
 					Append(`/\.`).
 					Group(&pgfKeyDefHandlerName).Append(`[a-zA-Z0-9 \t]+`).End().
@@ -90,14 +93,16 @@ func pgfKeyStartDef(ctx context.Context) error {
 	if match == nil {
 		return nil
 	}
-
 	comment := match[pgfKeyStartComment]
 
 	// Set to / which pgfkeys actually does
 	state.KeyPath = "/"
 
 	if comment != "" {
-		document.GetDocument(ctx).Write(builder.TeX().NL().Comment(comment))
+		document.GetDocument(ctx).
+			Write(builder.TeX().
+				NL().
+				Comment(comment))
 	}
 
 	return nil

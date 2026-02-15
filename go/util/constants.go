@@ -24,6 +24,7 @@ const (
 	MidRule                  = `\midrule`
 	MiniSec                  = `\minisec`
 	NeedSpace                = `\Needspace`
+	PageLayout               = `\pagelayout`
 	Paragraph                = `\paragraph`
 	Part                     = `\part`
 	ProvidesClass            = `\ProvidesClass`
@@ -61,6 +62,9 @@ const (
 	TabularStar    = `tabular*`
 	TopicLongTable = `topiclongtable`
 	WidePar        = `widepar`
+
+	Wide   = "wide"
+	Margin = "margin"
 )
 
 // Colours

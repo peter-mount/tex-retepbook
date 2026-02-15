@@ -34,7 +34,7 @@ type Builder interface {
 	NoWhiteSpace() Builder
 
 	// NotInComment ensure what follows does not have a % before it
-	NotInComment() Builder
+	NotInComment(*int) Builder
 
 	// Comment Everything after % on a line
 	Comment(*int) Builder
@@ -139,8 +139,8 @@ func (b *builder) NoWhiteSpace() Builder {
 	return b.Append(`[^ \t]*`)
 }
 
-func (b *builder) NotInComment() Builder {
-	return b.Group(nil).Append(`[^%]*`).End()
+func (b *builder) NotInComment(v *int) Builder {
+	return b.OptionalGroup(v).Append(`%`).End().Append(`.*`)
 }
 
 func (b *builder) Comment(v *int) Builder {

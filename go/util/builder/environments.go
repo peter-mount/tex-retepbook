@@ -16,3 +16,10 @@ func (t *tex) WidePar() Builder {
 func (t *tex) FullWidthPar() Builder {
 	return t.Begin(util.FullWidthPar)
 }
+
+func (t *tex) PageLayout(s string) Builder {
+	if s == "" {
+		s = util.Margin
+	}
+	return t.Macro(util.PageLayout).Brace().Append(s).End()
+}

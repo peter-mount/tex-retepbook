@@ -129,6 +129,7 @@ type Builder interface {
 	VRefSideSection(name, label string) Builder
 	VRefMargin(name, label string) Builder
 
+	PageLayout(string) Builder
 	WidePar() Builder
 	FullWidthPar() Builder
 }

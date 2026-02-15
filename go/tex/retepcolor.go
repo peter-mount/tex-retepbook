@@ -34,19 +34,22 @@ var (
 	//	5	new/provide only: definition
 	//  6	Any comment
 	//	7	Comment text minus % prefix
+	//pColorInComment  int // in comment
 	pColorMacroName  int // let, new or provide
 	pColorName       int // colour being defined
 	pColorSpec       int // definition for let, colour space for new or defined
 	pColorDef        int // "" for let, colour definition for new or defined
 	pColorComment    int // comment
 	retepColorRegDef = regex.New().
-				OneOf(&pColorMacroName, `let`, `new`, `provide`).
-				WhiteSpace().Append(`=`).WhiteSpace().
-				Brace(&pColorName).
-				Brace(&pColorSpec).
-				OptionalBrace(&pColorDef).
-				Comment(&pColorComment).
-				MustCompile()
+		//NotInComment(&pColorInComment).
+		StartOfLine().WhiteSpace().
+		OneOf(&pColorMacroName, `let`, `new`, `provide`).
+		WhiteSpace().Append(`=`).WhiteSpace().
+		Brace(&pColorName).
+		Brace(&pColorSpec).
+		OptionalBrace(&pColorDef).
+		Comment(&pColorComment).
+		MustCompile()
 )
 
 // Whilst formatting the index, if the line being matched has a comment, e.g. Non-whitespace characters after the %
