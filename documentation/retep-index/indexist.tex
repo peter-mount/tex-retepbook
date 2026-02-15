@@ -1,4 +1,4 @@
-%% This is a component of the files appendix
+\usepackage{retep}%% This is a component of the files appendix
 \section{index.ist}
 \label{sec:index.ist}
 \index{index.ist|indexdefinition}
@@ -72,7 +72,7 @@ The final \texttt{delim\_t} is written by \makeIndexIdent at all pages have been
 
 \subsection{Item headers}
 This is how we format the headers within the index.
-To do this we need \makeIndexIdent to call our \vrefSrcMacro{retepIdxHeader} macro, and we do that with the \texttt{heading\_prefix} and \texttt{heading\_suffix} parameters.
+To do this we need \makeIndexIdent to call our \vrefSide{retepIdxHead}{src:macro:def:retepIdxHead} macro, and we do that with the \texttt{heading\_prefix} and \texttt{heading\_suffix} parameters.
 These are placed around the group text which we then format as the user requires.
 
 \texttt{headings\_flag} needs to be set to a value other than $0$.
@@ -95,11 +95,12 @@ The solution to this problem is to set \texttt{suffix\_2p} to \texttt{\{\}}.
 As this is now set, \makeIndexIdent now returns just the first page.
 
 \subsection{line\_max}
-Normally \makeIndexIdent will wrap the output it generated, making it easier to read\sidenote{by a human}.
+\marginpostit{It's advised to keep this setting set to at least at 1024 characters!}
+Normally \makeIndexIdent will wrap the output it generated, making it easier to read.
 This doesn't normally cause an issue with indices, except for us the extra whitespace being output actually causes a small amount of space before the delimiter separating page numbers.
 
 By setting this to a large value effectively causes \makeIndexIdent to never split the lines.
-I chose 10240 (10k) as I can't imagine any index item having that many pages\sidenote{this isn't just the page numbers, it's also macro names e.g. from \index{hyperref} or the \programCommand{see}, \programCommand{seealso} \etc macros}.
+I chose 10240 (10k) as I can't imagine any index item having that many pages\sidenote{this isn't just the page numbers, it's also macro names e.g. from hyperref\index{hyperref} or the \programCommand{see}, \programCommand{seealso} \etc macros}.
 
 \clearpage
 %\subsection{Listing}
