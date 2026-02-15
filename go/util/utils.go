@@ -123,7 +123,7 @@ func Join(sep string, s ...string) string {
 // Prefix, if provided is prepended to the result with a : after it
 func LabelKey(prefix, ref string) string {
 	ref = ReplaceAllChars(ref, labelKeyDelimiters, labelKeyDelimiter)
-	ref = strings.TrimLeft(ref, labelKeyDelimiter)
+	ref = strings.Trim(ref, labelKeyDelimiter)
 	if prefix = strings.Trim(prefix, labelKeyDelimiter+" "); prefix != "" {
 		ref = Join(":", prefix, ref)
 	}
