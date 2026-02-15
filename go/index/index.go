@@ -58,6 +58,8 @@ func (i *Index) Close() {
 		i.w.Writeln(l)
 	}
 
+	i.w.Writeln("%")
+
 	for _, l := range i.files {
 		i.w.Writef("\\input{%s}\n", l)
 	}
