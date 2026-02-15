@@ -60,19 +60,19 @@ func requirementTableRows(b builder.Builder, reqs *Requirements) {
 
 			// Bold and link to our own packages
 			case PackageDefined(req.Package):
-				b.BFSeries().Space()
+				b.TextBF().Append(topic).End()
 
 			// Normal if we used \RequirePackage
 			case req.Required:
 				// Leave as-is
+				b.Append(topic)
 
 			// Italic names if we used \usepackage
 			default:
-				b.ItShape().Space()
+				b.TextIT().Append(topic).End()
 			}
 
 			b.
-				Append(topic).
 				TabCellBreak().
 				Append(opt).
 				TabRowEnd().
