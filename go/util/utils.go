@@ -126,7 +126,9 @@ func LabelKey(prefix, ref string) string {
 	if prefix != "" {
 		ref = Join(":", prefix, ref)
 	}
-	ref = strings.ReplaceAll(ref, "::", ":")
+	for strings.Contains(ref, "::") {
+		ref = strings.ReplaceAll(ref, "::", ":")
+	}
 	ref = strings.Trim(ref, labelKeyDelimiter)
 	return ref
 }
