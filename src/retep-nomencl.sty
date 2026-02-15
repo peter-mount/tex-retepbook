@@ -1,5 +1,4 @@
-%% This package expands the nomencl package to bring the output inline with out
-%% document styling.
+%% This package expands the nomencl package to bring the output inline with our document styling.
 %%
 %% This includes:
 %% \begin{itemize}
@@ -17,18 +16,22 @@
 \RequirePackage[xindy,toc,numberedsection=nameref]{glossaries}
 \RequirePackage[intoc]{nomencl}
 
-%% \section{\textbackslash nomenclconfig}
-%% This macro enables manipulation of the nomenclature config by processing a set of keys
-%% provided by it's main argument.
+%%STOPMACRO
+%%DEFMACRO \nomenclconfig
+%% This macro enables manipulation of the nomenclature config by processing a set of keys provided by it's main argument.
 \def\nomenclconfig#1{\pgfkeys{/retep/nomencl/.cd,#1}}
 
+%%STOPMACRO
+%%DEFMACRO \nomname
 %% Nomenclature title
 \renewcommand{\nomname}{Nomenclature}
 
-%% Show unmatched groups
-\newif\ifretep@nom@default \retep@nom@defaultfalse
+%%STARTMACRO
+\newif\ifretep@nom@default \retep@nom@defaultfalse % Show unmatched groups
 
-%% Replace \nomgroup with the generated version
+%%STOPMACRO
+%%DEFMACRO \nomgroup
+%% Replace \textbackslash nomgroup with the generated version
 \def\nomgroup#1{%
 	%% If defined then use it, otherwise show the default if enabled
 	\ifcsdef{retep@nom@grp@#1@l}%
@@ -39,6 +42,7 @@
 		\nomgroupsection{\csuse{retep@nom@grp@#1@l}}%
 		%% Then any suffix code
 		\csuse{retep@nom@grp@#1@s}%
+	%%
 	}{%
 		%% If enabled show the group title as-is
 		\ifretep@nom@default%
@@ -48,11 +52,13 @@
 			\nomgroupsection{#1}%
 			%% Then any suffix code
 			\csuse{retep@nom@grp@#1@s}%
+		%%
 		\fi%
 	}%
 }
 
-%% \section{\textbackslash nomgroupsection}
+%%STOPMACRO
+%%DEFMACRO \nomgroupsection
 %% This macro is used to render a group heading.
 %% The default is do nothing but the render/ keys below redefine it to show various different styles of headers.
 \def\nomgroupsection#1{}
@@ -61,144 +67,104 @@
 \def\retep@nom@def#1#2#3{\csgdef{retep@nom@grp@#1@#2}{#3}}
 \def\retep@nom@undef#1#2{\csundef{retep@nom@grp@#1@#2}}
 
-%----------------------------------------------------------------------------------------
+%%STOP
 \pgfkeys{
+%%START
 	/retep/nomencl/.code={\pgfkeys{/retep/nomencl/.cd,#1}},
-	%-------------------------------------------------------------------------
+	%%
 	/retep/nomencl/.cd,
-	%-------------------------------------------------------------------------
-	%
-	% Set the label width
-	label width/.code={\nomlabelwidth=#1},
-	%-------------------------------------------------------------------------
-	%
-	% Define how a group heading is to be processed
-	group/.code = {\pgfkeys{/retep/nomencl/group/.cd,#1}},
-	%
-	% Define the key
-	group/key/.store in = \retep@nom@key,
-	%
-	% Set label
-	group/label/.code = {\retep@nom@def{\retep@nom@key}{l}{#1}},
-	%
-	% Prefix a group header
-	group/prefix/.code	= {\retep@nom@def{\retep@nom@key}{p}{#1}},
-	% Suffix a group header, used for text before the first entry in this group
-	group/suffix/.code	= {\retep@nom@def{\retep@nom@key}{s}{\hskip-\leftmargin\parindent=0em\hangindent=3.5em{#1}}},
-	%
-	% Undefine a group
-	group/undefine/.code = {
+	%%
+	label width/.code={\nomlabelwidth=#1},% Set the label width
+	%%
+	group/.code = {\pgfkeys{/retep/nomencl/group/.cd,#1}},% Define how a group heading is to be processed
+	group/key/.store in = \retep@nom@key,% Define the key
+	group/label/.code = {\retep@nom@def{\retep@nom@key}{l}{#1}},% Set label
+	group/prefix/.code	= {\retep@nom@def{\retep@nom@key}{p}{#1}},% Prefix a group header
+	group/suffix/.code	= {\retep@nom@def{\retep@nom@key}{s}{\hskip-\leftmargin\parindent=0em\hangindent=3.5em{#1}}},% Suffix a group header, used for text before the first entry in this group
+	group/undefine/.code = {% Undefine a group
 		\retep@nom@undef{\retep@nom@key}{l}
 		\retep@nom@undef{\retep@nom@key}{p}
 		\retep@nom@undef{\retep@nom@key}{s}
 	},
-	%
-	% Force a clear page before this group
-	group/clear page/.style		= {prefix={\clearpage}},
-	%
-	% Force a clear double page before this group
-	group/clear double page/.style	= {prefix={\cleardoublepage}},
-	%
-	%-------------------------------------------------------------------------
-	%
-	% Show default groups when undefined
-	show undefined/.is if=retep@nom@default,
-	%
-	% Hide undefined groups
-	hide undefined/.style={/retep/nomencl/show default=false},
-	%-------------------------------------------------------------------------
-	% Nomencalture title
-	title/.store in=\nomname,
-	%
-	% Optional preamble, placed before the main list
-	preamble/.store in=\nompreamble,
-	%
-	% Optional postamble, placed after the main list
-	postamble/.store in=\nompostamble,
-	%
-	% Insert text at the end of each entry
-	entry end/.store in=\nomentryend,
-	%
-	%-------------------------------------------------------------------------
-	%
-	% Example and simple renderer to just include the group label in bold font
-	%
-	% When this key is invoked it sets render/.code as above to set the actual
-	% renderer \nomgroup will use.
-	%
-	render/plain/.code={
+	%%
+	group/clear page/.style		= {prefix={\clearpage}},% Force a clear page before this group
+	%%
+	group/clear double page/.style	= {prefix={\cleardoublepage}},% Force a clear double page before this group
+	%%
+	show undefined/.is if=retep@nom@default,% Show default groups when undefined
+	hide undefined/.style={/retep/nomencl/show default=false},% Hide undefined groups
+	%%
+	title/.store in=\nomname,% Nomencalture title
+	preamble/.store in=\nompreamble,% Optional preamble, placed before the main list
+	postamble/.store in=\nompostamble,% Optional postamble, placed after the main list
+	entry end/.store in=\nomentryend,% Insert text at the end of each entry
+	%%
+	render/plain/.code={% Render the group label in a bold font
 		\def\nomgroupsection##1{\item[\textbf{##1}]}
 	},
-	%
-	% default group renderer for our books which start a section for each group
-	% but will also start a new page if there's less than 10 lines remaining
-	%
-	render/default/.code={
+	%%
+	render/default/.code={% default group renderer for our books which start a section for each group but will also start a new page if there's less than 10 lines remaining
 		\def\nomgroupsection##1{
-			% Ensure we have 10 lines remaining on the page, otherwise start a new page
+			%% Ensure we have 10 lines remaining on the page, otherwise start a new page
 			\Needspace{10\baselineskip}%
-			% \section heading, excluding a TOC entry
-			% the \hskip aligns it with the left margin rather than
-			% the description text
+			%% \textbackslash section heading, excluding a TOC entry. The \textbackslash hskip aligns it with the left margin rather than the description text
 			\addsec*{\hskip-\leftmargin{##1}}%
+			%%
 		}
 	},
-	%
-	% Like default but render into the TOC
-	%
-	render/toc/.code={
+	%%
+	render/toc/.code={% Like default but render into the TOC
 		\def\nomgroupsection##1{
-			% Ensure we have 10 lines remaining on the page, otherwise start a new page
 			\Needspace{10\baselineskip}%
-			% \section heading, including TOC entry but unnumbered
-			% the \hskip aligns it with the left margin rather than
-			% the description text
+			%% Difference with render/default is not using \textbackslash addsec* but the unstarred version and the optional argument
 			\addsec[##1]{\hskip-\leftmargin{##1}}%
 		}
 	},
-	%-------------------------------------------------------------------------
-	% Reset group headings
-	reset/.style={
+	%%
+	reset/.style={% Reset group headings
 		/retep/nomencl/.cd,
-		% General layout
+		%% General layout
 		label width = 1cm,
 		title		= {Nomenclature},
 		preamble	= {},
 		postamble	= {},
 		entry end	= {},
-		% Show undefined groups
+		%% Show undefined groups
 		show undefined,
-		% Standard renderer
+		%% Standard renderer
 		render/default,
-		% undefine each known label
+		%% undefine each known label
 		group={
-			key=A, undefine,			key=B, undefine,			key=C, undefine,
-			key=D, undefine,			key=E, undefine,			key=F, undefine,
-			key=G, undefine,			key=H, undefine,			key=I, undefine,
-			key=J, undefine,			key=K, undefine,			key=L, undefine,
-			key=M, undefine,			key=N, undefine,			key=O, undefine,
-			key=P, undefine,			key=Q, undefine,			key=R, undefine,
-			key=S, undefine,			key=T, undefine,			key=U, undefine,
-			key=V, undefine,			key=W, undefine,			key=X, undefine,
-			key=Y, undefine,			key=Z, undefine,
+			key=A, undefine,	key=B, undefine,
+			key=C, undefine,	key=D, undefine,
+			key=E, undefine,	key=F, undefine,
+			key=G, undefine,	key=H, undefine,
+			key=I, undefine,	key=J, undefine,
+			key=K, undefine,	key=L, undefine,
+			key=M, undefine,	key=N, undefine,
+			key=O, undefine,	key=P, undefine,
+			key=Q, undefine,	key=R, undefine,
+			key=S, undefine,	key=T, undefine,
+			key=U, undefine,	key=V, undefine,
+			key=W, undefine,	key=X, undefine,
+			key=Y, undefine,	key=Z, undefine,
 		},
 	},
-	%-------------------------------------------------------------------------
-	%
-	% Default groups
-	% 
-	% From nomencl.pdf, 2.6 Subgroups:
-	% "and the popular choices, suggested by Brian Elmegaard in nomentbl is the following:
-	%
+	%%
+	%% Default groups
+	%%
+	%% From nomencl.pdf, 2.6 Subgroups:
+	%% "and the popular choices, suggested by Brian Elmegaard in nomentbl is the following:
+	%%
 	default groups/.style={/retep/nomencl/.cd,
 		group = {A}{Latin Letters},
 		group = {G}{Greek letters}
 		group = {X}{Superscripts}
 		group = {Z}{Subscripts},
 	},
-	%-------------------------------------------------------------------------
+	%%STOP
 }
+%%START
 
+%% Initialise the default state
 \pgfkeys{/retep/nomencl/reset}
-
-%----------------------------------------------------------------------------------------
