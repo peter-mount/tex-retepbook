@@ -5,11 +5,6 @@
 \RequirePackage{pgffor}
 \RequirePackage{retep-common}
 
-\newif\if@retep@part@included\@retep@part@includedfalse% Set if we have included a part
-
-\def\@retep@part@set#1#2{\pgfkeyssetvalue{/retep/book/part/#1}{#2}}% Set the value of a key
-\def\@retep@part@valueof#1{\pgfkeysvalueof{/retep/book/part/#1}}% Get the value of a key
-
 %%SECTION Creating new document parts
 %%STOPMACRO
 %%DEFMACRO \beginPart
@@ -28,33 +23,42 @@
 	\begingroup%
 	\pgfqkeys{/retep/book/part}{#1}%
 	%% Add the part using the configured page layout
-	\pagelayout{\@retep@part@valueof{int/part type}}%
+	\pagelayout{\@retep@part@valueof{internal/part type}}%
 	\addpart{\@retep@part@valueof{title}}%
 	%% Set the page layout for subsequent content
-	\pagelayout{\@retep@part@valueof{int/content type}}%
+	\pagelayout{\@retep@part@valueof{internal/content type}}%
 	\endgroup%
 	%% Record we have added a part.
 	%% This is used by other packages like retep-appendix\index{retep-appendix} or the retepbook\index{retepbook} class to insert parts for specific entries automatically if a part has been created previously in the document.
 	\@retep@part@includedtrue%
 }
 
+%%SECTION Configuration keys
 %%STOP
-\pgfkeys{/retep/book/part/.cd,%
+\pgfkeys{%
+	/retep/book/part/.cd,
 	%%START
 	%% Internal keys holding the page layout of the part page and the content following it.
 	%%
 	%% The defaults are wide for the part and margin for the content.
-	int/part type/.initial={wide},
-	int/content type/.initial={margin},
+	internal/part type/.initial={wide},
+	internal/content type/.initial={margin},
 	part type/.is choice,% Choice of page layout for the part page
-	part type/wide/.code={\@retep@part@set{int/part type}{wide}},%% Select the default Wide layout
-	part type/margin/.code={\@retep@part@set{int/part type}{margin}},%% Select Margin layout
+	part type/wide/.code={\@retep@part@set{internal/part type}{wide}},%% Select the default Wide layout
+	part type/margin/.code={\@retep@part@set{internal/part type}{margin}},%% Select Margin layout
 	%%
 	content type/.is choice,% Choice of page layout for the content of the part
-	content type/wide/.code={\@retep@part@set{int/content type}{wide}},% Select Wide layout
-	content type/margin/.code={\@retep@part@set{int/content type}{margin}},% Select the default Margin layout
+	content type/wide/.code={\@retep@part@set{internal/content type}{wide}},% Select Wide layout
+	content type/margin/.code={\@retep@part@set{internal/content type}{margin}},% Select the default Margin layout
 	%%
 	title/.initial={Part},% Title of the part
 	%%STOP
 }
 %%START
+
+%%SECTION Utilities
+
+\newif\if@retep@part@included\@retep@part@includedfalse% Set if we have included a part
+
+\def\@retep@part@set#1#2{\pgfkeyssetvalue{/retep/book/part/#1}{#2}}% Set the value of a key
+\def\@retep@part@valueof#1{\pgfkeysvalueof{/retep/book/part/#1}}% Get the value of a key
