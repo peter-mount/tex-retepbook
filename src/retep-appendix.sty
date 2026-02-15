@@ -1,6 +1,4 @@
-%----------------------------------------------------------------------------------------
-% retep-appendix	Advanced Appendix management
-%----------------------------------------------------------------------------------------
+%% Appendix management
 \ProvidesPackage{retep-appendix}
 \RequirePackage{etoolbox}
 \RequirePackage{pgfkeys}
@@ -8,116 +6,210 @@
 \RequirePackage{retep-common}
 \RequirePackage{retep-part}
 
-%----------------------------------------------------------------------------------------
-% Appendices		This replaces the original \appendix with optional keys
-%
-% See the docs but this enables us to append appendices so they appear automatically
-% at the end of the book when the backmatter starts
-%----------------------------------------------------------------------------------------
+%%SECTION Group Management
+
 \let\@retep@appdx@oldAppendix=\appendix% Copy original command
 
-% if to determine if the part is required
-\newif\ifshowappendixpart \showappendixparttrue
+\newif\ifshowappendixpart \showappendixparttrue% if to determine if the part is required before the appendices
 
-\newif\ifaddappendix \addappendixfalse
+\newif\ifaddappendix \addappendixfalse% Used inside \textbackslash @retep@appdx@addlst to know if we need to add a new group
 
-% copy of \listcseaddifabsent from retep-xref so we don't include everything from that package
+%%DEFMACRO \@retep@appdx@addgrp
+%%STOPMACRO
+%% Adds \#2 into list \#1 if it does not already exist.
 \def\@retep@appdx@addgrp#1#2{\xifinlistcs{#2}{#1}{}{\listcsxadd{#1}{#2}}}
 
-% Oddly addgrp above only works for group. For the file names I have to use the following
+%%DEFMACRO \@retep@appdx@addlst
+%%STOPMACRO
+%% Add filename \#2 to list \#1 if it does not already exist.
+%%
+%% Oddly \textbackslash @retep@appdx@addgrp above only works for group.
+%% For the file names I have to use a different technique.
 \def\@retep@appdx@addlst#1#2{%
+	%% Indicate we need to add a new group
 	\addappendixtrue%
+	%% Run through each existing group and if found indicate we do not want to append it
 	\def\do##1{\ifstrequal{##1}{#2}{\addappendixfalse\listbreak}{}}%
 	\dolistcsloop{#1}%
+	%% Append to the list if we haven't found it
 	\ifaddappendix\listcsxadd{#1}{#2}\fi%
+%%
 }
 
+%%DEFMACRO \@retep@appdx@declaregroup
+%%STOPMACRO
+%% Declare a new appendix group.
+%%
+%%%% The order this is called determines the order the groups are placed within the appendix part.
+%%
+%% This is called from the key \texttt{/retep/appendix/declare group}
 \def\@retep@appdx@declaregroup#1{\@retep@appdx@addgrp{@retep@appdx@list}{#1}}
 
+%%DEFMACRO \@retep@appdx@append
+%%STOPMACRO
+%% Append the \TeX file \#3 into the group \#1.
+%% Parameter \#2 is the appendix name, used for sorting if required.
+%%
+%% This is called from the key \texttt{/retep/appendix/append}
 \def\@retep@appdx@append#1#2#3{%
-	\@retep@appdx@declaregroup{#1}%										Ensure the group is in the master list
-	\@retep@appdx@addlst{@retep@appdx@list@#1}{#3}%						Add the file to the group, but only once
-	\listcsxadd{@retep@appdx@def}{group={#1},name={#2},append={#3}}%	Record as-is to the aux file
+	%% Ensure the group is in the master list
+	\@retep@appdx@declaregroup{#1}%
+	%% Add the file to the group, but only once
+	\@retep@appdx@addlst{@retep@appdx@list@#1}{#3}%
+	%% Record as-is to the aux file
+	\listcsxadd{@retep@appdx@def}{group={#1},name={#2},append={#3}}%
 }
 
-% Insert appendices - this can only be run once if an appendix is in the queue
+%%SECTION Inserting appendices into the document
+%%DEFMACRO \@retep@appdx@insert
+%%STOPMACRO
+% Insert the appendices into the document at the current position.
+% this can only be run once if an appendix is in the queue
+%%
+%% This is called from the key \texttt{/retep/appendix/insert}
+%% and from the \textbf{retepbook} class when it's about to start the backmatter to ensure that the appendices are included automatically.
 \gdef\@retep@appdx@insert{
-	\ifcsdef{@retep@appdx@list}{% 								run only if an appendix group exists
-		\gdef\@retep@appdx@insert{}% 							run only once
-		\ifshowappendixpart%									Start a part for appendices?
-			\pgfkeys{/retep/book/appendix/showpart}%			Add part for the appendices
+	%% run only if an appendix group exists
+	\ifcsdef{@retep@appdx@list}{%
+		%% Ensure we only run once.
+		%% This means that if it's been manually added to the document then it doesn't get inserted a second time just before the backmatter
+		\gdef\@retep@appdx@insert{}%
+		%% If requested, add a part just before the appendices
+		\ifshowappendixpart%
+			\pgfkeys{/retep/appendix/showpart}%
 		\fi
-		\@retep@appdx@oldAppendix% 								call original /appendix
-		\forlistcsloop{\@retep@appdx@ex}{@retep@appdx@list}%	loop through each group in order added
+		%% call original /appendix
+		\@retep@appdx@oldAppendix%
+		%% loop through each group in order they were added
+		\forlistcsloop{\@retep@appdx@ex}{@retep@appdx@list}%
 	}{}%
 }
-% Used by the loop in \@retep@appdx@insert to run though the given list.
+%%DEFMACRO \@retep@appdx@insert
+%%STOPMACRO
+% Used by the loop in \textbackslash @retep@appdx@insert to insert each appendix within a group to the document.
+%%
+%% This simply takes each filename and passes it to \textbackslash input.
 \def\@retep@appdx@ex#1{%
-	\forlistcsloop{\input}{@retep@appdx@list@#1}% loop and insert our appendices
+	\forlistcsloop{\input}{@retep@appdx@list@#1}%
 }
 
-% At the end of the document, if we have any appendices then write them out to an aux file.
-% Do nothing if no appendices exist.
+%%SECTION The \jobname.appendices aux file
+%%REFMACRO \AtEndDocument
+%%STOPMACRO
+% At the end of the document, write any index definitions to an aux file.
 \newwrite\@retep@appendix@writeFile
 \AtEndDocument{
-	\ifcsdef{@retep@appdx@list}{% 											run only if an appendix group exists
+	%% run only if an appendix group exists
+	\ifcsdef{@retep@appdx@list}{%
 		\begingroup
-		\immediate\openout\@retep@appendix@writeFile=\jobname.appendices%	open an aux file
+		%% open an aux file with the name \texttt{\textbackslash jobname.appendices}
+		\immediate\openout\@retep@appendix@writeFile=\jobname.appendices%
+		%% Write the list @retep@appdx@def to the file
 		\forlistcsloop{\@retep@appendix@writeEntry}{@retep@appdx@def}%
-		\closeout\@retep@appendix@writeFile%								close the file
+		%% close the file
+		\closeout\@retep@appendix@writeFile%
 		\endgroup
+	%%
 	}{}%
 }
+%%DEFMACRO \@retep@appdx@writeEntry
+%%STOPMACRO
+%% Writes an entry to the aux file written to at the end of the document
 \def\@retep@appendix@writeEntry#1{%
 	\immediate\write\@retep@appendix@writeFile{\string\appendix[#1]}%
 }
 
+%%SECTION pgfkeys configuration
+%%DEFMACRO \@retep@appdx@showpart
+%%STOPMACRO
+%% Appends the part for the appendix.
+%%
+%% Used by the key \texttt{/retep/appendix/show part}.
+%%
+%% The appendix title is in the key texttt{/retep/appendix/part title}.
 \def\@retep@appdx@showpart{%
 	\beginPart{
 		part type=wide,
 		content type/margin,
-		title=\pgfkeysvalueof{/retep/book/appendix/part title},
+		title=\pgfkeysvalueof{/retep/appendix/part title},
 	}%
 }
+%%STOP
+\pgfkeys{%
+%%START
+	/retep/appendix/.cd,
+	%%
+	show part/.is if=ifshowappendixpart,% Set to true to call addpart before the appendices
+	%%
+	part title/.initial={Appendices},% The title of the part containing the appendices if used. The default is ``Appendices''.
+	%%
+	showpart/.code={\@retep@appdx@showpart},% Shows the part before the appendices
+	%%
+	insert/.code={\@retep@appdx@insert},% Insert the appendices into the document at the current position
+	%%
+	group/.initial={main},% The default group name to use unless the group has been explicitly defined.
+	%% Any appendix appended without the group set will be appended to this group.
+	%%
+	%% If the group does not exist, it is created just like any other group.
+	%% This usually means that appendices without a group set is appended after those in groups.
+	%% This behaviour can be changed by explicitly declaring the group at the beginning of the document.
+	%%
+	declare group/.code={\@retep@appdx@declaregroup},% Declare a group.
+	%% If the group does not exist then it is appended to the list so it will be inserted after any previously declared group has been inserted.
+	%% If the group already exists then this does nothing.
+	%%
+	%% This allows a group to be pre-declared, defining the ordering of groups at the beginning of the document.
+	%%
+	name/.initial={},% Name of the appendix, for sorting if required
+	%% This is not currently implemented but could be by sorting the entries in the generated \texttt{\textbackslash jobname.appendices} auxfile after the initial draft run though the document.
+	%%
+	append/.code={% append an appendix to the group
+		\@retep@appdx@append{\pgfkeysvalueof{/retep/appendix/group}}{\pgfkeysvalueof{/retep/appendix/name}}{#1}%
+	},
+	%% This takes a \TeX filename as its argument.
+	%%
+	%% \paragraph{Note:} This filename must be relative to the document root, \eg where the document's initial \texttt{.tex} file is located, and not from the current \texttt{.tex} file because when the appendices are inserted they will not know anything about the parent file that inserted the appendix.
+	%%
+%%STOP
+}
+%%START
 
-\pgfkeys{/retep/book/appendix/.cd,
-	% Used internally so \appendix with no argument does the old command
-	int/noarg/.code={
+%%SUBSECTION Extend retepbook class
+%% This adds a key within the \textbackslash mainmatter provided by the \textbf{retepbook} class which allows for an appendix group to be declared there rather than by using the \textbackslash appendix macro.
+%%
+%% Doing it here means we can add this functionality without even using that package so if it's not in use then this does nothing.
+%%REFMACRO \mainmatter
+%%STOP
+\pgfkeys{%
+	/retep/book/main/.cd,
+%%START
+	declare appendix group/.forward to=/retep/appendix/declare group,
+%%STOP
+}
+%%START
+
+%%SECTION The \appendix macro
+%%DEFMACRO \appendix
+%%STOPMACRO
+%% Renews the \textbackslash appendix command to take a new optional parameter.
+%%
+%% If used without the new parameter causes the macro to simply call the original.
+%%
+%% However, if used with key definitions in the optional parameter then this will just invoke those keys and not call the original macro.
+\renewcommand{\appendix}[1][internal/noarg]{%
+	\begingroup%
+	\pgfqkeys{/retep/appendix}{#1}%
+	\endgroup%
+}
+
+%%STOP
+\pgfkeys{%
+	/retep/appendix/.cd,
+%%START
+	internal/noarg/.code={% Used internally so \appendix with no argument does the old command
 		\@retep@appdx@oldAppendix
 		\bookmarksetup{startatroot}% Reset the bookmark depth
 	},
-	% show part = set to true to call addpart before the appendices
-	show part/.is if=ifshowappendixpart,
-	% The title of the part containing the appendices if used
-	part title/.initial={Appendices},
-	% Shows the part before the appendices - override to change the default
-	showpart/.code={\@retep@appdx@showpart},
-	% Insert the appendices here
-	insert/.code={\@retep@appdx@insert},
-	% group of the appendix
-	group/.initial={main},
-	% Allows a group to be pre-declared, defining the ordering
-	declare group/.code={\@retep@appdx@declaregroup},
-	% Name of the appendix, for sorting if required
-	name/.initial={},
-	% append an appendix to the group
-	append/.code={%
-		\@retep@appdx@append{\pgfkeysvalueof{/retep/book/appendix/group}}{\pgfkeysvalueof{/retep/book/appendix/name}}{#1}%
-	},
+%%STOP
 }
-
-% This provides declare group within the /mainmatter macro.
-% Doing it here means we can add this functionality without even using that package
-% so if it's not in use this does nothing.
-%
-% A good example of how pgfkeys is so useful
-\pgfkeys{/retep/book/main/.cd,% Must be declared in it's own pgfkeys call
-	declare appendix group/.code={\@retep@appdx@declaregroup{#1}},
-}
-
-% renew the command with the new optional keys, default invokes the original code
-\renewcommand{\appendix}[1][int/noarg]{%
-	\begingroup%
-	\pgfqkeys{/retep/book/appendix}{#1}%
-	\endgroup%
-}
+%%START

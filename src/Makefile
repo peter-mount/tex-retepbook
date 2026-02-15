@@ -10,6 +10,7 @@ clean:
 $(BUILD)/content.tex:\
 		retepbook.cls \
 		retep.sty \
+		retep-appendix.sty \
 		retep-color.sty \
 		retep-identifiers.sty \
 		retep-index.sty \
