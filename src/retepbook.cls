@@ -138,9 +138,6 @@
 	\end{@retep@book@content}%
 }
 
-
-%%ABORT
-
 %%CLEARPAGE
 %%SECTION Chapter style
 %% Our chapter style based on The Kao style.
@@ -181,7 +178,7 @@
 	%% Finally redeclare the section command
 	%%REFMACRO \RedeclareSectionCommand
 	\RedeclareSectionCommand[beforeskip=0cm,afterskip=10\vscale]{chapter}%
-	\setlength{\mtocshift}{-3.5\vscale}%
+%	\setlength{\mtocshift}{-3.5\vscale}%
 }
 
 \newcommand\chapterstyleretepformat[3]{%
@@ -227,7 +224,7 @@
 		\mbox{\chapappifchapterprefix{\nobreakspace}\thechapter%
 		\autodot\IfUsePrefixLine{}{\enskip}}}
 	\RedeclareSectionCommand[beforeskip=0cm,afterskip=10\vscale]{chapter}
-	\setlength{\mtocshift}{-1\vscale}
+%	\setlength{\mtocshift}{-1\vscale}
 }
 
 %%STOPMACRO
@@ -255,7 +252,7 @@
 		\end{tikzpicture}
 	}
 	\RedeclareSectionCommand[beforeskip=-55\vscale,afterskip=6\vscale]{chapter}
-	\setlength{\mtocshift}{-1\vscale}
+%	\setlength{\mtocshift}{-1\vscale}
 }
 
 %%STOPMACRO
@@ -286,7 +283,7 @@
 		}%
 	}%
 	\RedeclareSectionCommand[beforeskip=0cm,afterskip=10\vscale]{chapter}
-	\setlength{\mtocshift}{-1\vscale}%
+%	\setlength{\mtocshift}{-1\vscale}%
 }
 
 %%STOPMACRO
@@ -300,7 +297,7 @@
 	\chapterstylebar%
 	% beforeskip=-(figure_height-top_margin)
 	\RedeclareSectionCommand[beforeskip=-#1, afterskip=6\vscale]{chapter}%
-	\setlength{\mtocshift}{0cm}%
+%	\setlength{\mtocshift}{0cm}%
 }
 
 %% By default start with the plain style
@@ -314,8 +311,6 @@
 %% SECTION Numbering
 %% Reset the sidenote counter at each chapter
 \counterwithin*{sidenote}{chapter}
-
-%%ABORT
 
 %%STOP
 %% TODO is this used anymore? It's defined here and overridden in retep-paper
