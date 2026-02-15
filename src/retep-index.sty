@@ -595,6 +595,7 @@
 \def\@retep@idx@hpg@e#1{}
 
 %%SUBSECTION hyperxindexformat hooks
+%%DEFMACRO \@retep@idx@hpx
 %%REFMACRO \hyperxindexformat
 %% Wrapper to \textbackslash hyperxindexformat where we calculate the length of the text before invoking the macro
 \def\@retep@idx@hpx#1#2{%
@@ -609,7 +610,7 @@
 	\settowidth{\@retep@idx@len@text}{#1{#2}}%
 	%% switch hyperpage back to our version
 	\let\hyperpage\@retep@idx@hpg%
-	% End of the section we cannot de-dupe.
+	%% End of the section we cannot de-dupe.
 	%%
 	% If \#1 was a reference, \eg \#1 ran \textbackslash global\textbackslash retep@idx@reftrue during the calll to \textbackslash settowidth
 	\ifretep@idx@ref%
@@ -640,6 +641,7 @@
 		%% switch hyperpage back to our version
 		\let\hyperpage\@retep@idx@hpg%
 		%% End of the section we cannot de-dupe
+		%%
 		%% Test to see if we need a break
 		\@retep@idx@break@test%
 	\else%
@@ -667,6 +669,7 @@
 	\global\retep@idx@firstfalse%
 }
 
+%%SECTION Deprecated macros
 %%STOPMACRO
 %% These are obsolete
 \newcommand{\indexText}[2]{\index{#1}{#2}}
