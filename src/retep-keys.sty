@@ -1,6 +1,4 @@
-%----------------------------------------------------------------------------------------
-% retep-keys	Key Caps
-%----------------------------------------------------------------------------------------
+%% Provides various key cap styles for representing keys within documents.
 \ProvidesPackage{retep-keys}
 \RequirePackage{pgfkeys}
 \RequirePackage{retep-color}
@@ -39,47 +37,159 @@
 }
 %%START
 
+%%CLEARPAGE
 %%SECTION Key definitions
-\def\retep@key@def#1#2#3#4{% Define a key definition
+%%STOPMACRO
+%%DEFMACRO \retep@key@def
+%% Defines a key definition.
+%% Parameter \#1 is the border thickness, \#2 the width of the key,
+%% \#3 the prefix for the colour name, \eg stdKey becomes stdKeyForegrouund for text and stdKey3Background as the fill colour,
+%% and \#4 the label of the key.
+%%
+%% This is used primarily by \textbackslash normalKey, \textbackslash mediumKey and \textbackslash namedKey.
+\def\retep@key@def#1#2#3#4{%
 	\begingroup%
 	\setlength{\fboxrule}{#1}%
 	\fcolorbox{keyBorder}{#3Background}{\makebox[#2]{%
 			\footnotesize\bfseries%
-			%\rule[-3pt]{0pt}{4pt}%
 			\color{#3Foreground}#4}%
 	}%
 	\endgroup%
 }
-%% \begin{itemize}
-%%	\item[\#1]	Border thickness
-%%	\item[\#2]	Width of the key
-%%	\item[\#3]	Prefix for the colour name, e.g. \#3Foregrouund for text and \#3Background fill colour
-%%	\item[\#4]	Label of the key
-%% \end{itemize}
 
-\newcommand\normalKey[2][stdKey]{ \retep@key@def{0.8pt}{1em}{#1}{#2} }% standard single char key, 1em wide
-\newcommand\mediumKey[2][stdKey]{ \retep@key@def{0.8pt}{2em}{#1}{#2} }% medium width key, 2em wide
-\newcommand\namedKey[2][stdKey]{ \retep@key@def{0.8pt}{3em}{#1}{#2} }% name key, 3em wide. \eg \textbackslash namedKey{Enter}
+%%SUBSECTION Normal keys
+%%DEFMACRO \normalKey
+%%STOPMACRO
+%% Standard single char key, 1em wide.
+%%
+%% \eg \texttt{\textbackslash normalKey\{A\}} renders \normalKey{A}
+%%
+%% Parameter \#1 is optional and is the prefix for the colour name which defaults to stdKey.
+%% Parameter \#2 is the label of the key.
+\newcommand\normalKey[2][stdKey]{ \retep@key@def{0.8pt}{1em}{#1}{#2} }%
 
-%%CLEARPAGE
+%%DEFMACRO \mediumKey
+%%STOPMACRO
+%% Medium width key, 2em wide.
+%%
+%% \eg \texttt{\textbackslash mediumKey\{Alt\}} renders \mediumKey{Alt}
+%%
+%% Parameters same as \textbackslash normalKey.
+\newcommand\mediumKey[2][stdKey]{ \retep@key@def{0.8pt}{2em}{#1}{#2} }
+
+%%DEFMACRO \namedKey
+%%STOPMACRO
+%% Name key, 3em wide.
+%%
+%% \eg \texttt{\textbackslash namedKey\{Enter\}} renders \namedKey{Enter}
+%%
+%% Parameters same as \textbackslash normalKey.
+\newcommand\namedKey[2][stdKey]{ \retep@key@def{0.8pt}{3em}{#1}{#2} }
+%%STARTMACRO
+
 %%SUBSECTION Shift keys
-\def\controlKey#1{\namedKey[ctrlKey]{CTRL~#1}}%		Control key.\\Argument is either \{\} or a single character representing the key to press with the control key.\\~\\\eg \controlKey{} or \controlKey{Z}
-\def\shiftKey#1{\namedKey[ctrlKey]{SHIFT~#1}}%		Shift key, \eg \shiftKey{} or \shiftKey{A}
-\def\funcKey#1{\normalKey[funcKey]{F#1}}%			Function Key, PC style, \eg \funcKey{12}
-\def\prgFuncKey#1{\normalKey[prgFuncKey]{PF#1}}%	Program Function, seen on \IBM 3270 terminals, \eg \prgFuncKey{2}
+%%STOPMACRO
+%%DEFMACRO \controlKey
+%% A Control key. The parameter is either \{\} or a single character representing the key to press with the control key.
+%%
+%% \eg \texttt{\textbackslash controlKey\{\}} renders \controlKey{} whilst
+%% \texttt{\textbackslash controlKey\{C\}} renders \controlKey{C}
+\def\controlKey#1{\namedKey[ctrlKey]{CTRL~#1}}
 
-%%CLEARPAGE
+%%STOPMACRO
+%%DEFMACRO \controlKey
+%% A shift key. Like \textbackslash controlKey, the parameter is either \{\} or a single character representing the key to press.
+%%
+%% \eg \texttt{\textbackslash shiftKey\{\}} renders \shiftKey{} whilst
+%% \texttt{\textbackslash shiftKey\{C\}} renders \shiftKey{C}
+\def\shiftKey#1{\namedKey[ctrlKey]{SHIFT~#1}}
+
+%%STOPMACRO
+%%DEFMACRO \funcKey
+%% A funcKey key. The parameter is a number, usually from $1\dots12$ although some keyboards can have more or less,
+%% like the BBC Micro keyboard \vref{src:macro:def:bbcFkey}
+%%
+%% \eg \texttt{\textbackslash funcKey\{1\}} renders \funcKey{1}
+\def\funcKey#1{\normalKey[funcKey]{F#1}}
+
+%%STOPMACRO
+%%DEFMACRO \prgFuncKey
+%% Program Function, seen on \IBM 3270 terminals.
+%% The parameter is a number $1\dots3$.
+%%
+%% \eg \texttt{\textbackslash prgFuncKey\{1\}} renders \prgFuncKey{1}
+\def\prgFuncKey#1{\normalKey[prgFuncKey]{PF#1}}
+%%STARTMACRO
+
 %%SUBSECTION Standard keyboard
 %% Defined named keys.
 %% The cursor keys need work in finding suitable arrows
-\def\keyBackspace{\mediumKey{$\Leftarrow$}}% Backspace \keyBackspace
-\def\keyUp{\normalKey{$\wedge$}}% Cursor Up \keyUp
-\def\keyDown{\normalKey{$\vee$}}% Cursor Down \keyDown
-\def\keyLeft{\normalKey{$\leftarrow$}}% Cursor Left \keyLeft
-\def\keyRight{\normalKey{$\rightarrow$}}% Cursor Right \keyRight
 
-%%CLEARPAGE
+%%STOPMACRO
+%%DEFMACRO \keyBackspace
+%% Backspace \keyBackspace
+\def\keyBackspace{\mediumKey{$\Leftarrow$}}
+
+%%STOPMACRO
+%%DEFMACRO \keyUp
+%% Cursor Up \keyUp
+\def\keyUp{\normalKey{$\wedge$}}
+
+%%STOPMACRO
+%%DEFMACRO \keyDown
+%% Cursor Down \keyDown
+\def\keyDown{\normalKey{$\vee$}}
+
+%%STOPMACRO
+%%DEFMACRO \keyLeft
+%% Cursor Left \keyLeft
+\def\keyLeft{\normalKey{$\leftarrow$}}
+
+%%STOPMACRO
+%%DEFMACRO \keyRight
+%% Cursor Right \keyRight
+\def\keyRight{\normalKey{$\rightarrow$}}
+
 %%SUBSECTION BBC Micro keyboard
-\def\bbcFkey#1{\normalKey[bbcFkey]{f#1}}%			BBC Micro Function Key, \eg \bbcFkey{0}, \bbcFkey{1}\dots \bbcFkey{9}
-\def\bbcCursorKey#1{\normalKey[bbcCursor]{#1}}%		BBC Micro Cursor Key, e.g. \bbcCursorKey{$V$}
-\def\bbcCopyKey{\mediumKey[bbcCursor]{COPY}}%		BBC Micro Copy Key \bbcCopyKey
+%% \index{BBC Micro}
+%%STOPMACRO
+%%DEFMACRO \bbcFkey
+%% Renders the function keys for the BBC Microcomputer, which were a distinct red.
+%% The parameter is a number from $0\dots9$.
+%%
+%% \eg \texttt{\textbackslash bbcFkey\{0\}} renders \bbcFkey{0}
+\def\bbcFkey#1{\normalKey[bbcFkey]{f#1}}
+
+%%STOPMACRO
+%%DEFMACRO \bbcCursorKey
+%% BBC Micro Cursor Key
+%%
+%% \eg \texttt{\textbackslash bbcCursorKey\{\$\textbackslash wedge\$\}} renders \bbcCursorKey{$\wedge$}
+%%
+%% The parameter is a \TeX symbol to use for the arrow
+\def\bbcCursorKey#1{\normalKey[bbcCursor]{#1}}
+
+%%STOPMACRO
+%%DEFMACRO \bbcCursorUp
+%% Cursor Up \bbcCursorUp
+\def\bbcCursorUp{\bbcCursorKey{$\wedge$}}
+
+%%STOPMACRO
+%%DEFMACRO \bbcCursorDown
+%% Cursor Down \bbcCursorDown
+\def\bbcCursorDown{\bbcCursorKey{$\vee$}}
+
+%%STOPMACRO
+%%DEFMACRO \bbcCursorLeft
+%% Cursor Left \bbcCursorLeft
+\def\bbcCursorLeft{\bbcCursorKey{$\leftarrow$}}
+
+%%STOPMACRO
+%%DEFMACRO \bbcCursorRight
+%% Cursor Right \bbcCursorRight
+\def\bbcCursorRight{\bbcCursorKey{$\rightarrow$}}
+
+%%STOPMACRO
+%%DEFMACRO \bbcFkey
+%% BBC Micro Copy Key \bbcCopyKey
+\def\bbcCopyKey{\mediumKey[bbcCursor]{COPY}}
