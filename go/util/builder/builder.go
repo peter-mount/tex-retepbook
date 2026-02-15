@@ -29,6 +29,9 @@ type Builder interface {
 	NewLine() Builder
 	Para() Builder
 
+	// BeginGroup needs End() called to complete
+	BeginGroup() Builder
+
 	// Brace needs End() called to complete
 	Brace() Builder
 	// Square needs End() called to complete
@@ -112,7 +115,9 @@ type Builder interface {
 	MacroIndex(macroName, reference string) Builder
 	ValueIndex(group, macroName, reference string) Builder
 
+	Def() Builder
 	Dots() Builder
+	HFill() Builder
 	//MBox needs End() called to complete
 	MBox() Builder
 	Space() Builder
@@ -244,4 +249,14 @@ func (t *tex) Square() Builder {
 
 func (t *tex) Comment(s string) Builder {
 	return t.Macro("% ").Append(s).NL()
+}
+
+func (t *tex) BeginGroup() Builder {
+	t.trace("BeginGroup")
+	return t.
+		append(`\begingroup`).
+		begin(func() {
+			t.trace("End BeginGroup")
+			t.append(`\endgroup`)
+		})
 }

@@ -26,6 +26,14 @@ func (t *tex) MBox() Builder {
 	return t.Macro(util.MBox).Brace()
 }
 
+func (t *tex) HFill() Builder {
+	return t.Macro(`\hfill`)
+}
+
+func (t *tex) Def() Builder {
+	return t.Macro(`\def`)
+}
+
 func (t *tex) TextSection() Builder {
 	return t.Macro(`\textsection`)
 }
