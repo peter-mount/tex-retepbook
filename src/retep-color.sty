@@ -5,7 +5,7 @@
 \RequirePackage{pgfkeys}
 \RequirePackage{xcolor}
 \usepackage{latexcolors}
-%%SECTION \textbackslash retepColor
+%%SECTION Defining colours
 %% This macro enables manipulation of colours by processing a set of keys
 %% provided by it's main argument.
 \def\retepColor#1{\pgfkeys{/retep/color/.cd,#1}}
@@ -13,16 +13,29 @@
 %%STOP
 \pgfkeys{
 	%%START
-	%%SECTION /retep/color key
+	%%SUBSECTION Defining colours via pgfkeys
 	%%
-	%% the /retep/color key can be invoked as an alternative to the
-	%% \textbackslash retepColor macro.
+	%% the /retep/color key can be invoked as an alternative to the \textbackslash retepColor macro.
 	%%
 	%% \eg
 	%% \begin{reteplstplain}
 	%%%    \pgfkeys{/retep/color={
 	%%%      let = {mycolor}{black!50},
 	%%%    }}
+	%% \end{reteplstplain}
+	%%
+	%% Alternatively this can be configured within another section of code using \textt{forward to}.
+	%% \eg
+	%% \begin{reteplstplain}
+	%%%    \pgfkeys{/my/project/.cd,
+	%%%        define color/.forward to=/retep/color,
+	%%%    }
+	%% \end{reteplstplain}
+	%% Which you can then later use with the collowing:
+	%% \begin{reteplstplain}
+	%%%    \pgfkeys{/my/project/.cd,
+	%%%        define color={new = {mycolor}{rgb}{0.25, 0.5, 0.5}},
+	%%%    }
 	%% \end{reteplstplain}
 	%%
 	%% This can also be referenced in other keys via a \textbackslash texttt{.forward to} key handler.
@@ -136,7 +149,7 @@
 	let = {notesSquare}{graphpaperFine},% Color of squares for both \programCommand{square} and \programCommand{square titled}
 	let = {notesTitle}{black},% Color of title text on any titled paper styles
 	%%
-	%%SECTION Miscelaneous
+	%%SUBSECTION Miscelaneous
 	%% This section is for temporary colours, usuaully due to unresolved issues so defined here to prevent errors until they are fixed.
 	%%
 	let = {descriptioncolor}{olive},% Issue 24 just to hide the errors for now
