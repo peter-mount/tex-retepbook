@@ -57,7 +57,6 @@
 
 %% Table extensions
 \RequirePackage{longtable}
-\RequirePackage{topiclongtable}
 
 %% numprint forced into English as it default to German otherwise
 \usepackage{numprint}\npstyleenglish

@@ -14,29 +14,28 @@ func Table(w *util.Writer, packageName string) {
 	}
 
 	b := builder.TeX().
-		// add cont... on start of new page
-		TopicSetContinuationCode().
-		Space().TextIT().Append("cont").Dots().End().
-		End().
-		//
-		TopicLongTable(
+		LongTable(
 			builder.ColDef().
-				TopicLongTable().
 				P("3cm").
-				Left().
-				SepFill(),
+				P("5.5cm"),
+			//Left(),
+			//SepFill(),
 			"Requirements for "+reqs.Type()+" "+packageName,
 			"tab:src:"+packageName+":requirements").
 		// Headers
 		Hline().NL().
-		Append("Package").TabCellBreak().Append("Options").TabRowEnd().Hline().
-		EndFirstHead().
+		Append("Package").TabCellBreak().Append("Options").TabRowEnd().NL().
 		Hline().NL().
-		Append("Package").TabCellBreak().Append("Options").TabRowEnd().Hline().
-		Hline().EndHead().
+		EndFirstHead().NL().
+		Hline().NL().
+		Append("Package").TabCellBreak().Append("Options").TabRowEnd().NL().
+		Hline().NL().
+		EndHead().NL().
 		// Footers
-		Hline().EndFoot().
-		Hline().EndLastFoot().
+		Hline().NL().
+		EndFoot().NL().
+		Hline().NL().
+		EndLastFoot().NL().
 		// Table content
 		Using(func(b builder.Builder) builder.Builder {
 			requirementTableRows(b, reqs)
@@ -61,7 +60,7 @@ func requirementTableRows(b builder.Builder, reqs *Requirements) {
 
 			// Bold and link to our own packages
 			case PackageDefined(req.Package):
-				b.BFSeries()
+				b.BFSeries().Space()
 
 			// Normal if we used \RequirePackage
 			case req.Required:
@@ -69,11 +68,11 @@ func requirementTableRows(b builder.Builder, reqs *Requirements) {
 
 			// Italic names if we used \usepackage
 			default:
-				b.ItShape()
+				b.ItShape().Space()
 			}
 
 			b.
-				Topic(topic).
+				Append(topic).
 				TabCellBreak().
 				Append(opt).
 				TabRowEnd().

@@ -34,26 +34,6 @@ func (t *tex) LongTable(colDef ColDefBuilder, caption, label string) Builder {
 	return t.longTable(util.LongTable, colDef, caption, label)
 }
 
-func (t *tex) TopicLongTable(colDef ColDefBuilder, caption, label string) Builder {
-	return t.longTable(util.TopicLongTable, colDef, caption, label)
-}
-
-func (t *tex) Topic(s string) Builder {
-	t.Macro(util.Topic)
-	if s = strings.TrimSpace(s); s != "" {
-		t.Square().Append(s).End()
-	}
-	return t
-}
-
-func (t *tex) TopicLine() Builder {
-	return t.Macro(util.TopicLine)
-}
-
-func (t *tex) TopicSetContinuationCode() Builder {
-	return t.Macro(util.TopicSetContinuationCode).Brace()
-}
-
 func (t *tex) longTable(env string, colDef ColDefBuilder, caption, label string) Builder {
 	return t.
 		Begin(env).
@@ -151,7 +131,7 @@ func (t *tex) TabCellBreak() Builder {
 }
 
 func (t *tex) TabRowEnd() Builder {
-	return t.append(` \\`).NL()
+	return t.append(` \\`)
 }
 
 type TabularPos uint8

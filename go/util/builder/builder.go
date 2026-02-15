@@ -100,11 +100,6 @@ type Builder interface {
 	TabCellBreak() Builder
 	TabRowEnd() Builder
 
-	TopicLongTable(colDef ColDefBuilder, caption, label string) Builder
-	Topic(string) Builder
-	TopicLine() Builder
-	TopicSetContinuationCode() Builder
-
 	MacroName(macroName string) Builder
 	CounterIndex(macroName, reference string) Builder
 	EnvironmentIndex(macroName, reference string) Builder
