@@ -40,7 +40,7 @@ func NewDocument(task task.Task) task.Task {
 			inpreamble:   true,
 		}
 
-		fmt.Printf("Creating: %s\n", doc.DocName)
+		//fmt.Printf("Creating: %s\n", doc.DocName)
 
 		var err error
 		doc.Writer, err = util.NewWriter(doc.DocName)

@@ -27,7 +27,7 @@ func Compile(task task.Task) task.Task {
 			DocName: filepath.Join(index.DistDir, filepath.Base(state.FileName)),
 		}
 
-		fmt.Printf("Creating: %s\n", dist.DocName)
+		//fmt.Printf("Creating: %s\n", dist.DocName)
 
 		var err error
 		dist.Writer, err = util.NewWriter(dist.DocName)

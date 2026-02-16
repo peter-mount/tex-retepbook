@@ -17,7 +17,6 @@ import (
 func Parser(ctx context.Context) error {
 	// Configure ourselves
 	phase1 := task.Of().
-		Then(task.LogTask("Pass 1: Initialising")).
 		Then(task.Of().
 			// Requirements
 			Then(requirements.RequirePackage).
@@ -62,8 +61,7 @@ func Parser(ctx context.Context) error {
 		// Create distribution version
 		Using(distribution.Compile).
 		//Run this util against each source file
-		Using(file.ScanArgs).
-		RunFirst(task.LogTask("Pass 2: Generating documentation"))
+		Using(file.ScanArgs)
 
 	return task.Of(phase1, phase2).Do(ctx)
 }
