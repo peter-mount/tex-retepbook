@@ -19,7 +19,7 @@ type State struct {
 	ListingDisabled bool   // true then listings are diabled
 	KeyPath         string // current key path in pgfkeys
 
-	bools map[string]bool
+	data map[string]string
 }
 
 func NewState(fileName string) *State {
@@ -27,7 +27,7 @@ func NewState(fileName string) *State {
 	state := &State{
 		FileName:    fileName,
 		PackageName: strings.TrimSuffix(baseFileName, filepath.Ext(baseFileName)),
-		bools:       make(map[string]bool),
+		data:        make(map[string]string),
 	}
 	return state
 }
@@ -40,12 +40,24 @@ func GetState(ctx context.Context) *State {
 	return ctx.Value("State").(*State)
 }
 
+func (w *State) Get(n string) string {
+	return w.data[n]
+}
+
+func (w *State) Set(n, v string) {
+	w.data[n] = v
+}
+
 func (w *State) IsBool(n string) bool {
-	return w.bools[n]
+	return w.data[n] == "true"
 }
 
 func (w *State) SetBool(n string, v bool) {
-	w.bools[n] = v
+	if v {
+		w.data[n] = "true"
+	} else {
+		w.data[n] = "false"
+	}
 }
 
 func Enable(keys ...string) func(context.Context) error {
@@ -63,4 +75,9 @@ func stateBool(keys []string, v bool) func(context.Context) error {
 		}
 		return nil
 	}
+}
+
+func (w *State) Consume() error {
+	w.TrimmedLine = ""
+	return nil //task.StopTask
 }

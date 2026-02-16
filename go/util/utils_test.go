@@ -39,3 +39,26 @@ func TestExpandTabs(t *testing.T) {
 		})
 	}
 }
+
+func Test_TexEscape(t *testing.T) {
+	tests := []struct {
+		s    string
+		want string
+	}{
+		{
+			s:    `\begin{theindex}`,
+			want: `\textbackslash begin\{theindex\}`,
+		},
+		{
+			s:    `\begin\{theindex\}`,
+			want: `\textbackslash begin\{theindex\}`,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.s, func(t *testing.T) {
+			if got := TexEscape(tt.s); got != tt.want {
+				t.Errorf("Replace() = %v, want %v", got, tt.want)
+			}
+		})
+	}
+}

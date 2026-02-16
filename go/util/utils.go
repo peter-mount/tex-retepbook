@@ -173,18 +173,26 @@ func TexEscape(s string) string {
 type texEscape struct {
 	find     string
 	replace  string
-	noRepair bool
+	noRepair bool // true then do not repair
 }
 
 func (te texEscape) Replace(s string) string {
-	n := strings.ReplaceAll(s, te.find, te.replace)
+	n := s
+
+	// Look for "\textbackslash {" which is where we've escaped "\{" externally and revert it
+	if !te.noRepair {
+		n = strings.ReplaceAll(n, TextBackSlash+" "+te.find, te.find)
+	}
+
+	n = strings.ReplaceAll(n, te.find, te.replace)
 
 	// If we have changed, and we have not disabled it,
 	// revert if the replacement is prefixed with \
 	// e.g. % -> \%, but \% needs to stay the same and not become \\%
-	if !te.noRepair && n != s {
-		n = strings.ReplaceAll(s, `\`+te.replace, te.find)
-	}
+	//if !te.noRepair && n != s {
+	//	n = strings.ReplaceAll(s, `\`+te.replace, te.replace)
+	//}
+
 	return n
 }
 

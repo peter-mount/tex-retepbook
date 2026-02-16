@@ -359,11 +359,11 @@
 	\fi%
 }
 
-%%REFENVIRONMENT retepTheIndex indexdefinition
+%%DEFENVIRONMENT retepTheIndex indexdefinition
 %%STOPMACRO
 %% This is used by \makeIndexIdent to enclose an index, replacing the original theindex environment.
 \newenvironment*{retepTheIndex}%
-%%MINISEC Begin the environment
+%%BEGINENV
 {%
 	\begingroup%
 	%% Add a one time hook so on chapter start we wipe the marks
@@ -379,7 +379,7 @@
 	%% Begin the original theindex
 	\theindex%
 }%
-%%MINISEC End the environment
+%%ENDENV
 {%
 	%% End the original theindex
 	\endtheindex%
@@ -387,19 +387,20 @@
 	%% This ensures that if we have a blank page at the end of the index then it's shown without any marks.
 	%% If this is not done then we would see the last group in the index shown with blank page headers.
 	\newpage\markdouble{}%
-%%STOP
+%%
 }
 
 %%START
 %%SECTION makeindex
-%%
+
 %%SUBSECTION Condigure the main alphabetical index
 %% Make LaTeX produce the files required to compile the index.
-%%
-%% options=-s index uses our index.ist file to configure how the index looks
-%%
-%% \paragraph{Note:} As we default to A5 then use a 2 column index matches the style of book we are going for from the 1980's and makes sense as there's not as much room with A5 compared to A4 where 3 columns look better.
 \makeindex[columns=2, title=Alphabetical Index, intoc, options=-s index]
+%% \pgfkeys{/retep/synopsis={
+%% item = {columns=2}{As we default to A5 paper then a 2 column index matches the style of book we are going for from the 1980's and this makes sense as there's not as much room with A5 compared to A4 where 3 columns look better.},
+%% item = {options=-s index}{uses our index.ist file to configure \makeIndexIdent to use this package},
+%% item = {intoc}{includes the main index in the Table of Contents},
+%% }}
 
 %%STOPMACRO
 %%DEFMACRO \@retep@idx@append
@@ -506,10 +507,10 @@
 %%
 
 %%STOPMACRO
-%%REFENVIRONMENT indexing indexdefinition
+%%DEFENVIRONMENT indexing
 %%REFMACRO \index
 \newenvironment{indexing}[1][]%
-%%MINISEC Begin the environment
+%%BEGINENV
 {
 	\begingroup
 	%% Copy of original \textbackslash index, we'll use this but expose it with another let for users to break
@@ -537,7 +538,7 @@
 		\@retep@tmp@index@old{##2|see{\@retep@idx@env@prefix}}%
 	}
 }%
-%%MINISEC End the environment
+%%ENDENV
 {%
 	\endgroup%
 }

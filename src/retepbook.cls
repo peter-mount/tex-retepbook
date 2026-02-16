@@ -90,10 +90,10 @@
 %% Note:	This differs to the layout's as here we clear the page AFTER the content whilst
 %%		the layouts clear the page before the content.
 %%SUBSECTION @retep@book@content environment
-%%REFENVIRONMENT @retep@book@content indexdefinition
+%%DEFENVIRONMENT @retep@book@content
 %%STOPMACRO
 \newenvironment{@retep@book@content}[1]%%
-%%MINISEC Begin the environment
+%%BEGINENV
 {%
 	%% group to save existing layout
 	\begingroup%
@@ -105,7 +105,7 @@
 	%% restore \textbackslash clearpage for content
 	\def\clearpage{\@retep@book@origCP}%
 }%
-%%MINISEC End the environment
+%%ENDENV
 {%
 	%% Clear the current page - needed else left pages with longtable do not align
 	\clearpage%
@@ -114,26 +114,27 @@
 }
 
 %%SUBSECTION margincontent environment
-%%REFENVIRONMENT margincontent indexdefinition
+%%DEFENVIRONMENT margincontent
 %%STOPMACRO
 \newenvironment{margincontent}%%
-%%MINISEC Begin the environment
+%%BEGINENV
 {%
 	\begin{@retep@book@content}{\marginlayout}%
 }%
-%%MINISEC End the environment
+%%ENDENV
 {%
 	\end{@retep@book@content}% End margincontent environment
 }
 
 %%SUBSECTION margincontent environment
-%%REFENVIRONMENT widelayout indexdefinition
+%%DEFENVIRONMENT widelayout
 %%STOPMACRO
 \newenvironment{widecontent}%
+%%BEGINENV
 {%
 	\begin{@retep@book@content}{\widelayout}%
 }%
-%%MINISEC End the environment
+%%ENDENV
 {%
 	\end{@retep@book@content}%
 }

@@ -73,7 +73,7 @@ func macroDefinition(ctx context.Context) error {
 		MiniSec().Append(macroName).End()
 
 	if comment := match[macroDefComment]; comment != "" {
-		b.Append(comment)
+		b.Macro(comment)
 	}
 
 	switch defName {

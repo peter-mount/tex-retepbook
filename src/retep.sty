@@ -310,14 +310,13 @@
 \@body@par
 
 %%SUBSECTION Wide Paragraphs
-%%REFENVIRONMENT widepar indexdefinition
+%%DEFENVIRONMENT widepar
 %%STOPMACRO
 %% Environment for a wide paragraph
 \NewDocumentEnvironment{widepar}%
-%%MINISEC Begin the environment
-{%
-}%
-%%MINISEC End the environment
+%%BEGINENV
+{}%
+%%ENDENV
 {%
 	\if@twoside%
 	\Ifthispageodd{%
@@ -333,14 +332,13 @@
 }
 
 %%SUBSECTION Full width paragraphs
-%%REFENVIRONMENT fullwidthpar indexdefinition
+%%DEFENVIRONMENT fullwidthpar
 %%STOPMACRO
 %% Environment for a full width paragraph
 \NewDocumentEnvironment{fullwidthpar}%
-%%MINISEC Begin the environment
-{%
-}%
-%%MINISEC End the environment
+%%BEGINENV
+{}%
+%%ENDENV
 {%
 	\if@twoside%
 	\Ifthispageodd{%
@@ -420,7 +418,7 @@
 
 %% Environment to hold a margin figure (from the sidenotes package)
 %% We redefine it here because we want to use our own caption formatting.
-%%REFENVIRONMENT marginfigure
+%%DEFENVIRONMENT marginfigure
 %%STOPMACRO
 \RenewDocumentEnvironment{marginfigure}{o}{%
 	\FloatBarrier%
@@ -436,7 +434,7 @@
 }
 
 %% Environment to hold a margin table (from the sidenotes package)
-%%REFENVIRONMENT margintable
+%%DEFENVIRONMENT margintable
 %%STOPMACRO
 \RenewDocumentEnvironment{margintable}{o}{%
 	\FloatBarrier%
@@ -452,7 +450,7 @@
 }
 
 %% Environment to hold a margin listing
-%%REFENVIRONMENT marginlisting
+%%DEFENVIRONMENT marginlisting
 %%STOPMACRO
 \newsavebox{\@sidenotes@marginlistingbox}%
 \NewDocumentEnvironment{marginlisting}{o}{% The optional parameter is the vertical offset

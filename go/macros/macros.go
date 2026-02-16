@@ -21,8 +21,10 @@ func MatchMacrosPhase1(a task.Task) task.Task {
 func MatchMacros(a task.Task) task.Task {
 	return a.
 		Then(macroDefinition).
+		Then(environmentReference).
+		Then(environmentComponent).
 		Match(macroReference, util.HasPrefix, macroReferencePrefix, macroDefinitionPrefix).
-		Match(environmentReference, util.HasPrefix, environmentReferencePrefix).
+		//Match(environmentReference, util.HasPrefix, environmentReferencePrefix).
 		// Used to start/stop macro processing.
 		Match(
 			// Disable all flags, e.g. default mode

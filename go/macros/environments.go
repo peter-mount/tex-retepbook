@@ -4,32 +4,98 @@ import (
 	"context"
 	"github.com/peter-mount/retep/go/document"
 	"github.com/peter-mount/retep/go/state"
+	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/builder"
-	"strings"
+	"github.com/peter-mount/retep/go/util/regex"
 )
 
 const (
-	environmentReferencePrefix = "%%REFENVIRONMENT "
+	envRefPrefix = "%%REFENVIRONMENT"
+	envDefPrefix = "%%DEFENVIRONMENT"
+	envBegin     = "%%BEGINENV"
+	envEnd       = "%%ENDENV"
+	envKey       = "environmentName"
+)
+
+var (
+	pEnvType                int
+	pEnvDefMacro            int
+	pEndDefReference        int
+	environmentReferenceDef = regex.New().
+		//
+		StartOfLine().
+		OneOf(&pEnvType, envRefPrefix, envDefPrefix).
+		WhiteSpace().
+		// \Macro name
+		Append(`\\?`).
+		Group(&pEnvDefMacro).Append(`[a-zA-Z@]+`).End().
+		// optional index Reference
+		WhiteSpace().
+		OptionalGroup(&pEndDefReference).Append(`.+`).End().
+		//
+		WhiteSpace().EndOfLine().
+		MustCompile()
+
+	pBeginEnv int
+	beginEnv  = regex.New().
+			StartOfLine().
+			OneOf(&pBeginEnv, envBegin, envEnd).
+			WhiteSpace().EndOfLine().
+			MustCompile()
 )
 
 func environmentReference(ctx context.Context) error {
-
-	trimmed := state.GetState(ctx).
-		TrimmedLine[len(environmentReferencePrefix):]
-
-	s := strings.SplitN(trimmed, " ", 2)
-
-	// Environments should be named without the leading \
-	macro := strings.TrimPrefix(strings.TrimSpace(s[0]), `\\`)
-
-	reference := ""
-	if len(s) > 1 {
-		reference = strings.ToLower(s[1])
-	}
-	if macro != "" {
-		document.GetDocument(ctx).
-			Writeln(builder.TeX().EnvironmentIndex(macro, reference).Build())
+	state := state.GetState(ctx)
+	match := environmentReferenceDef.FindStringSubmatch(state.TrimmedLine)
+	if match == nil {
+		return nil
 	}
 
-	return nil
+	envType, macro, reference := match[pEnvType], match[pEnvDefMacro], match[pEndDefReference]
+
+	state.Set(envKey, macro)
+
+	b := builder.TeX()
+
+	switch {
+	// definition or for backwards compatibility an indexdefinition defines it
+	case envType == envDefPrefix,
+		reference == util.IndexDefinition:
+		b.MiniSec().
+			Append(macro).Append(" environment").
+			End().
+			EnvironmentIndex(macro, util.IndexDefinition)
+
+	default:
+		b.EnvironmentIndex(macro, reference)
+	}
+
+	document.GetDocument(ctx).Write(b)
+
+	return state.Consume()
+}
+
+func environmentComponent(ctx context.Context) error {
+	state := state.GetState(ctx)
+	match := beginEnv.FindStringSubmatch(state.TrimmedLine)
+	if match == nil {
+		return nil
+	}
+
+	envType, macroName := match[pBeginEnv], state.Get(envKey)
+
+	b := builder.TeX()
+
+	switch {
+	// definition or for backwards compatibility an indexdefinition defines it
+	case envType == envBegin:
+		b.MiniSec().Append(`\begin\{`).Append(macroName).Append(`\}`).End()
+
+	case envType == envEnd:
+		b.MiniSec().Append(`\end\{`).Append(macroName).Append(`\}`).End()
+	}
+
+	document.GetDocument(ctx).Write(b)
+
+	return state.Consume()
 }
