@@ -4,9 +4,26 @@
 %% Usually a document would define their own, but this is an initial list.
 %%
 \ProvidesPackage{retep-identifiers}
-\RequirePackage{retep}
+\RequirePackage{retep-color}
 
 \def\productIdent#1{\textbf{\color{productIdent}#1}\xspace}% Renders some text in bold font with colour \textbf{productIdent}.
+
+%%SECTION Latin words in italics
+%% Print latin words in italics (The xspace package is required but we already loaded it in the class)
+\def\hairsp{\hspace{1pt}}% Command to print a very short space
+\def\invitro{\textit{in vitro}\xspace}% \invitro
+\def\invivo{\textit{in vivo}\xspace}% \invivo
+\def\cis{\textit{cis}\xspace}% \cis
+\def\trans{\textit{trans}\xspace}% \trans
+\def\etal{\textit{et al.}\xspace}% \etal
+\def\denovo{\textit{de novo}\xspace}% \denovo
+\def\adhoc{\textit{ad hoc}\xspace}% \adhoc
+\def\etcetera{\textit{et cetera}\xspace}% \etcetera
+\def\etc{\textit{etc.}\xspace}% \etc
+\def\ie{\textit{i.\nobreak\hairsp{}e.}\xspace}% \ie
+\def\eg{\textit{e.\nobreak\hairsp{}g.}\xspace}% \eg
+\def\vs{\textit{vs}\xspace}% \vs
+\def\cfr{\textit{cfr.}\xspace}% \cfr
 
 %%SECTION Common definitions
 %%SUBSECTION Programming Languages
@@ -36,7 +53,6 @@
 %% note these have Ident as the suffix to be certain we don't clash with actual live macros
 \def\makeIndexIdent{\productIdent{makeindex}}% \makeIndexIdent
 
-
-%% These are obsolete and will be removed
+%%SUBSECTION Deprecated
 \def\variable#1{\textit{#1}\xspace}
 \def\ttchar#1{\texttt{#1}\xspace}

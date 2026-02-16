@@ -27,12 +27,13 @@
 
 %%SECTION Requirements
 %% The packages we require
-\RequirePackage{retep-color}%	Color definitions
-\RequirePackage{retep-math}	%	Math macros
-\RequirePackage{retep-paper}%	Page backgrounds
-\RequirePackage{retep-keys}%	Key definitions
+\RequirePackage{retep-color}
+\RequirePackage{retep-math}
+\RequirePackage{retep-paper}
+\RequirePackage{retep-keys}
+\RequirePackage{retep-identifiers}
 \RequirePackage{keycommand}%	For keys - deprecated
-\RequirePackage{cabin}%				Fonts
+\RequirePackage{cabin}
 \RequirePackage{postit}
 
 %% For footnotes, marginnotes and sidenotes
@@ -893,37 +894,6 @@
 \RequirePackage{imakeidx}
 \RequirePackage[xindy,toc,numberedsection=nameref]{glossaries}
 
-%%SECTION Latin words in italics
-%% Print latin words in italics (The xspace package is required but we already loaded it in the class)
-%%STOPMACRO
-%%DEFMACRO \hairsp
-\newcommand{\hairsp}{\hspace{1pt}} % Command to print a very short space
-%%DEFMACRO \invitro
-\newcommand{\invitro}{\textit{in vitro}\xspace}
-%%DEFMACRO \invivo
-\newcommand{\invivo}{\textit{in vivo}\xspace}
-%%DEFMACRO \cis
-\newcommand{\cis}{\textit{cis}\xspace}
-%%DEFMACRO \trans
-\newcommand{\trans}{\textit{trans}\xspace}
-%%DEFMACRO \etal
-\newcommand{\etal}{\textit{et al.}\xspace}
-%%DEFMACRO \denovo
-\newcommand{\denovo}{\textit{de novo}\xspace}
-%%DEFMACRO \adhoc
-\newcommand{\adhoc}{\textit{ad hoc}\xspace}
-%%DEFMACRO \etcetera
-\newcommand{\etcetera}{\textit{et cetera}\xspace}
-%%DEFMACRO \etc
-\newcommand{\etc}{\textit{etc.}\xspace}
-%%DEFMACRO \ie
-\newcommand{\ie}{\textit{i.\nobreak\hairsp{}e.}\xspace}
-%%DEFMACRO \eg
-\newcommand{\eg}{\textit{e.\nobreak\hairsp{}g.}\xspace}
-%%DEFMACRO \vs
-\newcommand{\vs}{\textit{vs}\xspace}
-%%DEFMACRO \cfr
-\newcommand{\cfr}{\textit{cfr.}\xspace}
 %% Tables
 %%STOPMACRO
 %%DEFMACRO \na
