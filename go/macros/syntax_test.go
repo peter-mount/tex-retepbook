@@ -2,6 +2,7 @@ package macros
 
 import (
 	"context"
+	"fmt"
 	"github.com/peter-mount/retep/go/index"
 	"github.com/peter-mount/retep/go/util/builder"
 	task2 "github.com/peter-mount/retep/go/util/task"
@@ -34,6 +35,18 @@ func Test_highlightMacros(t *testing.T) {
 			src:  `\mymacro{hello \mymacro{world}}`,
 			want: `{\bfseries\color{programCommand}\textbackslash mymacro}\{hello {\bfseries\color{programCommand}\textbackslash mymacro}\{world\}\}`,
 		},
+		{
+			src:  `\mymacro ... \mymacro`,
+			want: `{\bfseries\color{programCommand}\textbackslash mymacro} \dots  {\bfseries\color{programCommand}\textbackslash mymacro}`,
+		},
+		{
+			src:  `\begin{mymacro} ... \end{mymacro}`,
+			want: `\textbackslash begin\{{\bfseries\color{programStatement}mymacro}\} \dots  \textbackslash end\{{\bfseries\color{programStatement}mymacro}\}`,
+		},
+		{
+			src:  `\begin{itemised} ... \end{itemised}`,
+			want: `\textbackslash begin\{itemised\} \dots  \textbackslash end\{itemised\}`,
+		},
 	}
 	for ti, tt := range tests {
 		t.Run(strconv.Itoa(ti), func(t *testing.T) {
@@ -42,6 +55,7 @@ func Test_highlightMacros(t *testing.T) {
 				Then(func(ctx context.Context) error {
 					idx := index.GetIndex(ctx)
 					idx.DefineMacro("mymacro")
+					idx.DefineMacro("endmymacro")
 					return nil
 				}).
 				// Test our test macros are present
@@ -55,8 +69,9 @@ func Test_highlightMacros(t *testing.T) {
 				// Test the function
 				Then(func(ctx context.Context) error {
 					b := highlightMacros(tt.src, ctx, builder.TeX())
-
-					if got := b.Build(); got != tt.want {
+					got := b.Build()
+					if got != tt.want {
+						fmt.Printf("Result:\nGot  %q\nWant %q\n", got, tt.want)
 						t.Errorf("highlightMacros() = %v, want %v", got, tt.want)
 					}
 					return nil

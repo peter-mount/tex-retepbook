@@ -89,9 +89,10 @@ func DefineMacroTask(ctx context.Context) error {
 	return nil
 }
 
-func (i *Index) DefineMacro(k string) {
+func (i *Index) DefineMacro(k string) *Index {
 	k = strings.TrimPrefix(k, `\`)
 	i.macros[k] = true
+	return i
 }
 
 func (i *Index) IsMacroDefined(k string) bool {

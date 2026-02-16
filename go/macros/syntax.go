@@ -8,15 +8,21 @@ import (
 	"github.com/peter-mount/retep/go/util/regex"
 )
 
+const (
+	macroNameRegex = `[a-zA-Z@]+`
+	macroBackslash = `\\textbackslash[ \t]+`
+)
+
 var (
 	pSyntaxMacro       int
 	pSyntaxOption      int
 	pSyntaxOptionalOpt int
-	syntaxMacro        = regex.New().
+
+	syntaxMacro = regex.New().
 		//
 		Group(nil).
 		// Macro src
-		Group(&pSyntaxMacro).Append(`\\[a-zA-Z@]+`).End().
+		Group(&pSyntaxMacro).Append(`\\`).Append(macroNameRegex).End().
 		// {option}
 		Or().
 		Group(nil).Append(`\{`).
@@ -31,11 +37,19 @@ var (
 		End().
 		MustCompile()
 
-	pMacroRegex int
-	macroRegex  = regex.New().
+	pMacroRegex       int
+	pSyntaxBeginGroup int
+
+	macroRegex = regex.New().
 		//
-		Append(`\\textbackslash[ \t]+`).
-		Group(&pMacroRegex).Append(`[a-zA-Z@]+`).End().
+		Append(macroBackslash).
+		Group(&pMacroRegex).Append(macroNameRegex).End().
+		//
+		OptionalGroup(nil).
+		Append(`\\\{`).
+		Group(&pSyntaxBeginGroup).Append(macroNameRegex).End().
+		Append(`\\\}`).
+		End().
 		MustCompile()
 )
 
@@ -44,7 +58,7 @@ func highlightMacros(src string, ctx context.Context, b builder.Builder) builder
 
 	matches := macroRegex.FindAllStringSubmatch(src, -1)
 	if matches == nil {
-		return b.Append(src)
+		return b.Macro(src)
 	}
 
 	idx := index.GetIndex(ctx)
@@ -52,29 +66,57 @@ func highlightMacros(src string, ctx context.Context, b builder.Builder) builder
 	p := 0
 	for matchId, match := range macroRegex.FindAllStringIndex(src, -1) {
 		if p < match[0] {
-			b.Append(src[p:match[0]])
+			b.Macro(src[p:match[0]])
 		}
-		p = match[1] + 1
+		p = match[1]
 
-		macroName := matches[matchId][pMacroRegex]
+		groupMatch := matches[matchId]
+		macroName, beginName := groupMatch[pMacroRegex], groupMatch[pSyntaxBeginGroup]
 
-		if idx.IsMacroDefined(macroName) {
+		switch {
+		// \begin{macro} or \end{macro}
+		// \end requires \endmacro defined
+		case macroName == "begin" && beginName != "" && idx.IsMacroDefined(beginName),
+			macroName == "end" && beginName != "" && idx.IsMacroDefined(`end`+beginName):
 			b.
+				Append(`\` + macroName).
+				// Append { } so we show that in the output but Brace() to wrap the styling
+				Append(`{`).
+				Brace().
+				BFSeries().
+				Color(`programStatement`).
+				Macro(beginName).
+				End().
+				Append(`}`)
+
+		// \macro and it's defined
+		case idx.IsMacroDefined(macroName):
+			b.
+				// Style a known macro
 				Brace().
 				BFSeries().
 				Color(`programCommand`).
 				Macro(util.TextBackSlash).Append(` `). // Normal not hard spaces
-				Append(macroName).
-				End()
-		} else {
+				Macro(macroName).
+				End().
+				// If we have captured beginName here then write it back
+				If(beginName != "", func(b builder.Builder) builder.Builder {
+					return b.Append(`{`).Macro(beginName).Append(`}`)
+				})
+
+		default:
 			b.
 				Macro(util.TextBackSlash).Append(` `). // Normal not hard spaces
-				Append(macroName)
+				Macro(macroName).
+				// If we have captured beginName here then write it back
+				If(beginName != "", func(b builder.Builder) builder.Builder {
+					return b.Append(`{`).Macro(beginName).Append(`}`)
+				})
 		}
 	}
 
 	if p < len(src) {
-		b.Append(src[p:])
+		b.Macro(src[p:])
 	}
 
 	return b
