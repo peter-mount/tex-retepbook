@@ -41,12 +41,15 @@
 %%SECTION Key definitions
 %%STOPMACRO
 %%DEFMACRO \retep@key@def
-%% Defines a key definition.
-%% Parameter \#1 is the border thickness, \#2 the width of the key,
-%% \#3 the prefix for the colour name, \eg stdKey becomes stdKeyForegrouund for text and stdKey3Background as the fill colour,
-%% and \#4 the label of the key.
-%%
-%% This is used primarily by \textbackslash normalKey, \textbackslash mediumKey and \textbackslash namedKey.
+%%SYNOPSIS
+%%      syntax \retep@key@def{border}{width}{prefix}{label}
+%% description Defines a key definition.
+%%      option {border} border thickness, \eg 0.8pt
+%%      option {width} width of the key, e.g. 1em
+%%      option {prefix} prefix to the colour names, \eg prefixForeground and prefixBackground
+%%      option {label} Label for the key
+%%         see \normalKey, \mediumKey and \namedKey.
+%%END
 \def\retep@key@def#1#2#3#4{%
 	\begingroup%
 	\setlength{\fboxrule}{#1}%
@@ -58,65 +61,84 @@
 }
 
 %%SUBSECTION Normal keys
-%%DEFMACRO \normalKey
 %%STOPMACRO
-%% Standard single char key, 1em wide.
-%%
+%%DEFMACRO \normalKey
+%%SYNOPSIS
+%%      syntax \normalKey[prefix]{label}
+%% description Standard single char key, 1em wide.
+%%      option {prefix} prefix to the colour names, \eg prefixForeground and prefixBackground. Defaults to ``stdKey''
+%%      option {label} Label for the key
+%%         see \retep@key@def
+%%END
 %% \eg \texttt{\textbackslash normalKey\{A\}} renders \normalKey{A}
-%%
-%% Parameter \#1 is optional and is the prefix for the colour name which defaults to stdKey.
-%% Parameter \#2 is the label of the key.
 \newcommand\normalKey[2][stdKey]{ \retep@key@def{0.8pt}{1em}{#1}{#2} }%
 
 %%DEFMACRO \mediumKey
 %%STOPMACRO
-%% Medium width key, 2em wide.
-%%
+%%SYNOPSIS
+%%      syntax \mediumKey[prefix]{label}
+%% description Medium width key, 2em wide.
+%%      option {prefix} prefix to the colour names, \eg prefixForeground and prefixBackground. Defaults to ``stdKey''
+%%      option {label} Label for the key
+%%         see \retep@key@def
+%%END
 %% \eg \texttt{\textbackslash mediumKey\{Alt\}} renders \mediumKey{Alt}
-%%
-%% Parameters same as \textbackslash normalKey.
 \newcommand\mediumKey[2][stdKey]{ \retep@key@def{0.8pt}{2em}{#1}{#2} }
 
 %%DEFMACRO \namedKey
 %%STOPMACRO
-%% Name key, 3em wide.
-%%
+%%SYNOPSIS
+%%      syntax \mediumKey[prefix]{label}
+%% description Name key, 3em wide.
+%%      option {prefix} prefix to the colour names, \eg prefixForeground and prefixBackground. Defaults to ``stdKey''
+%%      option {label} Label for the key
+%%         see \retep@key@def
+%%END
 %% \eg \texttt{\textbackslash namedKey\{Enter\}} renders \namedKey{Enter}
-%%
-%% Parameters same as \textbackslash normalKey.
 \newcommand\namedKey[2][stdKey]{ \retep@key@def{0.8pt}{3em}{#1}{#2} }
 %%STARTMACRO
 
 %%SUBSECTION Shift keys
 %%STOPMACRO
 %%DEFMACRO \controlKey
-%% A Control key. The parameter is either \{\} or a single character representing the key to press with the control key.
-%%
+%%SYNOPSIS
+%%      syntax \controlKey{label}
+%% description A Control key.
+%%      option {label} Label for the key or {}
+%%END
 %% \eg \texttt{\textbackslash controlKey\{\}} renders \controlKey{} whilst
 %% \texttt{\textbackslash controlKey\{C\}} renders \controlKey{C}
 \def\controlKey#1{\namedKey[ctrlKey]{CTRL~#1}}
 
 %%STOPMACRO
-%%DEFMACRO \controlKey
-%% A shift key. Like \textbackslash controlKey, the parameter is either \{\} or a single character representing the key to press.
-%%
+%%DEFMACRO \shiftKey
+%%SYNOPSIS
+%%      syntax \shiftKey{label}
+%% description A shift key.
+%%      option {label} Label for the key or {}
+%%END
 %% \eg \texttt{\textbackslash shiftKey\{\}} renders \shiftKey{} whilst
 %% \texttt{\textbackslash shiftKey\{C\}} renders \shiftKey{C}
 \def\shiftKey#1{\namedKey[ctrlKey]{SHIFT~#1}}
 
 %%STOPMACRO
 %%DEFMACRO \funcKey
-%% A funcKey key. The parameter is a number, usually from $1\dots12$ although some keyboards can have more or less,
-%% like the BBC Micro keyboard \vref{src:macro:def:bbcFkey}
-%%
+%%SYNOPSIS
+%%      syntax \funcKey{no}
+%% description A function key.
+%%      option {no} Key number, usually from $1\dots12$ although some keyboards can have more or less, like the BBC Micro keyboard
+%%         see \bbcFkey
+%%END
 %% \eg \texttt{\textbackslash funcKey\{1\}} renders \funcKey{1}
 \def\funcKey#1{\normalKey[funcKey]{F#1}}
 
 %%STOPMACRO
 %%DEFMACRO \prgFuncKey
-%% Program Function, seen on \IBM 3270 terminals.
-%% The parameter is a number $1\dots3$.
-%%
+%%SYNOPSIS
+%%      syntax \prgFuncKey{no}
+%% description Program Function, seen on \IBM 3270 terminals.
+%%      option {no} Key number, usually from $1\dots3$
+%%END
 %% \eg \texttt{\textbackslash prgFuncKey\{1\}} renders \prgFuncKey{1}
 \def\prgFuncKey#1{\normalKey[prgFuncKey]{PF#1}}
 %%STARTMACRO
@@ -154,19 +176,22 @@
 %% \index{BBC Micro}
 %%STOPMACRO
 %%DEFMACRO \bbcFkey
-%% Renders the function keys for the BBC Microcomputer, which were a distinct red.
-%% The parameter is a number from $0\dots9$.
-%%
+%%SYNOPSIS
+%%      syntax \bbcFkey{no}
+%% description Renders the function keys for the BBC Microcomputer, which were a distinct red.
+%%      option {no} Key number between $0\dots9$
+%%END
 %% \eg \texttt{\textbackslash bbcFkey\{0\}} renders \bbcFkey{0}
 \def\bbcFkey#1{\normalKey[bbcFkey]{f#1}}
 
 %%STOPMACRO
 %%DEFMACRO \bbcCursorKey
-%% BBC Micro Cursor Key
-%%
+%%SYNOPSIS
+%%      syntax \bbcCursorKey{label}
+%% description BBC Micro Cursor Key
+%%      option {label} The parameter is a \TeX symbol to use for the arrow
+%%END
 %% \eg \texttt{\textbackslash bbcCursorKey\{\$\textbackslash wedge\$\}} renders \bbcCursorKey{$\wedge$}
-%%
-%% The parameter is a \TeX symbol to use for the arrow
 \def\bbcCursorKey#1{\normalKey[bbcCursor]{#1}}
 
 %%STOPMACRO
@@ -190,6 +215,6 @@
 \def\bbcCursorRight{\bbcCursorKey{$\rightarrow$}}
 
 %%STOPMACRO
-%%DEFMACRO \bbcFkey
+%%DEFMACRO \bbcCopyKey
 %% BBC Micro Copy Key \bbcCopyKey
 \def\bbcCopyKey{\mediumKey[bbcCursor]{COPY}}

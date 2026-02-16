@@ -219,5 +219,6 @@ var (
 		{find: `...`, replace: Dots + ` `},
 		//
 		{macro: `TeX`}, {macro: `LaTeX`},
+		{macro: `eg`}, {macro: `etc`},
 	}
 )

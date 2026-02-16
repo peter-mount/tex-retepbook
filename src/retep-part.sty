@@ -5,14 +5,14 @@
 \RequirePackage{pgffor}
 \RequirePackage{retep-common}
 
-%%SECTION Creating new document parts
 %%STOPMACRO
 %%DEFMACRO \beginPart
-%%REFMACRO \addPart
-%% This is the primary entry point into the package.
-%%
-%% It indicates that a new part is to be inserted at this specific location and allows for it to be configured.
-%%
+%%SYNOPSIS
+%%      syntax \beginPart{config}
+%% description This macro inserts a new part into the document at this location using the provided configuration.
+%%      option {config} config as a set of keys
+%%         see \addPart
+%%END
 %% \eg to start a new part with the title ``Implementation''
 %% \begin{reteplstplain}
 %%%    \beginPart{
@@ -36,8 +36,8 @@
 %%SECTION Configuration keys
 %%STOP
 \pgfkeys{%
+%%START
 	/retep/book/part/.cd,
-	%%START
 	%% Internal keys holding the page layout of the part page and the content following it.
 	%%
 	%% The defaults are wide for the part and margin for the content.
@@ -57,6 +57,7 @@
 %%START
 
 %%SECTION Utilities
+%%STARTMACRO
 
 \newif\if@retep@part@included\@retep@part@includedfalse% Set if we have included a part
 

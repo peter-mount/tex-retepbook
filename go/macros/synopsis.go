@@ -170,11 +170,12 @@ func macroSynopsisEntry(ctx context.Context, match []string) error {
 	case "see also":
 		for _, e := range strings.Split(text, " ") {
 			if util.HasPrefix(e, `\`) {
-				b.MacroIndex(e, "")
+				b.MacroIndex(e, "").
+					Append(e).
+					VRef("src:macro:def:" + e)
 			}
+			highlightMacros(e, ctx, b).Append(` `)
 		}
-
-		highlightMacros(text, ctx, b)
 
 	default:
 		highlightMacros(text, ctx, b)
