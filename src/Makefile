@@ -12,6 +12,7 @@ $(BUILD)/content.tex:\
 		retep.sty \
 		retep-appendix.sty \
 		retep-color.sty \
+		retep-common.sty \
 		retep-identifiers.sty \
 		retep-index.sty \
 		retep-keys.sty \
@@ -19,4 +20,6 @@ $(BUILD)/content.tex:\
 		retep-paper.sty \
 		retep-part.sty
 	@$(call LOG,"PARSEDOC","$@")
-	@$(call EXEC,$(PARSEDOC) -o $@ -d $(DIST) $^)
+	@$(PARSEDOC) -o $@ -d $(DIST) $^
+
+#	@$(call EXEC,$(PARSEDOC) -o $@ -d $(DIST) $^)
