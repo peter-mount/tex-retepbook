@@ -171,6 +171,7 @@ func TexEscape(s string) string {
 }
 
 type texEscape struct {
+	macro    string
 	find     string
 	replace  string
 	noRepair bool // true then do not repair
@@ -178,6 +179,11 @@ type texEscape struct {
 
 func (te texEscape) Replace(s string) string {
 	n := s
+
+	if te.macro != "" {
+		te.find = TextBackSlash + ` ` + te.macro
+		te.replace = `\` + te.macro
+	}
 
 	// Look for "\textbackslash {" which is where we've escaped "\{" externally and revert it
 	if !te.noRepair {
@@ -211,5 +217,7 @@ var (
 		{find: `~`, replace: TextAsciiTilde + ` `},
 		{find: `^`, replace: TextAsciiCircum + ` `},
 		{find: `...`, replace: Dots + ` `},
+		//
+		{macro: `TeX`}, {macro: `LaTeX`},
 	}
 )
