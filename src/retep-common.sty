@@ -1,126 +1,131 @@
-%%
-%%Provides support code for packages using pgfkeys
+%% This package provides support code for packages using etoolbox or pgfkeys.
 \ProvidesPackage{retep-common}
 \RequirePackage{etoolbox}
 \RequirePackage{pgfkeys}
 \RequirePackage{pgffor}
 \RequirePackage{retep-math}
 
+%%STOPMACRO
+%%DEFMACRO \@retepForeach
 %%REFMACRO \foreach
-\let\@retepForeach\foreach% Some other package overwrites \textbackslash foreach from pgffor so keep a reference to the pgf one
+\let\@retepForeach\foreach% Some other package overwrites \textbackslash foreach from pgffor so keep a reference to the pgf original as we use that one
 
-%----------------------------------------------------------------------------------------
-%	\listlength{count}{macro}		Sets count to the number of entries in a list
-%	\listcslength{count}{csname}	same but uses a csname
-%----------------------------------------------------------------------------------------
-\newcount\@retep@length
+%%SECTION etoolbox lists
+
+\newcount\@retep@length% Counter used for calculating a list length
+
+%%STOPMACRO
+%%DEFMACRO \listlength@count
+%%SYNOPSIS
+%%        name \listlength@count
+%% description Increments the counter \@retep@length by one.
+%%        note The parameter \#1 is ignored but is required by etoolbox
+%%     example \forlistloop{\listlength@count}{#2}
+%%END
 \def\listlength@count#1{\advance\@retep@length by 1}
+
+%%STOPMACRO
+%%DEFMACRO \listlength
+%%SYNOPSIS
+%%        name \listlength
+%%      syntax \listlength{count}{macro}
+%% description Calculate the length of the list stored in macro and store the result in the counter count.
+%%      option {count} counter to store the result
+%%      option {macro} macro containing the list
+%%END
 \def\listlength#1#2{%
 	\@retep@length=0%
 	\forlistloop{\listlength@count}{#2}%
 	#1=\@retep@length%
 }
 
+%%STOPMACRO
+%%DEFMACRO \listcslength
+%%SYNOPSIS
+%%        name \listcslength
+%%      syntax \listcslength{count}{csname}
+%% description Calculate the length of the list stored in csname and store the result in the counter count.
+%%      option {count} counter to store the result
+%%      option {csname} csname of the list
+%%END
 \def\listcslength#1#2{%
 	\@retep@length=0%
 	\forlistcsloop{\listlength@count}{#2}%
 	#1=\@retep@length%
 }
 
-%----------------------------------------------------------------------------------------
-%	\retepRepeat{count}{code}	Run code count number of times
-%----------------------------------------------------------------------------------------
-\newcount\@retep@repeat
+\newcount\@retep@repeat% counter used to track the number of repetitions made in \textbackslash retepRepeat
+
+%%SECTION Macros
+
+%%STOPMACRO
+%%DEFMACRO \retepRepeat
+%%SYNOPSYS
+%%        name \retepRepeat
+%%      syntax \retepRepeat{count}{code}
+%% description Execute code count times
+%%      option {count} The number of times to execute code
+%%      option {code} Code to repeat
+%%END
 \def\retepRepeat#1#2{%
-	\ifnum#1>0{%
-	\@retep@repeat=0\loop\ifnum\@retep@repeat<#1{#2}\advance\@retep@repeat1\repeat%
-	}{}%
+  \ifnum#1>0{%
+    \@retep@repeat=0\loop\ifnum\@retep@repeat<#1{#2}\advance\@retep@repeat1\repeat%
+  }{}%
 }
 
-%----------------------------------------------------------------------------------------
-%	\retepConcatenate{macro1}{macro2}{macro3}	set macro1 to be macros 2 & 3 joined.
-%
-%	Note: macro2 and 3 can be text content
-%
-% e.g. \retepConcatenate{\temp}{\temp}{c} appends c to \temp
-%----------------------------------------------------------------------------------------
+%%STOPMACRO
+%%DEFMACRO \retepConcatenate
+%%SYNOPSIS
+%%        name \retepConcatenate
+%%      syntax \retepConcatenate{dest}{macro1}{macro2}
+%% description Join the content of macro1 and macro2 and store it in the macro dest
+%%     example \retepConcatenate{\temp}{\temp}{c}
+%%       blank appends c to \temp
+%%        note macro1 and macro2 can be text content
+%%END
 \def\retepConcatenate#1#2#3{
 	\expandafter\expandafter\expandafter
 	\gdef\expandafter\expandafter\expandafter
 	#1\expandafter\expandafter\expandafter
 	{\expandafter#2#3}
 }
-%----------------------------------------------------------------------------------------
-%	\retepTabular{macro}		Allows \begin{tabular}{macro} for dynamic column defs
-%	\endretepTabular			Equivalent to \end{tabular}
-%
-% This is a trick from circuitikz to handle \begin{tabular}{\temp}
-%
-% Issue #2:
-%	\begin{retepTabular}{macro} does not work so you have to use it in the old way
-% 	for now: \retepTabular{macro} content \endretepTabular
-%----------------------------------------------------------------------------------------
+
+%%SECTION Tabulars
+
+%%STOPMACRO
+%%DEFMACRO \retepTabular
+%%
+%% This macro along with \textbackslash endretepTabular implements an environment extending tabular where the configuration for the tabular's columns are provided by a macro rather than inline.
+%%
+%% This is useful if the tabular is configured dynamically, \eg via pfgkeys.
+%%
+%%SYNOPSIS
+%%      syntax \retepTabular{macro}
+%% description Allows \begin{tabular}{macro} for dynamic column defs
+%%       blank Like any environment this environment is terminated with \end{retepTabular}
+%%        note This is a trick from circuitikz to handle \begin{tabular}{\temp}
+%%     example \retepTabular{macro} content \endretepTabular
+%%END
+%% \paragraph{Issue #2}\textbackslash begin\{retepTabular\}\{macro\} does not work so you have to use it in the old way for now
+
 \def\retepTabular#1{%
 	\def\@retep@temp@tabular@x{\tabular}%
 	\expandafter\@retep@temp@tabular@x\expandafter{#1}%
 }
+%%STOPMACRO
+%%DEFMACRO \endretepTabular
+%% Equivalent to \end{tabular}
 \def\endretepTabular{\endtabular}
 
-%----------------------------------------------------------------------------------------
-% \@retepCommon@run{prefix}{arg}{code}	Store parameters and run code
-% \@retepCommon@get{key}{macro}			Store the key prefix/key in macro
-% \@retepCommon@exec{key}				Use for keys that have .code, so we don't want the value
-%----------------------------------------------------------------------------------------
-\def\@retepCommon@run#1#2#3{
-	%\begingroup
-	\edef\@retepCommon@prefix{#1}
-	\def\@retepCommon@arg{#2}
-	#3
-	%\endgroup
-}
-\def\@retepCommon@get#1#2{\pgfkeysgetvalue{\@retepCommon@prefix/#1}{#2}}
-\def\@retepCommon@eget#1#2{
-	\@retepCommon@get{#1}{\@retep@temp@get}
-	\edef#2{\@retep@temp@get}
-	}
-\def\@retepCommon@exec#1{\@retepCommon@get{#1}{\@retep@temp}\@retep@temp}
-\def\@retepCommon@set#1#2{\pgfkeyssetvalue{\@retepCommon@prefix/#1}{#2}}
-\def\@retepCommon@value#1{\pgfkeysvalueof{\@retepCommon@prefix/#1}}
+%%SECTION Tables
 
-%----------------------------------------------------------------------------------------
-% pgfkeys handler ..print to log which writes the current value to the log
-%----------------------------------------------------------------------------------------
-\pgfkeysdef{/handlers/.print to log}{%
-	\pgfkeysgetvalue{\pgfkeyscurrentpath}{\temp}%
-	\typeout{XXXX \pgfkeyscurrentpath = \temp}% XXXX is a rare prefix in the log, so can be grepped
-}
-
-%----------------------------------------------------------------------------------------
-% Simple handler which returns the current value
-%----------------------------------------------------------------------------------------
-\pgfkeysdef{/handlers/.value of}{\pgfkeysvalueof{\pgfkeyscurrentpath}}
-
-%----------------------------------------------------------------------------------------
-% /.vref			Passes the value to vref for output.
-% 					If the reference does not exist then it returns nothing.
-%
-% \vrefifdefined	As above but as a command
-%----------------------------------------------------------------------------------------
-\pgfkeysdef{/handlers/.vref}{%
-	\pgfkeysgetvalue{\pgfkeyscurrentpath}{\temp}%
-	\ifcsdef{r@\temp}{\vref\temp}{}%
-}
-% NB: look at varioref.txt and you see this in action but returning ?? or a warning etc
-% so bypassing that means we can have nothing rather than a warning - handy in ref tables
-\def\vrefifdefined#1{\ifvrefdefined{#1}{\vref#1}{}}%
-\def\ifvrefdefined#1{\ifcsdef{r@#1}}
-%----------------------------------------------------------------------------------------
-%	\retepCommonTableInit{prefix}		Sets up the table keys with the required config
-%----------------------------------------------------------------------------------------
-% For some reason cannot use boolean keys as, for me, you cannot change the falue.
-% e.g. had it set with key called wide, but setting it to false says it needs to be true
-% or false. Something must be broken on my setup
-%
+%%STOPMACRO
+%%DEFMACRO \retepCommonTableInit
+%%SYNOPSIS
+%%      syntax \retepCommonTableInit{path}
+%% description Configures pgfkeys to have the keys required by \retepCommonTable configured under the path.
+%%      option {path} Path within pgfkeys to where the tables configuration is located
+%%END
 \def\retepCommonTableInit#1{
 	\pgfkeys{
 		#1/.cd,
@@ -138,16 +143,30 @@
 	}
 }
 
-%----------------------------------------------------------------------------------------
-%	\retepCommonTable{prefix}{before}{code}		Starts a table based on keys
-%
-% prefix is prepended to the path when looking for it's keys:
-%
-%	prefix\wide			boolean		true for a wide table, false normal
-%	prefix\long			boolean		true for a long table, false normal
-%	prefix\caption		string		Caption if defined
-%	prefix\label		string		Label if defined
-%----------------------------------------------------------------------------------------
+%%STOPMACRO
+%%DEFMACRO \retepCommonTable
+%%SYNOPSIS
+%%     syntax \retepCommonTable{prefix}{before}{code}
+%% description Starts a table based on keys
+%%     option {prefix} is the path where the pgfkeys configuring this table are located.
+%%     option {before} macro code executed before the table is generated
+%%     option {code} macro code executed to get the table content
+%%END
+%%
+%% prefix is prepended to the path when looking for it's keys:
+%% \begin{table}
+%% \caption{prefix keys for \textbackslash retepCommonTable}
+%% \label{src:tab:retep-common:retepCommonTable:prefix}
+%% \begin{tabular}{lll}
+%% \toprule
+%% Key & Type & Description \\ \midrule
+%%	prefix/wide			& boolean		& true for a wide table, false normal \\
+%%	prefix/long			& boolean		& true for a long table, false normal \\
+%%	prefix/caption		& string		& Caption if defined \\
+%%	prefix/label		& string		& Label if defined \\ \bottomrule
+%% \end{tabular}
+%% \end{table}
+%%
 \def\retepCommonTable#1#2#3{
 	\@retepCommon@run{#1}{#3}{%
 		\@retepCommon@get{header}{\@retep@temp@header}%
@@ -164,7 +183,9 @@
 	}
 }
 
-% Wrappers around the supported table types
+%%STOPMACRO
+%%DEFMACRO \@retep@common@table@normal
+%% Handles the generation of a normal table with tabular content
 \def\@retep@common@table@normal{
 	\begin{table}[ht]
 		\@retepCommon@value{caption}%
@@ -176,6 +197,10 @@
 		\endretepTabular
 	\end{table}
 }
+
+%%STOPMACRO
+%%DEFMACRO \@retep@common@table@side
+%% Handles the generation of a wide table with tabular content
 \def\@retep@common@table@wide{
 	\begin{table*}[h!]
 		\@retepCommon@value{caption}%
@@ -188,4 +213,57 @@
 	\end{table*}
 }
 
-%----------------------------------------------------------------------------------------
+%%STOPMACRO
+%%DEFMACRO \@retepCommon@run
+%% \textbackslash @retepCommon@run\{prefix\}\{arg\}\{code\}	Store parameters and run code
+\def\@retepCommon@run#1#2#3{
+	%\begingroup
+	\edef\@retepCommon@prefix{#1}
+	\def\@retepCommon@arg{#2}
+	#3
+	%\endgroup
+}
+%%STOPMACRO
+%%DEFMACRO \@retepCommon@run
+%% \textbackslash @retepCommon@get\{key\}\{macro\}			Store the key prefix/key in macro
+\def\@retepCommon@get#1#2{\pgfkeysgetvalue{\@retepCommon@prefix/#1}{#2}}
+\def\@retepCommon@eget#1#2{
+	\@retepCommon@get{#1}{\@retep@temp@get}
+	\edef#2{\@retep@temp@get}
+}
+
+%%STOPMACRO
+%%DEFMACRO \@retepCommon@run
+%% \textbackslash @retepCommon@exec\{key\}				Use for keys that have .code, so we don't want the value
+\def\@retepCommon@exec#1{\@retepCommon@get{#1}{\@retep@temp}\@retep@temp}
+\def\@retepCommon@set#1#2{\pgfkeyssetvalue{\@retepCommon@prefix/#1}{#2}}
+\def\@retepCommon@value#1{\pgfkeysvalueof{\@retepCommon@prefix/#1}}
+
+%%SECTION pgfkeys handlers
+
+\pgfkeysdef{/handlers/.print to log}{% pgfkeys handler to print \#1 to the log file
+	\pgfkeysgetvalue{\pgfkeyscurrentpath}{\temp}%
+	%% XXXX is a rare prefix in the log, so can be grepped easily
+	\typeout{XXXX \pgfkeyscurrentpath = \temp}%
+}
+
+\pgfkeysdef{/handlers/.value of}{% Simple handler which returns the current value
+	\pgfkeysvalueof{\pgfkeyscurrentpath}%
+}
+
+\pgfkeysdef{/handlers/.vref}{% Passes the value to vref for output. If the reference does not exist then it returns nothing.
+	\pgfkeysgetvalue{\pgfkeyscurrentpath}{\temp}%
+	\ifcsdef{r@\temp}{\vref\temp}{}%
+}
+
+%%STOPMACRO
+%%DEFMACRO \vrefifdefined
+%% NB: look at varioref.txt and you see this in action but returning ?? or a warning \etc so bypassing that means we can have nothing rather than a warning - handy in ref tables
+\def\vrefifdefined#1{\ifvrefdefined{#1}{\vref#1}{}}%
+%%DEFMACRO \ifvrefdefined
+%% \textbackslash ifvrefdefined\{reference\}\{true\}\{false\}
+%%
+%% Execute true if reference has been defined, false otherwise.
+%%
+%% This is shorthand for \textbackslash ifcsdef\{r@\#1\}\{true\}\{false\}
+\def\ifvrefdefined#1{\ifcsdef{r@#1}}

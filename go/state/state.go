@@ -2,6 +2,7 @@ package state
 
 import (
 	"context"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -39,6 +40,14 @@ func (w *State) WithKey(ctx context.Context) context.Context {
 
 func GetState(ctx context.Context) *State {
 	return ctx.Value("State").(*State)
+}
+
+func (w *State) Error(s string) error {
+	return fmt.Errorf("%s:%d:%s", w.FileName, w.LineNo, s)
+}
+
+func (w *State) Errorf(f string, a ...any) error {
+	return w.Error(fmt.Sprintf(f, a...))
 }
 
 // Get a named property. If it does not exist then "" is returned.
