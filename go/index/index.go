@@ -18,6 +18,7 @@ type Index struct {
 	defs     []string               // definitions to place in index file
 	files    []string               // files for  LaTeX to input from the index
 	macros   map[string]interface{} // map of macros defined by us in every project
+	phase1   bool
 }
 
 func NewIndex(name, distDir string) task.TaskFactory {
@@ -97,4 +98,18 @@ func (i *Index) IsMacroDefined(k string) bool {
 	k = strings.TrimPrefix(k, `\`)
 	_, exists := i.macros[k]
 	return exists
+}
+
+func (i *Index) IsPhase1() bool {
+	return i.phase1
+}
+
+func StartPhase1(ctx context.Context) error {
+	GetIndex(ctx).phase1 = true
+	return nil
+}
+
+func StartPhase2(ctx context.Context) error {
+	GetIndex(ctx).phase1 = false
+	return nil
 }

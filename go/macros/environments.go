@@ -3,6 +3,7 @@ package macros
 import (
 	"context"
 	"github.com/peter-mount/retep/go/document"
+	"github.com/peter-mount/retep/go/index"
 	"github.com/peter-mount/retep/go/state"
 	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/builder"
@@ -55,12 +56,15 @@ func environmentReference(ctx context.Context) error {
 
 	state.Set(envKey, macro)
 
+	idx := index.GetIndex(ctx)
+
 	b := builder.TeX()
 
 	switch {
 	// definition or for backwards compatibility an indexdefinition defines it
 	case envType == envDefPrefix,
 		reference == util.IndexDefinition:
+		idx.DefineMacro(macro)
 		b.MiniSec().
 			Append(macro).Append(" environment").
 			End().
@@ -70,7 +74,9 @@ func environmentReference(ctx context.Context) error {
 		b.EnvironmentIndex(macro, reference)
 	}
 
-	document.GetDocument(ctx).Write(b)
+	if !idx.IsPhase1() {
+		document.GetDocument(ctx).Write(b)
+	}
 
 	return state.Consume()
 }

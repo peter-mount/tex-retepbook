@@ -15,7 +15,7 @@ import (
 const (
 	MacroDef            = "def"
 	MacroNewCommand     = "newcommand"
-	MacroNewCommandStar = "newcommand+"
+	MacroNewCommandStar = "newcommand*"
 	MacroNewCounter     = "newcounter"
 	MacroNewCount       = "newcount"
 	MacroNewIf          = "newif"
@@ -33,7 +33,12 @@ var (
 		StartOfLine().WhiteSpace().
 		// Capture the command src
 		Append(`\\`).
-		OneOf(&macroDefName, MacroDef, MacroNewCounter, MacroNewCount, MacroNewIf, MacroNewLength).
+		OneOf(&macroDefName,
+			MacroDef,
+			MacroNewCommand, MacroNewCommandStar,
+			MacroNewCounter, MacroNewCount,
+			MacroNewIf,
+			MacroNewLength).
 		// macroName or {macroName}
 		Group(nil).
 		Group(&macroDefMacroNameUnbraced).Append(`\\[a-zA-Z@]+`).End().Append(`[\\{[# \t]?`).
@@ -50,7 +55,6 @@ var (
 )
 
 func macroDefinition(ctx context.Context) error {
-	doc := document.GetDocument(ctx)
 	state := state2.GetState(ctx)
 
 	if state.IsBool(macroDisabledFlag) {
@@ -69,6 +73,11 @@ func macroDefinition(ctx context.Context) error {
 	if macroName == "" {
 		macroName = match[macroDefMacroNameBraced]
 	}
+
+	idx := index.GetIndex(ctx).
+		DefineMacro(macroName)
+
+	state.Set(macroNameKey, macroName)
 
 	b := builder.TeX().
 		MiniSec().Append(macroName).End()
@@ -145,10 +154,10 @@ func macroDefinition(ctx context.Context) error {
 			LengthIndex(macroName, util.IndexDefinition)
 	}
 
-	state.Set(macroNameKey, macroName)
-	index.GetIndex(ctx).DefineMacro(macroName)
-
-	doc.Writeln(b.Build())
+	if !idx.IsPhase1() {
+		document.GetDocument(ctx).
+			Write(b)
+	}
 
 	macroDisableNext(ctx)
 	return task.StopTask

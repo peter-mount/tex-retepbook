@@ -2,7 +2,6 @@ package macros
 
 import (
 	"context"
-	"fmt"
 	"github.com/peter-mount/retep/go/index"
 	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/builder"
@@ -33,17 +32,12 @@ var (
 		MustCompile()
 
 	pMacroRegex int
-	macroRegexS = regex.New().
+	macroRegex  = regex.New().
 		//
 		Append(`\\textbackslash[ \t]+`).
-		Group(&pMacroRegex).Append(`[a-zA-Z@]+`).End()
-	macroRegex = macroRegexS.
-			MustCompile()
+		Group(&pMacroRegex).Append(`[a-zA-Z@]+`).End().
+		MustCompile()
 )
-
-func init() {
-	fmt.Println(macroRegexS.String())
-}
 
 func highlightMacros(src string, ctx context.Context, b builder.Builder) builder.Builder {
 	src = util.TexEscape(src)

@@ -17,6 +17,7 @@ const (
 
 func macroReference(ctx context.Context) error {
 	state := state2.GetState(ctx)
+	idx := index.GetIndex(ctx)
 
 	b := builder.TeX()
 
@@ -32,14 +33,16 @@ func macroReference(ctx context.Context) error {
 	default:
 		trimmed := strings.TrimSpace(state.TrimmedLine[len(macroDefinitionPrefix):])
 		state.Set(macroNameKey, trimmed)
-		index.GetIndex(ctx).DefineMacro(trimmed)
+		idx.DefineMacro(trimmed)
 
 		b.MiniSec().Append(trimmed).End().
 			Label("src:macro:def:"+trimmed).
 			MacroIndex(trimmed, util.IndexDefinition)
 	}
 
-	document.GetDocument(ctx).Write(b)
+	if !idx.IsPhase1() {
+		document.GetDocument(ctx).Write(b)
+	}
 
 	return nil
 }

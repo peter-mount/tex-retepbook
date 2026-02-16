@@ -17,19 +17,19 @@ import (
 func Parser(ctx context.Context) error {
 	// Configure ourselves
 	phase1 := task.Of().
-		Then(task.Of().
-			// Requirements
-			Then(requirements.RequirePackage).
-			// commands
-			Match(regex.DeclareRegexMacroTask, util.HasPrefix, util.RegexMacroPrefix).
-			Match(index.DefineMacroTask, util.HasPrefix, util.DefineMacro).
-			// Scan each line
-			Using(file.Scanner).
-			//Run this util against each source file
-			Using(file.ScanArgs).
-			// After this point, these get run once
-			Using(macros.MatchMacrosPhase1).
-			Using(tex.RetepColorPhase1))
+		// Requirements
+		Then(requirements.RequirePackage).
+		// commands
+		Match(regex.DeclareRegexMacroTask, util.HasPrefix, util.RegexMacroPrefix).
+		Match(index.DefineMacroTask, util.HasPrefix, util.DefineMacro).
+		// Macros
+		Using(macros.MatchMacrosPhase1).
+		EndMatch().
+		// Scan each line
+		Using(file.Scanner).
+		//Run this util against each source file
+		Using(file.ScanArgs).
+		Using(tex.RetepColorPhase1)
 
 	// Generate documentation
 	phase2 := task.Of().
@@ -63,5 +63,8 @@ func Parser(ctx context.Context) error {
 		//Run this util against each source file
 		Using(file.ScanArgs)
 
-	return task.Of(phase1, phase2).Do(ctx)
+	return task.Of(
+		index.StartPhase1, phase1,
+		index.StartPhase2, phase2,
+	).Do(ctx)
 }
