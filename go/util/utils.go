@@ -210,5 +210,6 @@ var (
 		{find: `]`, replace: `\]`},
 		{find: `~`, replace: TextAsciiTilde + ` `},
 		{find: `^`, replace: TextAsciiCircum + ` `},
+		{find: `...`, replace: Dots + ` `},
 	}
 )
