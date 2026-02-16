@@ -13,6 +13,7 @@ import (
 
 const (
 	MacroDef            = "def"
+	MacroLet            = "let"
 	MacroNewCommand     = "newcommand"
 	MacroNewCommandStar = "newcommand*"
 	MacroNewCounter     = "newcounter"
@@ -34,6 +35,7 @@ var (
 		Append(`\\`).
 		OneOf(&macroDefName,
 			MacroDef,
+			MacroLet,
 			MacroNewCommand, MacroNewCommandStar,
 			MacroNewCounter, MacroNewCount,
 			MacroNewIf,
@@ -41,7 +43,7 @@ var (
 		).
 		// macroName or {macroName}
 		Group(nil).
-		Group(&macroDefMacroNameUnbraced).Append(`\\[a-zA-Z@]+`).End(). //.Append(`[\\ \t\{\[\#]?`).
+		Group(&macroDefMacroNameUnbraced).Append(`\\[a-zA-Z@]+`).End().Append(`[\\ \t\{\[\#]?`).
 		Or().
 		//Brace(&macroDefMacroNameBraced).
 		//Append(`\{`).Group(&macroDefMacroNameBraced).Append(`\\[a-zA-Z@]+`).End().Append(`\}`).

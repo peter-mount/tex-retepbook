@@ -20,6 +20,13 @@ func Test_macroDefinition(t *testing.T) {
 		// \def
 		{macroDefined: `\simpledef`, src: `\def\simpledef{}`},
 		{macroDefined: `\listlength`, src: `\def\listlength#1#2{`},
+		// \let
+		{
+			macroDefined: `\@retep@appdx@oldAppendix`,
+			src:          `\let\@retep@appdx@oldAppendix=\appendix% Copy original command`,
+			comment:      `Copy original command`,
+		},
+		{macroDefined: `\listlength`, src: `\def\listlength#1#2{`},
 		// \newcount
 		{macroDefined: `\simpleCount`, src: `\newcount\simpleCount`},
 		{macroDefined: `\simple@Count`, src: `\newcount\simple@Count`},
@@ -31,6 +38,12 @@ func Test_macroDefinition(t *testing.T) {
 			macroDefined: `\@retep@length`,
 			src:          `\newcount\@retep@length% Counter used for calculating a list length`,
 			comment:      `Counter used for calculating a list length`,
+		},
+		// newif
+		{
+			macroDefined: `\ifshowappendixpart`,
+			src:          `\newif\ifshowappendixpart \showappendixparttrue% if to determine if the part is required before the appendices`,
+			comment:      `if to determine if the part is required before the appendices`,
 		},
 	}
 	for _, tt := range tests {
@@ -50,22 +63,25 @@ func Test_macroDefinition(t *testing.T) {
 					idx := index.GetIndex(ctx)
 
 					// test matching result
-					if match, ok := state.GetData("match").([]string); ok {
-						if tt.comment != "" && tt.comment != match[macroDefComment] {
-							t.Errorf("Comment expected %q\ngot %q\n", tt.comment, match[macroDefComment])
-						}
-					} else if match == nil {
+					match, _ := state.GetData("match").([]string)
+
+					switch {
+					case match == nil:
 						t.Fatalf("Expected match, got none")
-					}
+
+					case len(match) < macroDefComment: // works as comment is the last capture group
+						t.Errorf("Expected %d matches, got %d", macroDefComment, len(match))
+
+					case tt.comment != match[macroDefComment]:
+						t.Errorf("Comment expected %q\ngot %q\n", tt.comment, match[macroDefComment])
 
 					// Macro should be defined
-					if !idx.IsMacroDefined(tt.macroDefined) {
+					case !idx.IsMacroDefined(tt.macroDefined):
 						t.Errorf("Expected %q to be defined", tt.macroDefined)
-					}
 
 					// macroNameKey should also be set for synopsis
-					if got := state.Get(macroNameKey); got != tt.macroDefined {
-						t.Errorf("Expected macroNameKey set, got %q", got)
+					case state.Get(macroNameKey) != tt.macroDefined:
+						t.Errorf("Expected macroNameKey set, got %q", state.Get(macroNameKey))
 					}
 
 					return nil
