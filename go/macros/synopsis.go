@@ -36,16 +36,16 @@ var (
 		//
 		WhiteSpace().
 		OneOf(&pSynopsisEntryName,
-			"blank",
+			"blank item", "blank",
 			"example",
 			"description",
 			"format", "function",
 			"heading",
 			"src",
 			"note",
-			"onentry", "entry", "onexit", "exit",
+			"on entry", "on exit",
 			"remarks",
-			"see", "seealso",
+			"see also", "see",
 			"short", "syntax",
 		).
 		//
@@ -120,8 +120,10 @@ func macroSynopsis(ctx context.Context) error {
 
 		// If defmacro set the src then use it
 		if macroName := state.Get(macroNameKey); macroName != "" {
-			b.Append(`src=`).
-				Brace().Append(macroName).End().Append(`,`).
+			b.Append(`name=`).
+				Brace()
+			highlightMacros(macroName, ctx, b)
+			b.End().Append(`,`).
 				NL()
 			state.Set(macroNameKey, "")
 		}
@@ -149,11 +151,8 @@ func macroSynopsisEntry(ctx context.Context, match []string) error {
 	case "blank":
 		name = "blank item"
 
-	// These are "on entry" and "on exit"
-	case "onentry", "onexit", "entry", "exit":
-		name = "on " + strings.TrimPrefix(name, "on")
-
-	case "see", "seealso":
+	// see -> see also
+	case "see":
 		name = "see also"
 	}
 
@@ -221,18 +220,20 @@ func macroSynopsisEntry2(ctx context.Context, match []string) error {
 					return b.ItShape()
 				}).
 			Append(label).
-			End().
-			Brace().Append(text).End().
-			Append(`,`).
-			NL()
+			End()
 
 	default:
 		b.Append(`item=`).
-			Brace().Append(label).End().
-			Brace().Append(text).End().
-			Append(`,`).
-			NL()
+			Brace().Append(label).End()
 	}
+
+	b.Brace()
+
+	highlightMacros(text, ctx, b)
+
+	b.End().
+		Append(`,`).
+		NL()
 
 	document.GetDocument(ctx).
 		Write(b)
