@@ -155,7 +155,7 @@ func (b *builder) Comment(v *int) Builder {
 
 func (b *builder) Brace(v *int) Builder {
 	return b.Append(`\{`).
-		Group(v).Append(`[^\}]+`).End().
+		Group(v).Append(`[^}]+`).End().
 		Append(`\}`)
 }
 

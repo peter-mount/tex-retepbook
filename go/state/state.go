@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 )
 
@@ -20,16 +21,19 @@ type State struct {
 	TrimmedLine     string // RawLine trimmed of leading/trailing whitespace
 	ListingDisabled bool   // true then listings are diabled
 
-	data map[string]string
+	data map[string]any
+
+	sectionLevel SectionLevel
 }
 
 // NewState create a new State based on a fileName
 func NewState(fileName string) *State {
 	baseFileName := filepath.Base(fileName)
 	state := &State{
-		FileName:    fileName,
-		PackageName: strings.TrimSuffix(baseFileName, filepath.Ext(baseFileName)),
-		data:        make(map[string]string),
+		FileName:     fileName,
+		PackageName:  strings.TrimSuffix(baseFileName, filepath.Ext(baseFileName)),
+		data:         make(map[string]any),
+		sectionLevel: sectionLevels["chapter"],
 	}
 	return state
 }
@@ -50,9 +54,23 @@ func (w *State) Errorf(f string, a ...any) error {
 	return w.Error(fmt.Sprintf(f, a...))
 }
 
+// GetData a named property. If it does not exist then "" is returned.
+func (w *State) GetData(n string) any {
+	return w.data[n]
+}
+
+// SetData a named property
+func (w *State) SetData(n string, v any) {
+	w.data[n] = v
+}
+
 // Get a named property. If it does not exist then "" is returned.
 func (w *State) Get(n string) string {
-	return w.data[n]
+	v := w.data[n]
+	if s, ok := v.(string); ok {
+		return s
+	}
+	return ""
 }
 
 // Set a named property
@@ -62,7 +80,8 @@ func (w *State) Set(n, v string) {
 
 // IsBool returns true if a property is set to anything other than ""
 func (w *State) IsBool(n string) bool {
-	return w.data[n] != ""
+	_, exists := w.data[n]
+	return exists
 }
 
 // SetBool sets a key to "true" if v is true, or removes it if false.
@@ -98,4 +117,11 @@ func stateBool(keys []string, v bool) func(context.Context) error {
 func (w *State) Consume() error {
 	w.TrimmedLine = ""
 	return nil
+}
+
+func (w *State) FindStringSubmatch(regex *regexp.Regexp) []string {
+	match := regex.FindStringSubmatch(w.TrimmedLine)
+	// Used for testing
+	w.SetData("match", match)
+	return match
 }

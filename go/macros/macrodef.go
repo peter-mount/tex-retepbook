@@ -8,7 +8,6 @@ import (
 	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/builder"
 	"github.com/peter-mount/retep/go/util/regex"
-	"github.com/peter-mount/retep/go/util/task"
 	"strings"
 )
 
@@ -38,17 +37,20 @@ var (
 			MacroNewCommand, MacroNewCommandStar,
 			MacroNewCounter, MacroNewCount,
 			MacroNewIf,
-			MacroNewLength).
+			MacroNewLength,
+		).
 		// macroName or {macroName}
 		Group(nil).
-		Group(&macroDefMacroNameUnbraced).Append(`\\[a-zA-Z@]+`).End().Append(`[\\{[# \t]?`).
+		Group(&macroDefMacroNameUnbraced).Append(`\\[a-zA-Z@]+`).End(). //.Append(`[\\ \t\{\[\#]?`).
 		Or().
-		Brace(&macroDefMacroNameBraced). //Group(&macroDefMacroNameBraced).Append(`\{\\[a-zA-Z@]+\}`).End().
+		//Brace(&macroDefMacroNameBraced).
+		//Append(`\{`).Group(&macroDefMacroNameBraced).Append(`\\[a-zA-Z@]+`).End().Append(`\}`).
+		Append(`\{`).Group(&macroDefMacroNameBraced).Append(`[^}]*`).End().Append(`\}`).
 		End().
 		// optional [...] box, e.g. \newcounter{src}[super counter]
-		OptionalSquare(&macroDefOptional).
+		//OptionalSquare(&macroDefOptional).
 		// Ignore rest of line
-		Append(`[^%]*`).
+		//Append(`[^%]*`).
 		// Capture the comment so we can include the documentation
 		Comment(&macroDefComment).
 		MustCompile()
@@ -61,9 +63,7 @@ func macroDefinition(ctx context.Context) error {
 		return nil
 	}
 
-	trimmed := state.TrimmedLine
-
-	match := macroRegDef.FindStringSubmatch(trimmed)
+	match := state.FindStringSubmatch(macroRegDef)
 	if match == nil {
 		return nil
 	}
@@ -79,8 +79,7 @@ func macroDefinition(ctx context.Context) error {
 
 	state.Set(macroNameKey, macroName)
 
-	b := builder.TeX().
-		MiniSec().Append(macroName).End()
+	b := state.AddSection(builder.TeX()).Append(macroName).End()
 
 	if comment := match[macroDefComment]; comment != "" {
 		b.Macro(comment)
@@ -120,7 +119,7 @@ func macroDefinition(ctx context.Context) error {
 
 		// If we use macroTrue or macroFalse on the same line, then document the initial state.
 		// Remember to use the latter of the two if both are on there for some reason.
-		switch trueIdx, falseIdx := strings.LastIndex(trimmed, macroTrue), strings.LastIndex(trimmed, macroFalse); {
+		switch trueIdx, falseIdx := strings.LastIndex(state.TrimmedLine, macroTrue), strings.LastIndex(state.TrimmedLine, macroFalse); {
 		case trueIdx > -1 && falseIdx < 0,
 			trueIdx > -1 && falseIdx > -1 && trueIdx > falseIdx:
 			b.Para().Append("The initial state is true.")
@@ -160,5 +159,5 @@ func macroDefinition(ctx context.Context) error {
 	}
 
 	macroDisableNext(ctx)
-	return task.StopTask
+	return state.Consume()
 }

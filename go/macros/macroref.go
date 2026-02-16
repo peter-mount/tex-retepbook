@@ -35,7 +35,7 @@ func macroReference(ctx context.Context) error {
 		state.Set(macroNameKey, trimmed)
 		idx.DefineMacro(trimmed)
 
-		b.MiniSec().Append(trimmed).End().
+		state.AddSection(b).Append(trimmed).End().
 			Label("src:macro:def:"+trimmed).
 			MacroIndex(trimmed, util.IndexDefinition)
 	}

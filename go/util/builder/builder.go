@@ -48,6 +48,8 @@ type Builder interface {
 
 	NeedSpace(string) Builder
 	ClearPage() Builder
+	// SectionType needs End() called to complete
+	SectionType(name string) Builder
 	// Part needs End() called to complete
 	Part() Builder
 	//Chapter needs End() called to complete

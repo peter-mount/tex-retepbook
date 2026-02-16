@@ -6,8 +6,15 @@
 \ProvidesPackage{retep-identifiers}
 \RequirePackage{retep-color}
 
-\def\productIdent#1{\textbf{\color{productIdent}#1}\xspace}% Renders some text in bold font with colour \textbf{productIdent}.
+%%STOPMACRO
+%%DEFMACRO \productIdent
+%%SYNOPSIS
+%%      syntax \productIdent{text}
+%% description Renders some text in bold font with the colour ``productIdent''
+%%END
+\def\productIdent#1{\textbf{\color{productIdent}#1}\xspace}
 
+%%STARTMACRO
 %%SECTION Latin words in italics
 %% Print latin words in italics (The xspace package is required but we already loaded it in the class)
 \def\hairsp{\hspace{1pt}}% Command to print a very short space

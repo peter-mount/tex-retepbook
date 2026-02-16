@@ -83,14 +83,15 @@
 
 %%SECTION Page Layouts
 
-%% Environment which can temporarily switch to an alternate layout without having to start a fresh page.
-%%
-%% see margincontent and widecontent
-%%
-%% Note:	This differs to the layout's as here we clear the page AFTER the content whilst
-%%		the layouts clear the page before the content.
 %%SUBSECTION @retep@book@content environment
 %%DEFENVIRONMENT @retep@book@content
+%%SYNOPSIS
+%%      syntax \begin{@retep@book@content}[pagelayout] ... \end{@retep@book@content}
+%% description temporatily switch to an alternate pagelayout
+%%      option {pagelayout} the layout to use within the environment
+%%		   see margincontent and widecontent
+%%        note This differs to the layout's as here we clear the page AFTER the content whilst the layouts clear the page before the content.
+%%END
 %%STOPMACRO
 \newenvironment{@retep@book@content}[1]%%
 %%BEGINENV

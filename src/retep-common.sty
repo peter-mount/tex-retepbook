@@ -5,14 +5,20 @@
 \RequirePackage{pgffor}
 \RequirePackage{retep-math}
 
+%%CLEARPAGE
+%%SECTION Initialisation
 %%STOPMACRO
 %%DEFMACRO \@retepForeach
 %%REFMACRO \foreach
 \let\@retepForeach\foreach% Some other package overwrites \textbackslash foreach from pgffor so keep a reference to the pgf original as we use that one
 
-%%SECTION etoolbox lists
-
+%%STARTMACRO
 \newcount\@retep@length% Counter used for calculating a list length
+
+\newcount\@retep@repeat% counter used to track the number of repetitions made in \textbackslash retepRepeat
+
+%%CLEARPAGE
+%%SECTION etoolbox lists
 
 %%STOPMACRO
 %%DEFMACRO \listlength@count
@@ -20,7 +26,7 @@
 %% description Increments the counter \@retep@length by one.
 %%        note The parameter \#1 is ignored but is required by etoolbox
 %%     example \forlistloop{\listlength@count}{#2}
-%%         see \listlength \listcslength
+%%         see \listlength \listcslength \@retep@length
 %%END
 \def\listlength@count#1{\advance\@retep@length by 1}
 
@@ -31,7 +37,7 @@
 %% description Calculate the length of the list stored in macro and store the result in the counter count.
 %%      option {count} counter to store the result
 %%      option {macro} macro containing the list
-%%         see \listlength@count
+%%         see \listlength@count \@retep@length
 %%END
 \def\listlength#1#2{%
 	\@retep@length=0%
@@ -53,9 +59,8 @@
 	#1=\@retep@length%
 }
 
-\newcount\@retep@repeat% counter used to track the number of repetitions made in \textbackslash retepRepeat
-
-%%SECTION Macros
+%%CLEARPAGE
+%%SECTION Macro manipulation
 
 %%STOPMACRO
 %%DEFMACRO \retepRepeat
@@ -87,6 +92,7 @@
 	{\expandafter#2#3}
 }
 
+%%CLEARPAGE
 %%SECTION Tabulars
 
 %%STOPMACRO
@@ -115,6 +121,7 @@
 %%END
 \def\endretepTabular{\endtabular}
 
+%%CLEARPAGE
 %%SECTION Tables
 
 %%STOPMACRO
@@ -183,7 +190,7 @@
 
 %%STOPMACRO
 %%DEFMACRO \@retep@common@table@normal
-%%SYNOPSYS
+%%SYNOPSIS
 %% description Handles the generation of a normal table with tabular content
 %%END
 \def\@retep@common@table@normal{
@@ -200,7 +207,7 @@
 
 %%STOPMACRO
 %%DEFMACRO \@retep@common@table@side
-%%SYNOPSYS
+%%SYNOPSIS
 %% description Handles the generation of a wide table with tabular content
 %%END
 \def\@retep@common@table@wide{
@@ -217,7 +224,7 @@
 
 %%STOPMACRO
 %%DEFMACRO \@retepCommon@run
-%%SYNOPSYS
+%%SYNOPSIS
 %%      syntax \@retepCommon@run{prefix}{arg}{code}
 %% description Sets the internal prefix and argument, then runs the code.
 %%      option {prefix} Prefix path for pgfkeys
@@ -253,6 +260,7 @@
 \def\@retepCommon@set#1#2{\pgfkeyssetvalue{\@retepCommon@prefix/#1}{#2}}
 \def\@retepCommon@value#1{\pgfkeysvalueof{\@retepCommon@prefix/#1}}
 
+%%CLEARPAGE
 %%SECTION pgfkeys handlers
 
 \pgfkeysdef{/handlers/.print to log}{% pgfkeys handler to print \#1 to the log file
@@ -268,16 +276,25 @@
 \pgfkeysdef{/handlers/.vref}{% Passes the value to vref for output. If the reference does not exist then it returns nothing.
 	\pgfkeysgetvalue{\pgfkeyscurrentpath}{\temp}%
 	\ifcsdef{r@\temp}{\vref\temp}{}%
-}
+}%
 
+%%SECTION References
 %%STOPMACRO
 %%DEFMACRO \vrefifdefined
-%% NB: look at varioref.txt and you see this in action but returning ?? or a warning \etc so bypassing that means we can have nothing rather than a warning - handy in ref tables
+%%SYNOPSIS
+%%      syntax \vrefifdefined{ref}
+%% description generates a \vref if a reference has been defined
+%%        note look at varioref.txt and you see this in action but returning ?? or a warning \etc so bypassing that means we can have nothing rather than a warning - handy in ref tables
+%%      option {ref} reference to refer to
+%%END
 \def\vrefifdefined#1{\ifvrefdefined{#1}{\vref#1}{}}%
+
 %%DEFMACRO \ifvrefdefined
-%% \textbackslash ifvrefdefined\{reference\}\{true\}\{false\}
-%%
-%% Execute true if reference has been defined, false otherwise.
-%%
+%% SYNOPSIS
+%%      syntax \ifvrefdefined{reference}{true}{false}
+%% description Execute true if reference has been defined, false otherwise.
+%%      option {true} code to execute if the reference has been defined
+%%      option {false} code to execute if the reference is undefined
+%%END
 %% This is shorthand for \textbackslash ifcsdef\{r@\#1\}\{true\}\{false\}
 \def\ifvrefdefined#1{\ifcsdef{r@#1}}

@@ -1,7 +1,7 @@
 include ../Makefile.inc
 include ../Makefile.common
 
-all: $(PARSEDOC)
+all: test $(PARSEDOC)
 
 clean:
 	@$(call LOGPWD,"CLEAN")
@@ -12,3 +12,9 @@ clean:
 $(PARSEDOC): bin/main.go $(wildcard **/*.go)
 	@$(call LOG,"GO BUILD", "$@")
 	@go build -o $@ $<
+
+test:
+	@$(call LOG,"GO TEST")
+	@go test \
+		github.com/peter-mount/retep/go/macros \
+		github.com/peter-mount/retep/go/util

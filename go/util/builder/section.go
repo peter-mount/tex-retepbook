@@ -35,38 +35,41 @@ func (t *tex) ClearPage() Builder {
 	return t.Macro(util.ClearPage)
 }
 
-func (t *tex) section(name string) Builder {
+func (t *tex) SectionType(name string) Builder {
+	if name != "" && name[0] != '\\' {
+		name = `\` + name
+	}
 	return t.NeedSpace(name).Macro(name).Brace()
 }
 
 func (t *tex) Part() Builder {
-	return t.section(util.Part)
+	return t.SectionType(util.Part)
 }
 
 func (t *tex) Chapter() Builder {
-	return t.section(util.Chapter)
+	return t.SectionType(util.Chapter)
 }
 
 func (t *tex) Section() Builder {
-	return t.section(util.Section)
+	return t.SectionType(util.Section)
 }
 
 func (t *tex) SubSection() Builder {
-	return t.section(util.SubSection)
+	return t.SectionType(util.SubSection)
 }
 
 func (t *tex) SubSubSection() Builder {
-	return t.section(util.SubSubSection)
+	return t.SectionType(util.SubSubSection)
 }
 
 func (t *tex) Paragraph() Builder {
-	return t.section(util.Paragraph)
+	return t.SectionType(util.Paragraph)
 }
 
 func (t *tex) SubParagraph() Builder {
-	return t.section(util.SubParagraph)
+	return t.SectionType(util.SubParagraph)
 }
 
 func (t *tex) MiniSec() Builder {
-	return t.section(util.MiniSec)
+	return t.SectionType(util.MiniSec)
 }
