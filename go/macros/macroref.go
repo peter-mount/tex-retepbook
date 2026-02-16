@@ -3,6 +3,7 @@ package macros
 import (
 	"context"
 	"github.com/peter-mount/retep/go/document"
+	"github.com/peter-mount/retep/go/index"
 	state2 "github.com/peter-mount/retep/go/state"
 	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/builder"
@@ -31,6 +32,8 @@ func macroReference(ctx context.Context) error {
 	default:
 		trimmed := strings.TrimSpace(state.TrimmedLine[len(macroDefinitionPrefix):])
 		state.Set(macroNameKey, trimmed)
+		index.GetIndex(ctx).DefineMacro(trimmed)
+
 		b.MiniSec().Append(trimmed).End().
 			Label("src:macro:def:"+trimmed).
 			MacroIndex(trimmed, util.IndexDefinition)

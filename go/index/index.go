@@ -6,16 +6,18 @@ import (
 	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/task"
 	"path/filepath"
+	"strings"
 	"time"
 )
 
 type Index struct {
-	DestName string       // File name of index
-	BuildDir string       // directory containing index and generated files
-	DistDir  string       //Directory to contain compiled files
-	w        *util.Writer // Writer for index file
-	defs     []string     // definitions to place in index file
-	files    []string     // files for  LaTeX to input from the index
+	DestName string                 // File name of index
+	BuildDir string                 // directory containing index and generated files
+	DistDir  string                 //Directory to contain compiled files
+	w        *util.Writer           // Writer for index file
+	defs     []string               // definitions to place in index file
+	files    []string               // files for  LaTeX to input from the index
+	macros   map[string]interface{} // map of macros defined by us in every project
 }
 
 func NewIndex(name, distDir string) task.TaskFactory {
@@ -25,6 +27,7 @@ func NewIndex(name, distDir string) task.TaskFactory {
 				DestName: name,
 				BuildDir: filepath.Dir(name),
 				DistDir:  distDir,
+				macros:   make(map[string]interface{}),
 			}
 
 			w, err := util.NewWriter(i.DestName)
@@ -83,4 +86,15 @@ func DefineMacroTask(ctx context.Context) error {
 		AddDef("% From " + state.FileName).
 		AddDef(state.TrimmedLine[len(util.DefineMacro):])
 	return nil
+}
+
+func (i *Index) DefineMacro(k string) {
+	k = strings.TrimPrefix(k, `\`)
+	i.macros[k] = true
+}
+
+func (i *Index) IsMacroDefined(k string) bool {
+	k = strings.TrimPrefix(k, `\`)
+	_, exists := i.macros[k]
+	return exists
 }

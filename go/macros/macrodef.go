@@ -3,6 +3,7 @@ package macros
 import (
 	"context"
 	"github.com/peter-mount/retep/go/document"
+	"github.com/peter-mount/retep/go/index"
 	state2 "github.com/peter-mount/retep/go/state"
 	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/builder"
@@ -22,7 +23,7 @@ const (
 )
 
 var (
-	macroDefName              int // Command name
+	macroDefName              int // Command src
 	macroDefMacroNameUnbraced int // Macro or counter being defined
 	macroDefMacroNameBraced   int // Command in brace
 	macroDefOptional          int // macroDefOptionalAll but just the content inside [ ]
@@ -30,7 +31,7 @@ var (
 	macroRegDef               = regex.New().
 		// Start of line with any whitespace
 		StartOfLine().WhiteSpace().
-		// Capture the command name
+		// Capture the command src
 		Append(`\\`).
 		OneOf(&macroDefName, MacroDef, MacroNewCounter, MacroNewCount, MacroNewIf, MacroNewLength).
 		// macroName or {macroName}
@@ -39,7 +40,7 @@ var (
 		Or().
 		Brace(&macroDefMacroNameBraced). //Group(&macroDefMacroNameBraced).Append(`\{\\[a-zA-Z@]+\}`).End().
 		End().
-		// optional [...] box, e.g. \newcounter{name}[super counter]
+		// optional [...] box, e.g. \newcounter{src}[super counter]
 		OptionalSquare(&macroDefOptional).
 		// Ignore rest of line
 		Append(`[^%]*`).
@@ -145,6 +146,7 @@ func macroDefinition(ctx context.Context) error {
 	}
 
 	state.Set(macroNameKey, macroName)
+	index.GetIndex(ctx).DefineMacro(macroName)
 
 	doc.Writeln(b.Build())
 

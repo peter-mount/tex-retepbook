@@ -41,7 +41,7 @@ var (
 			"description",
 			"format", "function",
 			"heading",
-			"name",
+			"src",
 			"note",
 			"onentry", "entry", "onexit", "exit",
 			"remarks",
@@ -66,6 +66,7 @@ var (
 		OneOf(&pSynopsisEntry2Name,
 			"item",
 			"option",
+			"optional",
 		).
 		// option label within {}
 		WhiteSpace().
@@ -117,9 +118,9 @@ func macroSynopsis(ctx context.Context) error {
 			Macro(`\pgfkeys{/retep/synopsis={`).
 			NL()
 
-		// If defmacro set the name then use it
+		// If defmacro set the src then use it
 		if macroName := state.Get(macroNameKey); macroName != "" {
-			b.Append(`name=`).
+			b.Append(`src=`).
 				Brace().Append(macroName).End().Append(`,`).
 				NL()
 			state.Set(macroNameKey, "")
@@ -138,7 +139,7 @@ func macroSynopsisEntry(ctx context.Context, match []string) error {
 
 	name, text := match[pSynopsisEntryName], match[pSynopsisEntryText]
 
-	// Translate name to the synopsis key name
+	// Translate src to the synopsis key src
 	switch name {
 	// Convert these to their tt version
 	case "syntax", "example":
@@ -162,18 +163,22 @@ func macroSynopsisEntry(ctx context.Context, match []string) error {
 
 	// Additional processing of text per line
 	switch name {
+
+	case "syntax tt":
+		encodeSyntax(text, b)
+
 	// If we have a macro referenced in here then index it
 	case "see also":
-		b.Append(text)
-
 		for _, e := range strings.Split(text, " ") {
 			if util.HasPrefix(e, `\`) {
 				b.MacroIndex(e, "")
 			}
 		}
 
+		highlightMacros(text, ctx, b)
+
 	default:
-		b.Append(text)
+		highlightMacros(text, ctx, b)
 	}
 
 	b.End().
@@ -193,20 +198,29 @@ func macroSynopsisEntry2(ctx context.Context, match []string) error {
 	b := builder.TeX()
 
 	switch name {
-	case "option":
+	case "option", "optional":
 		// If first option then add the options header
-		if !state.IsBool(hasOptionsKey) {
-			state.SetBool(hasOptionsKey, true)
-			b.Append(`heading=`).
-				Brace().Append(`Options`).End().
-				Append(`,`).
-				NL()
-		}
+		b.
+			If(
+				!state.IsBool(hasOptionsKey),
+				func(b builder.Builder) builder.Builder {
+					state.SetBool(hasOptionsKey, true)
 
-		b.Append(`item=`).
+					return b.Append(`heading=`).
+						Brace().Append(`Options`).End().
+						Append(`,`).
+						NL()
+				}).
+			Append(`item=`).
 			Brace().
 			NormalFont().
-			TextIT().Append(label).End().
+			Color(`programOption`).
+			If(
+				name == "optional",
+				func(b builder.Builder) builder.Builder {
+					return b.ItShape()
+				}).
+			Append(label).
 			End().
 			Brace().Append(text).End().
 			Append(`,`).

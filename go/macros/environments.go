@@ -26,7 +26,7 @@ var (
 		StartOfLine().
 		OneOf(&pEnvType, envRefPrefix, envDefPrefix).
 		WhiteSpace().
-		// \Macro name
+		// \Macro src
 		Append(`\\?`).
 		Group(&pEnvDefMacro).Append(`[a-zA-Z@]+`).End().
 		// optional index Reference
