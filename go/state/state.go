@@ -7,6 +7,7 @@ import (
 	"strings"
 )
 
+// State of processing a single source file
 type State struct {
 	PackageName string // BaseFileName minus any suffix like .sty .cls etc
 
@@ -17,11 +18,11 @@ type State struct {
 	RawLine         string // Raw line being parsed
 	TrimmedLine     string // RawLine trimmed of leading/trailing whitespace
 	ListingDisabled bool   // true then listings are diabled
-	KeyPath         string // current key path in pgfkeys
 
 	data map[string]string
 }
 
+// NewState create a new State based on a fileName
 func NewState(fileName string) *State {
 	baseFileName := filepath.Base(fileName)
 	state := &State{
@@ -40,44 +41,52 @@ func GetState(ctx context.Context) *State {
 	return ctx.Value("State").(*State)
 }
 
+// Get a named property. If it does not exist then "" is returned.
 func (w *State) Get(n string) string {
 	return w.data[n]
 }
 
+// Set a named property
 func (w *State) Set(n, v string) {
 	w.data[n] = v
 }
 
+// IsBool returns true if a property is set to anything other than ""
 func (w *State) IsBool(n string) bool {
-	return w.data[n] == "true"
+	return w.data[n] != ""
 }
 
+// SetBool sets a key to "true" if v is true, or removes it if false.
 func (w *State) SetBool(n string, v bool) {
 	if v {
 		w.data[n] = "true"
 	} else {
-		w.data[n] = "false"
+		delete(w.data, n)
 	}
 }
 
+// Enable sets all keys to true
 func Enable(keys ...string) func(context.Context) error {
 	return stateBool(keys, true)
 }
 
+// Disable sets all keys to false
 func Disable(keys ...string) func(context.Context) error {
 	return stateBool(keys, false)
 }
 
 func stateBool(keys []string, v bool) func(context.Context) error {
 	return func(ctx context.Context) error {
+		s := GetState(ctx)
 		for _, key := range keys {
-			GetState(ctx).SetBool(key, v)
+			s.SetBool(key, v)
 		}
 		return nil
 	}
 }
 
+// Consume consumes a line
 func (w *State) Consume() error {
 	w.TrimmedLine = ""
-	return nil //task.StopTask
+	return nil
 }

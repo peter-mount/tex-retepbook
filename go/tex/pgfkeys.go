@@ -25,6 +25,7 @@ var (
 )
 
 const (
+	pgfKeyPath          = "pgfKeyPath"
 	pgfDisabledFlag     = "PGF"
 	pgfDisableAfterNext = "PGFNext"
 )
@@ -96,7 +97,7 @@ func pgfKeyStartDef(ctx context.Context) error {
 	comment := match[pgfKeyStartComment]
 
 	// Set to / which pgfkeys actually does
-	state.KeyPath = "/"
+	state.Set(pgfKeyPath, "/")
 
 	if comment != "" {
 		document.GetDocument(ctx).
@@ -138,7 +139,7 @@ func pgfKeysDef(ctx context.Context) error {
 	keyPath := getKeyPath(keyName, ctx)
 
 	// Index group/title
-	indexGroup := state.KeyPath
+	indexGroup := state.Get(pgfKeyPath)
 	indexTitle := keyName
 	if strings.HasPrefix(indexTitle, "/") {
 		indexGroup = filepath.Dir(indexTitle)
@@ -153,13 +154,13 @@ func pgfKeysDef(ctx context.Context) error {
 	switch handlerName {
 	case "cd":
 		if strings.HasPrefix(keyName, "/") {
-			state.KeyPath = keyName
+			state.Set(pgfKeyPath, keyName)
 		}
 
 		includeSection = false
 		b.NL().
 			Append("Change key path to ").
-			TextTT().Append(state.KeyPath).End().
+			TextTT().Append(state.Get(pgfKeyPath)).End().
 			NL()
 
 	case "code", "code 2 args", "code n args":
@@ -251,5 +252,5 @@ func getKeyPath(key string, ctx context.Context) string {
 		return key
 	}
 
-	return filepath.Join(state.GetState(ctx).KeyPath, key)
+	return filepath.Join(state.GetState(ctx).Get(pgfKeyPath), key)
 }
