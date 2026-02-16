@@ -30,6 +30,7 @@ func macroReference(ctx context.Context) error {
 
 	default:
 		trimmed := strings.TrimSpace(state.TrimmedLine[len(macroDefinitionPrefix):])
+		state.Set(macroNameKey, trimmed)
 		b.MiniSec().Append(trimmed).End().
 			Label("src:macro:def:"+trimmed).
 			MacroIndex(trimmed, util.IndexDefinition)

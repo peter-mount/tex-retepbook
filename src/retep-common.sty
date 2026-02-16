@@ -17,21 +17,21 @@
 %%STOPMACRO
 %%DEFMACRO \listlength@count
 %%SYNOPSIS
-%%        name \listlength@count
 %% description Increments the counter \@retep@length by one.
 %%        note The parameter \#1 is ignored but is required by etoolbox
 %%     example \forlistloop{\listlength@count}{#2}
+%%         see \listlength \listcslength
 %%END
 \def\listlength@count#1{\advance\@retep@length by 1}
 
 %%STOPMACRO
 %%DEFMACRO \listlength
 %%SYNOPSIS
-%%        name \listlength
 %%      syntax \listlength{count}{macro}
 %% description Calculate the length of the list stored in macro and store the result in the counter count.
 %%      option {count} counter to store the result
 %%      option {macro} macro containing the list
+%%         see \listlength@count
 %%END
 \def\listlength#1#2{%
 	\@retep@length=0%
@@ -42,7 +42,6 @@
 %%STOPMACRO
 %%DEFMACRO \listcslength
 %%SYNOPSIS
-%%        name \listcslength
 %%      syntax \listcslength{count}{csname}
 %% description Calculate the length of the list stored in csname and store the result in the counter count.
 %%      option {count} counter to store the result
@@ -61,7 +60,6 @@
 %%STOPMACRO
 %%DEFMACRO \retepRepeat
 %%SYNOPSYS
-%%        name \retepRepeat
 %%      syntax \retepRepeat{count}{code}
 %% description Execute code count times
 %%      option {count} The number of times to execute code
@@ -76,7 +74,6 @@
 %%STOPMACRO
 %%DEFMACRO \retepConcatenate
 %%SYNOPSIS
-%%        name \retepConcatenate
 %%      syntax \retepConcatenate{dest}{macro1}{macro2}
 %% description Join the content of macro1 and macro2 and store it in the macro dest
 %%     example \retepConcatenate{\temp}{\temp}{c}
@@ -107,14 +104,15 @@
 %%     example \retepTabular{macro} content \endretepTabular
 %%END
 %% \paragraph{Issue #2}\textbackslash begin\{retepTabular\}\{macro\} does not work so you have to use it in the old way for now
-
 \def\retepTabular#1{%
 	\def\@retep@temp@tabular@x{\tabular}%
 	\expandafter\@retep@temp@tabular@x\expandafter{#1}%
 }
 %%STOPMACRO
 %%DEFMACRO \endretepTabular
-%% Equivalent to \end{tabular}
+%%SYNOPSIS
+%% description Equivalent to \end{tabular}
+%%END
 \def\endretepTabular{\endtabular}
 
 %%SECTION Tables
@@ -185,7 +183,9 @@
 
 %%STOPMACRO
 %%DEFMACRO \@retep@common@table@normal
-%% Handles the generation of a normal table with tabular content
+%%SYNOPSYS
+%% description Handles the generation of a normal table with tabular content
+%%END
 \def\@retep@common@table@normal{
 	\begin{table}[ht]
 		\@retepCommon@value{caption}%
@@ -200,7 +200,9 @@
 
 %%STOPMACRO
 %%DEFMACRO \@retep@common@table@side
-%% Handles the generation of a wide table with tabular content
+%%SYNOPSYS
+%% description Handles the generation of a wide table with tabular content
+%%END
 \def\@retep@common@table@wide{
 	\begin{table*}[h!]
 		\@retepCommon@value{caption}%
@@ -215,17 +217,26 @@
 
 %%STOPMACRO
 %%DEFMACRO \@retepCommon@run
-%% \textbackslash @retepCommon@run\{prefix\}\{arg\}\{code\}	Store parameters and run code
+%%SYNOPSYS
+%%      syntax \@retepCommon@run{prefix}{arg}{code}
+%% description Sets the internal prefix and argument, then runs the code.
+%%      option {prefix} Prefix path for pgfkeys
+%%      option {arg} Argument for the operation
+%%      option {code} Code to execute
+%%END
 \def\@retepCommon@run#1#2#3{
-	%\begingroup
 	\edef\@retepCommon@prefix{#1}
 	\def\@retepCommon@arg{#2}
 	#3
-	%\endgroup
 }
 %%STOPMACRO
 %%DEFMACRO \@retepCommon@run
-%% \textbackslash @retepCommon@get\{key\}\{macro\}			Store the key prefix/key in macro
+%%SYNOPSIS
+%%      syntax \@retepCommon@get{key}{macro}
+%% description Store the key prefix/key in macro
+%%      option {key} key of parameter
+%%      option {macro} macro to store within
+%%END
 \def\@retepCommon@get#1#2{\pgfkeysgetvalue{\@retepCommon@prefix/#1}{#2}}
 \def\@retepCommon@eget#1#2{
 	\@retepCommon@get{#1}{\@retep@temp@get}
@@ -234,7 +245,10 @@
 
 %%STOPMACRO
 %%DEFMACRO \@retepCommon@run
-%% \textbackslash @retepCommon@exec\{key\}				Use for keys that have .code, so we don't want the value
+%%SYNOPSIS
+%%      syntax \@retepCommon@exec{key}
+%% description Use for keys that have .code, so we don't want the value
+%%END
 \def\@retepCommon@exec#1{\@retepCommon@get{#1}{\@retep@temp}\@retep@temp}
 \def\@retepCommon@set#1#2{\pgfkeyssetvalue{\@retepCommon@prefix/#1}{#2}}
 \def\@retepCommon@value#1{\pgfkeysvalueof{\@retepCommon@prefix/#1}}

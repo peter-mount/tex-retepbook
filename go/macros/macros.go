@@ -13,6 +13,7 @@ import (
 const (
 	macroDisabledFlag      = "Macros"
 	macroDisabledAfterNext = "MacroNext"
+	macroNameKey           = "macroNameKey"
 )
 
 var (

@@ -29,3 +29,7 @@ func (t *tex) TextIT() Builder {
 func (t *tex) TextTT() Builder {
 	return t.append(util.TextTT).Brace()
 }
+
+func (t *tex) NormalFont() Builder {
+	return t.append(util.NormalFont)
+}

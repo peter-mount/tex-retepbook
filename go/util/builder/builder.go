@@ -46,6 +46,7 @@ type Builder interface {
 	// BeginListingPlain needs End() called to complete
 	BeginListingPlain() Listing
 
+	NeedSpace(string) Builder
 	ClearPage() Builder
 	// Part needs End() called to complete
 	Part() Builder
@@ -74,6 +75,7 @@ type Builder interface {
 	Color(c string) Builder
 	Emph() Builder
 	ItShape() Builder
+	NormalFont() Builder
 	TextBF() Builder
 	TextIT() Builder
 	TextTT() Builder

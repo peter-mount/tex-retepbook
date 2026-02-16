@@ -24,6 +24,7 @@ const (
 	MidRule          = `\midrule`
 	MiniSec          = `\minisec`
 	NeedSpace        = `\Needspace`
+	NormalFont       = `\normalfont`
 	PageLayout       = `\pagelayout`
 	Paragraph        = `\paragraph`
 	Part             = `\part`

@@ -144,6 +144,8 @@ func macroDefinition(ctx context.Context) error {
 			LengthIndex(macroName, util.IndexDefinition)
 	}
 
+	state.Set(macroNameKey, macroName)
+
 	doc.Writeln(b.Build())
 
 	macroDisableNext(ctx)

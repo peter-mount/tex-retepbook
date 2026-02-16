@@ -1,8 +1,19 @@
 package builder
 
-import "github.com/peter-mount/retep/go/util"
+import (
+	"github.com/peter-mount/retep/go/util"
+	"strconv"
+	"strings"
+)
 
 func (t *tex) NeedSpace(s string) Builder {
+	s = strings.TrimSpace(s)
+
+	// Integer then suffix with BaselineSkip
+	if _, err := strconv.Atoi(s); err == nil {
+		s = s + util.BaselineSkip
+	}
+
 	switch s {
 	// These do not need this as they start a new page
 	case util.Part, util.Chapter:
