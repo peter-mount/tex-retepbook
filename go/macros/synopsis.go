@@ -88,6 +88,8 @@ type Synopsis struct {
 	name     string // name field
 	lineNo   int
 	commands []synopsisCommand // list of commands
+	trailers []*Synopsis
+	prefix   task.Task
 }
 
 type synopsisCommand struct {
@@ -100,6 +102,27 @@ func NewSynopsis(name string, state *state.State) *Synopsis {
 		name:   name,
 		lineNo: state.LineNo,
 	}
+}
+
+func (s *Synopsis) WithKey(ctx context.Context) context.Context {
+	return context.WithValue(ctx, "synopsis", s)
+}
+
+func GetSynopsis(ctx context.Context) *Synopsis {
+	if s, ok := ctx.Value("synopsis").(*Synopsis); ok {
+		return s
+	}
+	return nil
+}
+
+func (s *Synopsis) Prefix(t task.Task) *Synopsis {
+	s.prefix = s.prefix.Then(t)
+	return s
+}
+
+func (s *Synopsis) Append(b *Synopsis) *Synopsis {
+	s.trailers = append(s.trailers, b)
+	return s
 }
 
 func (s *Synopsis) Add(name, text string) *Synopsis {
@@ -155,8 +178,38 @@ func (s *Synopsis) Run(ctx context.Context) error {
 	state := state.GetState(ctx)
 	state.SetBool(hasOptionsKey, false)
 
-	b := builder.TeXEscape(HighlightEscaper(ctx)).
-		PgfKeys().PgfKeyBlock(`/retep/synopsis`).
+	// Builder to use, attach to context
+	b := builder.TeXEscape(HighlightEscaper(ctx))
+
+	if err := s.RunWithBuilder(b, ctx); err != nil {
+		return err
+	}
+
+	document.GetDocument(ctx).
+		Write(b)
+
+	return state.Consume(ctx)
+}
+
+func (s *Synopsis) RunWithBuilder(b builder.Builder, ctx context.Context) error {
+	ctx = b.WithKey(ctx)
+
+	return state.GetState(ctx).
+		RunWithinSection(ctx, s.run)
+}
+
+func (s *Synopsis) run(ctx context.Context) error {
+	// Attach this instance to the context
+	ctx = s.WithKey(ctx)
+
+	b := builder.GetBuilder(ctx)
+
+	// Run any prefix
+	if err := s.prefix.Do(ctx); err != nil {
+		return err
+	}
+
+	b.PgfKeys().PgfKeyBlock(`/retep/synopsis`).
 		NL()
 
 	// If defmacro set the src then use it
@@ -164,7 +217,6 @@ func (s *Synopsis) Run(ctx context.Context) error {
 		b.PgfKeySet("name").Brace().Append(s.name).End().PgfKeyEnd()
 	}
 
-	ctx = b.WithKey(ctx)
 	for _, cmd := range s.commands {
 		if err := cmd.run(ctx); err != nil {
 			return err
@@ -177,10 +229,14 @@ func (s *Synopsis) Run(ctx context.Context) error {
 		End(). // end PgfKeys
 		NL()
 
-	document.GetDocument(ctx).
-		Write(b)
+	// Run any trailers
+	for _, trailer := range s.trailers {
+		if err := trailer.RunWithBuilder(b, ctx); err != nil {
+			return err
+		}
+	}
 
-	return state.Consume(ctx)
+	return nil
 }
 
 func macroSynopsis(ctx context.Context) error {
@@ -195,7 +251,7 @@ func macroSynopsis(ctx context.Context) error {
 		case synopsisEntry.MatchString(line),
 			synopsisEntry2.MatchString(line):
 			synopsis.add(state)
-			return state.Consume(ctx)
+			return state.Consume(synopsis.WithKey(ctx))
 
 		case endSynopsisDef.MatchString(line):
 			state.Remove(synopsysKey)
