@@ -191,10 +191,8 @@ func (w *Document) Writef(format string, args ...any) {
 }
 
 func (w *Document) Write(b builder.Builder) {
-	if w != nil {
-		w.endListing()
-		w.Writer.Writef("%s", b.Build())
-	}
+	w.endListing()
+	w.Writer.Writef("%s", b.Build())
 }
 
 func (w *Document) Listing(s string) {

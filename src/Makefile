@@ -8,17 +8,17 @@ clean:
 	@$(call EXEC,$(RM) -rf $(BUILD))
 
 $(BUILD)/content.tex:\
-		retep-nomencl.sty
-#		retepbook.cls \
-#		retep.sty \
-#		retep-appendix.sty \
-#		retep-color.sty \
-#		retep-common.sty \
-#		retep-identifiers.sty \
-#		retep-index.sty \
-#		retep-keys.sty \
-#		retep-paper.sty \
-#		retep-part.sty
+		retep.sty \
+		retepbook.cls \
+		retep-appendix.sty \
+		retep-color.sty \
+		retep-common.sty \
+		retep-identifiers.sty \
+		retep-index.sty \
+		retep-keys.sty \
+		retep-nomencl.sty \
+		retep-paper.sty \
+		retep-part.sty
 	@$(call LOG,"PARSEDOC","$@")
 	@$(PARSEDOC) -o $@ -d $(DIST) $^
 

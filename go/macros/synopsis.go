@@ -211,9 +211,7 @@ func macroSynopsis(ctx context.Context) error {
 
 	if startSynopsisDef.MatchString(line) {
 		state.SetBool(inSynopsisKey, true)
-		state.SetData(synopsysKey, &Synopsis{
-			name: state.Get(macroNameKey),
-		})
+		state.SetData(synopsysKey, NewSynopsis(state.Get(macroNameKey), state))
 		state.Set(macroNameKey, "")
 
 		return state.Consume(ctx)
