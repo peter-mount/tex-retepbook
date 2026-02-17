@@ -80,7 +80,7 @@ func (w *State) AddSection(b builder.Builder) builder.Builder {
 }
 
 func (w *State) RunWithinSection(ctx context.Context, f task.Task) error {
-	old := w.GetSectionLevel()
+	old := w.sectionLevel
 	defer func() {
 		w.SetSectionLevel(old.Name)
 	}()

@@ -116,7 +116,7 @@ func macroDefinition(ctx context.Context) error {
 				CounterIndex(superCounter, "")
 		}
 
-	case MacroNewIf + "XX":
+	case MacroNewIf:
 
 		// \newif\ifMyMacro also defines MyMacrotrue and MyMacrofalse so add those to the reference and comment about them
 		// strip \if and get the true and false macros
@@ -132,85 +132,84 @@ func macroDefinition(ctx context.Context) error {
 			Label(MacroLabelPrefix+macroName).NL().
 			MacroIndex(macroName, util.IndexDefinition).NL()
 
-		s := NewSynopsis(macroName, state).
-			Add("name", macroName)
-
+		// For some reason this blows up if handled whilst comment==""
+		// When I mean blows up, pdflatex complains that it isn't luatex... that type of weird
 		if comment != "" {
-			s.Add(`description`, comment)
+			// Name is automatically added
+			s := NewSynopsis(macroName, state).
+				Add(`description`, comment)
+
+			s.
+				Add(`syntax`, macroName+` true \fi`).
+				Add(``, macroName+` true \else false \fi`)
+
+			// If we use macroTrue or macroFalse on the same line, then document the initial state.
+			// Remember to use the latter of the two if both are on there for some reason.
+			switch trueIdx, falseIdx := strings.LastIndex(state.TrimmedLine, macroTrue), strings.LastIndex(state.TrimmedLine, macroFalse); {
+			case trueIdx > -1 && falseIdx < 0,
+				trueIdx > -1 && falseIdx > -1 && trueIdx > falseIdx:
+				s.Add(`note`, "The initial state is true.")
+
+			case falseIdx > -1 && trueIdx < 0,
+				trueIdx > -1 && falseIdx > -1 && trueIdx < falseIdx:
+				s.Add(`note`, "The initial state is false.")
+			}
+
+			s.
+				Add("option", `{true} code to execute when true`).
+				Add("option", `{false} code to execute when false`)
+
+			curSect := state.GetSectionLevel()
+			for _, e := range []struct {
+				macro   string
+				comment string
+			}{
+				{macro: macroTrue, comment: "set it to true."},
+				{macro: macroFalse, comment: "set it to false."},
+			} {
+				s2 := NewSynopsis(e.macro, state).
+					Prefix(func(ctx context.Context) error {
+						// Ensure we get the correct builder
+						b2 := builder.GetBuilder(ctx)
+
+						b2.NL().Comment(e.macro)
+
+						state.
+							SetSectionLevel(curSect.Down).
+							AddSection(b2).
+							AppendPlain(e.macro).End().NL().
+							Label(MacroLabelPrefix+e.macro).NL().
+							MacroIndex(e.macro, util.IndexDefinition).NL()
+
+						return nil
+					}).
+					Add("description", e.comment).
+					Add("see", macroName)
+
+				s.Append(s2)
+			}
+
+			if err := s.RunWithBuilder(b, ctx); err != nil {
+				return err
+			}
+
+			//b.Para().
+			//	Append("The ").Macro(util.LaTeX).Space().MacroName(`\newif`).
+			//	Append(` macro defines two additional macros to set the state:`).
+			//	NewLine().
+			//	// Setup to longest of the two then write the true
+			//	Macro(util.OurDescSetup).Brace().Append(macroFalse).End().
+			//	// Now the true macro
+			//	Macro(util.OurDesc).Brace().Color(util.ProgramStatement).Append(macroTrue).End().
+			//	Append("set it to true.").
+			//	MacroIndex(macroTrue, see).
+			//	NewLine().
+			//	// Now the false macro
+			//	Macro(util.OurDesc).Brace().Color(util.ProgramStatement).Append(macroFalse).End().
+			//	Append("set it to false.").
+			//	MacroIndex(macroFalse, see).
+			//	NL()
 		}
-
-		s.
-			Add(`syntax`, macroName+` true \fi`).
-			Add(``, macroName+` true \else false \fi`)
-
-		// If we use macroTrue or macroFalse on the same line, then document the initial state.
-		// Remember to use the latter of the two if both are on there for some reason.
-		switch trueIdx, falseIdx := strings.LastIndex(state.TrimmedLine, macroTrue), strings.LastIndex(state.TrimmedLine, macroFalse); {
-		case trueIdx > -1 && falseIdx < 0,
-			trueIdx > -1 && falseIdx > -1 && trueIdx > falseIdx:
-			s.Add(`note`, "The initial state is true.")
-
-		case falseIdx > -1 && trueIdx < 0,
-			trueIdx > -1 && falseIdx > -1 && trueIdx < falseIdx:
-			s.Add(`note`, "The initial state is false.")
-		}
-
-		s.
-			Add("option", `{true} code to execute when true`).
-			Add("option", `{false} code to execute when false`)
-
-		curSect := state.GetSectionLevel()
-		for _, e := range []struct {
-			macro   string
-			comment string
-		}{
-			{macro: macroTrue, comment: "set it to true."},
-			{macro: macroFalse, comment: "set it to false."},
-		} {
-			s2 := NewSynopsis(e.macro, state).
-				Prefix(func(ctx context.Context) error {
-					// Ensure we get the correct builder
-					b2 := builder.GetBuilder(ctx)
-
-					b2.NL().Comment(e.macro)
-
-					state.
-						SetSectionLevel(curSect.Down).
-						AddSection(b2).
-						AppendPlain(e.macro).End().NL().
-						Label(MacroLabelPrefix+e.macro).NL().
-						MacroIndex(e.macro, util.IndexDefinition).NL()
-
-					return nil
-				}).
-				Add("description", e.comment).
-				Add("see", macroName)
-
-			s.Append(s2)
-		}
-
-		/*
-		 */
-		if err := s.RunWithBuilder(b, ctx); err != nil {
-			return err
-		}
-
-		b.Para().
-			Append("The ").Macro(util.LaTeX).Space().MacroName(`\newif`).
-			Append(` macro defines two additional macros to set the state:`).
-			NewLine().
-			// Setup to longest of the two then write the true
-			Macro(util.OurDescSetup).Brace().Append(macroFalse).End().
-			// Now the true macro
-			Macro(util.OurDesc).Brace().Color(util.ProgramStatement).Append(macroTrue).End().
-			Append("set it to true.").
-			MacroIndex(macroTrue, see).
-			NewLine().
-			// Now the false macro
-			Macro(util.OurDesc).Brace().Color(util.ProgramStatement).Append(macroFalse).End().
-			Append("set it to false.").
-			MacroIndex(macroFalse, see).
-			NL()
 
 	case MacroNewLength:
 		b.
@@ -223,10 +222,8 @@ func macroDefinition(ctx context.Context) error {
 			Macro(comment)
 	}
 
-	//if !idx.IsPhase1() {
 	document.GetDocument(ctx).
 		Write(b)
-	//}
 
 	macroDisableNext(ctx)
 	return state.Consume(ctx)
