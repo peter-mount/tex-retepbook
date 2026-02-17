@@ -93,7 +93,7 @@ func Test_macroDefinition(t *testing.T) {
 				Using(index.NewIndex("testoutput.tex", "/tmp")).
 				// Now run it
 				Do(ctx); err != nil {
-				//t.Errorf("task returned %v", err)
+				t.Errorf("task returned %v", err)
 			}
 		})
 	}
