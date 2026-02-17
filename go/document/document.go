@@ -191,6 +191,11 @@ func (w *Document) Writef(format string, args ...any) {
 }
 
 func (w *Document) Write(b builder.Builder) {
+	// Note: do NOT think about checking w for nil here, e.g. if w==nil {return}
+	// as, although it would work here, it causes pdflatex to blow up spectacularly
+	// complaining that it isn't xluatex.
+	//
+	// Why this bizarre bug occurs is unknown.
 	w.endListing()
 	w.Writer.Writef("%s", b.Build())
 }
