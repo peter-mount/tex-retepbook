@@ -25,7 +25,7 @@ func TestSynopsis_optionMatcher(t *testing.T) {
 			},
 			want: `\pgfkeys{/retep/synopsis={
 name={example},
-syntax tt={{\bfseries\color{programCommand}\textbackslash iftest} true {\bfseries\color{programCommand}\textbackslash fi}},
+syntax tt={{\bfseries\color{programCommand}\textbackslash iftest} true \textbackslash fi},
 }}
 `,
 		},
@@ -38,7 +38,7 @@ syntax tt={{\bfseries\color{programCommand}\textbackslash iftest} true {\bfserie
 			options: []string{"true"},
 			want: `\pgfkeys{/retep/synopsis={
 name={example},
-syntax tt={{\bfseries\color{programCommand}\textbackslash iftest}\{{\color{programOption}true}\} {\bfseries\color{programCommand}\textbackslash fi}},
+syntax tt={{\bfseries\color{programCommand}\textbackslash iftest}\{{\color{programOption}true}\} \textbackslash fi},
 heading={Options},
 item={\color{programOption}true}{when {\color{programOption}true}},
 }}
@@ -53,7 +53,7 @@ item={\color{programOption}true}{when {\color{programOption}true}},
 			options: []string{"true"},
 			want: `\pgfkeys{/retep/synopsis={
 name={example},
-syntax tt={{\bfseries\color{programCommand}\textbackslash iftest} {\color{programOption}true} {\bfseries\color{programCommand}\textbackslash fi}},
+syntax tt={{\bfseries\color{programCommand}\textbackslash iftest} {\color{programOption}true} \textbackslash fi},
 heading={Options},
 item={\color{programOption}true}{when {\color{programOption}true}},
 }}
@@ -69,7 +69,7 @@ item={\color{programOption}true}{when {\color{programOption}true}},
 			options: []string{"true~code", "false~code"},
 			want: `\pgfkeys{/retep/synopsis={
 name={example},
-syntax tt={{\bfseries\color{programCommand}\textbackslash iftest} {\color{programOption}true~code} {\bfseries\color{programCommand}\textbackslash else} {\color{programOption}false~code} {\bfseries\color{programCommand}\textbackslash fi}},
+syntax tt={{\bfseries\color{programCommand}\textbackslash iftest} {\color{programOption}true~code} \textbackslash else {\color{programOption}false~code} \textbackslash fi},
 heading={Options},
 item={\color{programOption}true~code}{executed when true},
 item={\color{programOption}false~code}{executed when false},
@@ -84,6 +84,10 @@ item={\color{programOption}false~code}{executed when false},
 			ctx := state.WithKey(context.Background())
 
 			if err := task2.Of().
+				Then(func(ctx context.Context) error {
+					index.GetIndex(ctx).DefineMacro(`\iftest`)
+					return nil
+				}).
 				Then(MacroSynopsis).
 				Using(func(a task2.Task) task2.Task {
 					return func(ctx context.Context) error {

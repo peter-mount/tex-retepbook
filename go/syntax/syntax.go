@@ -7,6 +7,7 @@ import (
 	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/builder"
 	"github.com/peter-mount/retep/go/util/regex"
+	"strings"
 )
 
 const (
@@ -137,6 +138,7 @@ func HighlightEscaper(ctx context.Context) builder.Escaper {
 }
 
 func EncodeSyntax(s string, b builder.Builder, ctx context.Context) builder.Builder {
+	idx := index.GetIndex(ctx)
 	mapper := getMapper(ctx)
 
 	regex2.Replace(
@@ -150,32 +152,22 @@ func EncodeSyntax(s string, b builder.Builder, ctx context.Context) builder.Buil
 		func(match []string) {
 			name, option, optionalOpt := match[pSyntaxMacro], match[pSyntaxOption], match[pSyntaxOptionalOpt]
 			switch {
-			case name != "":
-				b.
-					Brace().
+			case name != "" && idx.IsMacroDefined(name):
+				b.Brace().
 					BFSeries().
 					Color(`programCommand`).
-					Append(name).
+					Macro(util.TextBackSlash).SoftSpace().
+					Macro(strings.ReplaceAll(name, `\`, ``)).
 					End()
 
+			case name != "":
+				b.Append(name)
+
 			case option != "":
-				b.
-					Macro(`\{`).
-					//Brace().
-					//Color(`programOption`).
-					Append(option).
-					//End().
-					Macro(`\}`)
+				b.Macro(`\{`).Append(option).Macro(`\}`)
 
 			case optionalOpt != "":
-				b.
-					Macro(`[`).
-					//Brace().
-					//ItShape().
-					//Color(`programOption`).
-					Append(optionalOpt).
-					//End().
-					Macro(`]`)
+				b.Macro(`[`).Append(optionalOpt).Macro(`]`)
 
 			default:
 			}

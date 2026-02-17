@@ -92,28 +92,55 @@ func Test_highlightMacros(t *testing.T) {
 
 func TestEncodeSyntax(t *testing.T) {
 	tests := []struct {
-		line string
-		want string
+		name    string
+		line    string
+		want    string
+		declare []string
 	}{
 		{
-			// For some reason test got removed
+			name: "undefined macro",
 			line: `\myMacro test \fi`,
-			want: `{\bfseries\color{programCommand}\textbackslash myMacro} test {\bfseries\color{programCommand}\textbackslash fi}`,
+			want: `\textbackslash myMacro test \textbackslash fi`,
 		},
 		{
-			// For some reason test got removed
+			name:    "defined macro",
+			line:    `\myMacro test \fi`,
+			want:    `{\bfseries\color{programCommand}\textbackslash myMacro} test \textbackslash fi`,
+			declare: []string{"myMacro"},
+		},
+		{
+			name: "undefined macro 2",
 			line: `\myMacro test \else false \fi`,
-			want: `{\bfseries\color{programCommand}\textbackslash myMacro} test {\bfseries\color{programCommand}\textbackslash else} false {\bfseries\color{programCommand}\textbackslash fi}`,
+			want: `\textbackslash myMacro test \textbackslash else false \textbackslash fi`,
+		},
+		{
+			name:    "defined macro 2",
+			line:    `\myMacro test \else false \fi`,
+			want:    `{\bfseries\color{programCommand}\textbackslash myMacro} test \textbackslash else false \textbackslash fi`,
+			declare: []string{"myMacro"},
 		},
 	}
-	for ti, tt := range tests {
-		t.Run(strconv.Itoa(ti), func(t *testing.T) {
-			b := builder.TeX()
-			_ = EncodeSyntax(tt.line, b, context.Background())
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if err := task2.Of().
+				Then(func(ctx context.Context) error {
 
-			if got := b.Build(); !reflect.DeepEqual(got, tt.want) {
-				fmt.Println(got)
-				t.Errorf("EncodeSyntax() = %v, want %v", got, tt.want)
+					for _, m := range tt.declare {
+						index.GetIndex(ctx).DefineMacro(m)
+					}
+
+					b := builder.TeX()
+					_ = EncodeSyntax(tt.line, b, ctx)
+
+					if got := b.Build(); !reflect.DeepEqual(got, tt.want) {
+						fmt.Println(got)
+						t.Errorf("EncodeSyntax() = %v, want %v", got, tt.want)
+					}
+					return nil
+				}).
+				Using(index.NewIndex("test", "/tmp")).
+				Do(context.Background()); err != nil {
+				t.Errorf("Failed with %v", err)
 			}
 		})
 	}
