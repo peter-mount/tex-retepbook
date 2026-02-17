@@ -288,7 +288,7 @@ func (t *tex) Square() Builder {
 }
 
 func (t *tex) Comment(s string) Builder {
-	return t.Macro("% ").Append(s).NL()
+	return t.Macro("% ").AppendPlain(s).NL()
 }
 
 func (t *tex) BeginGroup() Builder {
