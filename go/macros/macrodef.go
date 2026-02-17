@@ -125,8 +125,6 @@ func macroDefinition(ctx context.Context) error {
 		idx.DefineMacro(macroTrue)
 		idx.DefineMacro(macroFalse)
 
-		see := `see{` + util.TexEscape(macroName) + `}`
-
 		b.
 			NL().
 			Label(MacroLabelPrefix+macroName).NL().
@@ -163,9 +161,10 @@ func macroDefinition(ctx context.Context) error {
 			for _, e := range []struct {
 				macro   string
 				comment string
+				other   string
 			}{
-				{macro: macroTrue, comment: "set it to true."},
-				{macro: macroFalse, comment: "set it to false."},
+				{macro: macroTrue, comment: "set it to true.", other: macroFalse},
+				{macro: macroFalse, comment: "set it to false.", other: macroTrue},
 			} {
 				s2 := NewSynopsis(e.macro, state).
 					Prefix(func(ctx context.Context) error {
@@ -184,7 +183,7 @@ func macroDefinition(ctx context.Context) error {
 						return nil
 					}).
 					Add("description", e.comment).
-					Add("see", macroName)
+					Add("see", util.Join(" ", macroName, e.other))
 
 				s.Append(s2)
 			}
