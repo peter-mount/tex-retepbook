@@ -8,8 +8,8 @@ clean:
 	@$(call EXEC,$(RM) -rf $(BUILD))
 
 $(BUILD)/content.tex:\
-		retepbook.cls \
 		retep.sty \
+		retepbook.cls \
 		retep-appendix.sty \
 		retep-color.sty \
 		retep-common.sty \

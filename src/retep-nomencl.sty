@@ -18,12 +18,20 @@
 
 %%STOPMACRO
 %%DEFMACRO \nomenclconfig
-%% This macro enables manipulation of the nomenclature config by processing a set of keys provided by it's main argument.
+%%SYNOPSIS
+%%      syntax \nomenclconfig{config}
+%% description This macro enables manipulation of the nomenclature config by processing a set of keys provided by it's main argument.
+%%      option {config} Configuration keys
+%%     example \nomenclconfig{
+%%       blank     reset, label width=2cm,
+%%       blank     group={key=K,label=Keys}
+%%       blank }
+%%END
 \def\nomenclconfig#1{\pgfkeys{/retep/nomencl/.cd,#1}}
 
 %%STOPMACRO
 %%DEFMACRO \nomname
-%% Nomenclature title
+%% Defines the Nomenclature title
 \renewcommand{\nomname}{Nomenclature}
 
 %%STARTMACRO
@@ -31,7 +39,11 @@
 
 %%STOPMACRO
 %%DEFMACRO \nomgroup
-%% Replace \textbackslash nomgroup with the generated version
+%%SYNOPSIS
+%%      syntax \nomgroup{group}
+%% description Replace \textbackslash nomgroup with the generated version
+%%      option {group} Group letter A...Z or ``Symbols''
+%%END
 \def\nomgroup#1{%
 	%% If defined then use it, otherwise show the default if enabled
 	\ifcsdef{retep@nom@grp@#1@l}%
@@ -59,18 +71,40 @@
 
 %%STOPMACRO
 %%DEFMACRO \nomgroupsection
-%% This macro is used to render a group heading.
-%% The default is do nothing but the render/ keys below redefine it to show various different styles of headers.
+%%SYNOPSIS
+%%      syntax \nomgroupsection{group}
+%% description This macro is used to render a group heading.
+%%       blank The default is do nothing but the render/ keys below redefine it to show various different styles of headers.
+%%      option {group} Group letter A...Z or ``Symbols''
+%%END
 \def\nomgroupsection#1{}
 
-%% Used internally to define and undefine a group
+%%STOPMACRO
+%%DEFMACRO \retep@nom@def
+%%SYNOPSIS
+%%      syntax \retep@nom@def{group}{type}{text}
+%% description Used internally to define a group heading
+%%      option {group} Group letter A...Z or ``Symbols''
+%%      option {type} one of: l = label, p = prefix or s = suffix
+%%      option {text} Text to use for the group
+%%END
 \def\retep@nom@def#1#2#3{\csgdef{retep@nom@grp@#1@#2}{#3}}
+
+%%STOPMACRO
+%%DEFMACRO \retep@nom@undef
+%%SYNOPSIS
+%%      syntax \retep@nom@undef{macro}{group}
+%% description Used internally to undefine a group heading
+%%      option {group} Group letter A...Z or ``Symbols''
+%%      option {type} one of: l = label, p = prefix or s = suffix
+%%END
 \def\retep@nom@undef#1#2{\csundef{retep@nom@grp@#1@#2}}
 
 %%STOP
 \pgfkeys{
 %%START
-	/retep/nomencl/.code={\pgfkeys{/retep/nomencl/.cd,#1}},
+	/retep/nomencl/.code={\pgfkeys{/retep/nomencl/.cd,#1}},% key which accepts configuration
+	%%  \eg \textbackslash pgfkeys\{/retep/nomencl=\{ reset, label width=2cm, group=\{key=K,label=Keys\} \} \}
 	%%
 	/retep/nomencl/.cd,
 	%%

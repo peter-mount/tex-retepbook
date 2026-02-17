@@ -1,4 +1,4 @@
-package macros
+package syntax
 
 import (
 	"context"
@@ -52,6 +52,13 @@ var (
 		End().
 		MustCompile()
 )
+
+// HighlightEscaper returns a builder.Escaper to highlight content in a builder.Builder
+func HighlightEscaper(ctx context.Context) builder.Escaper {
+	return func(s string, b builder.Builder) builder.Builder {
+		return highlightMacros(s, ctx, b)
+	}
+}
 
 func highlightMacros(src string, ctx context.Context, b builder.Builder) builder.Builder {
 	src = util.TexEscape(src)
@@ -122,7 +129,7 @@ func highlightMacros(src string, ctx context.Context, b builder.Builder) builder
 	return b
 }
 
-func encodeSyntax(s string, b builder.Builder) builder.Builder {
+func EncodeSyntax(s string, b builder.Builder) builder.Builder {
 	for _, match := range syntaxMacro.FindAllStringSubmatch(s, -1) {
 		name, option, optionalOpt := match[pSyntaxMacro], match[pSyntaxOption], match[pSyntaxOptionalOpt]
 		switch {

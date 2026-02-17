@@ -204,6 +204,7 @@ func (te texEscape) Replace(s string) string {
 
 var (
 	escapeSequence = []texEscape{
+		{find: "\n", replace: `\\`},
 		// Do \ first, so it doesn't break the following items
 		{find: `\`, replace: TextBackSlash + ` `, noRepair: true},
 		// Reserved characters
@@ -217,6 +218,8 @@ var (
 		{find: `~`, replace: TextAsciiTilde + ` `},
 		{find: `^`, replace: TextAsciiCircum + ` `},
 		{find: `...`, replace: Dots + ` `},
+		//
+		{macro: `\\`},
 		//
 		{macro: `TeX`}, {macro: `LaTeX`},
 		{macro: `eg`}, {macro: `etc`},

@@ -6,6 +6,10 @@ func (t *tex) Space() Builder {
 	return t.Macro(`\ `)
 }
 
+func (t *tex) SoftSpace() Builder {
+	return t.Macro(` `)
+}
+
 func (t *tex) NBSpace() Builder {
 	return t.Macro(`~`)
 }
@@ -36,6 +40,19 @@ func (t *tex) Def() Builder {
 
 func (t *tex) TextSection() Builder {
 	return t.Macro(`\textsection`)
+}
+
+func (t *tex) VPageRef(label string) Builder {
+	return t.SoftSpace().
+		Macro(`\vpageref`).
+		Brace().Append(util.LabelKey("", label)).End()
+}
+
+func (t *tex) VPageRef2(thisPage, label string) Builder {
+	return t.SoftSpace().
+		Macro(`\vpageref`).
+		Square().Append(thisPage).End().
+		Brace().Append(util.LabelKey("", label)).End()
 }
 
 func (t *tex) VRef(label string) Builder {

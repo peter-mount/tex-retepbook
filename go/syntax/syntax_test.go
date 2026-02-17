@@ -1,4 +1,4 @@
-package macros
+package syntax
 
 import (
 	"context"

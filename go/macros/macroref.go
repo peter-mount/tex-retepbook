@@ -5,6 +5,7 @@ import (
 	"github.com/peter-mount/retep/go/document"
 	"github.com/peter-mount/retep/go/index"
 	state2 "github.com/peter-mount/retep/go/state"
+	"github.com/peter-mount/retep/go/synopsis"
 	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/builder"
 	"strings"
@@ -32,7 +33,7 @@ func macroReference(ctx context.Context) error {
 
 	default:
 		trimmed := strings.TrimSpace(state.TrimmedLine[len(macroDefinitionPrefix):])
-		state.Set(macroNameKey, trimmed)
+		state.Set(synopsis.MacroNameKey, trimmed)
 		idx.DefineMacro(trimmed)
 
 		state.AddSection(b).Append(trimmed).End().
@@ -40,9 +41,7 @@ func macroReference(ctx context.Context) error {
 			MacroIndex(trimmed, util.IndexDefinition)
 	}
 
-	if !idx.IsPhase1() {
-		document.GetDocument(ctx).Write(b)
-	}
+	document.GetDocument(ctx).Write(b)
 
 	return nil
 }

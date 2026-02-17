@@ -1,4 +1,4 @@
-\ProvidesPackage{retep-refs}
+\RequirePackage{varioref}\ProvidesPackage{retep-refs}
 \usepackage{memory}% todo remove
 
 % Easily label and reference elements with this package
@@ -126,6 +126,8 @@
 
 % \vrefMargin{text}{label}	Note will not show the reference in the margin if it's on the same page
 \newcommand{\vrefMargin}[2]{{#1}\vpagerefsamepage{#2}{}{\marginnote{\raggedright{#1: \vref{#2}}}}}
+
+%\newcommand{\vrefOnPage}[1]{\vpagerefsamepage{#1}{}{on page \vpageref{#1}}}
 
 %----------------------------------------------------------------------------------------
 % A simple named lookup table with various means of setting values

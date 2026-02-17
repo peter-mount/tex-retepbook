@@ -74,11 +74,9 @@ func environmentReference(ctx context.Context) error {
 		b.EnvironmentIndex(macro, reference)
 	}
 
-	if !idx.IsPhase1() {
-		document.GetDocument(ctx).Write(b)
-	}
+	document.GetDocument(ctx).Write(b)
 
-	return state.Consume()
+	return state.Consume(ctx)
 }
 
 func environmentComponent(ctx context.Context) error {
@@ -103,5 +101,5 @@ func environmentComponent(ctx context.Context) error {
 
 	document.GetDocument(ctx).Write(b)
 
-	return state.Consume()
+	return state.Consume(ctx)
 }
