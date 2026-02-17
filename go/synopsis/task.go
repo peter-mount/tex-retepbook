@@ -63,11 +63,20 @@ func macroSynopsisEntry(ctx context.Context, match []string) error {
 
 	name, text := match[pSynopsisEntryName], match[pSynopsisEntryText]
 
-	name = convertType(name)
+	b := builder.GetBuilder(ctx)
 
-	b := builder.GetBuilder(ctx).
-		PgfKeySet(name).
-		Brace()
+	s := GetSynopsis(ctx)
+
+	{
+		item := name
+		if item == s.lastKey {
+			item = BlankItem
+		}
+		b.PgfKeySet(convertType(item)).
+			Brace()
+	}
+
+	s.lastKey = name
 
 	// Additional processing of text per line
 	switch name {

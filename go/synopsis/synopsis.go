@@ -19,6 +19,7 @@ type Synopsis struct {
 	trailers []*Synopsis       // If defined these get appended, see \newif on how it generates its own synopses
 	options  map[string]bool   // Options, true if optional
 	state    *state.State      // State
+	lastKey  string            // The last key used
 }
 
 func NewSynopsis(name string, state *state.State) *Synopsis {

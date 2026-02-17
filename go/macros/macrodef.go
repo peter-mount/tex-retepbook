@@ -148,7 +148,7 @@ func macroDefinition(ctx context.Context) error {
 
 			s.
 				Add(synopsis.Syntax, macroName+` true \fi`).
-				Add(synopsis.Blank, macroName+` true \else false \fi`)
+				Add(synopsis.Syntax, macroName+` true \else false \fi`)
 
 			// If we use macroTrue or macroFalse on the same line, then document the initial state.
 			// Remember to use the latter of the two if both are on there for some reason.

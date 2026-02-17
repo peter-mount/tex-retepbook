@@ -35,3 +35,4 @@ notes/*
 /go/macros/test.tex
 /go/syntax/testoutput.tex
 /go/synopsis/testoutput.tex
+/go/syntax/test
