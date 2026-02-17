@@ -20,6 +20,9 @@ const (
 	MacroNewCount       = "newcount"
 	MacroNewIf          = "newif"
 	MacroNewLength      = "newlength"
+
+	// MacroLabelPrefix label prefix for all macro definitions
+	MacroLabelPrefix = "src:macro:def:"
 )
 
 var (
@@ -85,24 +88,25 @@ func macroDefinition(ctx context.Context) error {
 
 	b := builder.TeXEscape(HighlightEscaper(ctx))
 
+	b.NL().Comment(macroName)
 	b = state.AddSection(b).AppendPlain(macroName).End()
 
 	switch defName {
 	case MacroDef, MacroNewCommand, MacroNewCommandStar:
 		b.
-			Label("src:macro:def:"+macroName).
+			Label(MacroLabelPrefix+macroName).
 			MacroIndex(macroName, util.IndexDefinition).
 			Macro(comment)
 
 	case MacroNewCount:
 		b.
-			Label("src:counter:def:"+macroName).
+			Label(MacroLabelPrefix+macroName).
 			CounterIndex(macroName, util.IndexDefinition).
 			Macro(comment)
 
 	case MacroNewCounter:
 		b.
-			Label("src:counter:def:"+macroName).
+			Label(MacroLabelPrefix+macroName).
 			CounterIndex(macroName, util.IndexDefinition).
 			Macro(comment)
 		if superCounter := match[macroDefOptional]; superCounter != "" {
@@ -113,9 +117,20 @@ func macroDefinition(ctx context.Context) error {
 		}
 
 	case MacroNewIf + "XX":
+
+		// \newif\ifMyMacro also defines MyMacrotrue and MyMacrofalse so add those to the reference and comment about them
+		// strip \if and get the true and false macros
+		prefix := `\` + macroName[3:]
+		macroTrue, macroFalse := prefix+"true", prefix+"false"
+		idx.DefineMacro(macroTrue)
+		idx.DefineMacro(macroFalse)
+
+		see := `see{` + util.TexEscape(macroName) + `}`
+
 		b.
-			Label("src:if:def:"+macroName).
-			MacroIndex(macroName, util.IndexDefinition)
+			NL().
+			Label(MacroLabelPrefix+macroName).NL().
+			MacroIndex(macroName, util.IndexDefinition).NL()
 
 		s := NewSynopsis(macroName, state).
 			Add("name", macroName)
@@ -128,61 +143,57 @@ func macroDefinition(ctx context.Context) error {
 			Add(`syntax`, macroName+` true \fi`).
 			Add(``, macroName+` true \else false \fi`)
 
-		// \newif\ifMyMacro also defines MyMacrotrue and MyMacrofalse so add those to the reference and comment about them
-		// strip \if and get the true and false macros
-		prefix := `\` + macroName[3:]
-		macroTrue, macroFalse := prefix+"true", prefix+"false"
-		idx.DefineMacro(macroTrue)
-		idx.DefineMacro(macroFalse)
-
 		// If we use macroTrue or macroFalse on the same line, then document the initial state.
 		// Remember to use the latter of the two if both are on there for some reason.
 		switch trueIdx, falseIdx := strings.LastIndex(state.TrimmedLine, macroTrue), strings.LastIndex(state.TrimmedLine, macroFalse); {
 		case trueIdx > -1 && falseIdx < 0,
 			trueIdx > -1 && falseIdx > -1 && trueIdx > falseIdx:
-			b.PgfKeySet(`note`).Brace().Append("The initial state is true.").End().PgfKeyEnd()
+			s.Add(`note`, "The initial state is true.")
 
 		case falseIdx > -1 && trueIdx < 0,
 			trueIdx > -1 && falseIdx > -1 && trueIdx < falseIdx:
-			b.PgfKeySet(`note`).Brace().Append("The initial state is false.").End().PgfKeyEnd()
+			s.Add(`note`, "The initial state is false.")
 		}
 
-		if err := s.
+		s.
 			Add("option", `{true} code to execute when true`).
-			Add("option", `{false} code to execute when false`).
-			Run(ctx); err != nil {
-			return err
-		}
+			Add("option", `{false} code to execute when false`)
 
-		see := `see{` + util.TexEscape(macroName) + `}`
+		curSect := state.GetSectionLevel()
+		for _, e := range []struct {
+			macro   string
+			comment string
+		}{
+			{macro: macroTrue, comment: "set it to true."},
+			{macro: macroFalse, comment: "set it to false."},
+		} {
+			s2 := NewSynopsis(e.macro, state).
+				Prefix(func(ctx context.Context) error {
+					// Ensure we get the correct builder
+					b2 := builder.GetBuilder(ctx)
 
-		/*
-			curSect := state.GetSectionLevel()
-			if err := state.RunWithinSection(ctx, func(ctx context.Context) error {
-				for _, e := range []struct {
-					macro   string
-					comment string
-				}{
-					{macro: macroTrue, comment: "set it to true."},
-					{macro: macroFalse, comment: "set it to false."},
-				} {
+					b2.NL().Comment(e.macro)
+
 					state.
 						SetSectionLevel(curSect.Down).
-						AddSection(b).
-						AppendPlain(e.macro).End()
+						AddSection(b2).
+						AppendPlain(e.macro).End().NL().
+						Label(MacroLabelPrefix+e.macro).NL().
+						MacroIndex(e.macro, util.IndexDefinition).NL()
 
-					if err := NewSynopsis(e.macro, state).
-						Add("description", e.comment).
-						Add("see", macroName).
-						Run(ctx); err != nil {
-						return err
-					}
-				}
-				return nil
-			}); err != nil {
-				return err
-			}
-		*/
+					return nil
+				}).
+				Add("description", e.comment).
+				Add("see", macroName)
+
+			s.Append(s2)
+		}
+
+		/*
+		 */
+		if err := s.RunWithBuilder(b, ctx); err != nil {
+			return err
+		}
 
 		b.Para().
 			Append("The ").Macro(util.LaTeX).Space().MacroName(`\newif`).
@@ -203,7 +214,7 @@ func macroDefinition(ctx context.Context) error {
 
 	case MacroNewLength:
 		b.
-			Label("src:length:def:"+macroName).
+			Label(MacroLabelPrefix+macroName).
 			LengthIndex(macroName, util.IndexDefinition).
 			Macro(comment)
 
@@ -212,10 +223,10 @@ func macroDefinition(ctx context.Context) error {
 			Macro(comment)
 	}
 
-	if !idx.IsPhase1() {
-		document.GetDocument(ctx).
-			Write(b)
-	}
+	//if !idx.IsPhase1() {
+	document.GetDocument(ctx).
+		Write(b)
+	//}
 
 	macroDisableNext(ctx)
 	return state.Consume(ctx)
