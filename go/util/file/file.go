@@ -56,6 +56,7 @@ func Scanner(task task2.Task) task2.Task {
 			state.LineNo++
 			state.RawLine = scanner.Text()
 			state.TrimmedLine = strings.TrimSpace(state.RawLine)
+			task2.SetMatchContext(state.TrimmedLine, ctx)
 
 			err = task.Do(ctx)
 			if err != nil {

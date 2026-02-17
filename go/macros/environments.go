@@ -78,7 +78,7 @@ func environmentReference(ctx context.Context) error {
 		document.GetDocument(ctx).Write(b)
 	}
 
-	return state.Consume()
+	return state.Consume(ctx)
 }
 
 func environmentComponent(ctx context.Context) error {
@@ -103,5 +103,5 @@ func environmentComponent(ctx context.Context) error {
 
 	document.GetDocument(ctx).Write(b)
 
-	return state.Consume()
+	return state.Consume(ctx)
 }

@@ -190,7 +190,8 @@ func pgfKeysDef(ctx context.Context) error {
 
 	case "is if":
 		comment.
-			Append("This utilises the if ").
+			Para().
+			Append("This utilises the ").
 			TextTT().Append(`\if`).Append(arg).End().
 			Space().
 			Append("macro.").
@@ -199,10 +200,10 @@ func pgfKeysDef(ctx context.Context) error {
 			NL().
 			BeginListingPlain().
 			Append(`
-    \if%s
-      %% Code to run if the value is true.
+    \if`).Append(arg).Append(`
+      % Code to run if the value is true.
     \else
-      %% Code to run if the value is false
+      % Code to run if the value is false
     \fi
 `).End()
 

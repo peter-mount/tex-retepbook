@@ -1,6 +1,10 @@
 package state
 
-import "github.com/peter-mount/retep/go/util/builder"
+import (
+	"context"
+	"github.com/peter-mount/retep/go/util/builder"
+	"github.com/peter-mount/retep/go/util/task"
+)
 
 // SectionLevel of the document
 type SectionLevel struct {
@@ -43,7 +47,7 @@ func (w *State) MoveUpSection() SectionLevel {
 // SetSectionLevel sets the SectionLevel.
 // part and chapter get replaced by section.
 // paragraph and subparagraph get replaced by minisec
-func (w *State) SetSectionLevel(l string) {
+func (w *State) SetSectionLevel(l string) *State {
 	if l[0] == '\\' {
 		l = l[1:]
 	}
@@ -68,8 +72,17 @@ func (w *State) SetSectionLevel(l string) {
 	}
 
 	w.sectionLevel = sl
+	return w
 }
 
 func (w *State) AddSection(b builder.Builder) builder.Builder {
 	return b.SectionType(w.GetSectionLevel().Down)
+}
+
+func (w *State) RunWithinSection(ctx context.Context, f task.Task) error {
+	old := w.GetSectionLevel()
+	defer func() {
+		w.SetSectionLevel(old.Name)
+	}()
+	return f.Do(ctx)
 }

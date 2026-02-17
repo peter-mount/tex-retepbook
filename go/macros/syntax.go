@@ -53,6 +53,13 @@ var (
 		MustCompile()
 )
 
+// HighlightEscaper returns a builder.Escaper to highlight content in a builder.Builder
+func HighlightEscaper(ctx context.Context) builder.Escaper {
+	return func(s string, b builder.Builder) builder.Builder {
+		return highlightMacros(s, ctx, b)
+	}
+}
+
 func highlightMacros(src string, ctx context.Context, b builder.Builder) builder.Builder {
 	src = util.TexEscape(src)
 

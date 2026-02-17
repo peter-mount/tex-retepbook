@@ -66,7 +66,10 @@ const (
 
 // Colours
 const (
-	ParagraphColor = "paragraphcolor"
+	ParagraphColor   = "paragraphcolor"
+	ProgramCommand   = "programCommand"
+	ProgramOption    = "programOption"
+	ProgramStatement = "programStatement"
 )
 
 // Index references etc

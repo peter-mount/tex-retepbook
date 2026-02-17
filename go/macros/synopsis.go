@@ -7,6 +7,7 @@ import (
 	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/builder"
 	"github.com/peter-mount/retep/go/util/regex"
+	"github.com/peter-mount/retep/go/util/task"
 	"strings"
 )
 
@@ -41,12 +42,13 @@ var (
 			"description",
 			"format", "function",
 			"heading",
-			"src",
+			"name",
 			"note",
 			"on entry", "on exit",
 			"remarks",
 			"see also", "see",
 			"short", "syntax",
+			"src",
 		).
 		//
 		WhiteSpace().
@@ -82,55 +84,139 @@ var (
 		MustCompile()
 )
 
-func macroSynopsis(ctx context.Context) error {
-	doc := document.GetDocument(ctx)
+type Synopsis struct {
+	name     string // name field
+	lineNo   int
+	commands []synopsisCommand // list of commands
+}
 
+type synopsisCommand struct {
+	lineNo int    // line number
+	line   string // trimmed line definition
+}
+
+func NewSynopsis(name string, state *state.State) *Synopsis {
+	return &Synopsis{
+		name:   name,
+		lineNo: state.LineNo,
+	}
+}
+
+func (s *Synopsis) Add(name, text string) *Synopsis {
+	switch name {
+	case "", "blank":
+		name = "blank item"
+
+	case "option":
+		name = "item"
+
+	case "see":
+		name = "see also"
+	}
+
+	s.commands = append(s.commands, synopsisCommand{
+		lineNo: s.lineNo,
+		line:   strings.TrimSpace(util.Join(" ", "%%", name, text)),
+	})
+	return s
+}
+
+const (
+	synopsysKey = "synopsis.key"
+)
+
+func (c *synopsisCommand) run(ctx context.Context) error {
+	// Set the state with the stored line
+	state := state.GetState(ctx)
+	state.LineNo, state.RawLine, state.TrimmedLine = c.lineNo, c.line, c.line
+	task.SetMatchContext(c.line, ctx)
+
+	if match := synopsisEntry.FindStringSubmatch(c.line); match != nil {
+		return macroSynopsisEntry(ctx, match)
+	}
+
+	if match := synopsisEntry2.FindStringSubmatch(c.line); match != nil {
+		return macroSynopsisEntry2(ctx, match)
+	}
+
+	// Should never be reached
+	return state.Errorf("Invalid content processing synopsis\n%s", c.line)
+}
+
+func (s *Synopsis) add(state *state.State) {
+	s.commands = append(s.commands, synopsisCommand{
+		lineNo: state.LineNo,
+		line:   state.TrimmedLine,
+	})
+	s.lineNo = max(s.lineNo, state.LineNo)
+}
+
+func (s *Synopsis) Run(ctx context.Context) error {
+	state := state.GetState(ctx)
+	state.SetBool(hasOptionsKey, false)
+
+	b := builder.TeXEscape(HighlightEscaper(ctx)).
+		PgfKeys().PgfKeyBlock(`/retep/synopsis`).
+		NL()
+
+	// If defmacro set the src then use it
+	if s.name != "" {
+		b.PgfKeySet("name").Brace().Append(s.name).End().PgfKeyEnd()
+	}
+
+	ctx = b.WithKey(ctx)
+	for _, cmd := range s.commands {
+		if err := cmd.run(ctx); err != nil {
+			return err
+		}
+	}
+
+	// End key block and keys
+	b.
+		End(). // end PgfKeyBlock
+		End(). // end PgfKeys
+		NL()
+
+	document.GetDocument(ctx).
+		Write(b)
+
+	return state.Consume(ctx)
+}
+
+func macroSynopsis(ctx context.Context) error {
 	state := state.GetState(ctx)
 	line := state.TrimmedLine
 
 	if state.IsBool(inSynopsisKey) {
 
-		if match := synopsisEntry.FindStringSubmatch(line); match != nil {
-			return macroSynopsisEntry(ctx, match)
-		}
+		synopsis := state.GetData(synopsysKey).(*Synopsis)
 
-		if match := synopsisEntry2.FindStringSubmatch(line); match != nil {
-			return macroSynopsisEntry2(ctx, match)
-		}
+		switch {
+		case synopsisEntry.MatchString(line),
+			synopsisEntry2.MatchString(line):
+			synopsis.add(state)
+			return state.Consume(ctx)
 
-		if endSynopsisDef.MatchString(line) {
+		case endSynopsisDef.MatchString(line):
+			state.Remove(synopsysKey)
 			state.SetBool(inSynopsisKey, false)
+			return state.RunWithinSection(ctx, synopsis.Run)
 
-			doc.Write(builder.TeX().
-				Macro(`}}`).
-				NL())
-
-			return state.Consume()
+		default:
+			// This catches anything else within the synopsys block as an error
+			return state.Errorf("Invalid content within synopsis\n%s", state.TrimmedLine)
 		}
 
-		// This catches anything else within the synopsys block as an error
-		return state.Errorf("Invalid content within synopsis\n%s", state.TrimmedLine)
-	} else if startSynopsisDef.MatchString(line) {
+	}
+
+	if startSynopsisDef.MatchString(line) {
 		state.SetBool(inSynopsisKey, true)
-		state.SetBool(hasOptionsKey, false)
+		state.SetData(synopsysKey, &Synopsis{
+			name: state.Get(macroNameKey),
+		})
+		state.Set(macroNameKey, "")
 
-		b := builder.TeX().
-			Macro(`\pgfkeys{/retep/synopsis={`).
-			NL()
-
-		// If defmacro set the src then use it
-		if macroName := state.Get(macroNameKey); macroName != "" {
-			b.Append(`name=`).
-				Brace()
-			highlightMacros(macroName, ctx, b)
-			b.End().Append(`,`).
-				NL()
-			state.Set(macroNameKey, "")
-		}
-
-		doc.Write(b)
-
-		return state.Consume()
+		return state.Consume(ctx)
 	}
 
 	return nil
@@ -156,8 +242,8 @@ func macroSynopsisEntry(ctx context.Context, match []string) error {
 		name = "see also"
 	}
 
-	b := builder.TeX().
-		Append(name).Append(`=`).
+	b := builder.GetBuilder(ctx).
+		PgfKeySet(name).
 		Brace()
 
 	// Additional processing of text per line
@@ -174,20 +260,18 @@ func macroSynopsisEntry(ctx context.Context, match []string) error {
 					Append(e).
 					VRef("src:macro:def:" + e)
 			}
-			highlightMacros(e, ctx, b).Append(` `)
+
+			b.Append(e).Append(` `)
 		}
 
 	default:
-		highlightMacros(text, ctx, b)
+		b.Append(text)
 	}
 
 	b.End().
-		Append(`,`).
-		NL()
+		PgfKeyEnd()
 
-	document.GetDocument(ctx).
-		Write(b)
-	return state.Consume()
+	return state.Consume(ctx)
 }
 
 func macroSynopsisEntry2(ctx context.Context, match []string) error {
@@ -195,49 +279,40 @@ func macroSynopsisEntry2(ctx context.Context, match []string) error {
 
 	name, label, text := match[pSynopsisEntry2Name], match[pSynopsisEntry2Label], match[pSynopsisEntry2Text]
 
-	b := builder.TeX()
+	b := builder.GetBuilder(ctx)
 
 	switch name {
 	case "option", "optional":
 		// If first option then add the options header
-		b.
-			If(
-				!state.IsBool(hasOptionsKey),
-				func(b builder.Builder) builder.Builder {
-					state.SetBool(hasOptionsKey, true)
+		if !state.IsBool(hasOptionsKey) {
+			state.SetBool(hasOptionsKey, true)
 
-					return b.Append(`heading=`).
-						Brace().Append(`Options`).End().
-						Append(`,`).
-						NL()
-				}).
-			Append(`item=`).
+			b.PgfKeySet(`heading`).
+				Brace().Append(`Options`).End().
+				PgfKeyEnd()
+		}
+
+		b.PgfKeySet(`item`).
 			Brace().
 			NormalFont().
-			Color(`programOption`).
-			If(
-				name == "optional",
-				func(b builder.Builder) builder.Builder {
-					return b.ItShape()
-				}).
-			Append(label).
+			Color(`programOption`)
+
+		if name == "optional" {
+			b.ItShape()
+		}
+
+		b.Append(label).
 			End()
 
 	default:
-		b.Append(`item=`).
+		b.PgfKeySet(`item`).
 			Brace().Append(label).End()
 	}
 
-	b.Brace()
+	b.Brace().
+		Append(text).
+		End().
+		PgfKeyEnd()
 
-	highlightMacros(text, ctx, b)
-
-	b.End().
-		Append(`,`).
-		NL()
-
-	document.GetDocument(ctx).
-		Write(b)
-
-	return state.Consume()
+	return state.Consume(ctx)
 }

@@ -21,7 +21,7 @@ type Index struct {
 	phase1   bool
 }
 
-func NewIndex(name, distDir string) task.TaskFactory {
+func NewIndex(name, distDir string) task.Factory {
 	return func(task task.Task) task.Task {
 		return func(ctx context.Context) error {
 			i := &Index{

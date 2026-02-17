@@ -92,5 +92,5 @@ func macroDeprecated(ctx context.Context) error {
 
 	document.GetDocument(ctx).
 		Write(builder.TeX().Paragraph().Append("Deprecated").End().Para())
-	return state.Consume()
+	return state.Consume(ctx)
 }

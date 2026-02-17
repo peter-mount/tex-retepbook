@@ -3,6 +3,7 @@ package state
 import (
 	"context"
 	"fmt"
+	"github.com/peter-mount/retep/go/util/task"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -64,6 +65,10 @@ func (w *State) SetData(n string, v any) {
 	w.data[n] = v
 }
 
+func (w *State) Remove(n string) {
+	delete(w.data, n)
+}
+
 // Get a named property. If it does not exist then "" is returned.
 func (w *State) Get(n string) string {
 	v := w.data[n]
@@ -114,8 +119,9 @@ func stateBool(keys []string, v bool) func(context.Context) error {
 }
 
 // Consume consumes a line
-func (w *State) Consume() error {
+func (w *State) Consume(ctx context.Context) error {
 	w.TrimmedLine = ""
+	task.SetMatchContext("", ctx)
 	return nil
 }
 

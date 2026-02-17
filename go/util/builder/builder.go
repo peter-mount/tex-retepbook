@@ -1,6 +1,7 @@
 package builder
 
 import (
+	"context"
 	"fmt"
 	"github.com/peter-mount/retep/go/util"
 	"strconv"
@@ -11,15 +12,28 @@ type Builder interface {
 	// Build the TeX output
 	Build() string
 	// Using Handler to create custom content
-	Using(h Handler) Builder
+	Using(Handler) Builder
+
+	WithKey(context.Context) context.Context
 
 	// Include another builders content in this one
-	Include(b Builder) Builder
+	Include(Builder) Builder
 
-	Append(s string) Builder
-	AppendN(i int) Builder
-	Macro(s string) Builder
+	append(...string) Builder
 
+	// Append string passing it to the declared escaper
+	Append(string) Builder
+
+	// AppendPlain appends string using the default escaper
+	AppendPlain(string) Builder
+
+	// AppendN appends an integer
+	AppendN(int) Builder
+
+	// Macro appends string with no escaping
+	Macro(string) Builder
+
+	begin(terminator func()) Builder
 	End() Builder
 
 	If(b bool, true Handler) Builder
@@ -37,7 +51,7 @@ type Builder interface {
 	// Square needs End() called to complete
 	Square() Builder
 
-	Comment(s string) Builder
+	Comment(string) Builder
 
 	// Begin needs End() called to complete
 	Begin(env string) Builder
@@ -136,23 +150,46 @@ type Builder interface {
 	PageLayout(string) Builder
 	WidePar() Builder
 	FullWidthPar() Builder
+
+	PgfKeys() Builder
+	PgfKey(name string) Builder
+	PgfKeyEnd() Builder
+	PgfKeySet(name string) Builder
+	PgfKeyBlock(name string) Builder
 }
+
+type Escaper func(string, Builder) Builder
 
 type tex struct {
 	s           []string
 	state       *texState
 	stack       []*texState
 	inLongTable bool
+	escaper     Escaper
 }
 
 type texState struct {
 	terminator func()
 }
 
+// TeX returns a new Builder
 func TeX() Builder {
-	return &tex{
-		state: &texState{},
+	return TeXEscape(nil)
+}
+
+// TeXEscape returns a new Builder using the supplied Escaper to escape strings passed to Append.
+func TeXEscape(escaper Escaper) Builder {
+	if escaper == nil {
+		escaper = defaultEscape
 	}
+	return &tex{
+		state:   &texState{},
+		escaper: escaper,
+	}
+}
+
+func defaultEscape(s string, b Builder) Builder {
+	return b.append(util.TexEscape(s))
 }
 
 func (t *tex) Build() string {
@@ -179,6 +216,10 @@ func (t *tex) Include(b Builder) Builder {
 }
 
 func (t *tex) Append(s string) Builder {
+	return t.escaper(s, t)
+}
+
+func (t *tex) AppendPlain(s string) Builder {
 	return t.append(util.TexEscape(s))
 }
 
@@ -186,7 +227,7 @@ func (t *tex) AppendN(i int) Builder {
 	return t.append(strconv.Itoa(i))
 }
 
-func (t *tex) append(s ...string) *tex {
+func (t *tex) append(s ...string) Builder {
 	t.s = append(t.s, s...)
 	return t
 }
@@ -195,7 +236,7 @@ func (t *tex) Macro(s string) Builder {
 	return t.append(s)
 }
 
-func (t *tex) begin(terminator func()) *tex {
+func (t *tex) begin(terminator func()) Builder {
 	t.stack = append(t.stack, t.state)
 	t.state = &texState{
 		terminator: terminator,
