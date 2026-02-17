@@ -3,8 +3,8 @@ package macros
 import (
 	"context"
 	"github.com/peter-mount/retep/go/document"
-	"github.com/peter-mount/retep/go/macros/synopsis"
 	"github.com/peter-mount/retep/go/state"
+	"github.com/peter-mount/retep/go/synopsis"
 	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/builder"
 	"github.com/peter-mount/retep/go/util/regex"
