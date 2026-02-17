@@ -54,16 +54,38 @@ var (
 		MustCompile()
 )
 
+const (
+	mapperKey = "mapper"
+)
+
+// OptionMapper returns true if it has handled the given string, false if it did not.
+// This is used to handle options received from the underlying text
+type OptionMapper func(string, builder.Builder) bool
+
+func WithOptionMapper(ctx context.Context, m OptionMapper) context.Context {
+	return context.WithValue(ctx, mapperKey, m)
+}
+
+func getMapper(ctx context.Context) OptionMapper {
+	if m, ok := ctx.Value(mapperKey).(OptionMapper); ok {
+		return m
+	}
+	return nil
+}
+
 // HighlightEscaper returns a builder.Escaper to highlight content in a builder.Builder
 func HighlightEscaper(ctx context.Context) builder.Escaper {
 	return func(s string, b builder.Builder) builder.Builder {
 		idx := index.GetIndex(ctx)
+		mapper := getMapper(ctx)
 
 		regex2.Replace(
 			util.TexEscape(s),
 			macroRegex,
 			func(s string) {
-				b.Macro(s)
+				if mapper == nil || !mapper(s, b) {
+					b.Macro(s)
+				}
 			},
 			func(match []string) {
 				macroName, beginName := match[pMacroRegex], match[pSyntaxBeginGroup]
@@ -91,7 +113,7 @@ func HighlightEscaper(ctx context.Context) builder.Escaper {
 						Brace().
 						BFSeries().
 						Color(`programCommand`).
-						Macro(util.TextBackSlash).Append(` `). // Normal not hard spaces
+						Macro(util.TextBackSlash).SoftSpace().
 						Macro(macroName).
 						End().
 						// If we have captured beginName here then write it back
@@ -101,7 +123,7 @@ func HighlightEscaper(ctx context.Context) builder.Escaper {
 
 				default:
 					b.
-						Macro(util.TextBackSlash).Append(` `). // Normal not hard spaces
+						Macro(util.TextBackSlash).SoftSpace().
 						Macro(macroName).
 						// If we have captured beginName here then write it back
 						If(beginName != "", func(b builder.Builder) builder.Builder {
@@ -114,12 +136,16 @@ func HighlightEscaper(ctx context.Context) builder.Escaper {
 	}
 }
 
-func EncodeSyntax(s string, b builder.Builder) builder.Builder {
+func EncodeSyntax(s string, b builder.Builder, ctx context.Context) builder.Builder {
+	mapper := getMapper(ctx)
+
 	regex2.Replace(
 		s,
 		syntaxMacro,
 		func(s string) {
-			b.Macro(s)
+			if mapper == nil || !mapper(s, b) {
+				b.Macro(s)
+			}
 		},
 		func(match []string) {
 			name, option, optionalOpt := match[pSyntaxMacro], match[pSyntaxOption], match[pSyntaxOptionalOpt]
@@ -135,20 +161,20 @@ func EncodeSyntax(s string, b builder.Builder) builder.Builder {
 			case option != "":
 				b.
 					Macro(`\{`).
-					Brace().
-					Color(`programOption`).
+					//Brace().
+					//Color(`programOption`).
 					Append(option).
-					End().
+					//End().
 					Macro(`\}`)
 
 			case optionalOpt != "":
 				b.
 					Macro(`[`).
-					Brace().
-					ItShape().
-					Color(`programOption`).
+					//Brace().
+					//ItShape().
+					//Color(`programOption`).
 					Append(optionalOpt).
-					End().
+					//End().
 					Macro(`]`)
 
 			default:

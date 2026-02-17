@@ -8,7 +8,6 @@ import (
 	state2 "github.com/peter-mount/retep/go/state"
 	task2 "github.com/peter-mount/retep/go/util/task"
 	"os"
-	"strings"
 )
 
 // ScanArgs factory which will run util against each file with a State
@@ -54,8 +53,7 @@ func Scanner(task task2.Task) task2.Task {
 		scanner := bufio.NewScanner(f)
 		for scanner.Scan() {
 			state.LineNo++
-			state.RawLine = scanner.Text()
-			state.TrimmedLine = strings.TrimSpace(state.RawLine)
+			state.SetLine(scanner.Text())
 			task2.SetMatchContext(state.TrimmedLine, ctx)
 
 			err = task.Do(ctx)

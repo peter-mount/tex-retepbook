@@ -2,7 +2,7 @@ package synopsis
 
 const (
 	inSynopsisKey = "synopsis"             // State key, true if within a SENOPSIS...END block
-	synopsysKey   = "synopsis.key"         // key of current Synopsis being processed
+	synopsisKey   = "synopsis.key"         // key of current Synopsis being processed
 	hasOptionsKey = "synopsis has options" // state option, true when there's already an option included
 	MacroNameKey  = "MacroNameKey"         // State option to store the current macro name, if defined sets the initial name row
 )

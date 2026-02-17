@@ -17,21 +17,25 @@ type Synopsis struct {
 	commands []synopsisCommand // list of commands
 	prefix   task.Task         // task run at the start of a synopsis
 	trailers []*Synopsis       // If defined these get appended, see \newif on how it generates its own synopses
+	options  map[string]bool   // Options, true if optional
+	state    *state.State      // State
 }
 
 func NewSynopsis(name string, state *state.State) *Synopsis {
 	return &Synopsis{
-		name:   name,
-		lineNo: state.LineNo,
+		name:    name,
+		lineNo:  state.LineNo,
+		options: make(map[string]bool),
+		state:   state,
 	}
 }
 
 func (s *Synopsis) WithKey(ctx context.Context) context.Context {
-	return context.WithValue(ctx, synopsysKey, s)
+	return context.WithValue(ctx, synopsisKey, s)
 }
 
 func GetSynopsis(ctx context.Context) *Synopsis {
-	if s, ok := ctx.Value(synopsysKey).(*Synopsis); ok {
+	if s, ok := ctx.Value(synopsisKey).(*Synopsis); ok {
 		return s
 	}
 	return nil
@@ -48,21 +52,24 @@ func (s *Synopsis) Append(b *Synopsis) *Synopsis {
 }
 
 func (s *Synopsis) Add(name, text string) *Synopsis {
-	name = convertType(name)
 
-	s.commands = append(s.commands, synopsisCommand{
+	cmd := synopsisCommand{
 		lineNo: s.lineNo,
 		line:   strings.TrimSpace(util.Join(" ", "%%", name, text)),
-	})
+	}
+	s.commands = append(s.commands, cmd)
+
+	s.parseOption(cmd.line)
+
 	return s
 }
 
-func (s *Synopsis) add(state *state.State) {
+func (s *Synopsis) add() {
 	s.commands = append(s.commands, synopsisCommand{
-		lineNo: state.LineNo,
-		line:   state.TrimmedLine,
+		lineNo: s.state.LineNo,
+		line:   s.state.TrimmedLine,
 	})
-	s.lineNo = max(s.lineNo, state.LineNo)
+	s.lineNo = max(s.lineNo, s.state.LineNo)
 }
 
 func (s *Synopsis) Run(ctx context.Context) error {
@@ -84,6 +91,9 @@ func (s *Synopsis) Run(ctx context.Context) error {
 
 func (s *Synopsis) RunWithBuilder(b builder.Builder, ctx context.Context) error {
 	ctx = b.WithKey(ctx)
+
+	// Use our option manager
+	ctx = syntax.WithOptionMapper(ctx, s.optionMatcher)
 
 	return state.GetState(ctx).
 		RunWithinSection(ctx, s.run)

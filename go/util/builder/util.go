@@ -3,11 +3,11 @@ package builder
 import "github.com/peter-mount/retep/go/util"
 
 func (t *tex) Space() Builder {
-	return t.Macro(`\ `)
+	return t.append(`\ `)
 }
 
 func (t *tex) SoftSpace() Builder {
-	return t.Macro(` `)
+	return t.append(` `)
 }
 
 func (t *tex) NBSpace() Builder {

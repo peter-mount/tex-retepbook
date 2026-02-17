@@ -109,7 +109,7 @@ func TestEncodeSyntax(t *testing.T) {
 	for ti, tt := range tests {
 		t.Run(strconv.Itoa(ti), func(t *testing.T) {
 			b := builder.TeX()
-			_ = EncodeSyntax(tt.line, b)
+			_ = EncodeSyntax(tt.line, b, context.Background())
 
 			if got := b.Build(); !reflect.DeepEqual(got, tt.want) {
 				fmt.Println(got)

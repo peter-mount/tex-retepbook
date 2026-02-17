@@ -47,6 +47,11 @@ func GetState(ctx context.Context) *State {
 	return ctx.Value(stateKey).(*State)
 }
 
+func (w *State) SetLine(s string) {
+	w.RawLine = s
+	w.TrimmedLine = strings.TrimSpace(s)
+}
+
 func (w *State) Error(s string) error {
 	return fmt.Errorf("%s:%d:%s", w.FileName, w.LineNo, s)
 }

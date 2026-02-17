@@ -18,18 +18,23 @@ func MacroSynopsis(ctx context.Context) error {
 	// We are inside a SYNOPSIS...END block
 	if state.IsBool(inSynopsisKey) {
 
-		synopsis := state.GetData(synopsysKey).(*Synopsis)
+		synopsis := state.GetData(synopsisKey).(*Synopsis)
 
 		switch {
 		// If we have a valid synopsis row then append it to the Synopsis struct
-		case synopsisEntry.MatchString(line),
-			synopsisEntry2.MatchString(line):
-			synopsis.add(state)
+		case synopsisEntry.MatchString(line):
+			synopsis.add()
+			return state.Consume(synopsis.WithKey(ctx))
+
+		// For rows with a label, we need to extract it to check for options
+		case synopsisEntry2.MatchString(line):
+			synopsis.parseOption(line)
+			synopsis.add()
 			return state.Consume(synopsis.WithKey(ctx))
 
 		// %%END marker so write the Synopsis to the document
 		case endSynopsisDef.MatchString(line):
-			state.Remove(synopsysKey)
+			state.Remove(synopsisKey)
 			state.SetBool(inSynopsisKey, false)
 			return state.RunWithinSection(ctx, synopsis.Run)
 
@@ -43,7 +48,7 @@ func MacroSynopsis(ctx context.Context) error {
 	// Look for the %%SYNOPSIS start marker and start one when found
 	if startSynopsisDef.MatchString(line) {
 		state.SetBool(inSynopsisKey, true)
-		state.SetData(synopsysKey, NewSynopsis(state.Get(MacroNameKey), state))
+		state.SetData(synopsisKey, NewSynopsis(state.Get(MacroNameKey), state))
 		state.Set(MacroNameKey, "")
 
 		return state.Consume(ctx)
@@ -68,7 +73,7 @@ func macroSynopsisEntry(ctx context.Context, match []string) error {
 	switch name {
 
 	case Syntax, SyntaxTT:
-		syntax.EncodeSyntax(text, b)
+		syntax.EncodeSyntax(text, b, ctx)
 
 	// If we have a macro referenced in here then index it
 	case See, SeeAlso:
@@ -116,16 +121,9 @@ func macroSynopsisEntry2(ctx context.Context, match []string) error {
 		}
 
 		b.PgfKeySet(Item).
-			Brace().
-			NormalFont().
-			Color(optionColour)
-
-		if name == Optional {
-			b.ItShape()
-		}
-
-		b.Append(label).
-			End()
+			Brace()
+		GetSynopsis(ctx).formatOption(label, b)
+		b.End()
 
 	default:
 		b.PgfKeySet(Item).

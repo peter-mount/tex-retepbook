@@ -8,7 +8,6 @@ import (
 	state2 "github.com/peter-mount/retep/go/state"
 	"github.com/peter-mount/retep/go/synopsis"
 	task2 "github.com/peter-mount/retep/go/util/task"
-	"strings"
 	"testing"
 )
 
@@ -50,8 +49,7 @@ func Test_macroDefinition(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.macroDefined, func(t *testing.T) {
 			state := state2.NewState("test")
-			state.RawLine = tt.src
-			state.TrimmedLine = strings.TrimSpace(state.RawLine)
+			state.SetLine(tt.src)
 			state.SetBool(macroDisabledFlag, false)
 
 			ctx := state.WithKey(context.Background())

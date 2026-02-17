@@ -14,7 +14,8 @@ type synopsisCommand struct {
 func (c *synopsisCommand) run(ctx context.Context) error {
 	// Set the state with the stored line
 	state := state.GetState(ctx)
-	state.LineNo, state.RawLine, state.TrimmedLine = c.lineNo, c.line, c.line
+	state.LineNo = c.lineNo
+	state.SetLine(c.line)
 	task.SetMatchContext(c.line, ctx)
 
 	if match := synopsisEntry.FindStringSubmatch(c.line); match != nil {
