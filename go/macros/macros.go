@@ -24,28 +24,6 @@ var (
 		MustCompile()
 )
 
-func MatchMacrosPhase1(a task.Task) task.Task {
-	return a.
-		Then(environmentReference).
-		Then(macroDefinition).
-		Match(macroReference, util.HasPrefix, macroReferencePrefix, macroDefinitionPrefix).
-		Match(
-			// Disable all flags, e.g. default mode
-			state.Disable(macroDisabledFlag, macroDisabledAfterNext),
-			util.Equals, "%%STARTMACRO").
-		Match(
-			// Disable operations
-			state.Enable(macroDisabledFlag),
-			util.Equals, "%%STOPMACRO").
-		Match(
-			// We want the next key but then stop
-			task.Of(
-				state.Disable(macroDisabledFlag),
-				state.Enable(macroDisabledAfterNext),
-			),
-			util.Equals, "%%MACRODEF")
-}
-
 func MatchMacros(a task.Task) task.Task {
 	return a.
 		Then(macroDefinition).
