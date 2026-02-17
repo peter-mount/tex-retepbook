@@ -1,0 +1,141 @@
+package synopsis
+
+import (
+	"context"
+	"github.com/peter-mount/retep/go/index"
+	"github.com/peter-mount/retep/go/state"
+	"github.com/peter-mount/retep/go/syntax"
+	"github.com/peter-mount/retep/go/util"
+	"github.com/peter-mount/retep/go/util/builder"
+	"strings"
+)
+
+// MacroSynopsis task to look for synopsis definitions
+func MacroSynopsis(ctx context.Context) error {
+	state := state.GetState(ctx)
+	line := state.TrimmedLine
+
+	// We are inside a SYNOPSIS...END block
+	if state.IsBool(inSynopsisKey) {
+
+		synopsis := state.GetData(synopsysKey).(*Synopsis)
+
+		switch {
+		// If we have a valid synopsis row then append it to the Synopsis struct
+		case synopsisEntry.MatchString(line),
+			synopsisEntry2.MatchString(line):
+			synopsis.add(state)
+			return state.Consume(synopsis.WithKey(ctx))
+
+		// %%END marker so write the Synopsis to the document
+		case endSynopsisDef.MatchString(line):
+			state.Remove(synopsysKey)
+			state.SetBool(inSynopsisKey, false)
+			return state.RunWithinSection(ctx, synopsis.Run)
+
+		// This catches anything else within the synopsys block as an error
+		default:
+			return state.Errorf("Invalid content within synopsis\n%s", state.TrimmedLine)
+		}
+
+	}
+
+	// Look for the %%SYNOPSIS start marker and start one when found
+	if startSynopsisDef.MatchString(line) {
+		state.SetBool(inSynopsisKey, true)
+		state.SetData(synopsysKey, NewSynopsis(state.Get(MacroNameKey), state))
+		state.Set(MacroNameKey, "")
+
+		return state.Consume(ctx)
+	}
+
+	return nil
+}
+
+// macroSynopsisEntry handles a normal synopsis line which has just the text
+func macroSynopsisEntry(ctx context.Context, match []string) error {
+	state := state.GetState(ctx)
+
+	name, text := match[pSynopsisEntryName], match[pSynopsisEntryText]
+
+	name = convertType(name)
+
+	b := builder.GetBuilder(ctx).
+		PgfKeySet(name).
+		Brace()
+
+	// Additional processing of text per line
+	switch name {
+
+	case Syntax, SyntaxTT:
+		syntax.EncodeSyntax(text, b)
+
+	// If we have a macro referenced in here then index it
+	case See, SeeAlso:
+		for _, e := range strings.Split(text, " ") {
+			if util.HasPrefix(e, `\`) && index.GetIndex(ctx).IsMacroDefined(e) {
+				b.
+					MacroIndex(e, "").
+					Append(e).
+					VPageRef2("", macroPrefix+e).
+					NewLine()
+			} else {
+				b.
+					Append(e).
+					SoftSpace()
+			}
+		}
+
+	default:
+		b.Append(text)
+	}
+
+	b.End().
+		PgfKeyEnd()
+
+	return state.Consume(ctx)
+}
+
+// macroSynopsisEntry2 handles synopsis lines which take a {label} parameter before the text
+func macroSynopsisEntry2(ctx context.Context, match []string) error {
+	state := state.GetState(ctx)
+
+	name, label, text := match[pSynopsisEntry2Name], match[pSynopsisEntry2Label], match[pSynopsisEntry2Text]
+
+	b := builder.GetBuilder(ctx)
+
+	switch name {
+	case Option, Optional:
+		// If first option then add the options header
+		if !state.IsBool(hasOptionsKey) {
+			state.SetBool(hasOptionsKey, true)
+
+			b.PgfKeySet(Heading).
+				Brace().Append(OptionsHeading).End().
+				PgfKeyEnd()
+		}
+
+		b.PgfKeySet(Item).
+			Brace().
+			NormalFont().
+			Color(optionColour)
+
+		if name == Optional {
+			b.ItShape()
+		}
+
+		b.Append(label).
+			End()
+
+	default:
+		b.PgfKeySet(Item).
+			Brace().Append(label).End()
+	}
+
+	b.Brace().
+		Append(text).
+		End().
+		PgfKeyEnd()
+
+	return state.Consume(ctx)
+}

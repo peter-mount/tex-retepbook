@@ -34,17 +34,17 @@ func NewState(fileName string) *State {
 		FileName:     fileName,
 		PackageName:  strings.TrimSuffix(baseFileName, filepath.Ext(baseFileName)),
 		data:         make(map[string]any),
-		sectionLevel: sectionLevels["chapter"],
+		sectionLevel: sectionLevels[Chapter],
 	}
 	return state
 }
 
 func (w *State) WithKey(ctx context.Context) context.Context {
-	return context.WithValue(ctx, "State", w)
+	return context.WithValue(ctx, stateKey, w)
 }
 
 func GetState(ctx context.Context) *State {
-	return ctx.Value("State").(*State)
+	return ctx.Value(stateKey).(*State)
 }
 
 func (w *State) Error(s string) error {

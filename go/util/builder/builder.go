@@ -133,12 +133,18 @@ type Builder interface {
 	HFill() Builder
 	//MBox needs End() called to complete
 	MBox() Builder
+	// Space "\ "
 	Space() Builder
+	// SoftSpace " "
+	SoftSpace() Builder
+	// NBSpace "~"
 	NBSpace() Builder
 	XSpace() Builder
 	VisibleSpace() Builder
 	TextSection() Builder
 
+	VPageRef(label string) Builder
+	VPageRef2(thisPage, label string) Builder
 	VRef(label string) Builder
 	VRefSide(name, label string) Builder
 	VRefSideS(name, label string) Builder

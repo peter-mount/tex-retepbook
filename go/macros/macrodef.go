@@ -91,6 +91,13 @@ func macroDefinition(ctx context.Context) error {
 	b := builder.TeXEscape(syntax.HighlightEscaper(ctx))
 
 	b.NL().Comment(macroName)
+
+	switch defName {
+	case MacroNewIf:
+		// \newif's need more space as they are 3 macro definitions in one
+		b.NeedSpace("25")
+	}
+
 	b = state.AddSection(b).AppendPlain(macroName).End()
 
 	switch defName {
@@ -137,11 +144,11 @@ func macroDefinition(ctx context.Context) error {
 		if comment != "" {
 			// Name is automatically added
 			s := synopsis.NewSynopsis(macroName, state).
-				Add(`description`, comment)
+				Add(synopsis.Description, comment)
 
 			s.
-				Add(`syntax`, macroName+` true \fi`).
-				Add(``, macroName+` true \else false \fi`)
+				Add(synopsis.Syntax, macroName+` true \fi`).
+				Add(synopsis.Blank, macroName+` true \else false \fi`)
 
 			// If we use macroTrue or macroFalse on the same line, then document the initial state.
 			// Remember to use the latter of the two if both are on there for some reason.
@@ -156,17 +163,17 @@ func macroDefinition(ctx context.Context) error {
 			}
 
 			s.
-				Add("option", `{true} code to execute when true`).
-				Add("option", `{false} code to execute when false`)
+				Add(synopsis.Option, `{true} code to execute when true`).
+				Add(synopsis.Option, `{false} code to execute when false`).
+				Add(synopsis.SeeAlso, util.Join(" ", macroTrue, macroFalse))
 
-			curSect := state.GetSectionLevel()
 			for _, e := range []struct {
 				macro   string
 				comment string
 				other   string
 			}{
-				{macro: macroTrue, comment: "set it to true.", other: macroFalse},
-				{macro: macroFalse, comment: "set it to false.", other: macroTrue},
+				{macro: macroTrue, comment: "to true.", other: macroFalse},
+				{macro: macroFalse, comment: "to false.", other: macroTrue},
 			} {
 				s2 := synopsis.NewSynopsis(e.macro, state).
 					Prefix(func(ctx context.Context) error {
@@ -176,7 +183,7 @@ func macroDefinition(ctx context.Context) error {
 						b2.NL().Comment(e.macro)
 
 						state.
-							SetSectionLevel(curSect.Down).
+							SetSectionLevel(state2.MiniSec).
 							AddSection(b2).
 							AppendPlain(e.macro).End().NL().
 							Label(MacroLabelPrefix+e.macro).NL().
@@ -184,8 +191,8 @@ func macroDefinition(ctx context.Context) error {
 
 						return nil
 					}).
-					Add("description", e.comment).
-					Add("see", util.Join(" ", macroName, e.other))
+					Add(synopsis.Description, util.Join(" ", "Set", macroName, e.comment)).
+					Add(synopsis.SeeAlso, util.Join(" ", macroName, e.other))
 
 				s.Append(s2)
 			}

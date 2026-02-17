@@ -20,13 +20,13 @@ var (
 	// The section levels available to a file.
 	// The top is section whilst the bottom is minisec.
 	sectionLevels = map[string]SectionLevel{
-		"section":       {Name: "section", Up: "section", Down: "subsection"},
-		"subsection":    {Name: "subsection", Up: "section", Down: "subsubsection"},
-		"subsubsection": {Name: "subsubsection", Up: "section", Down: "minisec"},
-		"minisec":       {Name: "minisec", Up: "subsubsection", Down: "minisec"},
+		Section:       {Name: Section, Up: Section, Down: SubSection},
+		SubSection:    {Name: SubSection, Up: Section, Down: SubSubSection},
+		SubSubSection: {Name: SubSubSection, Up: Section, Down: MiniSec},
+		MiniSec:       {Name: MiniSec, Up: SubSubSection, Down: MiniSec},
 		// Used as the initial state but once moved down it gets kept section or below.
 		// Used on a fresh state so that if a section is created by a macro it gets xx.1 rather than xx.0.1 etc
-		"chapter": {Name: "chapter", Up: "section", Down: "section"},
+		Chapter: {Name: Chapter, Up: Section, Down: Section},
 	}
 )
 
@@ -54,13 +54,13 @@ func (w *State) SetSectionLevel(l string) *State {
 
 	switch l {
 	// Force part or chapter to section
-	case "part", "chapter":
-		l = "section"
+	case Part, Chapter:
+		l = Section
 
-	case "section", "subsection", "subsubsection", "minisec":
+	case Section, SubSection, SubSubSection, MiniSec:
 
-	case "paragraph", "subparagraph":
-		l = "minisec"
+	case Paragraph, SubParagraph:
+		l = MiniSec
 
 	default:
 		panic(w.Errorf("Unsupported section level %q", l))
