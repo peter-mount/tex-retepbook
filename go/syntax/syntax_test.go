@@ -6,6 +6,7 @@ import (
 	"github.com/peter-mount/retep/go/index"
 	"github.com/peter-mount/retep/go/util/builder"
 	task2 "github.com/peter-mount/retep/go/util/task"
+	"reflect"
 	"strconv"
 	"testing"
 )
@@ -68,8 +69,12 @@ func Test_highlightMacros(t *testing.T) {
 				}).
 				// Test the function
 				Then(func(ctx context.Context) error {
-					b := highlightMacros(tt.src, ctx, builder.TeX())
-					got := b.Build()
+					// Builder with the HighlightEscaper we are testing
+					b := builder.TeXEscape(HighlightEscaper(ctx))
+
+					got := b.Append(tt.src).
+						Build()
+
 					if got != tt.want {
 						fmt.Printf("Result:\nGot  %q\nWant %q\n", got, tt.want)
 						t.Errorf("highlightMacros() = %v, want %v", got, tt.want)
@@ -80,6 +85,35 @@ func Test_highlightMacros(t *testing.T) {
 				Using(index.NewIndex("testoutput.tex", "/tmp")).
 				Do(context.Background()); err != nil {
 				t.Errorf("task returned %v", err)
+			}
+		})
+	}
+}
+
+func TestEncodeSyntax(t *testing.T) {
+	tests := []struct {
+		line string
+		want string
+	}{
+		{
+			// For some reason test got removed
+			line: `\myMacro test \fi`,
+			want: `{\bfseries\color{programCommand}\textbackslash myMacro} test {\bfseries\color{programCommand}\textbackslash fi}`,
+		},
+		{
+			// For some reason test got removed
+			line: `\myMacro test \else false \fi`,
+			want: `{\bfseries\color{programCommand}\textbackslash myMacro} test {\bfseries\color{programCommand}\textbackslash else} false {\bfseries\color{programCommand}\textbackslash fi}`,
+		},
+	}
+	for ti, tt := range tests {
+		t.Run(strconv.Itoa(ti), func(t *testing.T) {
+			b := builder.TeX()
+			_ = EncodeSyntax(tt.line, b)
+
+			if got := b.Build(); !reflect.DeepEqual(got, tt.want) {
+				fmt.Println(got)
+				t.Errorf("EncodeSyntax() = %v, want %v", got, tt.want)
 			}
 		})
 	}
