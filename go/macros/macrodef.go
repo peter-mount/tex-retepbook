@@ -4,6 +4,8 @@ import (
 	"context"
 	"github.com/peter-mount/retep/go/document"
 	"github.com/peter-mount/retep/go/index"
+	"github.com/peter-mount/retep/go/macros/synopsis"
+	"github.com/peter-mount/retep/go/macros/syntax"
 	state2 "github.com/peter-mount/retep/go/state"
 	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/builder"
@@ -84,9 +86,9 @@ func macroDefinition(ctx context.Context) error {
 	idx := index.GetIndex(ctx)
 	idx.DefineMacro(macroName)
 
-	state.Set(macroNameKey, macroName)
+	state.Set(synopsis.MacroNameKey, macroName)
 
-	b := builder.TeXEscape(HighlightEscaper(ctx))
+	b := builder.TeXEscape(syntax.HighlightEscaper(ctx))
 
 	b.NL().Comment(macroName)
 	b = state.AddSection(b).AppendPlain(macroName).End()
@@ -134,7 +136,7 @@ func macroDefinition(ctx context.Context) error {
 		// When I mean blows up, pdflatex complains that it isn't luatex... that type of weird
 		if comment != "" {
 			// Name is automatically added
-			s := NewSynopsis(macroName, state).
+			s := synopsis.NewSynopsis(macroName, state).
 				Add(`description`, comment)
 
 			s.
@@ -166,7 +168,7 @@ func macroDefinition(ctx context.Context) error {
 				{macro: macroTrue, comment: "set it to true.", other: macroFalse},
 				{macro: macroFalse, comment: "set it to false.", other: macroTrue},
 			} {
-				s2 := NewSynopsis(e.macro, state).
+				s2 := synopsis.NewSynopsis(e.macro, state).
 					Prefix(func(ctx context.Context) error {
 						// Ensure we get the correct builder
 						b2 := builder.GetBuilder(ctx)

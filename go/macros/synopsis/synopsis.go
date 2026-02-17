@@ -1,8 +1,9 @@
-package macros
+package synopsis
 
 import (
 	"context"
 	"github.com/peter-mount/retep/go/document"
+	"github.com/peter-mount/retep/go/macros/syntax"
 	"github.com/peter-mount/retep/go/state"
 	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/builder"
@@ -14,6 +15,7 @@ import (
 const (
 	inSynopsisKey = "synopsis"
 	hasOptionsKey = "synopsis has options"
+	MacroNameKey  = "MacroNameKey"
 )
 
 var (
@@ -179,7 +181,7 @@ func (s *Synopsis) Run(ctx context.Context) error {
 	state.SetBool(hasOptionsKey, false)
 
 	// Builder to use, attach to context
-	b := builder.TeXEscape(HighlightEscaper(ctx))
+	b := builder.TeXEscape(syntax.HighlightEscaper(ctx))
 
 	if err := s.RunWithBuilder(b, ctx); err != nil {
 		return err
@@ -239,7 +241,7 @@ func (s *Synopsis) run(ctx context.Context) error {
 	return nil
 }
 
-func macroSynopsis(ctx context.Context) error {
+func MacroSynopsis(ctx context.Context) error {
 	state := state.GetState(ctx)
 	line := state.TrimmedLine
 
@@ -267,8 +269,8 @@ func macroSynopsis(ctx context.Context) error {
 
 	if startSynopsisDef.MatchString(line) {
 		state.SetBool(inSynopsisKey, true)
-		state.SetData(synopsysKey, NewSynopsis(state.Get(macroNameKey), state))
-		state.Set(macroNameKey, "")
+		state.SetData(synopsysKey, NewSynopsis(state.Get(MacroNameKey), state))
+		state.Set(MacroNameKey, "")
 
 		return state.Consume(ctx)
 	}
@@ -304,7 +306,7 @@ func macroSynopsisEntry(ctx context.Context, match []string) error {
 	switch name {
 
 	case "syntax tt":
-		encodeSyntax(text, b)
+		syntax.EncodeSyntax(text, b)
 
 	// If we have a macro referenced in here then index it
 	case "see also":

@@ -1,4 +1,4 @@
-package macros
+package syntax
 
 import (
 	"context"
@@ -129,7 +129,7 @@ func highlightMacros(src string, ctx context.Context, b builder.Builder) builder
 	return b
 }
 
-func encodeSyntax(s string, b builder.Builder) builder.Builder {
+func EncodeSyntax(s string, b builder.Builder) builder.Builder {
 	for _, match := range syntaxMacro.FindAllStringSubmatch(s, -1) {
 		name, option, optionalOpt := match[pSyntaxMacro], match[pSyntaxOption], match[pSyntaxOptionalOpt]
 		switch {

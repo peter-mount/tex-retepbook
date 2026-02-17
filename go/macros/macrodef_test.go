@@ -5,6 +5,7 @@ import (
 	"github.com/peter-mount/retep/go/distribution"
 	"github.com/peter-mount/retep/go/document"
 	"github.com/peter-mount/retep/go/index"
+	"github.com/peter-mount/retep/go/macros/synopsis"
 	state2 "github.com/peter-mount/retep/go/state"
 	task2 "github.com/peter-mount/retep/go/util/task"
 	"strings"
@@ -79,9 +80,9 @@ func Test_macroDefinition(t *testing.T) {
 					case !idx.IsMacroDefined(tt.macroDefined):
 						t.Errorf("Expected %q to be defined", tt.macroDefined)
 
-					// macroNameKey should also be set for synopsis
-					case state.Get(macroNameKey) != tt.macroDefined:
-						t.Errorf("Expected macroNameKey set, got %q", state.Get(macroNameKey))
+					// MacroNameKey should also be set for synopsis
+					case state.Get(synopsis.MacroNameKey) != tt.macroDefined:
+						t.Errorf("Expected MacroNameKey set, got %q", state.Get(synopsis.MacroNameKey))
 					}
 
 					return nil

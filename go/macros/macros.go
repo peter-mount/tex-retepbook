@@ -3,6 +3,7 @@ package macros
 import (
 	"context"
 	"github.com/peter-mount/retep/go/document"
+	"github.com/peter-mount/retep/go/macros/synopsis"
 	"github.com/peter-mount/retep/go/state"
 	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/builder"
@@ -13,7 +14,6 @@ import (
 const (
 	macroDisabledFlag      = "Macros"
 	macroDisabledAfterNext = "MacroNext"
-	macroNameKey           = "macroNameKey"
 )
 
 var (
@@ -30,7 +30,7 @@ func MatchMacros(a task.Task) task.Task {
 		Then(environmentReference).
 		Then(environmentComponent).
 		Then(macroDeprecated).
-		Then(macroSynopsis).
+		Then(synopsis.MacroSynopsis).
 		Match(macroReference, util.HasPrefix, macroReferencePrefix, macroDefinitionPrefix).
 		//Match(environmentReference, util.HasPrefix, environmentReferencePrefix).
 		// Used to start/stop macro processing.
