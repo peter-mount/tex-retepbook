@@ -2,6 +2,8 @@ package index
 
 import (
 	"context"
+	"crypto/md5"
+	"encoding/base32"
 	"fmt"
 	state2 "github.com/peter-mount/retep/go/state"
 	"github.com/peter-mount/retep/go/util"
@@ -17,6 +19,7 @@ type Index struct {
 	DistDir  string                 //Directory to contain compiled files
 	w        *util.Writer           // Writer for index file
 	defs     []string               // definitions to place in index file
+	defMap   map[string]bool        // map used to ensure defs is unique
 	files    []string               // files for  LaTeX to input from the index
 	fileMap  map[string]string      // map used to ensure files is unique
 	macros   map[string]interface{} // map of macros defined by us in every project
@@ -29,6 +32,7 @@ func NewIndex(name, distDir string) task.Factory {
 				DestName: name,
 				BuildDir: filepath.Dir(name),
 				DistDir:  distDir,
+				defMap:   make(map[string]bool),
 				fileMap:  make(map[string]string),
 				macros:   make(map[string]interface{}),
 			}
@@ -75,7 +79,15 @@ func (i *Index) Close() {
 }
 
 func (i *Index) AddDef(f ...string) *Index {
-	i.defs = append(i.defs, f...)
+	// Check we are unique
+	hash := base32.HexEncoding.EncodeToString(
+		md5.New().Sum(
+			[]byte(strings.Join(f, ""))))
+
+	if _, exist := i.defMap[hash]; !exist {
+		i.defMap[hash] = true
+		i.defs = append(i.defs, f...)
+	}
 	return i
 }
 

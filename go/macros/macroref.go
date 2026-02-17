@@ -40,9 +40,7 @@ func macroReference(ctx context.Context) error {
 			MacroIndex(trimmed, util.IndexDefinition)
 	}
 
-	if !idx.IsPhase1() {
-		document.GetDocument(ctx).Write(b)
-	}
+	document.GetDocument(ctx).Write(b)
 
 	return nil
 }

@@ -2,6 +2,7 @@ package task
 
 import (
 	"context"
+	"fmt"
 )
 
 type Task func(context.Context) error
@@ -71,4 +72,18 @@ func (a Task) Using(f Factory) Task {
 		return a
 	}
 	return f(a)
+}
+
+func (a Task) Repeat(n int) Task {
+	if n < 1 {
+		panic(fmt.Errorf("repeat for %d iterations is invalid", n))
+	}
+	return func(ctx context.Context) error {
+		for i := 0; i < n; i++ {
+			if err := a.Do(ctx); err != nil {
+				return err
+			}
+		}
+		return nil
+	}
 }

@@ -15,24 +15,9 @@ import (
 )
 
 func Parser(ctx context.Context) error {
-	// Configure ourselves
-	phase1 := task.Of().
+	return task.Of().
 		// Requirements
 		Then(requirements.RequirePackage).
-		// commands
-		Match(regex.DeclareRegexMacroTask, util.HasPrefix, util.RegexMacroPrefix).
-		Match(index.DefineMacroTask, util.HasPrefix, util.DefineMacro).
-		// Macros
-		Using(macros.MatchMacrosPhase1).
-		EndMatch().
-		// Scan each line
-		Using(file.Scanner).
-		//Run this util against each source file
-		Using(file.ScanArgs).
-		Using(tex.RetepColorPhase1)
-
-	// Generate documentation
-	phase2 := task.Of().
 		// ===================================
 		// Non-matching tasks first
 		// retep-color specific tasks
@@ -40,12 +25,8 @@ func Parser(ctx context.Context) error {
 		Using(tex.PgfKeys).
 		// ===================================
 		// Start of matching %% style commands
-		// These should be ignored. If we do not do this then these
-		// end up in the
-		//Match(func(_ context.Context) error {
-		//	return task.AbortTask
-		//}, util.Equals, "%%ABORT").
-		Match(nil, util.HasPrefix, util.RegexMacroPrefix, util.DefineMacro).
+		Match(regex.DeclareRegexMacroTask, util.HasPrefix, util.RegexMacroPrefix).
+		Match(index.DefineMacroTask, util.HasPrefix, util.DefineMacro).
 		// These match in this specific order, so changing the order can break things
 		Using(macros.MatchMacros).
 		Using(document.MatchDocument).
@@ -61,12 +42,10 @@ func Parser(ctx context.Context) error {
 		// Create distribution version
 		Using(distribution.Compile).
 		//Run this util against each source file
-		Using(file.ScanArgs)
-
-	return task.Of(
-		index.StartPhase1, phase1,
-		index.StartPhase2, phase2,
-	).
+		Using(file.ScanArgs).
+		Using(tex.RetepColorPhase1).
 		Using(task.WithMatchContext).
+		// Run the tasks twice to resolve forward references
+		Repeat(2).
 		Do(ctx)
 }
