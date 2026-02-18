@@ -19,6 +19,7 @@ type Synopsis struct {
 	trailers          []*Synopsis     // If defined these get appended, see \newif on how it generates its own synopses
 	options           map[string]bool // Options, true if optional
 	optionHeaderShown bool            // True if the OptionsHeading header has been shown
+	hasName           bool            // True if Name entry inserted
 	state             *state.State    // State
 	lastKey           string          // The last key used
 }
@@ -57,12 +58,18 @@ func (s *Synopsis) add() {
 }
 
 func (s *Synopsis) addCommand(lineNo int, line string) *command {
+	switch getLineKey(line) {
+	case Name:
+		s.hasName = true
+	}
+
 	cmd := &command{
 		lineNo:   lineNo,
 		line:     line,
 		synopsis: s,
 	}
 	s.commands = append(s.commands, cmd)
+
 	return cmd
 }
 
@@ -93,6 +100,11 @@ func (s *Synopsis) RunWithBuilder(b builder.Builder, ctx context.Context) error 
 }
 
 func (s *Synopsis) run(ctx context.Context) error {
+	// If defmacro and no name yet then add it before we sort the commands
+	if s.name != "" && !s.hasName {
+		s.Add(Name, s.name)
+	}
+
 	// Sort the commands by their key
 	s.sortCommands()
 
@@ -103,14 +115,13 @@ func (s *Synopsis) run(ctx context.Context) error {
 		return err
 	}
 
-	b.PgfKeys().PgfKeyBlock(synopsisPgfKey).
+	// Start the synopsis
+	s.lastKey = ""
+	b.PgfKeys().
+		PgfKeyBlock(synopsisPgfKey).
 		NL()
 
-	// If defmacro set the src then use it
-	if s.name != "" {
-		b.PgfKeySet(Name).Brace().Append(s.name).End().PgfKeyEnd()
-	}
-
+	// Run each command
 	for _, cmd := range s.commands {
 		if err := cmd.run(ctx); err != nil {
 			return err
