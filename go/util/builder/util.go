@@ -52,47 +52,47 @@ func (t *tex) VPageRef2(thisPage, label string) Builder {
 	return t.SoftSpace().
 		Macro(`\vpageref`).
 		Square().Append(thisPage).End().
-		Brace().Append(util.LabelKey("", label)).End()
+		Brace().Macro(util.LabelKey("", label)).End()
 }
 
 func (t *tex) VRef(label string) Builder {
 	return t.TextSection().Space().
 		Macro(`\vref`).
-		Brace().Append(util.LabelKey("", label)).End()
+		Brace().Macro(util.LabelKey("", label)).End()
 }
 
 func (t *tex) VRefSide(name, label string) Builder {
 	return t.Macro(`\vrefSide`).
 		Brace().Append(name).End().
-		Brace().Append(util.LabelKey("", label)).End()
+		Brace().Macro(util.LabelKey("", label)).End()
 }
 
 func (t *tex) VRefSideS(name, label string) Builder {
 	return t.Macro(`\vrefSideS`).
 		Brace().Append(name).End().
-		Brace().Append(util.LabelKey("", label)).End()
+		Brace().Macro(util.LabelKey("", label)).End()
 }
 
 func (t *tex) VRefSideQ(name, label string) Builder {
 	return t.Macro(`\vrefSideQ`).
 		Brace().Append(name).End().
-		Brace().Append(util.LabelKey("", label)).End()
+		Brace().Macro(util.LabelKey("", label)).End()
 }
 
 func (t *tex) VRefSidePlain(name, label string) Builder {
 	return t.Macro(`\vrefSidePlain`).
 		Brace().Append(name).End().
-		Brace().Append(util.LabelKey("", label)).End()
+		Brace().Macro(util.LabelKey("", label)).End()
 }
 
 func (t *tex) VRefSideSection(name, label string) Builder {
 	return t.Macro(`\vrefSideSection`).
 		Brace().Append(name).End().
-		Brace().Append(util.LabelKey("", label)).End()
+		Brace().Macro(util.LabelKey("", label)).End()
 }
 
 func (t *tex) VRefMargin(name, label string) Builder {
 	return t.Macro(`\vrefSideSection`).
 		Brace().Append(name).End().
-		Brace().Append(util.LabelKey("", label)).End()
+		Brace().Macro(util.LabelKey("", label)).End()
 }
