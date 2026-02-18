@@ -4,14 +4,14 @@ import "github.com/peter-mount/retep/go/util/regex"
 
 var (
 	startSynopsisDef = regex.New().
-				StartOfLine().
-				Append(`%%SYNOPSIS`).
+				StartOfLine().Append(`%%`).WhiteSpace().
+				Append(`SYNOPSIS`).
 				WhiteSpace().EndOfLine().
 				MustCompile()
 
 	endSynopsisDef = regex.New().
-			StartOfLine().
-			Append(`%%END`).
+			StartOfLine().Append(`%%`).WhiteSpace().
+			Append(`END`).
 			WhiteSpace().EndOfLine().
 			MustCompile()
 
