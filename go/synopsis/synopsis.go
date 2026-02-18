@@ -93,6 +93,9 @@ func (s *Synopsis) RunWithBuilder(b builder.Builder, ctx context.Context) error 
 }
 
 func (s *Synopsis) run(ctx context.Context) error {
+	// Sort the commands by their key
+	s.sortCommands()
+
 	b := builder.GetBuilder(ctx)
 
 	// Run any prefix

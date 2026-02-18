@@ -10,6 +10,7 @@ type command struct {
 	lineNo   int       // line number
 	line     string    // trimmed line definition
 	synopsis *Synopsis // Containing synopsis
+	weight   int       // the weight used by sortCommands()
 }
 
 func (c *command) run(ctx context.Context) error {
