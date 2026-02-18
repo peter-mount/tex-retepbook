@@ -10,6 +10,7 @@ import (
 	"github.com/peter-mount/retep/go/state"
 	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/builder"
+	regex2 "github.com/peter-mount/retep/go/util/regex"
 	"github.com/peter-mount/retep/go/util/task"
 	"path/filepath"
 	"strings"
@@ -245,12 +246,25 @@ func documentLineRaw(ctx context.Context) error {
 var (
 	documentLine2 = DocumentLine(2)
 	documentLine3 = DocumentLine(3)
+
+	pHash     int
+	hashRegex = regex2.New().
+			OneOf(&pHash, `\#`, `#`).
+			MustCompile()
 )
 
 func DocumentLine(l int) task.Task {
 	return func(ctx context.Context) error {
 		state := state.GetState(ctx)
 		trimmed := strings.TrimSpace(state.TrimmedLine)
+
+		// Look for any #
+		for _, match := range hashRegex.FindAllStringSubmatch(trimmed, -1) {
+			if match[pHash] == `#` {
+				return state.Errorf("Unescaped # present\n%s", trimmed)
+			}
+		}
+
 		GetDocument(ctx).Writeln(trimmed[l:])
 		return nil
 	}
