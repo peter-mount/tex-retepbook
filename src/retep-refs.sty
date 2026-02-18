@@ -1,26 +1,22 @@
+%% Miscelaneous macros for referencing labels
 \RequirePackage{varioref}\ProvidesPackage{retep-refs}
 \usepackage{memory}% todo remove
 
-% Easily label and reference elements with this package
-% Note that, in figures and tables, \label must appear after \caption
-% Load this package last
-
-%----------------------------------------------------------------------------------------
-% reteprefs		Our reference extensions in place of kaorefs
-%----------------------------------------------------------------------------------------
-% This extends kaorefs but also required for hyperreferences
-%\RequirePackage{kaorefs}
-
-% include bookmarks to subsection as kao defaults to section
+%% include bookmarks to subsection as kao defaults to section
 \hypersetup{% Set up hyperref options
 	bookmarksdepth=subsection,%
 }
 
-% Load the bibliography package
+%% Load the bibliography package
 \usepackage{retep-kaobiblio}
 
-%----------------------------------------------------------------------------------------
-% Change the ordering so it's title, author (year)
+%%STOPMACRO
+%%DEFMACRO \formatmargincitation
+%%SYNOPSIS
+%% description Change the ordering so it's title, author (year)
+%%      syntax \formatmargincitation{citationKey}
+%%      option {citationKey} The citation key
+%%END
 \RenewDocumentCommand{\formatmargincitation}{m}{% The parameter is a single citation key
 	\parencite{#1}: \citefield{#1}[emph]{title}, \citeauthor*{#1} (\iffieldundef{year}{\bibsstring{nodate}}{\printfield{year}})%
 }
@@ -82,12 +78,19 @@
 	\supercite{#3}\retepbiblio@sidesupercite{#3}%
 }
 
-%----------------------------------------------------------------------------------------
-% Reference extensions
+%%SECTION Reference extensions
 
-% \vpagerefsamepage{label}{true}{false} like \vpagerefnearby in varioref but for just
-% this page - varioref.pdf P35
-\DeclareRobustCommand\vpagerefsamepage[1]{%  label, TRUE, FALSE
+%% STOPMACRO
+%%DEFMACRO \vpagerefsamepage
+%%SYNOPSIS
+%%      syntax \vpagerefsamepage{label}{true code}{false code}
+%% description like \vpagerefnearby in varioref but for just this page
+%% option {label} Label to reference
+%% option {true code} code to execute if label is on the same page as here
+%% option {false code} code to execute if label is not on the same page
+%%         see varioref.pdf P35
+%%END
+\DeclareRobustCommand\vpagerefsamepage[1]{
 	\leavevmode
 	\@tempskipa\lastskip \unskip
 	\global\advance\c@vrcnt\tw@    % keep oddness to not disturb \vrefvario

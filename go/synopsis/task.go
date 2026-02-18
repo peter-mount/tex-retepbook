@@ -88,10 +88,17 @@ func macroSynopsisEntry(ctx context.Context, match []string) error {
 	case See, SeeAlso:
 		for _, e := range strings.Split(text, " ") {
 			if util.HasPrefix(e, `\`) && index.GetIndex(ctx).IsMacroDefined(e) {
+				label := util.LabelKey(macroPrefix, e)
 				b.
 					MacroIndex(e, "").
 					Append(e).
-					VPageRef2("", macroPrefix+e).
+					Macro(`\vpagerefcompare`).
+					Brace().Macro(label).End().
+					Brace().Macro(util.LabelKey(macroPrefix, s.name)).End().
+					Brace().End().
+					Brace().
+					Macro(`\vpageref`).Brace().Macro(label).End().
+					End().
 					NewLine()
 			} else {
 				b.
