@@ -314,5 +314,5 @@ func (w *Document) endPreamble() {
 
 	w.inpreamble = false
 
-	requirements.Table(w.Writer, w.State.PackageName)
+	//requirements.Table(w.Writer, w.State.PackageName)
 }
