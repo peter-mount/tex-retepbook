@@ -46,9 +46,6 @@
 		author={Peter Mount},
 		publishers={Project Area51},
 		date={\today},
-		%extratitle={\input{front-cover-front.tex}},
-		%frontispiece={\input{front-cover-back.tex}},
-		%lowertitleback={\input{copyright.tex}},
 		dedication={\input{dedication}},
 		blank pages=intentionally blank,
 		toc,
@@ -60,23 +57,23 @@
 		copy to part reverse,
 	]
 
-%	\appendix[group=files,append={filesappendix.tex}]
-
-%	\input{overview}
+	\appendix[group=files,append={filesappendix.tex}]
 %
-%	\beginPart{title=Books}
-%	\input{retepbook/content}
-%	\input{retep/content}
-%
-%	\input{retep-appendix/content}
-%	\input{retep-common/content}
-%	\input{retep-index/content}
-%	\input{retep-listings/content}
-%	\input{retep-math/content}
-%	\input{retep-paper/content}
-%	\input{retep-refs/content}
+	\input{overview}
 
-%	\beginPart{title={Implementation}}
+	\beginPart{title=Books}
+	\input{retepbook/content}
+	\input{retep/content}
+
+	\input{retep-appendix/content}
+	\input{retep-common/content}
+	\input{retep-index/content}
+	\input{retep-listings/content}
+	\input{retep-math/content}
+	\input{retep-paper/content}
+	\input{retep-refs/content}
+
+	\beginPart{title={Implementation}}
 	\input{build/content}
 
 	\backmatter[

@@ -181,14 +181,10 @@
 %%    optional {optional~actions} if set then actions performed at the start of the environment
 %%         see \programAssemblySet
 %%END
-\newenvironment{programAssemblyDef}[1][]%
-%%BEGENV
-{
+\newenvironment{programAssemblyDef}[1][]{
 	\begingroup
 	\programAssemblySet{#1}
-}%
-%%ENDENV
-{
+}{
 	\endgroup
 }
 

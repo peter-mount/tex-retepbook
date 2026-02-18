@@ -17,9 +17,9 @@
 
 \newlength{\@retep@idx@len@text}% Length of the reference
 
-\newif\ifretep@idx@headings \retep@idx@headingstrue% True to indicate we want to show headings in the index
+\global\newif\ifretep@idx@headings \retep@idx@headingstrue% True to indicate we want to show headings in the index
 
-\newif\ifretep@idx@ref \retep@idx@reffalse% This will be true if we are processing a reference in an index item.
+\global\newif\ifretep@idx@ref \retep@idx@reffalse% This will be true if we are processing a reference in an index item.
 
 \newif\ifretep@idx@first \retep@idx@firstfalse% True if the first entry, false otherwise
 
@@ -374,9 +374,7 @@
 %%DEFENVIRONMENT retepTheIndex indexdefinition
 %%STOPMACRO
 %% This is used by \makeIndexIdent to enclose an index, replacing the original theindex environment.
-\newenvironment*{retepTheIndex}%
-%%BEGINENV
-{%
+\newenvironment*{retepTheIndex}{%
 	\begingroup%
 	%% Add a one time hook so on chapter start we wipe the marks. This prevents the mark showing on the first page of the index where it would duplicate the title in the chapter.
 	\AddtoOneTimeDoHook{heading/begingroup/chapter}{\markdouble{}}%
@@ -388,9 +386,7 @@
 	}%
 	%% Begin the original theindex
 	\theindex%
-}%
-%%ENDENV
-{%
+}{%
 	%% End the original theindex
 	\endtheindex%
 	\endgroup%
@@ -521,9 +517,7 @@
 %%STOPMACRO
 %%DEFENVIRONMENT indexing
 %%REFMACRO \index
-\newenvironment{indexing}[1][]%
-%%BEGINENV
-{
+\newenvironment{indexing}[1][]{
 	\begingroup
 	%% Copy of original \textbackslash index, we'll use this but expose it with another let for users to break
 	\let\@retep@tmp@index@old=\index
@@ -549,9 +543,7 @@
 		%% Entry in main index \see prefix
 		\@retep@tmp@index@old{##2|see{\@retep@idx@env@prefix}}%
 	}
-}%
-%%ENDENV
-{%
+}{%
 	\endgroup%
 }
 

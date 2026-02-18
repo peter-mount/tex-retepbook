@@ -329,11 +329,7 @@
 %%STOPMACRO
 %%DEFENVIRONMENT widepar
 %% Environment for a wide paragraph
-\NewDocumentEnvironment{widepar}%
-%%BEGINENV
-{}%
-%%ENDENV
-{%
+\NewDocumentEnvironment{widepar}{}{%
 	\if@twoside%
 	\Ifthispageodd{%
 		\begin{addmargin}[0cm]{-\marginparwidth-\marginparsep}%
@@ -351,11 +347,7 @@
 %%STOPMACRO
 %%DEFENVIRONMENT fullwidthpar
 %% Environment for a full width paragraph
-\NewDocumentEnvironment{fullwidthpar}%
-%%BEGINENV
-{}%
-%%ENDENV
-{%
+\NewDocumentEnvironment{fullwidthpar}{}{%
 	\if@twoside%
 	\Ifthispageodd{%
 		\begin{addmargin}[-1in-\hoffset-\oddsidemargin]{-\paperwidth+1in+\hoffset+\oddsidemargin+\textwidth}%
