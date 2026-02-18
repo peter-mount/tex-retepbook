@@ -1,6 +1,6 @@
 %% Miscelaneous macros for referencing labels
-\RequirePackage{varioref}\ProvidesPackage{retep-refs}
-\usepackage{memory}% todo remove
+\ProvidesPackage{retep-refs}
+\RequirePackage{varioref}
 
 %% include bookmarks to subsection as kao defaults to section
 \hypersetup{% Set up hyperref options
@@ -131,53 +131,3 @@
 \newcommand{\vrefMargin}[2]{{#1}\vpagerefsamepage{#2}{}{\marginnote{\raggedright{#1: \vref{#2}}}}}
 
 %\newcommand{\vrefOnPage}[1]{\vpagerefsamepage{#1}{}{on page \vpageref{#1}}}
-
-%----------------------------------------------------------------------------------------
-% A simple named lookup table with various means of setting values
-%----------------------------------------------------------------------------------------
-\newdata{@retepRefTable}
-% Put an antry into the named table:
-%
-% \retepRefTablePut{TableName}{key}{value}		% Set value
-% \retepRefTablePutX{TableName}{key}{value}		% Set expanded value
-%
-\newcommand{\retepRefTablePut}[3]{\@retepRefTable[#1,#2]={#3}}
-\newcommand{\retepRefTablePutX}[3]{\@retepRefTable[#1,#2]:={#3}}
-%
-% Get an entry from the table
-%
-% \retepRefTableGet{TableName}{key}
-%
-\newcommand{\retepRefTableGet}[2]{\@retepRefTable[#1,#2]}
-%
-% Add values to a table.
-%
-% For example, to add some values to the table "Name" starting from index 0 then use:
-%
-% \retepRefTable{Name}0 A B C D {Multichar label} F G \relax
-%
-% This will add multiple entries with index 0 holding A, 4 D. 5 {Mulitchar label} shows
-% how to include a multi-token value.
-%
-% To start at an arbritary point: \retepRefTable{ASCII}65 A B C D E F G H \relax
-%
-% Spaces are ignored as this works at the token level
-%
-% Known issue: Duplicated characters cause this to fail, e.g. {FF} or {SS} will stop the
-% parsing at that point. If the entry is just text then {F{F}} is a workaround
-%
-% 20250424 	More on this, it's only if the chars are after the { so { FF} is valid.
-%			So if this is just for text then {\relax FF} works with no extra space
-%			being inserted affecting how the content is being rendered.
-%
-\newcount\@retepRefTableNum
-\def\retepRefTable#1#2 {%
-	\@retepRefTableNum=#2%
-	\def\temp{#1}\let\next=\retepRefTable@Inner \next%
-}
-\def\retepRefTable@Inner#1{%
-	\ifx#1\relax \let\next=\relax \else%
-	\retepRefTablePut{\temp}{\the\@retepRefTableNum}{#1}%
-	\advance\@retepRefTableNum by 1 \fi%
-	\next%
-}
