@@ -1,4 +1,6 @@
-%% Provides various mathematical macros
+%% Provides various mathematical macros that are reusable but not necessarily required in every document.
+%%
+%% Macros which are used in every document are in the retep-common package.
 \ProvidesPackage{retep-math}
 
 %%SECTION Counters
@@ -66,6 +68,36 @@
 \retep@a=9\retep@savehexsymbols(abcdef\relax\relax)
 
 %%STOPMACRO
+%%DEFMACRO \retepDecimalToBinary
+%%SYNOPSIS
+%%      syntax \retepDecimalToBinary{macro}{number}
+%% description Convert number to binary
+%%      option {macro} to receive result
+%%      option {number} to convert
+%%END
+\def\retepDecimalToBinary#1#2{\retepDecimalToBase#1#2{2}}
+
+%%STOPMACRO
+%%DEFMACRO \retepDecimalToOctal
+%%SYNOPSIS
+%%      syntax \retepDecimalToOctal{macro}{number}
+%% description Convert number to octal
+%%      option {macro} to receive result
+%%      option {number} to convert
+%%END
+\def\retepDecimalToOctal#1#2{\retepDecimalToBase#1#2{8}}
+
+%%STOPMACRO
+%%DEFMACRO \retepDecimalToHex
+%%SYNOPSIS
+%%      syntax \retepDecimalToHex{macro}{number}
+%% description Convert number to hexadecimal
+%%      option {macro} to receive result
+%%      option {number} to convert
+%%END
+\def\retepDecimalToHex#1#2{\retepDecimalToBase#1#2{16}}
+
+%%STOPMACRO
 %%DEFMACRO \retepDecimalToBase
 %%SYNOPSIS
 %%      syntax \retepDecimalToBase{macro}{number}{base}
@@ -105,36 +137,6 @@
 }
 
 %%STOPMACRO
-%%DEFMACRO \retepDecimalToBinary
-%%SYNOPSIS
-%%      syntax \retepDecimalToBinary{macro}{number}
-%% description Convert number to binary
-%%      option {macro} to receive result
-%%      option {number} to convert
-%%END
-\def\retepDecimalToBinary#1#2{\retepDecimalToBase#1#2{2}}
-
-%%STOPMACRO
-%%DEFMACRO \retepDecimalToOctal
-%%SYNOPSIS
-%%      syntax \retepDecimalToOctal{macro}{number}
-%% description Convert number to octal
-%%      option {macro} to receive result
-%%      option {number} to convert
-%%END
-\def\retepDecimalToOctal#1#2{\retepDecimalToBase#1#2{8}}
-
-%%STOPMACRO
-%%DEFMACRO \retepDecimalToHex
-%%SYNOPSIS
-%%      syntax \retepDecimalToHex{macro}{number}
-%% description Convert number to hexadecimal
-%%      option {macro} to receive result
-%%      option {number} to convert
-%%END
-\def\retepDecimalToHex#1#2{\retepDecimalToBase#1#2{16}}
-
-%%STOPMACRO
 %%DEFMACRO \retepDecimalToString
 %%SYNOPSIS
 %%      syntax \retepDecimalToString{macro}{number}
@@ -143,6 +145,18 @@
 %%      option {number} to convert
 %%END
 \def\retepDecimalToString#1#2{\retepDecimalToBase#1#2{10}}
+
+%%STOPMACRO
+%%DEFMACRO \retepHexToDecimalString
+%%SYNOPSIS
+%%      syntax \retepHexToDecimalString{macro}{number}
+%% description Convert hexadecimal to a decimal string
+%%        note The result is a string
+%%      option {macro} to receive result
+%%      option {number} to convert
+%%         see \retepHexToDecimal
+%%END
+\def\retepHexToDecimalString#1#2{\retepHexToDecimal{#1}{#2}\retepDecimalToString{#1}{#1}}
 
 %%STOPMACRO
 %%DEFMACRO \retepHexToDecimal
@@ -175,22 +189,10 @@
 }
 
 %%STOPMACRO
-%%DEFMACRO \retepHexToDecimalString
-%%SYNOPSIS
-%%      syntax \retepHexToDecimalString{macro}{number}
-%% description Convert hexadecimal to a decimal string
-%%        note The result is a string
-%%      option {macro} to receive result
-%%      option {number} to convert
-%%         see \retepHexToDecimal
-%%END
-\def\retepHexToDecimalString#1#2{\retepHexToDecimal{#1}{#2}\retepDecimalToString{#1}{#1}}
-
-%%STOPMACRO
-%%DEFMACRO \retepHexToDecimalString
+%%DEFMACRO \lhToDec
 %%SYNOPSIS
 %% description set counter to be the value of two hexadecimal digits forming a byte
-%%    function $result = (high * 16) + low$
+%%    function $result \leftarrow (high * 16) + low$
 %%      syntax \lhToDec[\count0]{high}{low} sets \count0(high*16)+low
 %%    optional {counter} to receive the result, defaults to \count0
 %%      option {high} nibble/hexadecimal digit
@@ -210,6 +212,7 @@
 	\global#1=#1%		Sets #1 globally - without this we would not see the result outside of this command
 }
 
+%%CLEARPAGE
 %%SECTION Deprecated macros
 
 %%STOPMACRO
@@ -233,11 +236,12 @@
 %% description Convert a number to a 2 digit hexadecimal
 %%END
 \newcommand{\numberToHexByte}[1]{{%
-		% high nibble in count0
+		%% high nibble in count0
 		\count0=#1\count1=\count0\divide\count0 by 16%
-		% low nibble = #1 - (int(#1/16)*16) - use count2 as we want the result of count0 saved
+		%% low nibble = #1 - (int(#1/16)*16) - use count2 as we want the result of count0 saved
 		\count2=\count0\multiply\count2 by 16 \advance\count1 by -\count2 % Space required before % here
 		\numberToHexDigit{\count0}\numberToHexDigit{\count1}% Do both here so we don't get erroneous spaces]
+%%
 }}
 
 %%STOPMACRO
@@ -247,8 +251,7 @@
 %% option {number} to convert
 %% description Convert a number to a 3 digit octal
 %%END
-\newcommand{\numberToOctal}[1]{{%
-		% TODO check for >511 etc for more digits, so far we handle 64, 8 & 1 here
+\newcommand{\numberToOctal}[1]{{% TODO check for >511 etc for more digits, so far we handle 64, 8 & 1 here
 		\count0=#1\count1=\count0\divide\count0 64 \numberToOctal@digit{\count0}%
 		\multiply\count0 64 \advance\count1 -\count0%
 		\count0=\count1\divide\count0 8 \numberToOctal@digit{\count0}%
