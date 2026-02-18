@@ -207,6 +207,13 @@ func pgfKeysDef(ctx context.Context) error {
     \fi
 `).End()
 
+	case "list":
+		comment.
+			Append("Defines a comma separated list of options. When invoked, the .code handler will be passed each one of these values.").NL()
+		if arg != "" {
+			comment.Append("The list is setup with the values: ").Append(arg).NL()
+		}
+
 	case "store in", "estore in":
 		comment.
 			NL().
@@ -230,7 +237,11 @@ func pgfKeysDef(ctx context.Context) error {
 	case "pic":
 
 	default:
-		fmt.Printf("pgfkeys %q\n  %q %q\n  %q\n", keyName, handlerName, arg, comment)
+		fmt.Printf("%s:%d:unknown pgfkeys handler %q:\nkey %q arg%q\ncomment %q\n",
+			state.FileName, state.LineNo,
+			handlerName,
+			keyName, arg,
+			comment)
 	}
 
 	if includeSection {
