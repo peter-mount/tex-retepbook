@@ -2,7 +2,6 @@ package document
 
 import (
 	"context"
-	"fmt"
 	"github.com/peter-mount/retep/go/state"
 	"github.com/peter-mount/retep/go/util/builder"
 	"github.com/peter-mount/retep/go/util/regex"
@@ -61,9 +60,7 @@ func documentSectionCmd(ctx context.Context) error {
 		state.SetSectionLevel(cmd)
 
 	default:
-		return fmt.Errorf("unsupported doc command %d: %q",
-			state.LineNo,
-			state.TrimmedLine)
+		return state.Errorf("unsupported doc command %q", state.TrimmedLine)
 	}
 
 	doc.Write(b)

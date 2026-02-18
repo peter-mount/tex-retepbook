@@ -63,7 +63,7 @@ func DeclareRegexMacroTask(ctx context.Context) error {
 	trimmed = strings.TrimSpace(trimmed[len(util.RegexMacroPrefix):])
 	a := strings.SplitN(trimmed, " ", 2)
 	if len(a) != 2 {
-		return fmt.Errorf("%d: %s missing second arg", state.LineNo, util.RegexMacroPrefix)
+		return state.Error("missing second arg")
 	}
 	return RegisterRegex(a[0], a[1], "")
 }
