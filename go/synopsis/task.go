@@ -79,10 +79,16 @@ func (s *Synopsis) macroSynopsisEntry(ctx context.Context, match []string) error
 	// Additional processing of text per line
 	switch name {
 
+	// Function is treated as raw TeX
+	case Function:
+		b.Macro(text)
+
+	// Highlight where options appear
 	case Syntax, SyntaxTT:
 		syntax.EncodeSyntax(text, b, ctx)
 
-	// If we have a macro referenced in here then index it
+	// If we have a macro referenced in here then index it and break the line so each one appears on its own.
+	// We also add a reference so if it's not on the same page then we include "on page 1234"
 	case See, SeeAlso:
 		for _, e := range strings.Split(text, " ") {
 			if util.HasPrefix(e, `\`) && index.GetIndex(ctx).IsMacroDefined(e) {
