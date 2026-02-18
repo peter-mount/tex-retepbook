@@ -51,8 +51,8 @@
 	%% e.g. \textbackslash indexdefinition which decorates a page number, see definition at \vref{ref:indexdefinition:definition}
 	%%
 	reference/.code 2 args={% Generate a reference
-		%% create a new command. Here we undef first so we can reconfigure
-		%% existing ones and if they dont exist create a new one
+		%% create a new command. Here we undef first so we can reconfigure existing ones and if they dont exist create a new one
+		%%STOPMACRO
 		\undef{#1}%
 		\newcommand*{#1}[2]{%
 			%% Mark as a reference so the caller can treat it as such
@@ -60,9 +60,9 @@
 			%% Pass it to the wrapped code for rendering
 			{#2}%
 		}
+		%%STARTMACRO
 	},
-	%% \eg \textbackslash see or \textbackslash  seealso which get split onto their own
-	%% line in the final index.
+	%% \eg \textbackslash see or \textbackslash  seealso which get split onto their own line in the final index.
 	%% Refer to see and seealso definitions below
 	%%
 	%% \index{retep-color}
@@ -496,7 +496,7 @@
 %% Inserts the entry ``\#1'' within the parent index only.
 %%
 %% \paragraph{\textbackslash localIndexDef\{\#1\}}
-%% calls \textbackslash index\{#1|indexdefinition\} so that it appears in the local index and under in the main index as ``prefix!\#1'', but also at the root in the main index with ``\#1|see\{prefix\}''.
+%% calls \textbackslash index\{\#1|indexdefinition\} so that it appears in the local index and under in the main index as ``prefix!\#1'', but also at the root in the main index with ``\#1|see\{prefix\}''.
 %%
 %% The purpose of \textbackslash localIndexDef is to simplify definitions which are globally referenced.
 %%
