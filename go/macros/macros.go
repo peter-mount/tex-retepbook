@@ -31,6 +31,7 @@ func MatchMacros(a task.Task) task.Task {
 		Then(environmentComponent).
 		Then(macroDeprecated).
 		Then(synopsis.MacroSynopsis).
+		Then(MacroListing).
 		Match(macroReference, util.HasPrefix, macroReferencePrefix, macroDefinitionPrefix).
 		//Match(environmentReference, util.HasPrefix, environmentReferencePrefix).
 		// Used to start/stop macro processing.
