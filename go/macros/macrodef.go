@@ -86,6 +86,7 @@ func macroDefinition(ctx context.Context) error {
 	idx := index.GetIndex(ctx)
 	idx.DefineMacro(macroName)
 
+	macroLabel := util.LabelKey(MacroLabelPrefix, macroName)
 	state.Set(synopsis.MacroNameKey, macroName)
 
 	b := builder.TeXEscape(syntax.HighlightEscaper(ctx))
@@ -103,19 +104,19 @@ func macroDefinition(ctx context.Context) error {
 	switch defName {
 	case MacroDef, MacroNewCommand, MacroNewCommandStar:
 		b.
-			Label(MacroLabelPrefix+macroName).
+			Label(macroLabel).
 			MacroIndex(macroName, util.IndexDefinition).
 			Macro(comment)
 
 	case MacroNewCount:
 		b.
-			Label(MacroLabelPrefix+macroName).
+			Label(macroLabel).
 			CounterIndex(macroName, util.IndexDefinition).
 			Macro(comment)
 
 	case MacroNewCounter:
 		b.
-			Label(MacroLabelPrefix+macroName).
+			Label(macroLabel).
 			CounterIndex(macroName, util.IndexDefinition).
 			Macro(comment)
 		if superCounter := match[macroDefOptional]; superCounter != "" {
@@ -136,7 +137,7 @@ func macroDefinition(ctx context.Context) error {
 
 		b.
 			NL().
-			Label(MacroLabelPrefix+macroName).NL().
+			Label(macroLabel).NL().
 			MacroIndex(macroName, util.IndexDefinition).NL()
 
 		// For some reason this blows up if handled whilst comment==""
@@ -186,7 +187,7 @@ func macroDefinition(ctx context.Context) error {
 							SetSectionLevel(state2.MiniSec).
 							AddSection(b2).
 							AppendPlain(e.macro).End().NL().
-							Label(MacroLabelPrefix+e.macro).NL().
+							Label(util.LabelKey(MacroLabelPrefix, e.macro)).NL().
 							MacroIndex(e.macro, util.IndexDefinition).NL()
 
 						return nil
@@ -221,7 +222,7 @@ func macroDefinition(ctx context.Context) error {
 
 	case MacroNewLength:
 		b.
-			Label(MacroLabelPrefix+macroName).
+			Label(macroLabel).
 			LengthIndex(macroName, util.IndexDefinition).
 			Macro(comment)
 
