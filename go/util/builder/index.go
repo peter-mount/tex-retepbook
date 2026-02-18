@@ -1,9 +1,7 @@
 package builder
 
 import (
-	"fmt"
 	"github.com/peter-mount/retep/go/util"
-	"strings"
 )
 
 func (t *tex) MacroName(macroName string) Builder {
@@ -35,9 +33,6 @@ func (t *tex) IndexMacro3(name, sortPrefix, title, titleStyle, reference string)
 		t.Square().Append(name).End()
 	}
 
-	if strings.Contains(title, "addappendix") {
-		fmt.Printf("\n{\ntitle:`%s`,\nwant:`%s`,\n},\n", title, util.EscapeIndexTitle(title, titleStyle, sortPrefix))
-	}
 	// The title escaped to be valid in \index
 	t.Brace().Macro(util.EscapeIndexTitle(title, titleStyle, sortPrefix))
 	if reference != "" {
