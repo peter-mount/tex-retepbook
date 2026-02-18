@@ -48,11 +48,14 @@ func Scanner(task task2.Task) task2.Task {
 		defer f.Close()
 
 		// reset the state
-		state.LineNo = 0
+		fileLineCount := 0
 
 		scanner := bufio.NewScanner(f)
 		for scanner.Scan() {
-			state.LineNo++
+			fileLineCount++
+
+			// This ensures state has this number initially
+			state.LineNo = fileLineCount
 			state.SetLine(scanner.Text())
 			task2.SetMatchContext(state.TrimmedLine, ctx)
 
