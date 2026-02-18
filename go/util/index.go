@@ -15,6 +15,9 @@ func EscapeIndexTitle(title, titleStyle, sortPrefix string) string {
 	title = strings.ReplaceAll(title, "@", `"@`)
 	title = strings.ReplaceAll(title, "|", `"|`)
 
+	// Unescape \ if title has already been escaped by something previously
+	title = strings.ReplaceAll(title, `\textbackslash `, `\`)
+
 	// Now encode title to handle \ so we don't sort against it
 	s := strings.Split(title, "!")
 	for i, a := range s {
@@ -29,7 +32,7 @@ func EscapeIndexTitle(title, titleStyle, sortPrefix string) string {
 
 		// Encode \ so that we sort without it but include it in the text
 		b = strings.ReplaceAll(b, `\`, ``)
-		a = strings.ReplaceAll(a, `\`, `\textbackslash{}`)
+		a = strings.ReplaceAll(a, `\`, `\textbackslash `)
 		if b != a {
 			// Add titleStyle
 			if lastEntry && titleStyle != "" {

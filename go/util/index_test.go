@@ -2,7 +2,6 @@ package util
 
 import (
 	"fmt"
-	"strconv"
 	"testing"
 )
 
@@ -15,7 +14,7 @@ func TestEscapeIndexTitle(t *testing.T) {
 	}{
 		{
 			title: `\appendix`,
-			want:  `appendix@\textbackslash{}appendix`,
+			want:  `appendix@\textbackslash appendix`,
 		},
 		{
 			title: `appendix`,
@@ -23,16 +22,24 @@ func TestEscapeIndexTitle(t *testing.T) {
 		},
 		{
 			title: `\appendixfalse`,
-			want:  `appendixfalse@\textbackslash{}appendixfalse`,
+			want:  `appendixfalse@\textbackslash appendixfalse`,
 		},
 		{
 			title: `\appendixtrue`,
-			want:  `appendixtrue@\textbackslash{}appendixtrue`,
+			want:  `appendixtrue@\textbackslash appendixtrue`,
+		},
+		{
+			title: `\textbackslash appendixfalse`,
+			want:  `appendixfalse@\textbackslash appendixfalse`,
+		},
+		{
+			title: `\appendixtrue`,
+			want:  `appendixtrue@\textbackslash appendixtrue`,
 		},
 		// category
 		{
 			title: `macros!\appendix`,
-			want:  `macros!appendix@\textbackslash{}appendix`,
+			want:  `macros!appendix@\textbackslash appendix`,
 		},
 		{
 			title: `macros!appendix`,
@@ -40,15 +47,15 @@ func TestEscapeIndexTitle(t *testing.T) {
 		},
 		{
 			title: `\macros!\appendix`,
-			want:  `macros@\textbackslash{}macros!appendix@\textbackslash{}appendix`,
+			want:  `macros@\textbackslash macros!appendix@\textbackslash appendix`,
 		},
 		{
 			title: `\macros!appendix`,
-			want:  `macros@\textbackslash{}macros!appendix`,
+			want:  `macros@\textbackslash macros!appendix`,
 		},
 	}
-	for ti, tt := range tests {
-		t.Run(strconv.Itoa(ti), func(t *testing.T) {
+	for _, tt := range tests {
+		t.Run(tt.title, func(t *testing.T) {
 			if got := EscapeIndexTitle(tt.title, tt.titleStyle, tt.sortPrefix); got != tt.want {
 				fmt.Println(got)
 				t.Errorf("EscapeIndexTitle() = %v, want %v", got, tt.want)
