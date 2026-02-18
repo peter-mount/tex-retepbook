@@ -55,8 +55,10 @@ func MacroTable(ctx context.Context) error {
 		return state.Error("Invalid table line")
 	}
 
-	if tableRegex.MatchString(state.TrimmedLine) {
-		state.SetData(tableKey, &Table{})
+	if match := tableRegex.FindStringSubmatch(state.TrimmedLine); match != nil {
+		state.SetData(tableKey, &Table{
+			env: match[pTableEnv],
+		})
 		return state.Consume(ctx)
 	}
 
