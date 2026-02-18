@@ -73,11 +73,11 @@ func (s *Synopsis) addCommand(lineNo int, line string) *command {
 	return cmd
 }
 
+// Run runs teh Synopsis and writes it to the current document
 func (s *Synopsis) Run(ctx context.Context) error {
 	state := state.GetState(ctx)
 
-	// Builder to use, attach to context
-	b := builder.TeXEscape(syntax.HighlightEscaper(ctx))
+	b := builder.TeX()
 
 	if err := s.RunWithBuilder(b, ctx); err != nil {
 		return err
@@ -89,14 +89,19 @@ func (s *Synopsis) Run(ctx context.Context) error {
 	return state.Consume(ctx)
 }
 
+// RunWithBuilder runs the Synopsis writing it to the provided Builder
 func (s *Synopsis) RunWithBuilder(b builder.Builder, ctx context.Context) error {
 	ctx = b.WithKey(ctx)
 
 	// Use our option manager
 	ctx = syntax.WithOptionMapper(ctx, s.optionMatcher)
 
-	return state.GetState(ctx).
-		RunWithinSection(ctx, s.run)
+	return b.WithEscape(
+		syntax.HighlightEscaper(ctx),
+		func(b builder.Builder) error {
+			return state.GetState(ctx).
+				RunWithinSection(ctx, s.run)
+		})
 }
 
 func (s *Synopsis) run(ctx context.Context) error {

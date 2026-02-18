@@ -11,6 +11,9 @@ import (
 type Builder interface {
 	// Build the TeX output
 	Build() string
+
+	WithEscape(Escaper, func(Builder) error) error
+
 	// Using Handler to create custom content
 	Using(Handler) Builder
 
@@ -180,18 +183,19 @@ type texState struct {
 
 // TeX returns a new Builder
 func TeX() Builder {
-	return TeXEscape(nil)
+	return &tex{escaper: defaultEscape}
 }
 
-// TeXEscape returns a new Builder using the supplied Escaper to escape strings passed to Append.
-func TeXEscape(escaper Escaper) Builder {
+func (t *tex) WithEscape(escaper Escaper, f func(Builder) error) error {
 	if escaper == nil {
 		escaper = defaultEscape
 	}
-	return &tex{
-		state:   &texState{},
-		escaper: escaper,
-	}
+	old := t.escaper
+	defer func() {
+		t.escaper = old
+	}()
+	t.escaper = escaper
+	return f(t)
 }
 
 func defaultEscape(s string, b Builder) Builder {

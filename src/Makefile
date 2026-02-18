@@ -16,6 +16,7 @@ $(BUILD)/content.tex:\
 		retep-identifiers.sty \
 		retep-index.sty \
 		retep-keys.sty \
+		retep-math.sty \
 		retep-nomencl.sty \
 		retep-paper.sty \
 		retep-part.sty

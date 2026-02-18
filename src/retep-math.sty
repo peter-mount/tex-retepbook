@@ -1,19 +1,25 @@
-%----------------------------------------------------------------------------------------
-% retep-math package		Provides various mathematical macros
-%----------------------------------------------------------------------------------------
+%% Provides various mathematical macros
 \ProvidesPackage{retep-math}
 
-% workspace counters
+%%SECTION Counters
+%% These are workspace counters which can be used as needed
 \newcount\retep@a
 \newcount\retep@b
 \newcount\retep@c
 
-%----------------------------------------------------------------------------------------
-%	\retepPrefixMacro{macro}{code}	Prefix code to a macro
-%
-% This is similar to etoolbox \preto except code could be text. \preto blows up as it's
-% expecting a macro
-%----------------------------------------------------------------------------------------
+%%CLEARPAGE
+%%SECTION Macro manipulation
+
+%%STOPMACRO
+%%DEFMACRO \retepPrefixMacro
+%%SYNOPSIS
+%%      syntax \retepPrefixMacro{macro}{code to prepend}
+%% description Prefix code to a macro
+%% description This is similar to etoolbox \preto except code could be text. \preto blows up as it's expecting a macro
+%%      option {macro} macro to prepend to
+%%      option {code to prepend} code to prepend to macro
+%%         see \preto
+%%END
 \def\retepPrefixMacro#1#2{
 	\edef\codeA{#2}
 	\expandafter\expandafter\expandafter
@@ -21,12 +27,17 @@
 	{\expandafter\codeA#1}
 }
 
-%----------------------------------------------------------------------------------------
-%	\retepSuffixMacro{macro}{code}	Suffix code to a macro
-%
-% This is similar to etoolbox \appto except code could be text. \appto blows up as it's
-% expecting a macro
-%----------------------------------------------------------------------------------------
+%%CLEARPAGE
+%%STOPMACRO
+%%DEFMACRO \retepSuffixMacro
+%%SYNOPSIS
+%%      syntax \retepSuffixMacro{macro}{code to append}
+%% description Append code to a macro
+%% description This is similar to etoolbox \appto except code could be text. \appto blows up as it's expecting a macro
+%%      option {macro} macro to append to
+%%      option {code to prepend} code to prepend to macro
+%%         see \appto
+%%END
 \def\retepSuffixMacro#1#2{
 	\edef\codeA{#2}
 	\expandafter\expandafter\expandafter
@@ -34,19 +45,17 @@
 	{\expandafter#1\codeA}
 }
 
-%----------------------------------------------------------------------------------------
-% Setup tables
+%%CLEARPAGE
+%%SECTION Number conversions
 
-% The decimal<->hex table.
-%
-% Note: decimal->hex will produce upper case, whilst hex->decimal will handle both cases.
+%% Setup the decimal<->hex table.
+%% Converting from decimal to hex will produce upper case, whilst hex to decimal will handle either upper or lower case digits.
 \def\@relax{\relax}%
 \def\retep@savehexsymbols(#1#2){%
 	\advance\retep@a by 1\relax%
 	\expandafter\def\csname retep@hexchar@\the\retep@a\endcsname{#1}%
 	\expandafter\edef\csname retep@hextodecimal@#1\endcsname{\the\retep@a}%
-	\ifnum\retep@a=15\relax
-	%Done.
+	\ifnum\retep@a=15\relax%Done.
 	\let\retep@next=\relax%
 	\else
 	\def\retep@next{\retep@savehexsymbols(#2)}%
@@ -56,20 +65,15 @@
 \retep@a=-1\retep@savehexsymbols(0123456789ABCDEF\relax\relax)
 \retep@a=9\retep@savehexsymbols(abcdef\relax\relax)
 
-%----------------------------------------------------------------------------------------
-%	\retepDecimalToBase{macro}{number}{base}	Convert number to a different base
-%	\retepDecimalToBinary{macro}{number}		Convert number to Binary
-%	\retepDecimalToHex{macro}{number}			Convert number to Hexadecimal
-%	\retepDecimalToOctal{macro}{number}			Convert number to Octal
-%	\retepDecimalToString{macro}{number}		Convert number to Decimal string
-%	\retepHexToDecimal{macro}{hex value}		Convert hexadecimal to a number
-%	\retepHexToDecimalString{macro}{hex value}	Convert hexadecimal to a decimal string
-%
-% Note:
-%	The \retep*ToDecimal macros return a number
-%	The \retep*ToDecimalString macros return a string.
-%	All of the others return a string.
-%----------------------------------------------------------------------------------------
+%%STOPMACRO
+%%DEFMACRO \retepDecimalToBase
+%%SYNOPSIS
+%%      syntax \retepDecimalToBase{macro}{number}{base}
+%% description Convert number to a different base
+%%      option {macro} to receive result
+%%      option {number} to convert
+%%      option {base} to use, \eg 2, 8, 10, 16
+%%END
 \def\retepDecimalToBase#1#2#3{%
 	\begingroup
 	\edef\retep@newbase{#3}%
@@ -79,6 +83,7 @@
 	\xdef#1{\retep@base@result}%
 	\endgroup
 }
+%% Used by \textbackslash retepDecimalToBase to process each digit
 \def\retep@decimaltobase@recursive{%
 	\retep@b=\retep@a%
 	\divide\retep@b by \retep@newbase\relax
@@ -99,11 +104,56 @@
 	\fi
 }
 
+%%STOPMACRO
+%%DEFMACRO \retepDecimalToBinary
+%%SYNOPSIS
+%%      syntax \retepDecimalToBinary{macro}{number}
+%% description Convert number to binary
+%%      option {macro} to receive result
+%%      option {number} to convert
+%%END
 \def\retepDecimalToBinary#1#2{\retepDecimalToBase#1#2{2}}
+
+%%STOPMACRO
+%%DEFMACRO \retepDecimalToOctal
+%%SYNOPSIS
+%%      syntax \retepDecimalToOctal{macro}{number}
+%% description Convert number to octal
+%%      option {macro} to receive result
+%%      option {number} to convert
+%%END
 \def\retepDecimalToOctal#1#2{\retepDecimalToBase#1#2{8}}
+
+%%STOPMACRO
+%%DEFMACRO \retepDecimalToHex
+%%SYNOPSIS
+%%      syntax \retepDecimalToHex{macro}{number}
+%% description Convert number to hexadecimal
+%%      option {macro} to receive result
+%%      option {number} to convert
+%%END
 \def\retepDecimalToHex#1#2{\retepDecimalToBase#1#2{16}}
+
+%%STOPMACRO
+%%DEFMACRO \retepDecimalToString
+%%SYNOPSIS
+%%      syntax \retepDecimalToString{macro}{number}
+%% description Convert number to a decimal string
+%%      option {macro} to receive result
+%%      option {number} to convert
+%%END
 \def\retepDecimalToString#1#2{\retepDecimalToBase#1#2{10}}
 
+%%STOPMACRO
+%%DEFMACRO \retepHexToDecimal
+%%SYNOPSIS
+%%      syntax \retepHexToDecimal{macro}{number}
+%% description Convert hexadecimal to a decimal number
+%%        note The result is a number
+%%      option {macro} to receive result
+%%      option {number} to convert
+%%         see \retepHexToDecimalString
+%%END
 \def\retepHexToDecimal#1#2{%
 	\begingroup
 	\retep@a=0\relax%
@@ -112,9 +162,7 @@
 	\xdef#1{\the\retep@a}%
 	\endgroup
 }
-% #1 = first hex char
-% #2 = remainder
-\def\retep@hextodecimal@recursive(#1#2){%
+\def\retep@hextodecimal@recursive(#1#2){% \#1 = first hex char, \#2 = remainder
 	\advance \retep@a by \csuse{retep@hextodecimal@#1}\relax%
 	\edef\testii{#2}%
 	\ifx\testii\@relax
@@ -126,16 +174,35 @@
 	\retep@next%
 }
 
+%%STOPMACRO
+%%DEFMACRO \retepHexToDecimalString
+%%SYNOPSIS
+%%      syntax \retepHexToDecimalString{macro}{number}
+%% description Convert hexadecimal to a decimal string
+%%        note The result is a string
+%%      option {macro} to receive result
+%%      option {number} to convert
+%%         see \retepHexToDecimal
+%%END
 \def\retepHexToDecimalString#1#2{\retepHexToDecimal{#1}{#2}\retepDecimalToString{#1}{#1}}
 
-%----------------------------------------------------------------------------------------
-%\lhToDec[\count0]{high}{low} sets \count0(high*16)+low
-%
-% How this works, for future reference
-%
-% Remember these if inline NEED a space between each operation!
-% e.g. this can be compressed down to: {#1=#2\multiply#1 by 16 \advance#1 by #2 \global#1=#1}
-%----------------------------------------------------------------------------------------
+%%STOPMACRO
+%%DEFMACRO \retepHexToDecimalString
+%%SYNOPSIS
+%% description set counter to be the value of two hexadecimal digits forming a byte
+%%    function $result = (high * 16) + low$
+%%      syntax \lhToDec[\count0]{high}{low} sets \count0(high*16)+low
+%%    optional {counter} to receive the result, defaults to \count0
+%%      option {high} nibble/hexadecimal digit
+%%      option {low} nibble/hexadecimal digit
+%%END
+%%
+%% How this works, for future reference
+%%
+%% Remember these if inline NEED a space between each operation!
+%% \eg this can be compressed down to:
+%% \{\#1=\#2\textbackslash multiply\#1 by 16 \textbackslash advance#1 by \#2 \textbackslash global\#1=\#1\}
+%%
 \newcommand{\lhToDec}[3][\count0]{% #1 = (#2*16) + #3
 	#1=#2%				% Set var #1 to high #2
 	\multiply#1 by 16%	#1 = #1 *16
@@ -143,20 +210,28 @@
 	\global#1=#1%		Sets #1 globally - without this we would not see the result outside of this command
 }
 
-%----------------------------------------------------------------------------------------
-% Deprecated old macros
-%
-% \numberToHexDigit		Convert a number to a single hex digit,					0 -   15
-% \numberToHexByte		Convert a number to 2 digit hexadecimal,				0 -  255
-% \numberToOctal		Convert a number to 3 digit octal						0 -  255
-%----------------------------------------------------------------------------------------
+%%SECTION Deprecated macros
 
+%%STOPMACRO
+%%DEFMACRO \numberToHexDigit
+%%SYNOPSIS
+%% syntax \numberToHexDigit{number}
+%% option {number} to convert
+%% description Convert a number to a single hex digit
+%%END
 \def\numberToHexDigit#1{%
 	\ifcase#1 0\or 1\or 2\or 3\or 4\or 5\or 6\or 7\or 8\or 9\or A\or B\or C\or D\or E\or F\or
 	\edef\tmp{\message{illegal hex digit \number#1}}\tmp
 	\fi%
 }
 
+%%STOPMACRO
+%%DEFMACRO \numberToHexByte
+%%SYNOPSIS
+%% syntax \numberToHexByte{number}
+%% option {number} to convert
+%% description Convert a number to a 2 digit hexadecimal
+%%END
 \newcommand{\numberToHexByte}[1]{{%
 		% high nibble in count0
 		\count0=#1\count1=\count0\divide\count0 by 16%
@@ -165,7 +240,13 @@
 		\numberToHexDigit{\count0}\numberToHexDigit{\count1}% Do both here so we don't get erroneous spaces]
 }}
 
-\newcommand{\numberToOctal@digit}[1]{{\count4=#1\count5=\count4\divide\count4 8 \multiply\count4 8 \advance\count5 -\count4 \number\count5}}
+%%STOPMACRO
+%%DEFMACRO \numberToOctal
+%%SYNOPSIS
+%% syntax \numberToOctal{number}
+%% option {number} to convert
+%% description Convert a number to a 3 digit octal
+%%END
 \newcommand{\numberToOctal}[1]{{%
 		% TODO check for >511 etc for more digits, so far we handle 64, 8 & 1 here
 		\count0=#1\count1=\count0\divide\count0 64 \numberToOctal@digit{\count0}%
@@ -173,3 +254,5 @@
 		\count0=\count1\divide\count0 8 \numberToOctal@digit{\count0}%
 		\multiply\count0 8 \advance\count1 -\count0 \numberToOctal@digit{\count1}%
 }}
+%% Used by \textbackslash numberToOctal to convert the digit
+\newcommand{\numberToOctal@digit}[1]{{\count4=#1\count5=\count4\divide\count4 8 \multiply\count4 8 \advance\count5 -\count4 \number\count5}}

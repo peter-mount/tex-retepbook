@@ -76,6 +76,26 @@ item={\color{programOption}false~code}{executed when false},
 }}
 `,
 		},
+		{
+			// From retep-math.sty, here {macro}{number} were not being highlighted
+			name: `decimal test`,
+			lines: []string{
+				`%%      syntax \retepDecimalToBinary{macro}{number}`,
+				`%% description Convert number to binary`,
+				`%%      option {macro} to receive result`,
+				`%%      option {number} to convert`,
+			},
+			options: []string{"macro", "number"},
+			want: `\pgfkeys{/retep/synopsis={
+name={example},
+description={Convert {\color{programOption}number} to binary},
+syntax tt={\textbackslash retepDecimalToBinary\{{\color{programOption}macro}\}\{{\color{programOption}number}\}},
+heading={Options},
+item={\color{programOption}macro}{to receive result},
+item={\color{programOption}number}{to convert},
+}}
+`,
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -115,22 +135,25 @@ item={\color{programOption}false~code}{executed when false},
 						}
 					}
 
+					// Builder with the HighlightEscaper
+					b := builder.TeX()
+
 					// Attach the optionMatcher we are testing to the context
 					ctx = syntax.WithOptionMapper(ctx, s.optionMatcher)
+					return b.WithEscape(
+						syntax.HighlightEscaper(ctx),
+						func(b builder.Builder) error {
+							if err := s.RunWithBuilder(b, ctx); err != nil {
+								t.Errorf("Failed to run synopsis: %v", err)
+							}
 
-					// Builder with the HighlightEscaper
-					b := builder.TeXEscape(syntax.HighlightEscaper(ctx))
+							if got := b.Build(); got != tt.want {
+								t.Errorf("optionMatcher() = %v, want %v", got, tt.want)
+								fmt.Println(got)
+							}
 
-					if err := s.RunWithBuilder(b, ctx); err != nil {
-						t.Errorf("Failed to run synopsis: %v", err)
-					}
-
-					if got := b.Build(); got != tt.want {
-						t.Errorf("optionMatcher() = %v, want %v", got, tt.want)
-						fmt.Println(got)
-					}
-
-					return nil
+							return nil
+						})
 				}).
 				Using(index.NewIndex("testoutput.tex", "/tmp")).
 				// Now run it

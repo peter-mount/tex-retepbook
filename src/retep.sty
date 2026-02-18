@@ -4,6 +4,7 @@
 \DefineFamilyMember{retep}% Add a member to the family
 \DefineFamilyKey{retep}{secnumdepth}[1]{\setcounter{secnumdepth}{#1}\FamilyKeyStateProcessed}% Define a key and a default value
 \FamilyProcessOptions{retep}% Process the options
+%%SECTION Requirements
 
 \RequirePackage{kvoptions} % Handle package options
 \RequirePackage{etoolbox} % Easy programming to modify TeX stuff
@@ -18,14 +19,12 @@
 \RequirePackage{afterpage} % Run commands after specific pages
 \RequirePackage[splitindex]{imakeidx} % For the index; must be loaded before the 'caption' and 'hyperref' packages
 \RequirePackage{varioref} % For the cross-references; must be loaded before the 'hyperref' and 'cleveref' packages
-\AtEndPreamble{\RequirePackage{scrhack}} % Make some packages compatible with KOMAScript
-% Define \Ifthispageodd (with a capital 'i') to make kaobook compatible with older KOMAScript versions
-\@ifpackagelater{scrbase}{2019/12/22}{%
-}{%
-	\let\Ifthispageodd\ifthispageodd%
-}
+%% Make some packages compatible with KOMAScript
+\AtEndPreamble{\RequirePackage{scrhack}}
 
-%%SECTION Requirements
+%% Define \textbackslash Ifthispageodd (with a capital 'i') for compatibility with older KOMAScript versions
+\@ifpackagelater{scrbase}{2019/12/22}{}{\let\Ifthispageodd\ifthispageodd}
+
 %% The packages we require
 \RequirePackage{retep-color}
 \RequirePackage{retep-math}
@@ -66,7 +65,7 @@
 }
 
 % https://tex.stackexchange.com/questions/47576/combining-ifxetex-and-ifluatex-with-the-logical-or-operation
-% Introduce a command to find out whether the compiler is XeTeX or LuaTeX
+%% Introduce a command to find out whether the compiler is XeTeX or LuaTeX
 \newif\ifxetexorluatex
 \ifxetex
 	\xetexorluatextrue
@@ -94,7 +93,6 @@
 \ProcessKeyvalOptions{retep}
 
 %%CLEARPAGE
-%%SECTION Page layout
 %% Define lengths to set the scale of the document. Changing these
 %% lengths should affect all the other pagesize-dependent elements in the
 %% layout, such as the geometry of the page, the spacing between
@@ -106,7 +104,7 @@
 \setlength{\hscale}{1mm}
 \setlength{\vscale}{1mm}
 
-%%SUBSECTION Supported paper sizes
+%%SECTION Supported paper sizes
 %% Define hscale and vscale for all types of paper
 \@ifclasswith{\@baseclass}{a0paper}{\setlength{\hscale}{4mm}\setlength{\vscale}{4mm}}{}
 \@ifclasswith{\@baseclass}{a1paper}{\setlength{\hscale}{2.828mm}\setlength{\vscale}{2.828mm}}{}
@@ -159,10 +157,15 @@
 %% Set the default page layout
 \RequirePackage[paperwidth=210\hscale,paperheight=297\vscale,]{geometry}
 
-%%SUBSECTION Margins
-%%DEFMACRO \pagelayout
+%%CLEARPAGE
+%%SECTION Page layout
 %%STOPMACRO
-%% Command to choose among the three possible layouts
+%%DEFMACRO \pagelayout
+%%SYNOPSIS
+%%      syntax \pagelayout{layoutName}
+%% description Command to choose among the three possible layouts
+%%      option {layoutName} Name of the layout, one of ``margin'', ``wide'' or ``fullwidth''
+%%END
 \DeclareDocumentCommand{\pagelayout}{m}{%
 	\ifthenelse{\equal{margin}{#1}}{\marginlayout\marginfloatsetup}{}%
 	\ifthenelse{\equal{wide}{#1}}{\widelayout\widefloatsetup}{}%
@@ -170,9 +173,14 @@
 }
 
 \newif\ifwidelayout% Set if we are in the wide layout
-%%DEFMACRO \IfWideLayout
 %%STOPMACRO
-%% \textbackslash IfWideLayout\{true\}\{false\} alternative to \textbackslash ifwidelayout true \textbackslash else false \textbackslash fi
+%%DEFMACRO \IfWideLayout
+%%SYNOPSIS
+%%      syntax \IfWideLayout{true code}{false code}
+%% description Alternative to \ifwidelayout true code \else false code \fi
+%%      option {true code} code to execute if we are in a wide layout
+%%      option {false code} code to execute if we are in margin layout
+%%END
 \def\IfWideLayout{%
 	\ifwidelayout%
 	\expandafter\@firstoftwo%
@@ -181,19 +189,18 @@
 	\fi%
 }
 
-%%DEFMACRO \marginlayout
 %%STOPMACRO
-%% This is the primary layout of all books.
-%% It consists of a page with the main content in the center and a margin on the outer
-%% edge of the page where margin notes can be placed.
+%%DEFMACRO \marginlayout
+%% SYNOPSYS
+%% description Defines the primary layout of all books.
+%%END
+%%It consists of a page with the main content in the center and a margin on the outer edge of the page where margin notes can be placed.
 %%
 %% This margin also allows the reader somewhere to write notes if the book is a textbook.
 %%
-%% Note: from the original kao layout, we had to reduce the margins by 1cm to give us a
-%% bit more room for content with A5 paper.
+%% Note: from the original kao layout, we had to reduce the margins by 1cm to give us a bit more room for content with A5 paper.
 %%
-%% We were able to add 10mm to textwidth pushing the unchanged margin towards the outer
-%% edge of the page.
+%% We were able to add 10mm to textwidth pushing the unchanged margin towards the outer edge of the page.
 %%
 \newcommand{\marginlayout}{%
 	\newgeometry{
@@ -208,9 +215,11 @@
 	\widelayoutfalse%
 }
 
-%%DEFMACRO \widelayout
 %%STOPMACRO
-%% Secondary Layout with small, symmetric margins
+%%DEFMACRO \widelayout
+%% SYNOPSYS
+%% description Secondary Layout with small, symmetric margins
+%%END
 \newcommand{\widelayout}{%
 	\newgeometry{
 		top=27.4\vscale,
@@ -224,9 +233,11 @@
 	\widelayouttrue%
 }
 
-%%DEFMACRO \fullwidthpage
 %%STOPMACRO
-%% Layout with no margins and no space above or below the body
+%%DEFMACRO \fullwidthpage
+%% SYNOPSYS
+%% description Layout with no margins and no space above or below the body
+%%END
 \newcommand{\fullwidthpage}{%
 	\newgeometry{
 		top=0mm,
@@ -240,12 +251,13 @@
 	\widelayouttrue%
 }
 
-%% Set the default page layout
+%% Set the default page layout at the start of the document
 %%REFMACRO \AtBeginDocument \pagelayout
 \AtBeginDocument{\pagelayout{margin}}
 
 %%SUBSECTION Headers and Footers
 \RequirePackage{scrlayer-scrpage}		% Customise head and foot regions
+%%STARTMACRO
 %% Increase the space between header and text
 \setlength{\headsep}{11\vscale}
 
@@ -255,7 +267,13 @@
 \newlength{\headmarginparwidth} % This is the width of the margin
 \newlength{\headtotal} % This is the total width of the header
 \newlength{\contentwidth} % An alias for \textbackslash headtotal
-\newcommand{\recalchead}{% Command to recalculate the header-related length when needed
+
+%%STOPMACRO
+%%DEFMACRO \recalchead
+%% SYNOPSYS
+%% description Command to recalculate the header-related length when needed
+%%END
+\newcommand{\recalchead}{%
 	\setlength{\headtextwidth}{\textwidth}%
 	\setlength{\headmarginparsep}{\marginparsep}%
 	\setlength{\headmarginparwidth}{\marginparwidth}%
@@ -263,7 +281,7 @@
 	\setlength{\contentwidth}{\headtotal}%
 }
 
-%% Recalculate the header-related lengths
+%% Recalculate the header-related lengths at the start of the document
 %%REFMACRO \AtBeginDocument
 \AtBeginDocument{%
 	\recalchead%
