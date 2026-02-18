@@ -262,8 +262,12 @@ var (
 
 	pHash     int
 	hashRegex = regex2.New().
-			OneOf(&pHash, `\#`, `#`).
-			MustCompile()
+			OneOf(&pHash,
+			`\#`, `#`,
+			`\{`, `{`,
+			`\}`, `}`,
+		).
+		MustCompile()
 )
 
 func DocumentLine(l int) task.Task {
@@ -273,8 +277,8 @@ func DocumentLine(l int) task.Task {
 
 		// Look for any #
 		for _, match := range hashRegex.FindAllStringSubmatch(trimmed, -1) {
-			if match[pHash] == `#` {
-				return state.Errorf("Unescaped # present\n%s", trimmed)
+			if util.In(match[pHash], `#`, `{`, `}`) {
+				return state.Errorf("Unescaped %s present\n%s", match[pHash], trimmed)
 			}
 		}
 
