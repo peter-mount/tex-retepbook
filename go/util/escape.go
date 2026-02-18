@@ -7,6 +7,7 @@ var (
 		{find: "\n", replace: `\\`},
 		// Do \ first, so it doesn't break the following items
 		{find: `\`, replace: TextBackSlash + ` `, noRepair: true},
+		{find: TextBackSlash + ` ` + TextBackSlash + ` `, replace: `\\`, noRepair: true},
 		// Reserved characters
 		{find: `#`, replace: `\#`},
 		{find: `$`, replace: `\$`},
@@ -19,7 +20,7 @@ var (
 		{find: `^`, replace: TextAsciiCircum + ` `},
 		{find: `...`, replace: Dots + ` `},
 		//
-		{macro: `\\`},
+		//{macro: `\\`},
 		//
 		{macro: `TeX`}, {macro: `LaTeX`},
 		{macro: `eg`}, {macro: `etc`},

@@ -103,7 +103,8 @@ func (s *Synopsis) macroSynopsisEntry(ctx context.Context, match []string) error
 					Brace().
 					Macro(`\vpageref`).Brace().Macro(label).End().
 					End().
-					NewLine()
+					Append(`\\`) // Do not use NewLine() as that appends a \n which can break the key value
+				//NewLine()
 			} else {
 				b.
 					Append(e).

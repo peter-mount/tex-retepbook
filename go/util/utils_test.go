@@ -1,6 +1,7 @@
 package util
 
 import (
+	"fmt"
 	"strconv"
 	"testing"
 )
@@ -53,10 +54,16 @@ func Test_TexEscape(t *testing.T) {
 			s:    `\begin\{theindex\}`,
 			want: `\textbackslash begin\{theindex\}`,
 		},
+		{
+			// This should keep the \\ as-is
+			s:    `see also={hello\\world}`,
+			want: `see also=\{hello\\world\}`,
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.s, func(t *testing.T) {
 			if got := TexEscape(tt.s); got != tt.want {
+				fmt.Println(got)
 				t.Errorf("Replace() = %v, want %v", got, tt.want)
 			}
 		})
