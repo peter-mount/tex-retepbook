@@ -188,7 +188,8 @@ func (w *Document) Close() {
 	if w.Writer != nil {
 		w.endListing()
 		w.Write(builder.TeX().
-			PageLayout(util.Margin))
+			PageLayout(util.Margin).
+			NL())
 		w.Writer.Close()
 		w.Writer = nil
 	}
