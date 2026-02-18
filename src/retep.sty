@@ -191,7 +191,7 @@
 
 %%STOPMACRO
 %%DEFMACRO \marginlayout
-%% SYNOPSYS
+%%SYNOPSIS
 %% description Defines the primary layout of all books.
 %%END
 %%It consists of a page with the main content in the center and a margin on the outer edge of the page where margin notes can be placed.
@@ -217,7 +217,7 @@
 
 %%STOPMACRO
 %%DEFMACRO \widelayout
-%% SYNOPSYS
+%%SYNOPSIS
 %% description Secondary Layout with small, symmetric margins
 %%END
 \newcommand{\widelayout}{%
@@ -235,7 +235,7 @@
 
 %%STOPMACRO
 %%DEFMACRO \fullwidthpage
-%% SYNOPSYS
+%%SYNOPSIS
 %% description Layout with no margins and no space above or below the body
 %%END
 \newcommand{\fullwidthpage}{%
@@ -270,7 +270,7 @@
 
 %%STOPMACRO
 %%DEFMACRO \recalchead
-%% SYNOPSYS
+%%SYNOPSIS
 %% description Command to recalculate the header-related length when needed
 %%END
 \newcommand{\recalchead}{%
@@ -283,9 +283,7 @@
 
 %% Recalculate the header-related lengths at the start of the document
 %%REFMACRO \AtBeginDocument
-\AtBeginDocument{%
-	\recalchead%
-}
+\AtBeginDocument{\recalchead}
 
 %%CLEARPAGE
 %%SECTION Page formatting
@@ -328,8 +326,8 @@
 \@body@par
 
 %%SUBSECTION Wide Paragraphs
-%%DEFENVIRONMENT widepar
 %%STOPMACRO
+%%DEFENVIRONMENT widepar
 %% Environment for a wide paragraph
 \NewDocumentEnvironment{widepar}%
 %%BEGINENV
@@ -350,8 +348,8 @@
 }
 
 %%SUBSECTION Full width paragraphs
-%%DEFENVIRONMENT fullwidthpar
 %%STOPMACRO
+%%DEFENVIRONMENT fullwidthpar
 %% Environment for a full width paragraph
 \NewDocumentEnvironment{fullwidthpar}%
 %%BEGINENV
@@ -369,17 +367,6 @@
 		\fi%
 		}{%
 	\end{addmargin}%
-}
-
-%%MINISEC wideequation
-%% \index{environments!wideequation|indexdefinition}\index[environments]{wideequation|indexdefinition}
-% Environment for a wide equation
-\NewDocumentEnvironment{wideequation}{}{%
-	\begin{widepar}%
-		\begin{equation}%
-		}{%
-		\end{equation}%
-	\end{widepar}%
 }
 
 %%CLEARPAGE
@@ -400,8 +387,8 @@
 \RequirePackage{rotating} % Allows tables and figures to be rotated
 \RequirePackage{listings} % Print code listings
 \let\c@abspage\relax
-% Improve the figure placing (see https://www.overleaf.com/learn/latex/Tips)
 %%STOPMACRO
+%% Improve the figure placing (see https://www.overleaf.com/learn/latex/Tips)
 \def\topfraction{.9}%
 \def\textfraction{0.35}%
 \def\floatpagefraction{0.8}%
@@ -878,11 +865,11 @@
 }
 
 %%SECTION Items
-%%DEFMACRO \addPreface
+%%DEFMACRO \labelitemi
 %%STOPMACRO
 %% Use a black triangle for the first level of \textbackslash item's
 \renewcommand{\labelitemi}{\small$\blacktriangleright$}
-%%DEFMACRO \addPreface
+%%DEFMACRO \labelitemii
 %%STOPMACRO
 %% Use a bullet for the second level of \textbackslash item's
 \renewcommand{\labelitemii}{\textbullet}

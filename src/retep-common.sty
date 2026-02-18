@@ -109,7 +109,7 @@
 %%        note This is a trick from circuitikz to handle \begin{tabular}{\temp}
 %%     example \retepTabular{macro} ... \endretepTabular
 %%END
-%% \paragraph{Issue #2}\textbackslash begin\{retepTabular\}\{macro\} does not work so you have to use it in the old way for now
+%% \paragraph{Issue \#2}\textbackslash begin\{retepTabular\}\{macro\} does not work so you have to use it in the old way for now
 \def\retepTabular#1{%
 	\def\@retep@temp@tabular@x{\tabular}%
 	\expandafter\@retep@temp@tabular@x\expandafter{#1}%
@@ -236,8 +236,9 @@
 	\def\@retepCommon@arg{#2}
 	#3
 }
+
 %%STOPMACRO
-%%DEFMACRO \@retepCommon@run
+%%DEFMACRO \@retepCommon@get
 %%SYNOPSIS
 %%      syntax \@retepCommon@get{key}{macro}
 %% description Store the key prefix/key in macro
@@ -245,19 +246,46 @@
 %%      option {macro} macro to store within
 %%END
 \def\@retepCommon@get#1#2{\pgfkeysgetvalue{\@retepCommon@prefix/#1}{#2}}
+
+%%STOPMACRO
+%%DEFMACRO \@retepCommon@eget
+%%SYNOPSIS
+%%      syntax \@retepCommon@eget{key}{macro}
+%% description Store the key prefix/key in macro
+%%      option {key} key of parameter
+%%      option {macro} macro to store within
+%%END
 \def\@retepCommon@eget#1#2{
 	\@retepCommon@get{#1}{\@retep@temp@get}
 	\edef#2{\@retep@temp@get}
 }
 
 %%STOPMACRO
-%%DEFMACRO \@retepCommon@run
+%%DEFMACRO \@retepCommon@exec
 %%SYNOPSIS
 %%      syntax \@retepCommon@exec{key}
 %% description Use for keys that have .code, so we don't want the value
+%%      option {key} to execute
 %%END
 \def\@retepCommon@exec#1{\@retepCommon@get{#1}{\@retep@temp}\@retep@temp}
+
+%%STOPMACRO
+%%DEFMACRO \@retepCommon@set
+%%SYNOPSIS
+%%      syntax \@retepCommon@set{key}{value}
+%% description Use for keys that have .code, so we don't want the value
+%%      option {key} to set
+%%      option {value} to set
+%%END
 \def\@retepCommon@set#1#2{\pgfkeyssetvalue{\@retepCommon@prefix/#1}{#2}}
+
+%%STOPMACRO
+%%DEFMACRO \@retepCommon@value
+%%SYNOPSIS
+%%      syntax \@retepCommon@value{key}
+%%      option {key} to retrieve
+%% description Use for keys that have .code, so we don't want the value
+%%END
 \def\@retepCommon@value#1{\pgfkeysvalueof{\@retepCommon@prefix/#1}}
 
 %%CLEARPAGE

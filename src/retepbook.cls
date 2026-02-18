@@ -391,7 +391,7 @@
 	\chapterstyleretep%
 	%% Fix page number on chapter pages
 	%%
-	%% https://github.com/fmarotta/kaobook/issues/131#issuecomment-825535103
+	%% https://github.com/fmarotta/kaobook/issues/131\#issuecomment-825535103
 	\renewcommand{\chapterpagestyle}{pagenum.scrheadings}%
 }
 

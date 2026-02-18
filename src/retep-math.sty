@@ -203,7 +203,7 @@
 %%
 %% Remember these if inline NEED a space between each operation!
 %% \eg this can be compressed down to:
-%% \{\#1=\#2\textbackslash multiply\#1 by 16 \textbackslash advance#1 by \#2 \textbackslash global\#1=\#1\}
+%% \{\#1=\#2\textbackslash multiply\#1 by 16 \textbackslash advance\#1 by \#2 \textbackslash global\#1=\#1\}
 %%
 \newcommand{\lhToDec}[3][\count0]{% #1 = (#2*16) + #3
 	#1=#2%				% Set var #1 to high #2
@@ -238,7 +238,7 @@
 \newcommand{\numberToHexByte}[1]{{%
 		%% high nibble in count0
 		\count0=#1\count1=\count0\divide\count0 by 16%
-		%% low nibble = #1 - (int(#1/16)*16) - use count2 as we want the result of count0 saved
+		%% low nibble = \#1 - (int(\#1/16)*16) - use count2 as we want the result of count0 saved
 		\count2=\count0\multiply\count2 by 16 \advance\count1 by -\count2 % Space required before % here
 		\numberToHexDigit{\count0}\numberToHexDigit{\count1}% Do both here so we don't get erroneous spaces]
 %%
