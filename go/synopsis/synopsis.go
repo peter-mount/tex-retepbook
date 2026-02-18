@@ -12,15 +12,15 @@ import (
 )
 
 type Synopsis struct {
-	name              string            // name field
-	lineNo            int               // line number in source file
-	commands          []synopsisCommand // list of commands
-	prefix            task.Task         // task run at the start of a synopsis
-	trailers          []*Synopsis       // If defined these get appended, see \newif on how it generates its own synopses
-	options           map[string]bool   // Options, true if optional
-	optionHeaderShown bool              // True if the OptionsHeading header has been shown
-	state             *state.State      // State
-	lastKey           string            // The last key used
+	name              string          // name field
+	lineNo            int             // line number in source file
+	commands          []*command      // list of commands
+	prefix            task.Task       // task run at the start of a synopsis
+	trailers          []*Synopsis     // If defined these get appended, see \newif on how it generates its own synopses
+	options           map[string]bool // Options, true if optional
+	optionHeaderShown bool            // True if the OptionsHeading header has been shown
+	state             *state.State    // State
+	lastKey           string          // The last key used
 }
 
 func NewSynopsis(name string, state *state.State) *Synopsis {
@@ -30,17 +30,6 @@ func NewSynopsis(name string, state *state.State) *Synopsis {
 		options: make(map[string]bool),
 		state:   state,
 	}
-}
-
-func (s *Synopsis) WithKey(ctx context.Context) context.Context {
-	return context.WithValue(ctx, synopsisKey, s)
-}
-
-func GetSynopsis(ctx context.Context) *Synopsis {
-	if s, ok := ctx.Value(synopsisKey).(*Synopsis); ok {
-		return s
-	}
-	return nil
 }
 
 func (s *Synopsis) Prefix(t task.Task) *Synopsis {
@@ -54,12 +43,9 @@ func (s *Synopsis) Append(b *Synopsis) *Synopsis {
 }
 
 func (s *Synopsis) Add(name, text string) *Synopsis {
-
-	cmd := synopsisCommand{
-		lineNo: s.lineNo,
-		line:   strings.TrimSpace(util.Join(" ", "%%", name, text)),
-	}
-	s.commands = append(s.commands, cmd)
+	cmd := s.addCommand(
+		s.lineNo,
+		strings.TrimSpace(util.Join(" ", "%%", name, text)))
 
 	s.parseOption(cmd.line)
 
@@ -67,11 +53,17 @@ func (s *Synopsis) Add(name, text string) *Synopsis {
 }
 
 func (s *Synopsis) add() {
-	s.commands = append(s.commands, synopsisCommand{
-		lineNo: s.state.LineNo,
-		line:   s.state.TrimmedLine,
-	})
-	s.lineNo = max(s.lineNo, s.state.LineNo)
+	s.addCommand(max(s.lineNo, s.state.LineNo), s.state.TrimmedLine)
+}
+
+func (s *Synopsis) addCommand(lineNo int, line string) *command {
+	cmd := &command{
+		lineNo:   lineNo,
+		line:     line,
+		synopsis: s,
+	}
+	s.commands = append(s.commands, cmd)
+	return cmd
 }
 
 func (s *Synopsis) Run(ctx context.Context) error {
@@ -101,9 +93,6 @@ func (s *Synopsis) RunWithBuilder(b builder.Builder, ctx context.Context) error 
 }
 
 func (s *Synopsis) run(ctx context.Context) error {
-	// Attach this instance to the context
-	ctx = s.WithKey(ctx)
-
 	b := builder.GetBuilder(ctx)
 
 	// Run any prefix
@@ -111,12 +100,12 @@ func (s *Synopsis) run(ctx context.Context) error {
 		return err
 	}
 
-	b.PgfKeys().PgfKeyBlock(`/retep/synopsis`).
+	b.PgfKeys().PgfKeyBlock(synopsisPgfKey).
 		NL()
 
 	// If defmacro set the src then use it
 	if s.name != "" {
-		b.PgfKeySet("name").Brace().Append(s.name).End().PgfKeyEnd()
+		b.PgfKeySet(Name).Brace().Append(s.name).End().PgfKeyEnd()
 	}
 
 	for _, cmd := range s.commands {

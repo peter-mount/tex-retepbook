@@ -1,15 +1,13 @@
 package synopsis
 
 const (
-	inSynopsisKey = "synopsis"     // State key, true if within a SENOPSIS...END block
-	synopsisKey   = "synopsis.key" // key of current Synopsis being processed
-	MacroNameKey  = "MacroNameKey" // State option to store the current macro name, if defined sets the initial name row
-)
-
-const (
-	OptionsHeading = "Options"
-	optionColour   = "programOption"
-	macroPrefix    = "src:macro:def:"
+	inSynopsisKey  = "synopsis"        // State key, true if within a SENOPSIS...END block
+	synopsisKey    = "synopsis.key"    // key of current Synopsis being processed
+	MacroNameKey   = "MacroNameKey"    // State option to store the current macro name, if defined sets the initial name row
+	macroPrefix    = "src:macro:def:"  // prefix for macro definition labels
+	OptionsHeading = "Options"         // Header before any options
+	optionColour   = "programOption"   // Colour of options
+	synopsisPgfKey = "/retep/synopsis" // Synopsis pgfkey
 )
 
 const (

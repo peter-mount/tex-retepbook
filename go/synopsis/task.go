@@ -24,13 +24,13 @@ func MacroSynopsis(ctx context.Context) error {
 		// If we have a valid synopsis row then append it to the Synopsis struct
 		case synopsisEntry.MatchString(line):
 			synopsis.add()
-			return state.Consume(synopsis.WithKey(ctx))
+			return state.Consume(ctx)
 
 		// For rows with a label, we need to extract it to check for options
 		case synopsisEntry2.MatchString(line):
 			synopsis.parseOption(line)
 			synopsis.add()
-			return state.Consume(synopsis.WithKey(ctx))
+			return state.Consume(ctx)
 
 		// %%END marker so write the Synopsis to the document
 		case endSynopsisDef.MatchString(line):
@@ -58,14 +58,12 @@ func MacroSynopsis(ctx context.Context) error {
 }
 
 // macroSynopsisEntry handles a normal synopsis line which has just the text
-func macroSynopsisEntry(ctx context.Context, match []string) error {
+func (s *Synopsis) macroSynopsisEntry(ctx context.Context, match []string) error {
 	state := state.GetState(ctx)
 
 	name, text := match[pSynopsisEntryName], match[pSynopsisEntryText]
 
 	b := builder.GetBuilder(ctx)
-
-	s := GetSynopsis(ctx)
 
 	{
 		item := name
@@ -118,10 +116,8 @@ func macroSynopsisEntry(ctx context.Context, match []string) error {
 }
 
 // macroSynopsisEntry2 handles synopsis lines which take a {label} parameter before the text
-func macroSynopsisEntry2(ctx context.Context, match []string) error {
+func (s *Synopsis) macroSynopsisEntry2(ctx context.Context, match []string) error {
 	state := state.GetState(ctx)
-
-	s := GetSynopsis(ctx)
 
 	name, label, text := match[pSynopsisEntry2Name], match[pSynopsisEntry2Label], match[pSynopsisEntry2Text]
 
@@ -139,7 +135,7 @@ func macroSynopsisEntry2(ctx context.Context, match []string) error {
 
 		b.PgfKeySet(Item).
 			Brace()
-		GetSynopsis(ctx).formatOption(label, b)
+		s.formatOption(label, b)
 		b.End()
 
 	default:

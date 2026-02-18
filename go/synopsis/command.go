@@ -6,12 +6,13 @@ import (
 	"github.com/peter-mount/retep/go/util/task"
 )
 
-type synopsisCommand struct {
-	lineNo int    // line number
-	line   string // trimmed line definition
+type command struct {
+	lineNo   int       // line number
+	line     string    // trimmed line definition
+	synopsis *Synopsis // Containing synopsis
 }
 
-func (c *synopsisCommand) run(ctx context.Context) error {
+func (c *command) run(ctx context.Context) error {
 	// Set the state with the stored line
 	state := state.GetState(ctx)
 	state.LineNo = c.lineNo
@@ -19,11 +20,11 @@ func (c *synopsisCommand) run(ctx context.Context) error {
 	task.SetMatchContext(c.line, ctx)
 
 	if match := synopsisEntry.FindStringSubmatch(c.line); match != nil {
-		return macroSynopsisEntry(ctx, match)
+		return c.synopsis.macroSynopsisEntry(ctx, match)
 	}
 
 	if match := synopsisEntry2.FindStringSubmatch(c.line); match != nil {
-		return macroSynopsisEntry2(ctx, match)
+		return c.synopsis.macroSynopsisEntry2(ctx, match)
 	}
 
 	// Should never be reached
