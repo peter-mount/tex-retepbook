@@ -71,16 +71,21 @@ func Test_highlightMacros(t *testing.T) {
 				Then(func(ctx context.Context) error {
 					// Builder with the HighlightEscaper we are testing
 					b := builder.TeX()
-					return b.WithEscape(HighlightEscaper(ctx), func(b builder.Builder) error {
-						got := b.Append(tt.src).
-							Build()
 
-						if got != tt.want {
-							fmt.Printf("Result:\nGot  %q\nWant %q\n", got, tt.want)
-							t.Errorf("highlightMacros() = %v, want %v", got, tt.want)
-						}
+					if err := b.WithEscape(HighlightEscaper(ctx), func(b builder.Builder) error {
+						b.Append(tt.src)
 						return nil
-					})
+					}); err != nil {
+						return err
+					}
+
+					got := b.Build()
+
+					if got != tt.want {
+						fmt.Printf("Result:\nGot  %q\nWant %q\n", got, tt.want)
+						t.Errorf("highlightMacros() = %v, want %v", got, tt.want)
+					}
+					return nil
 				}).
 				//
 				Using(index.NewIndex("testoutput.tex", "/tmp")).

@@ -183,27 +183,37 @@ type texState struct {
 
 // TeX returns a new Builder
 func TeX() Builder {
-	return &tex{escaper: defaultEscape}
+	return &tex{}
 }
 
 func (t *tex) WithEscape(escaper Escaper, f func(Builder) error) error {
-	if escaper == nil {
-		escaper = defaultEscape
-	}
-	old := t.escaper
+	// Preserve previous stack and escaper
+	oldEscaper := t.escaper
+	oldStack := t.stack
 	defer func() {
-		t.escaper = old
+		// Call End() for any unclosed blocks within this call
+		for len(t.stack) > 0 {
+			t.End()
+		}
+
+		// Restore the previous state
+		t.stack = oldStack
+		t.escaper = oldEscaper
 	}()
+
+	// Start a new stack with the escaper
+	t.stack = nil
 	t.escaper = escaper
 	return f(t)
 }
 
-func defaultEscape(s string, b Builder) Builder {
-	return b.append(util.TexEscape(s))
-}
-
 func (t *tex) Build() string {
 	t.trace("Build")
+
+	if t.escaper != nil {
+		panic("Build() called from within WithEscape block")
+	}
+
 	// Terminate the stack
 	for len(t.stack) > 0 {
 		t.End()
@@ -226,7 +236,11 @@ func (t *tex) Include(b Builder) Builder {
 }
 
 func (t *tex) Append(s string) Builder {
-	return t.escaper(s, t)
+	if t.escaper != nil {
+		return t.escaper(s, t)
+	}
+
+	return t.append(util.TexEscape(s))
 }
 
 func (t *tex) AppendPlain(s string) Builder {

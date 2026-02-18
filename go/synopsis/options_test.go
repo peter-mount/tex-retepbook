@@ -140,20 +140,20 @@ item={\color{programOption}number}{to convert},
 
 					// Attach the optionMatcher we are testing to the context
 					ctx = syntax.WithOptionMapper(ctx, s.optionMatcher)
-					return b.WithEscape(
+					if err := b.WithEscape(
 						syntax.HighlightEscaper(ctx),
 						func(b builder.Builder) error {
-							if err := s.RunWithBuilder(b, ctx); err != nil {
-								t.Errorf("Failed to run synopsis: %v", err)
-							}
+							return s.RunWithBuilder(b, ctx)
+						}); err != nil {
+						return err
+					}
 
-							if got := b.Build(); got != tt.want {
-								t.Errorf("optionMatcher() = %v, want %v", got, tt.want)
-								fmt.Println(got)
-							}
+					if got := b.Build(); got != tt.want {
+						t.Errorf("optionMatcher() = %v, want %v", got, tt.want)
+						fmt.Println(got)
+					}
 
-							return nil
-						})
+					return nil
 				}).
 				Using(index.NewIndex("testoutput.tex", "/tmp")).
 				// Now run it
