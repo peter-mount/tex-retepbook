@@ -163,11 +163,23 @@ func (w *Document) endListing() {
 
 	// Write to the documentation unless we would have listed all blanks
 	if len(lines) > 0 {
-		w.Writer.Writef("\\begin{reteplst}[firstnumber=%d,gobble=%d]\n", w.listingStartLineNo, gobble)
-		for _, line := range lines {
-			w.Writer.Writeln(line)
-		}
-		w.Writer.Writeln(`\end{reteplst}`)
+		w.Writer.Writeln(
+			builder.TeX().
+				NL().
+				Begin(`reteplst`).
+				Square().
+				Macro(`firstnumber=`).AppendN(w.listingStartLineNo).
+				Macro(`,gobble=`).AppendN(gobble).
+				End(). // end [params]
+				NL().
+				Using(func(b builder.Builder) builder.Builder {
+					for _, line := range lines {
+						b.Macro(line).NL()
+					}
+					return b
+				}).
+				End(). // end reteplst
+				Build())
 	}
 
 }
