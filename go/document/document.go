@@ -52,7 +52,8 @@ func NewDocument(task task.Task) task.Task {
 		b := builder.TeX().
 			Comment(fmt.Sprintf("Created at %s", time.Now().Format(time.RFC1123))).
 			PageLayout(util.Wide).
-			Chapter().Append(state.PackageName).End().NL().
+			Chapter().Append(filepath.Base(state.FileName)).End().NL().
+			//Chapter().Append(state.PackageName).End().NL().
 			Label(util.LabelKey("src:package", state.PackageName)).NL().
 			IndexMacro("", state.PackageName, util.IndexDefinition).NL().
 			IndexMacro("packages", state.PackageName, util.IndexDefinition).
