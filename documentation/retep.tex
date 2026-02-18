@@ -12,8 +12,8 @@
 
 \input{nomenclature}
 
-\def\srcMacro#1{\programCommand{#1}}
-\def\vrefSrcMacro#1{\vrefSideSection{\srcMacro{\textbackslash #1}}{src:macro:def:#1}}
+%\def\srcMacro#1{\programCommand{#1}}
+%\def\vrefSrcMacro#1{\vrefSideSection{\srcMacro{\textbackslash #1}}{src:macro:def:#1}}
 
 % Set the page footers. Only set left as right/odd pages default to the left values
 \definePageLayout{
@@ -60,23 +60,23 @@
 		copy to part reverse,
 	]
 
-	\appendix[group=files,append={filesappendix.tex}]
+%	\appendix[group=files,append={filesappendix.tex}]
 
-	\input{overview}
+%	\input{overview}
+%
+%	\beginPart{title=Books}
+%	\input{retepbook/content}
+%	\input{retep/content}
+%
+%	\input{retep-appendix/content}
+%	\input{retep-common/content}
+%	\input{retep-index/content}
+%	\input{retep-listings/content}
+%	\input{retep-math/content}
+%	\input{retep-paper/content}
+%	\input{retep-refs/content}
 
-	\beginPart{title=Books}
-	\input{retepbook/content}
-	\input{retep/content}
-
-	\input{retep-appendix/content}
-	\input{retep-common/content}
-	\input{retep-index/content}
-	\input{retep-listings/content}
-	\input{retep-math/content}
-	\input{retep-paper/content}
-	\input{retep-refs/content}
-
-	\beginPart{title={Implementation}}
+%	\beginPart{title={Implementation}}
 	\input{build/content}
 
 	\backmatter[

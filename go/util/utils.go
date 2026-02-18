@@ -135,7 +135,7 @@ func LabelKey(prefix, ref string) string {
 
 const (
 	labelKeyDelimiter  = ":"
-	labelKeyDelimiters = `\/@!~`
+	labelKeyDelimiters = `\/!~`
 )
 
 // Split like strings.Split except it removes any elements that are "".

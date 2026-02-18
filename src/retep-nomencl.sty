@@ -1,11 +1,11 @@
 %% This package expands the nomencl package to bring the output inline with our document styling.
 %%
 %% This includes:
-%% \begin{itemize}
+%%ITEMIZE
 %% \item Nomenclature titles can be grouped with the group headers shown in the same style as section headings
 %% \item Groups can be renamed
-%% \item Everything is customisable from within the document via \textbackslash pgfkeys\index{pgfkeys@\textbackslash pgfkeys}
-%% \end{itemize}
+%% \item Everything is customisable from within the document via \textbackslash pgfkeys
+%%END
 \ProvidesPackage{retep-nomencl}
 \RequirePackage{retep-color}%	Color definitions
 \RequirePackage{etoolbox}
@@ -22,10 +22,7 @@
 %%      syntax \nomenclconfig{config}
 %% description This macro enables manipulation of the nomenclature config by processing a set of keys provided by it's main argument.
 %%      option {config} Configuration keys
-%%     example \nomenclconfig{
-%%       blank     reset, label width=2cm,
-%%       blank     group={key=K,label=Keys}
-%%       blank }
+%%     example \nomenclconfig{ reset, label width=2cm, group={key=K,label=Keys} }
 %%END
 \def\nomenclconfig#1{\pgfkeys{/retep/nomencl/.cd,#1}}
 
@@ -41,7 +38,7 @@
 %%DEFMACRO \nomgroup
 %%SYNOPSIS
 %%      syntax \nomgroup{group}
-%% description Replace \textbackslash nomgroup with the generated version
+%% description Replace \nomgroup with the generated version
 %%      option {group} Group letter A...Z or ``Symbols''
 %%END
 \def\nomgroup#1{%
@@ -104,7 +101,6 @@
 \pgfkeys{
 %%START
 	/retep/nomencl/.code={\pgfkeys{/retep/nomencl/.cd,#1}},% key which accepts configuration
-	%%  \eg \textbackslash pgfkeys\{/retep/nomencl=\{ reset, label width=2cm, group=\{key=K,label=Keys\} \} \}
 	%%
 	/retep/nomencl/.cd,
 	%%

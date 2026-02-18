@@ -67,9 +67,9 @@
 %%MINISEC Bibliography file
 %% You need to add the bibliography file outside of the class, not in here as before.
 %% This allows for different naming and alternate locations rather than hardcoding it in the class.
-%% \begin{reteplstplain}
+%%LISTING
 %%%    % \addbibresource{main.bib}
-%% \end{reteplstplain}
+%%END
 
 %%MINISEC inclusions to the toc
 %% Ensure we include the toc, list of figures tables and listings in the toc.
@@ -360,9 +360,9 @@
 %%
 %% For the notation/nomenclature page you need to run the following to generate the .nls file
 %% from the .nlo file LaTeX will generate on the first pass:
-%% \begin{reteplstplain}
+%%LISTING
 %%%    makeindex main.nlo -s nomencl.ist -o main.nls
-%% \end{reteplstplain}
+%%END
 
 \def\@retep@fm@dedi#1{% Handles defining the dedication from pgfkeys, including it in the TOC
 	\dedication{\addcontentsline{toc}{chapter}{Dedication}{#1}}%

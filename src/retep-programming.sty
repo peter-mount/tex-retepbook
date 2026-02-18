@@ -1,64 +1,62 @@
 \ProvidesPackage{retep-programming}
 \RequirePackage{retep}
-\usepackage{bitpattern}
-\usepackage{pgfkeys}
-\usepackage{pgffor}
-\usepackage{retep-xref}
-\usepackage{retep-common}
+\RequirePackage{bitpattern}
+\RequirePackage{pgfkeys}
+\RequirePackage{pgffor}
+\RequirePackage{retep-xref}
+\RequirePackage{retep-common}
 
-%----------------------------------------------------------------------------------------
-%
-% Don't use these in example listings as those should be in the format of the language
-% being used and not the common style
-%
-% A program address used in text content.
-%
-% This sets the rendfering style.
+%%SECTION Addressing
+
+%%
+%% Don't use these in example listings as those should be in the format of the language
+%% being used and not the common style
+%%
+%%STOPMACRO
+%%DEFMACRO \progaddress
+%%SYNOPSIS
+%% syntax \progaddress{address}
+%% description A program address used in text content.
+%% option {address} to show
+%%END
 \def\progaddress#1{\texttt{#1}\xspace}
-%
-% A program address in hexadecimal.
-%
-% Use this instead of hardcoding, so if needed we can change all to a different standard.
-% e.g. I use 0xFFFF but some use $FFFF others %FFFF.
-%
+
+%%
+%%STOPMACRO
+%%DEFMACRO \proghexaddress
+%%SYNOPSIS
+%% syntax \proghexaddress{address}
+%% description A program address in hexadecimal.
+%% option {address} to show
+%% example \proghexaddress{FFEE} outputs 0xFFEE
+%%END
 \def\proghexaddress#1{\progaddress{0x#1}\xspace}
 
-%----------------------------------------------------------------------------------------
-
-%----------------------------------------------------------------------------------------
-% Common extensions to \bitpattern with settings for rendering bytes in a common format
-% Mainly bit numbers above each bit, fields are numbered on both first and last bit
-% littleEndian as thats what most computers use, both then and now.
-%
-% \programBitsi pattern/	 8 bits	1 byte
-% \programBitsii pattern/	16 bits 2 bytes
-% \programBitsiii pattern/	24 bits 3 bytes
-% \programBitsiv pattern/	32 bits 4 bytes
-%----------------------------------------------------------------------------------------
+%%SECTION Bit Fields
+%%STARTMACRO
+%% Common extensions to \bitpattern with settings for rendering bytes in a common format Mainly bit numbers above each bit, fields are numbered on both first and last bit littleEndian as thats what most computers use, both then and now.
 \newcommand{\@programBits}[1]{\bitpattern[numberFieldsTwice,littleEndian,numberBitsAbove,bitWidth=0.8em#1]}
-\newcommand{\programBitsi}[1][]{\@programBits{#1,startBit=7}}
-\newcommand{\programBitsii}[1][]{\@programBits{#1,startBit=15}}
-\newcommand{\programBitsiii}[1][]{\@programBits{#1,startBit=23}}
-\newcommand{\programBitsiv}[1][]{\@programBits{#1,startBit=31}}
+\newcommand{\programBitsi}[1][]{\@programBits{#1,startBit=7}}% \textbackslash programBitsi pattern/	 8 bits	1 byte
+\newcommand{\programBitsii}[1][]{\@programBits{#1,startBit=15}}% \textbackslash programBitsii pattern/	16 bits 2 bytes
+\newcommand{\programBitsiii}[1][]{\@programBits{#1,startBit=23}}% \textbackslash programBitsiii pattern/	24 bits 3 bytes
+\newcommand{\programBitsiv}[1][]{\@programBits{#1,startBit=31}}% \textbackslash programBitsiv pattern/	32 bits 4 bytes
 
-%----------------------------------------------------------------------------------------
-%	\programBitField{size}{pattern}		Render a bit field in compressed typewriter
-%
-% This renders a bitfield pattern in a compressed format more suited for tables
-% e.g. the z80 and 6502 opcode formats use this.
-%
-% size		the number of bytes, one of 1, 2, 3 or 4. Any other value will issue an error.
-%
-% pattern	the \bitpattern sans the trailing /
-%
-% Note:		size=4 can be a bit long on a line with A5 paper if you have other things on
-%			the same line.
-%----------------------------------------------------------------------------------------
+%%
+%%STOPMACRO
+%%DEFMACRO \programBitField
+%%SYNOPSIS
+%%      syntax \programBitField{size}{pattern}
+%% description Render a bit field in compressed typewriter
+%%      option {size} the number of bytes, one of 1, 2, 3 or 4. Any other value will issue an error.
+%%      option {pattern} the \bitpattern sans the trailing /
+%%        note size=4 can be a bit long on a line with A5 paper if you have other things on the same line.
+%%END
+%% This renders a bitfield pattern in a compressed format more suited for tables \eg the z80 and 6502 opcode formats use this.
 \newcommand{\programBitField}[2]{
 	\begingroup%
-	% bit numbers in ttfamily
+	%% bit numbers in ttfamily
 	\renewcommand\bpFormatBitNumber[1]{{\tiny\ttfamily\strut##1}}%
-	% 0 or 1 as normal, anything else emph
+	%% 0 or 1 as normal, anything else emph
 	\renewcommand\bpFormatField[1]{{%
 			\scriptsize\ttfamily%
 			\ifthenelse{\equal{##1}{0}}{%
@@ -81,9 +79,9 @@
 	\endgroup%
 }
 
-%----------------------------------------------------------------------------------------
-% Some common options which could be used outside of the programSynopsys environment
-%----------------------------------------------------------------------------------------
+%%SECTION Common identifiers
+%% Some common options which could be used outside of the programSynopsys environment
+%%STARTMACRO
 \newcommand{\programOptional}[1]{[\textit{#1}]\xspace}
 \newcommand{\programRequired}[2][1]{[#2]$^{#1}$\xspace}
 
@@ -95,14 +93,11 @@
 
 \newcommand{\programOptionalOption}[1]{\programOptional{\programOption{#1}}\xspace}
 
-% Like \programStatement but for an actual command name rather than a language statement
-\newcommand{\programCommand}[1]{{\bfseries\color{programCommand}#1}\xspace}
+\newcommand{\programCommand}[1]{{\bfseries\color{programCommand}#1}\xspace}% Like \textbackslash programStatement but for an actual command name rather than a language statement
 
 \newcommand{\programFunction}[1]{{\bfseries\color{programFunction}#1}\xspace}
 
-%----------------------------------------------------------------------------------------
-% programSynopsys environment
-%----------------------------------------------------------------------------------------
+%%SECTION Synopsis
 
 % New pgfkeys synopsys
 \newlist{programSynopList}{itemize}{1}
@@ -128,7 +123,7 @@
 			\endgroup
 		\end{programSynopList}
 	},
-	% ------------------------------------------------------------
+	%%
 	/retep/synopsis/.cd,
 	description/.code		= {\item[Description]{#1}},
 	example/.code			= {\item[Example]{#1}},
@@ -148,85 +143,16 @@
 	on exit/.code			= {\item[On exit]{#1}},
 	see also/.code			= {\item[See also]{#1}},
 	short/.code				= {\item[Short]{#1}},
-	% Obsolete, replaced by individual processor versions
-	% These remain to support old code
+	%% Obsolete, replaced by individual processor versions These remain to support old code
 	flags/.forward to		= /retep/synopsis/flags affected,
 	flags affected/.code	= {\item[Flags affected]{#1}},
 }
 
-% Used by wide and the environment, define the macros available within the environment
-%
-% \@retepSynopsisCommon{code before the item}{code to implement \wide macro}
-%
-% Note: these macros are only valid within the synopsys environment
-%
-\def\@retepSynopsisCommon#1#2{
-	\def\item{%
-		#1%
-		% Next 2 lines from latex.ltx effectively the original item definition
-		\@inmatherr\item
-		\@ifnextchar [\@item{\@noitemargtrue \@item[\@itemlabel]}
-	}
-	
-	% standard definitions
-	\def\description{\item[Description]}
-	\def\example{\item[Example]}
-	\def\format{\item[Format]}
-	\def\function{\item[Function]}
-	\def\name{\item[Name]}
-	\def\remarks{\item[Remarks]}
-	\def\syntax{\item[Syntax]}
-	\def\timing{\item[Timing]}
-	\def\onentry{\item[On entry]}
-	\def\onexit{\item[On exit]}
-	\def\seealso{\item[See also]}
-	\def\short{\item[Short]}
-	% tt versions
-	\def\examplett{\example\ttfamily}
-	\def\syntaxtt{\syntax\ttfamily}
-	% wide
-	\def\wide{#2}
-	% formatting
-	\let\optional\programOptional
-	\let\option\programOption
-	\let\statement\programStatement
-	% Misc others
-	\def\flags{\item[Flags Affected]\cabin\bitpattern[noBitNumbers]}
-}
-
-% Environment used by \wide which ensures that any of our custom statements within the synopsys are available
-% and those at the top level will resume the synopsys.
-\newenvironment{@retepSynopsisWide}{%
-% The following blank line is critical if \wide is not preceded with a blank line
-
-\end{programSynopsys}% Close the synopsys
-\begingroup%
-\@retepSynopsisCommon{\end@retepSynopsisWide}{\para}% If \wide is used inside wide then just cause a paragraph
-}{\endgroup\begin{programSynopsys}}
-
-% Code run by the list after initialisation but before the first item
-% 	Preserve the initial font settings so we restore after each item
-%	Disable \item within the synopsys
-%	Configure the macros valid within the synopsys
-\def\@retepSynopsisFirst{\retepSaveFont\@retepSynopsisCommon{\retepRestoreFont}{\@retepSynopsisWide}}
-
-\newlist{programSynopsis}{itemize}{1}
-\setlist[programSynopsis]{
-	label={},
-	font=\normalfont\bfseries,
-	labelwidth=35\vscale,
-	leftmargin=35\vscale,
-	parsep=5pt,
-	before={\begingroup\retepSaveFont},
-	first={\@retepSynopsisFirst},
-	after={\endgroup},
-}
+%%SECTION Assembly Language
+%%STOPMACRO
 
 \newcommand{\programAssemblySink}[1][]{}
 
-%% These allow old docs using the mispelt original name
-\let\programSynopsys\programSynopsis
-\let\endprogramSynopsys\endprogramSynopsis
 %----------------------------------------------------------------------------------------
 %	Assembly language definition Public API		Mostly used by 6502 & Z80 but reusable
 %
@@ -234,38 +160,71 @@
 %	\programAssemblyDef[keys]{code}		Execute the code with the keys specified
 %	\programAssembly[keys]				Execute the keys specified
 %----------------------------------------------------------------------------------------
-% Allows access without having to enter the /retep/asm/ prefix in keys every time
+%% Allows access without having to enter the /retep/asm/ prefix in keys every time
 \pgfkeys{/retep/asm/.is family}
+
+%%STOPMACRO
+%%DEFMACRO \programAssemblySet
+%%SYNOPSIS
+%% syntax \programAssemblySet{actions}
+%% description Execute actions for assembly
+%% option {actions} to perform
+%%END
 \def\programAssemblySet#1{\pgfkeys{/retep/asm/.cd,#1}}
-\newenvironment{programAssemblyDef}[1][]{
+
+%%STOPMACRO
+%%DEFENVIRONMENT programAssemblyDef
+%%SYNOPSIS
+%%      syntax \begin{programAssemblyDef}[optional~actions] ... \end{programAssemblyDef}
+%% description Environment which contains multiple \programAssemblySet's within a group so changes inside it do not affect anything outside the environment.
+%% description The usual use of this is setting the processor family the content is for, \eg 6502 or Z80
+%%    optional {optional~actions} if set then actions performed at the start of the environment
+%%         see \programAssemblySet
+%%END
+\newenvironment{programAssemblyDef}[1][]%
+%%BEGENV
+{
 	\begingroup
 	\programAssemblySet{#1}
-}{
+}%
+%%ENDENV
+{
 	\endgroup
 }
+
+%%STOPMACRO
+%%DEFMACRO \programAssembly
+%%SYNOPSIS
+%%      syntax \programAssembly{actions}
+%% description Execute actions for assembly but the results are done within a group so it does not affect anything outside.
+%%      option {actions} to perform
+%%        note this is actually the programAssemblyDef environment wrapped up into a single macro call
+%%END
 \newcommand{\programAssembly}[1][]{\programAssemblyDef[#1]\endprogramAssemblyDef}
-% Used internally to access just our keys
+
+%%STARTMACRO
+%% Used internally to access just our keys
 \def\@programAssemblySet#1{\pgfqkeys{/retep/asm}{#1}}
 \def\@programAssemblyValue#1#2{\pgfkeysgetvalue{/retep/asm/#1}{#2}}
 \def\@programAssemblyValueOf#1{\pgfkeysvalueof{/retep/asm/#1}}
 %\def\@programAssemblyIfDefined#1{\pgfkeysifdefined{/retep/asm/#1}}
 \def\@programAssemblyIfDefined#1#2#3{\pgfkeysgetvalue{/retep/asm/#1}{\temp@zaphod}\ifthenelse{\equal{\temp@zaphod}{\relax}}{#3}{#2}}
-%----------------------------------------------------------------------------------------
-% Initial key definitions
 
-% New style
+%% Initial key definitions
+
+%%STOP
 \pgfkeys{
-	% /retep/asm={options}
-	/retep/asm/.code = {\pgfkeys{/retep/asm/.cd,#1}},
-	% /retep/asm={options} - but run within a group like the programAssemblyDef environment
-	/retep/asm grouped/.code = {\begingroup\pgfkeys{/retep/asm/.cd,#1}\endgroup},
+%%START
+	/retep/asm/.code = {\pgfkeys{/retep/asm/.cd,#1}},% /retep/asm={options}
+	/retep/asm grouped/.code = {\begingroup\pgfkeys{/retep/asm/.cd,#1}\endgroup},% /retep/asm={options} - but run within a group like the programAssemblyDef environment
+%%STOP
 }
+%%START
 
-% ------------------------------------------------------------
-
-% Used to add keys to a list for persisting
+%% Used to add keys to a list for persisting
 \def\programAssemblyPersist#1{\listcsadd{@retep@tmplist}{{#1}{\@programAssemblyValueOf{#1}}}}
 
+%% Initial common parameters for assembly languages
 \programAssemblySet{
 	proc/.initial={},
 	hex/.initial={},
@@ -280,9 +239,7 @@
 	bitreference/.initial={},
 }
 
-%----------------------------------------------------------------------------------------
-% define an operation
-%----------------------------------------------------------------------------------------
+%% define an operation
 \@programAssemblySet{
 	define/.code=\@programAssembly@define,
 	define/.value forbidden,
@@ -297,45 +254,55 @@
 	},
 }
 
-% \@programAssembly@define@label{key}{value} to store in log file entry and list for storage
-% \@programAssembly@define@label@{key}{logvalue}{storevalue} used when log needs {} but store does not
+%%STOPMACRO
+%%DEFMACRO \@programAssembly@define@label
+%%SYNOPSIS
+%%      syntax \@programAssembly@define@label{key}{value}
+%% description store in log file entry and list for storage
+%%      option {key} key
+%%      option {value} to store
+%%END
 \def\@programAssembly@define@label#1#2{\@programAssembly@define@label@{#1}{#2}{#2}}
+%%STOPMACRO
+%%DEFMACRO \@programAssembly@define@label@
+%%SYNOPSIS
+%%      syntax \@programAssembly@define@label{key}{logvalue}{storevalue}
+%% description used when log needs {} but store does not
+%%      option {key} key
+%%      option {logvalue} to store
+%%      option {storevalue} to store
+%%END
 \def\@programAssembly@define@label@#1#2#3{
 	\appto{\@retep@temp@conf}{#1=#2,} % Uncomment to persist to log
 	\listcsadd{@retep@tmplist}{{#1}{#3}}
 }
 
+%%STARTMACRO
 \def\@programAssembly@define{
 	\retepHexToDecimalString{\@programAssembly@dec}{\@programAssemblyValueOf{hex}}
-	
-	% Add to the list used for the alphabetical list, indexed by dec for now
+	%% Add to the list used for the alphabetical list, indexed by dec for now
 	\edef\tmp{@prog@asm@\@programAssemblyValueOf{proc}@op}
 	\listcseaddifabsent{\tmp}{\@programAssembly@dec}
 	%\retepSaveList{\tmp}
-
-	% Add to the list for the op for rendering the pages
+	%% Add to the list for the op for rendering the pages
 	\edef\tmp{@prog@asm@\@programAssemblyValueOf{proc}@op@\@programAssemblyValueOf{op}}
 	\listcseaddifabsent{\tmp}{\@programAssemblyValueOf{hex}}
 	%\retepSaveList{\tmp}
-	
-	% Persist the fields
+	%% Persist the fields
 	\csundef{@retep@tmplist}
 	\@programAssemblySet{define/persist}
 	\csxdef{@prog@asm@data@op@\@programAssemblyValueOf{proc}@\@programAssemblyValueOf{hex}}{\@retep@tmplist}
 }
 
-% Retrieve an opcode by it's hex
+%% Retrieve an opcode by it's hex
 \@programAssemblySet{retrieve/.code=\@progAsm@retrieve, retrieve/.value forbidden}
-\def\@progAsm@retrieve{
-% Run through list of {key}{value} and set that key
+\def\@progAsm@retrieve{% Run through list of \{key\}{value} and set that key
 \def\tolabel##1##2{\pgfkeyssetvalue{/retep/asm/##1}{##2}}%
 \def\temp##1{\tolabel##1}%
 \forlistcsloop{\temp}{@prog@asm@data@op@\@programAssemblyValueOf{proc}@\@programAssemblyValueOf{hex}}%
 }
 
-%----------------------------------------------------------------------------------------
-% defineformat define the bitformat
-%----------------------------------------------------------------------------------------
+%% defineformat define the bitformat
 \@programAssemblySet{
 	defineformat/.code=\@progAsm@deffmt,
 	defineformat/.value forbidden,
@@ -350,48 +317,48 @@
 		\programAssemblyPersist{bitreference}
 	},
 }
+
 \def\@progAsm@deffmt{
 	\retepHexToDecimalString{\@programAssembly@dec}{\@programAssemblyValueOf{hex}}
-
-	% Index of formats by dec
+	%% Index of formats by dec
 	\edef\tmp{@prog@asm@\@programAssemblyValueOf{proc}@fmt}
 	\listcseaddifabsent{\tmp}{\@programAssembly@dec}
 	%\retepSaveList{\tmp}
-
-	% Formats by op	
+	%% Formats by op
 	\edef\tmp{@prog@asm@\@programAssemblyValueOf{proc}@fmt@\@programAssemblyValueOf{op}}
 	\listcseaddifabsent{\tmp}{\@programAssemblyValueOf{hex}}
 	%\retepSaveList{\tmp}
-
 	\csundef{@retep@tmplist}
 	\@programAssemblySet{defineformat/persist}
 	\csxdef{@prog@asm@data@fmt@\@programAssemblyValueOf{proc}@\@programAssemblyValueOf{hex}}{\@retep@tmplist}
 }
 
-% Retrieve a format by it's hex
+%% Retrieve a format by it's hex
 \@programAssemblySet{retrieveformat/.code=\@progAsm@retrieveformat, retrieveformat/.value forbidden}
-\def\@progAsm@retrieveformat{
-% Run through list of {key}{value} and set that key
+\def\@progAsm@retrieveformat{%
+%% Run through list of key:value and set that key
 \def\tolabel##1##2{\pgfkeyssetvalue{/retep/asm/##1}{##2}}%
 \def\temp##1{\tolabel##1}%
 \forlistcsloop{\temp}{@prog@asm@data@fmt@\@programAssemblyValueOf{proc}@\@programAssemblyValueOf{hex}}%
 }
 
-%----------------------------------------------------------------------------------------
-% optable		Display a table of the opcodes
-%----------------------------------------------------------------------------------------
-\retepCommonTableInit{/retep/asm/optable}			% Table definition, first so we set defaults next
+%%
+%% optable		Display a table of the opcodes
+%
+%% Table definition, first so we set defaults next
+\retepCommonTableInit{/retep/asm/optable}
+%%
 \@programAssemblySet{
-	% Command to generate the table
+	%% Command to generate the table
 	optable/.code=\@programAssembly@optable,
 	optable/.value forbidden,
-	% Font to use for the rows
+	%% Font to use for the rows
 	optable/font/.initial=\normalfont,
 	optable/font/.default=\normalfont,
-	% Rotation angle of the columns other than syntax
+	%% Rotation angle of the columns other than syntax
 	optable/rotate/.initial=90,
 	optable/rotate/.default=90,
-	% Default column titles
+	%% Default column titles
 	optable/heading/syntax/.initial=Syntax,
 	optable/heading/hex/.initial=Opcode,
 	optable/heading/hex/align/.initial=l,
@@ -401,12 +368,12 @@
 	optable/heading/cycles/align/.initial=r,
 	optable/heading/ticks/.initial=Ticks,
 	optable/heading/ticks/align/.initial=l,
-	% Table handlers
+	%% Table handlers
 	optable/caption={\@programAssembly@table@caption},
 	optable/label={\@programAssembly@table@label},
 	optable/header={\@programAssembly@table@head},
 	optable/footer={\bottomrule},
-	% Column selection
+	%% Column selection
 	optable/clearcolumns/.code={\csgundef{@prog@asm@headings}},
 	optable/columns/.code={\listcsadd{@prog@asm@headings}{#1}},
 	optable/columns/.list={hex,length,cycles},
@@ -415,30 +382,30 @@
 \def\@programAssembly@optable{
 	\retepCommonTable{/retep/asm/optable}{
 		\@programAssembly@table@tabular
-% Be extremely careful here not to add any spacing as this causes the first column of the first row to be indented!
+%% Be extremely careful here not to add any spacing as this causes the first column of the first row to be indented!
 	}{\forlistcsloop{\@prog@asm@optable@row}{@prog@asm@\@programAssemblyValueOf{proc}@op@\@programAssemblyValueOf{op}}}
 }
 \def\@prog@asm@optable@row#1{%
-% Be extremely careful here not to add any spacing as this causes the first column of the first row to be indented!
+%% Be extremely careful here not to add any spacing as this causes the first column of the first row to be indented!
 \begingroup\programAssemblySet{hex=#1, retrieve}%
-% form a list of columns 2...n
+%% form a list of columns 2...n
 \csgundef{@retep@temp@row}%
 \forlistcsloop{\@prog@asm@optable@head}{@prog@asm@headings}
-% The first column whilst we have the data - not in list as we don't want a & prefix
+%% The first column whilst we have the data - not in list as we don't want a & prefix
 \ttfamily\@programAssemblyValueOf{op} \@programAssemblyValueOf{mode}%
 \endgroup%
-% Now output the row
+%% Now output the row
 \forlistcsloop{\@prog@asm@optable@cell}{@retep@temp@row}\\
 }
 \def\@prog@asm@optable@cell#1{ & \ttfamily#1}
 \def\@prog@asm@optable@head#1{\listcsxadd{@retep@temp@row}{\@programAssemblyValueOf{#1}}}
-% Default caption
+%% Default caption
 \def\@programAssembly@table@caption{\caption{\@programAssemblyValueOf{op}\xspace opcodes}}
-% Default label
+%% Default label
 \def\@programAssembly@table@label{\label{\@programAssemblyValueOf{proc}:op:\@programAssemblyValueOf{op}:optable}}
-% Load the headers into the @programAssembly@table@headings list and the number 
+%% Load the headers into the @programAssembly@table@headings list and the number
 
-% Creates the tabular format based on our columns
+%% Creates the tabular format based on our columns
 \newcount\@retep@temp@numheadings
 \def\@programAssembly@table@tabular{
 	\gdef\temp{l}
@@ -447,7 +414,7 @@
 }
 \def\@retep@tabloop#1{\retepSuffixMacro{\temp}{\@programAssemblyValueOf{optable/heading/#1/align}}}
 
-% Header comprising all of our headings
+%% Header comprising all of our headings
 \def\@programAssembly@table@printhead#1{
 	& \rotatebox{\@retepCommon@value{rotate}}{\@retepCommon@value{heading/#1}}
 }
@@ -458,15 +425,15 @@
 	\midrule
 }
 
-%----------------------------------------------------------------------------------------
-% formattable		Display a table of the formats
-%----------------------------------------------------------------------------------------
-\retepCommonTableInit{/retep/asm/formattable}			% Table definition, first so we set defaults next
+%% formattable		Display a table of the formats
+%%
+%% Table definition, first so we set defaults next
+\retepCommonTableInit{/retep/asm/formattable}
 \@programAssemblySet{
-	% Command to generate the table
+	%% Command to generate the table
 	formattable/.code=\@programAssembly@formattable,
 	formattable/.value forbidden,
-	% Table handlers
+	%% Table handlers
 	formattable/caption={\@programAssembly@formattable@caption},
 	formattable/label={\@programAssembly@formattable@label},
 	formattable/header={\@programAssembly@formattable@head},
@@ -478,23 +445,22 @@
 \def\@programAssembly@formattable{
 	\retepCommonTable{/retep/asm/formattable}{
 		%\@programAssembly@table@tabular
-		% Be extremely careful here not to add any spacing as this causes the first column of the first row to be indented!
+		%% Be extremely careful here not to add any spacing as this causes the first column of the first row to be indented!
 	}{\forlistcsloop{\@prog@asm@formattable@row}{@prog@asm@\@programAssemblyValueOf{proc}@fmt@\@programAssemblyValueOf{op}}}
 }
 
 \def\@prog@asm@formattable@row#1{%
-% Be extremely careful here not to add any spacing as this causes the first column of the first row to be indented!
-% Retrieve format within a group so we don't clobber the outer state
-% but we have to use macros as storage as we cannot use & within the group that is cell 1
+%% Be extremely careful here not to add any spacing as this causes the first column of the first row to be indented!
+%% Retrieve format within a group so we don't clobber the outer state but we have to use macros as storage as we cannot use & within the group that is cell 1
 \programAssemblySet{hex=#1, retrieveformat}%
 \xdef\@retep@temp@len{\@programAssemblyValueOf{length}}%
 \xdef\@retep@temp@hex{\@programAssemblyValueOf{hexformat}}%
 \xdef\@retep@temp@pat{\@programAssemblyValueOf{bitpattern}}%
 \xdef\@retep@temp@patref{\@programAssemblyValueOf{bitreference}}%
-% The first column can be inside the group so we can bypass macros here
+%% The first column can be inside the group so we can bypass macros here
 \scriptsize\ttfamily\@programAssemblyValueOf{op} \@programAssemblyValueOf{mode}%
 & \scriptsize\ttfamily
-% We need to tokenize the string into tokens so that bitpattern can parse it
+%% We need to tokenize the string into tokens so that bitpattern can parse it
 \StrExpand[4]{\@retep@temp@pat}{\temp}\programBitField\@retep@temp@len\temp
 & \scriptsize\ttfamily\@retep@temp@hex
 & \scriptsize\ifvrefdefined\@retep@temp@patref{Table \vref\@retep@temp@patref}{}
@@ -507,23 +473,22 @@
 
 \def\@programAssembly@formattable@head{\toprule Opcode & Bit Pattern & Hex &\\ \midrule}
 
-%----------------------------------------------------------------------------------------
-% bitPatternModern			TikZ version of bit pattern
-%----------------------------------------------------------------------------------------
-% If key exists run #2 else #3
+%% bitPatternModern			TikZ version of bit pattern
+%%
+%% If key exists run \#2 else \#3
 \def\@retep@prog@bp@keyexists#1#2#3{\pgfkeysifdefined{/retep/prog/bitpattern/#1}{#2}{#3}}
 \def\@retep@prog@bp@valueof#1{\pgfkeysvalueof{/retep/prog/bitpattern/#1}}
 \def\@retep@prog@bp@getvalue#1#2{\pgfkeysgetvalue{/retep/prog/bitpattern/#1}{#2}}
 \def\@retep@prog@bp@keys#1{\pgfkeys{/retep/prog/bitpattern/#1}}
 
-% If list has keys \retep@prog@haveListtrue else \retep@prog@haveListfalse, for use with \ifretep@prog@haveList
-% arg1 optional passed to \foreach, arg2 the list to test
+% If list has keys \textbackslash retep@prog@haveListtrue else \textbackslash retep@prog@haveListfalse, for use with \textbackslash ifretep@prog@haveList
+% arg1 optional passed to \textbackslash foreach, arg2 the list to test
 \newcommand{\retep@prog@haveList@test}[2][]{%
 	\global\retep@prog@haveListfalse%
 	\foreach \p [#1] in {#2} {\global\retep@prog@haveListtrue\breakforeach}%
 }
 
-% If label with key #1/#2 exists then use it, otherwise nothing
+%% If label with key \#1/\#2 exists then use it, otherwise nothing
 \def\@retep@prog@bp@label#1#2{%
 	\@retep@prog@bp@keyexists{label/#1/#2}{%
 		\@retep@prog@bp@valueof{label/#1/#2}%

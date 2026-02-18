@@ -9,7 +9,7 @@
 \RequirePackage{kvoptions} % Handle package options
 \RequirePackage{etoolbox} % Easy programming to modify TeX stuff
 \RequirePackage{calc} % Make calculations
-\RequirePackage[usenames,dvipsnames,table]{xcolor} % Colours
+\RequirePackage[dvipsnames,table]{xcolor} % Colours
 \RequirePackage{iftex} % Check whether XeTeX is being used
 \RequirePackage{xifthen} % Easy conditionals
 \RequirePackage{options} % Manage class options
@@ -1176,9 +1176,15 @@ November\or December\fi\space\number\year}
 %%SECTION Title and Author macros
 %%STOPMACRO
 %%DEFMACRO \@plaintitle
-%%REFMACRO \title
-%% Provide an optional argument to the \textbackslash title command in which to store a plain text title, without any formatting
-%% Usage: \textbackslash title[Plain Title]{Actual Title}
+%% Holds the plain title of the document
+%%DEFMACRO \title
+%%SYNOPSIS
+%% description Provide an optional argument to the \title command in which to store a plain text title, without any formatting
+%%      syntax \title[Plain~Title]{Actual~Title}
+%%    optional {Plain~Title} plain version of the title
+%%      option {Actual~Title} normal title
+%%         see \@plaintitle
+%%END
 \newcommand{\@plaintitle}{}
 \renewcommand{\title}[2][]{%
 	\gdef\@title{#2} % Store the full title in @title
@@ -1192,9 +1198,15 @@ November\or December\fi\space\number\year}
 
 %%STOPMACRO
 %%DEFMACRO \@plainauthor
-%%REFMACRO \author
-%% Provide an optional argument to the \textbackslash author command in which to store a plain text author, without any formatting
-%% Usage: \textbackslash author[Plain Author]{Actual Author}
+%% Holds the plain author of the document
+%%DEFMACRO \author
+%%SYNOPSIS
+%% description Provide an optional argument to the \author command in which to store a plain text author, without any formatting
+%%      syntax \author[Plain~Author]{Actual~Author}
+%%    optional {Plain~Author} plain version of the author
+%%      option {Actual~Author} normal author
+%%         see \@plainauthor
+%%END
 \newcommand{\@plainauthor}{}
 \renewcommand{\author}[2][]{%
 	\gdef\@author{#2} % Store the full author in @author
@@ -1244,12 +1256,12 @@ November\or December\fi\space\number\year}
 %% Set and retrieve metadata, usually passed from an external source like a Makefile
 %%
 %% \eg in one Makefile I append the following to a .tex file
-%% \begin{reteplstplain}
+%%LISTING
 %%%    \setretepmeta{vol3:asm:beebasm:dist}{developingmicro/extras/bbc/beebasm}
 %%%    \setretepmeta{vol3:asm:lancs:dist}{developingmicro/extras/bbc/lancs}
-%% \end{reteplstplain}
+%%END
 %%
-%% Then in a document I can reference them with \textbackslash getretepmeta{vol3:asm:beebasm:dist}
+%% Then in a document I can reference them with \textbackslash getretepmeta\{vol3:asm:beebasm:dist\}
 %% which in this instance is the path to a specific directory which needs to be included
 %% in the document but not hardcoded but defined by make.
 %%STOPMACRO

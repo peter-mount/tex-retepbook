@@ -6,6 +6,7 @@ import (
 	"github.com/peter-mount/retep/go/state"
 	"github.com/peter-mount/retep/go/util/builder"
 	"github.com/peter-mount/retep/go/util/regex"
+	"strings"
 )
 
 const (
@@ -17,7 +18,7 @@ var (
 	tableRegex = regex.New().
 		//
 		StartOfLine().WhiteSpace().OneOf(nil, `%%%`, `%%`).WhiteSpace().
-		OneOf(&pTableEnv, `TABLE`, `FIGURE`).
+		OneOf(&pTableEnv, `TABLE`, `FIGURE`, `ITEMIZE`).
 		MustCompile()
 
 	tableEndRegex = regex.New().
@@ -57,7 +58,7 @@ func MacroTable(ctx context.Context) error {
 
 	if match := tableRegex.FindStringSubmatch(state.TrimmedLine); match != nil {
 		state.SetData(tableKey, &Table{
-			env: match[pTableEnv],
+			env: strings.ToLower(match[pTableEnv]),
 		})
 		return state.Consume(ctx)
 	}
@@ -75,8 +76,19 @@ func (l *Table) Add(line string) {
 }
 
 func (l *Table) End(ctx context.Context) {
-	b := builder.TeX().
-		Begin(l.env).NL()
+	b := builder.TeX()
+	switch l.env {
+	case "table", "figure":
+		b.Begin(l.env).Square().Append("ht").End().
+			NL()
+
+	case "itemize":
+		b.Begin(l.env).
+			NL()
+
+	default:
+		panic(state.GetState(ctx).Errorf("Unknown environment %q", l.env))
+	}
 
 	for _, line := range l.lines {
 		b.Macro(line).NL()

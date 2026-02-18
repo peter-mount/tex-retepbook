@@ -14,11 +14,11 @@
 %%         see \addPart
 %%END
 %% \eg to start a new part with the title ``Implementation''
-%% \begin{reteplstplain}
+%%LISTING
 %%%    \beginPart{
 %%%        title={Implementation},
 %%%    }
-%% \end{reteplstplain}
+%%END
 \def\beginPart#1{%
 	\begingroup%
 	\pgfqkeys{/retep/book/part}{#1}%
@@ -29,7 +29,7 @@
 	\pagelayout{\@retep@part@valueof{internal/content type}}%
 	\endgroup%
 	%% Record we have added a part.
-	%% This is used by other packages like retep-appendix\index{retep-appendix} or the retepbook\index{retepbook} class to insert parts for specific entries automatically if a part has been created previously in the document.
+	%% This is used by other packages like retep-appendix or the retepbook class to insert parts for specific entries automatically if a part has been created previously in the document.
 	\@retep@part@includedtrue%
 }
 

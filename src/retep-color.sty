@@ -18,48 +18,46 @@
 	%% the /retep/color key can be invoked as an alternative to the \textbackslash retepColor macro.
 	%%
 	%% \eg
-	%% \begin{reteplstplain}
+	%%LISTING
 	%%%    \pgfkeys{
 	%%%        /retep/color = {
 	%%%            let = {mycolor}{black!50},
 	%%%        }
 	%%%    }
-	%% \end{reteplstplain}
+	%%END
 	%%
-	%% Alternatively this can be configured within another section of code using \textt{forward to}.
+	%% Alternatively this can be configured within another section of code using forward to.
 	%% \eg
-	%% \begin{reteplstplain}
+	%%LISTING
 	%%%    \pgfkeys{
 	%%%        /my/project/.cd,
 	%%%        define color/.forward to=/retep/color,
 	%%%    }
-	%% \end{reteplstplain}
+	%%END
 	%% Which you can then later use with the collowing:
-	%% \begin{reteplstplain}
+	%%LISTING
 	%%%    \pgfkeys{
 	%%%        /my/project/.cd,
 	%%%        define color={
 	%%%            new = {mycolor}{rgb}{0.25, 0.5, 0.5},
 	%%%        },
 	%%%    }
-	%% \end{reteplstplain}
+	%%END
 	%%
-	%% This can also be referenced in other keys via a \textbackslash texttt{.forward to} key handler.
+	%% This can also be referenced in other keys via a .forward to key handler.
 	/retep/color/.code={\pgfkeys{/retep/color/.cd,#1}},
 	%%
 	%%SUBSECTION Keydefinitions
-	%% The following keys are all defined under the \texttt{/retep/color/} path within \index{pgfkeys}pgfkeys.
+	%% The following keys are all defined under the /retep/color/ path within pgfkeys.
 	/retep/color/.cd,
 	%%
 	new/.code n args={3}{\definecolor{#1}{#2}{#3}},% Define a new colour
-	%% This takes 3 arguments, the name of the new color, followed by the color-space and
-	%% finally the definition.
-	%%
+	%% This takes 3 arguments, the name of the new color, followed by the color-space and finally the definition.
 	%% If the colour already exists then this will replace it with the new one.
+	%%
 	provide/.code n args={3}{\providecolor{#1}{#2}{#3}},% Provide a new colour
 	%% This is the same as new except if the color has already been defined it does nothing.
-	%% \programStatement{let} will assign a colour based on an existing one,
-	%% either by name or based on one or more existing colours.
+	%%
 	let/.code 2 args={\colorlet{#1}{#2}},% Assign a colour based on another one.
 	%% This allows you to set a colour to either the same as another one or based on it.
 	%%
@@ -68,15 +66,13 @@
 	new = {cornflower}{rgb}{0.12549, 0.29020, 0.52941},% cornflower is a nice blue color. It is used as the base for graphpaper.
 	%%SUBSECTION Graph Paper
 	%% These define the various colours used for creating graph paper.
-	%% Although most graph paper is actually printed in grey, these colours based on
-	%% \texttt{cornflower} defined above look beter when viewed in a PDF, but
-	%% still looks great when printed on a mono laser printer.
+	%% Although most graph paper is actually printed in grey, these colours based on cornflower defined above look beter when viewed in a PDF, but still looks great when printed on a mono laser printer.
 	%%
 	%% Normal use with tikz:
-	%% \begin{reteplstplain}
-	%%%    color=graphpaperFine\\
+	%%LISTING
+	%%%    color=graphpaperFine,
 	%%%    color=graphpaperMedium,semithick
-	%% \end{reteplstplain}
+	%%END
 	let = {graphpaper}{cornflower},%			Graph paper color - defaults to cornflower blue
 	let = {graphpaperBold}{graphpaper!90},%		Major lines, \eg outer lines on a $1 \times 1 cm$ grid
 	let = {graphpaperFine}{graphpaper!70},%		Minor lines, \eg $2 \times 2 mm$ lines inside a $1 \times 1 cm$ grid
@@ -93,7 +89,7 @@
 	let = {headingmarkcolor}{retepheadingred},%	The mark text in headers
 	let = {footermarkcolor}{retepheadingred},%	The mark text in footers
 	%%SUBSECTION Document sections
-	%% These are used by various document sections via \index{KOMAScript@\KOMAScript}\KOMAScript
+	%% These are used by various document sections via \KOMAScript
 	let = {partcolor}{retepheadingred},%				Colour used for \textbackslash part
 	let = {chaptercolor}{retepheadingred},%				Colour used for \textbackslash chapter
 	let = {sectioncolor}{retepheadingred},%				Colour used for \textbackslash section
@@ -118,9 +114,9 @@
 	%%
 	%% This just defines the colour, you need to add the following to a language definition:
 	%%
-	%% \begin{reteplstplain}
+	%%LISTING
 	%%%    morecomment=[l][\color{listingsshebang}]{\#!},
-	%% \end{reteplstplain}
+	%%END
 	%%
 	%% Then lines starting with \textbackslash texttt\{\#!\} get highlighted with the listingsshebang colour
 	%%
@@ -145,14 +141,13 @@
 	%%
 	%%SUBSECTION retep-paper
 	%% These colours are used by the predefined paper styles within the retep-paper package.
-	%% In this section, entries labeled with \programCommand{key name} represents the pgfkeys style name
-	%% these colours are used within.
+	%% In this section, entries labeled with key name represents the pgfkeys style name these colours are used within.
 	%%
-	let = {pageDraft}{black!20},% Draft Content text, \programCommand{draft}
-	let = {notesGrid}{graphpaperFine},% Grid lines for \programCommand{grid 1}, \programCommand{grid 2}, \programCommand{grid 3} and \programCommand{grid 6}
-	let = {pageIntentionallyBlank}{black!50},% \programCommand{intentionally blank} Page intenionally blank text
-	let = {notesRuled}{graphpaperFine},% Line colour for \programCommand{ruled}, \programCommand{ruled titled}, \programCommand{ruled landscape} and \programCommand{ruled landscale titled}
-	let = {notesSquare}{graphpaperFine},% Color of squares for both \programCommand{square} and \programCommand{square titled}
+	let = {pageDraft}{black!20},% Draft Content text, draft
+	let = {notesGrid}{graphpaperFine},% Grid lines for grid 1, grid 2, grid 3 and grid 6
+	let = {pageIntentionallyBlank}{black!50},% intentionally blank Page intenionally blank text
+	let = {notesRuled}{graphpaperFine},% Line colour for ruled, ruled titled, ruled landscape and ruled landscale titled
+	let = {notesSquare}{graphpaperFine},% Color of squares for both square and square titled
 	let = {notesTitle}{black},% Color of title text on any titled paper styles
 	%%
 	%%SUBSECTION Miscelaneous

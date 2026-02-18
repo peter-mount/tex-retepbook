@@ -64,10 +64,10 @@
 			{#2}%
 		}%
 	},
-	%% \eg to run \texttt{Hello} $3$ times generating $3$ pages:
-	%% \begin{reteplstplain}
+	%% \eg to output ``Hello'' $3$ times generating $3$ pages:
+	%%LISTING
 	%%%    repeat={3}{Hello}
-	%% \end{reteplstplain}
+	%%END
 	%%
 	clear page/.code={\clearpage},% Clear to next page
 	clear page/.value forbidden,
@@ -297,20 +297,22 @@
 
 %%STOPMACRO
 %%DEFMACRO \@retep@pap@lay@draw
-\def\@retep@pap@lay@draw#1#2#3#4#5#6#7{% Draws a header/footer
+%%SYNOPSIS
+%%      syntax \@retep@pap@lay@draw{rule~coord}{left~styles}{left~content}{right~styles}{right~content}{rule~y}{type}
+%% description Draws a header/footer
+%%      option {role~coord} coordinate of inner point of rule separating page and mark
+%%      option {left~styles} styles for node left of the rule
+%%      option {left~content} content for node left of the rule
+%%      option {right~styles} styles for node right of the rule
+%%      option {right~content} content for node right of the rule
+%%      option {rule~y} relative Y position of end of rule
+%%      option {type} hdr for header, foot for footer.
+%%        note type translates to \if@retep@lay@hdr@bar or \if@retep@lay@foot@bar if statement for determining if the rule should be rendered or not
+%%END
+\def\@retep@pap@lay@draw#1#2#3#4#5#6#7{%
 	\draw (#1) node[#2] {#3} node[#4] {#5};
 	\csuse{if@retep@lay@#7@bar}\draw[pagelayout/rule] (#1) -- +(0, #6);\fi
 }
-%% \begin{itemize}
-%% \item[\#1] coordinate of inner point of rule separating page and mark
-%% \item[\#2] styles for node left of the rule
-%% \item[\#3] content for node left of the rule
-%% \item[\#4] styles for node right of the rule
-%% \item[\#5] content for node right of the rule
-%% \item[\#6] relative Y position of end of rule
-%% \item[\#7] hdr for header, foot for footer.
-%% \end{itemize}
-%% This translates to if@retep@lay@\#7@bar if statement for determining if the rule should be rendered or not
 \tikzset {
 	%%
 	pagelayout/font/.style={font=\cabin\small},% Font for both headers and footers
@@ -393,21 +395,31 @@
 }
 
 %%SECTION create or renew a codepagestyle
-%%
-%%	\textbackslash newcodepagestyle\[properties\]\{name\}\{code\}
-%%	\textbackslash renewcodepagestyle\[properties\]\{name\}\{code\}
-%%
-%% \begin{itemize}
-%%	\item[properties]	unique to this pagestyle. Any property not defined in here will use the global definitions.
-%%	\item[name]			name of the page style being created
-%%	\item[code]			Code to execute before rendering the footer.
-%% \end{itemize}
-%%
-%% use \{\} for pagestyles that do not need any code running
+%%STOPMACRO
 %%DEFMACRO \newcodepagestyle
+%%SYNOPSIS
+%%      syntax \newcodepagestyle[properties]{name}{code}
+%% description Create a new pagestyle which executes code on each page.
+%%      option {properties} unique to this pagestyle. Any property not defined in here will use the global definitions.
+%%	    option {name} of the page style being created
+%%      option {code} to execute before rendering the footer.
+%%        note use {} as code for pagestyles that do not need any code running
+%%END
 \newcommand\newcodepagestyle[3][]{\@newcodepagestyle\newpagestyle{#1}{#2}{#3}}
+
+%%STOPMACRO
 %%DEFMACRO \renewcodepagestyle
+%%SYNOPSIS
+%%      syntax \renewcodepagestyle[properties]{name}{code}
+%% description Renew an existing pagestyle which executes code on each page.
+%%      option {properties} unique to this pagestyle. Any property not defined in here will use the global definitions.
+%%	    option {name} of the page style being created
+%%      option {code} to execute before rendering the footer.
+%%        note use {} as code for pagestyles that do not need any code running
+%%END
 \newcommand\renewcodepagestyle[3][]{\@newcodepagestyle\renewpagestyle{#1}{#2}{#3}}
+
+%%STARTMACRO
 \def\@newcodepagestyle#1#2#3#4{% Used by \textbackslash newcodepagestyle and \textbackslash renewcodepagestyle
 	%% Declare the page headers
 	#1{#3}{%
@@ -497,8 +509,8 @@
 %% This style is used by all *title styles, where those titles include this one as well as their own pic.
 \pgfkeys{
 	/tikz/.cd,
-		%% Pic which uses the value of the \texttt{/retep/paper/title} key for the text shown in the title.
-		%% The default for that key is "\textbf{Notes}"
+		%% Pic which uses the value of the ``/retep/paper/title'' key for the text shown in the title.
+		%% The default for that key is ``Notes''
 		notesTitle/.pic={
 			\draw[draw=notesTitle] (0,17) node [anchor=south west,font=\normalfont\bfseries\Large] {\pgfkeysvalueof{/retep/paper/title}};
 		},
@@ -593,29 +605,36 @@
 
 %%SECTION Graph paper
 
-\def\retep@graphpaper#1#2#3#4#5#6#7{% Generate graph paper
-%% Fine grid, \eg $2 mm^2$ squares
+%%STOPMACRO
+%%DEFMACRO \retep@graphpaper
+%%SYNOPSIS
+%% syntax \retep@graphpaper{left~x}{bottom~y}{right~x}{top-y}{fine-dim}{medium-dim}{thick-dim}
+%% description Generate graph paper
+%% option {left~x} coordinate of lower left
+%% option {bottom~y} coordinate of lower left
+%% option {right~x} coordinate of upper right
+%% option {top-y} coordinate of upper right
+%% option {fine-dim} dimension of the fine grid
+%% option {medium-dim} dimension of the medium grid
+%% option {thick-dim} dimension of the thick grid
+%%END
+
+\def\retep@graphpaper#1#2#3#4#5#6#7{%
+	%% Fine grid, \eg $2 mm^2$ squares
 	\draw[draw=graphpaperFine]
-	foreach \x in {#1,#5,...,#3} { (\x,#2) -- (\x,#4) }
-	foreach \y in {#2,#5,...,#4} { (#1,\y) -- (#3,\y) };
-%% Medium grid, \eg $1 cm^2$ squares
+		foreach \x in {#1,#5,...,#3} { (\x,#2) -- (\x,#4) }
+		foreach \y in {#2,#5,...,#4} { (#1,\y) -- (#3,\y) };
+	%% Medium grid, \eg $1 cm^2$ squares
 	\draw[draw=graphpaperMedium,semithick]
-	foreach \x in {#1,#6,...,#3} { (\x,#2) -- (\x,#4) }
-	foreach \y in {#2,#6,...,#4} { (#1,\y) -- (#3,\y) };
-%% Bold grid, \eg $2 cm^2$ squares
+		foreach \x in {#1,#6,...,#3} { (\x,#2) -- (\x,#4) }
+		foreach \y in {#2,#6,...,#4} { (#1,\y) -- (#3,\y) };
+	%% Bold grid, \eg $2 cm^2$ squares
 	\draw[draw=graphpaperBold,thick]
-	foreach \x in {#1,#7,...,#3} { (\x,#2) -- (\x,#4) }
-	foreach \y in {#2,#7,...,#4} { (#1,\y) -- (#3,\y) }
-	(#1,#2) rectangle(#3,#4);
+		foreach \x in {#1,#7,...,#3} { (\x,#2) -- (\x,#4) }
+		foreach \y in {#2,#7,...,#4} { (#1,\y) -- (#3,\y) }
+		(#1,#2) rectangle(#3,#4);
+	%%
 }
-%% Parameters are:
-%% \begin{itemize}
-%% \item[\{\#1\}\{\#2\}] The lower left corner of the grid
-%% \item[\{\#3\}\{\#4\}] The top right corner of the grid
-%% \item[\{\#5\}] dimension of the fine grid
-%% \item[\{\#6\}] dimension of the medium grid
-%% \item[\{\#7\}] dimension of the thick grid
-%% \end{itemize}
 
 %%SUBSECTION metric graph paper
 %% This shows the graphpaper grid full page, using $2 mm, 1 cm, 2cm cm$ squares
@@ -900,7 +919,6 @@
 	%% Key to draw the configured chapter heading
 	draw/.code={
 		\begin{tikzpicture}[remember picture, overlay, scale=1]%
-			/tikz/pics/.cd,
 			\pic at (current page.\retep@chap@anch) {chapter heading \retep@chap@type};
 		\end{tikzpicture}
 	},
@@ -916,7 +934,6 @@
 		text width=\textwidth,
 		text height=20mm,
 		minimum height=20mm,
-%		thick,draw=red!50!black!50,
 	},% Style of the text. yshift is from the bottom of the rule
 	%%
 	%%%% Styles for left (even), right (odd, single sided) main matter pages.

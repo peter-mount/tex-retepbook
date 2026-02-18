@@ -108,8 +108,9 @@
 %%       blank Like any environment this environment is terminated with \end{retepTabular}
 %%        note This is a trick from circuitikz to handle \begin{tabular}{\temp}
 %%     example \retepTabular{macro} ... \endretepTabular
+%%     remarks Issue #2 \begin{retepTabular}{macro} does not work so you have to use it as per the example for now.
+%%         see \endretepTabular
 %%END
-%% \paragraph{Issue \#2}\textbackslash begin\{retepTabular\}\{macro\} does not work so you have to use it in the old way for now
 \def\retepTabular#1{%
 	\def\@retep@temp@tabular@x{\tabular}%
 	\expandafter\@retep@temp@tabular@x\expandafter{#1}%
@@ -118,6 +119,7 @@
 %%DEFMACRO \endretepTabular
 %%SYNOPSIS
 %% description Equivalent to \end{tabular}
+%%         see \retepTabular
 %%END
 \def\endretepTabular{\endtabular}
 
@@ -131,6 +133,7 @@
 %% description Configures pgfkeys to have the keys required by \retepCommonTable configured under the path.
 %%      option {path} Path within pgfkeys to where the tables configuration is located
 %%END
+%%STOP
 \def\retepCommonTableInit#1{
 	\pgfkeys{
 		#1/.cd,
@@ -147,6 +150,7 @@
 		type/long wide/.code={\pgfkeyssetvalue{#1/type}{3}},
 	}
 }
+%%START
 
 %%STOPMACRO
 %%DEFMACRO \retepCommonTable
@@ -159,7 +163,7 @@
 %%END
 %%
 %% prefix is prepended to the path when looking for it's keys:
-%% \begin{table}
+%%TABLE
 %% \caption{prefix keys for \textbackslash retepCommonTable}
 %% \label{src:tab:retep-common:retepCommonTable:prefix}
 %% \begin{tabular}{lll}
@@ -170,7 +174,7 @@
 %%	prefix/caption		& string		& Caption if defined \\
 %%	prefix/label		& string		& Label if defined \\ \bottomrule
 %% \end{tabular}
-%% \end{table}
+%%END
 %%
 \def\retepCommonTable#1#2#3{
 	\@retepCommon@run{#1}{#3}{%
@@ -318,7 +322,7 @@
 \def\vrefifdefined#1{\ifvrefdefined{#1}{\vref#1}{}}%
 
 %%DEFMACRO \ifvrefdefined
-%% SYNOPSIS
+%%SYNOPSIS
 %%      syntax \ifvrefdefined{reference}{true}{false}
 %% description Execute true if reference has been defined, false otherwise.
 %%      option {true} code to execute if the reference has been defined
