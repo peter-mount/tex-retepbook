@@ -121,6 +121,8 @@ func macroSynopsisEntry(ctx context.Context, match []string) error {
 func macroSynopsisEntry2(ctx context.Context, match []string) error {
 	state := state.GetState(ctx)
 
+	s := GetSynopsis(ctx)
+
 	name, label, text := match[pSynopsisEntry2Name], match[pSynopsisEntry2Label], match[pSynopsisEntry2Text]
 
 	b := builder.GetBuilder(ctx)
@@ -128,9 +130,8 @@ func macroSynopsisEntry2(ctx context.Context, match []string) error {
 	switch name {
 	case Option, Optional:
 		// If first option then add the options header
-		if !state.IsBool(hasOptionsKey) {
-			state.SetBool(hasOptionsKey, true)
-
+		if !s.optionHeaderShown {
+			s.optionHeaderShown = true
 			b.PgfKeySet(Heading).
 				Brace().Append(OptionsHeading).End().
 				PgfKeyEnd()

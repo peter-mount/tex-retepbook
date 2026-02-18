@@ -12,14 +12,15 @@ import (
 )
 
 type Synopsis struct {
-	name     string            // name field
-	lineNo   int               // line number in source file
-	commands []synopsisCommand // list of commands
-	prefix   task.Task         // task run at the start of a synopsis
-	trailers []*Synopsis       // If defined these get appended, see \newif on how it generates its own synopses
-	options  map[string]bool   // Options, true if optional
-	state    *state.State      // State
-	lastKey  string            // The last key used
+	name              string            // name field
+	lineNo            int               // line number in source file
+	commands          []synopsisCommand // list of commands
+	prefix            task.Task         // task run at the start of a synopsis
+	trailers          []*Synopsis       // If defined these get appended, see \newif on how it generates its own synopses
+	options           map[string]bool   // Options, true if optional
+	optionHeaderShown bool              // True if the OptionsHeading header has been shown
+	state             *state.State      // State
+	lastKey           string            // The last key used
 }
 
 func NewSynopsis(name string, state *state.State) *Synopsis {
@@ -75,7 +76,6 @@ func (s *Synopsis) add() {
 
 func (s *Synopsis) Run(ctx context.Context) error {
 	state := state.GetState(ctx)
-	state.SetBool(hasOptionsKey, false)
 
 	// Builder to use, attach to context
 	b := builder.TeXEscape(syntax.HighlightEscaper(ctx))
