@@ -2,9 +2,11 @@ package debug
 
 import (
 	"context"
+	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/regex"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 )
 
@@ -33,16 +35,33 @@ type FileImporter struct {
 	LineNo int   // Line number
 }
 
-func (f *File) GetPackageName() string {
-	p, _ := filepath.Abs(f.FileName)
+func (f *File) ImportedBy(b *File) {
+	if f != nil && b != nil && f != b {
+		f.Includes = append(f.Includes, &FileImporter{
+			File:   b,
+			LineNo: b.LineNo,
+		})
+	}
+}
+
+func StripCWD(fileName string) string {
+	p, _ := filepath.Abs(fileName)
 
 	if pwd, err := os.Getwd(); err == nil {
 		if strings.HasPrefix(p, pwd) {
-			return p[len(pwd):]
+			p = p[len(pwd):]
+			if strings.HasPrefix(p, string(filepath.Separator)) {
+				p = "." + p
+			}
+			return p
 		}
 	}
 
-	return p
+	return fileName
+}
+
+func (f *File) GetPackageName() string {
+	return StripCWD(f.FileName)
 }
 
 func FileUsage(ctx context.Context) error {
@@ -67,17 +86,47 @@ func FileUsage(ctx context.Context) error {
 		}
 
 		// Record where we were referenced from
-		if log.CurrentFile != nil {
-			file.Includes = append(file.Includes, &FileImporter{
-				log.CurrentFile,
-				log.GetLineNo(),
-			})
-		}
+		file.ImportedBy(log.CurrentFile)
 
-		// Don't add to stack here, that's done in AddLogLine where ( ) have other uses
-		// Set the new file
 		log.CurrentFile = file
 	}
 
 	return nil
+}
+
+func (log *LogFile) reportFiles(s util.ReportSection) {
+	s.Headers("File", "Usage", "User", "Line")
+
+	if len(log.texFiles) == 0 {
+		return
+	}
+
+	// files map of files by package name, packageNames used to get sorted keys
+	packageNames := make(util.Counter)
+	files := make(map[string]*File)
+	for k, v := range log.texFiles {
+		k = filepath.Base(k)
+		packageNames.Increment(k)
+		files[k] = v
+	}
+
+	for _, k := range packageNames.Keys() {
+		file := files[k]
+		k = filepath.Base(k)
+
+		includes := make(util.Counter)
+		m := make(map[string]*FileImporter)
+		for _, user := range file.Includes {
+			e := filepath.Base(user.File.FileName)
+			includes.Increment(e)
+			m[e] = user
+		}
+
+		v := strconv.Itoa(len(file.Includes))
+		for _, e := range includes.Keys() {
+			user := m[e]
+			s.Append(k, v, e, strconv.Itoa(user.LineNo))
+			k, v = "", ""
+		}
+	}
 }

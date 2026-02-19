@@ -17,8 +17,11 @@ type Report interface {
 
 type ReportSection interface {
 	Headers(h ...string) ReportSection
+	Separator() ReportSection
+
 	Append(l, v string, a ...string) ReportSection
 	AppendN(l string, v int) ReportSection
+
 	End() Report
 	write(w *Writer)
 }
@@ -52,6 +55,8 @@ func (r *report) WriteToFile(fileName string) error {
 func (r *report) CounterSection(title, label string, c Counter) Report {
 	var section ReportSection
 
+	total := 0
+
 	_ = c.ForEach(func(s string, i int) error {
 		if section == nil {
 			section = r.Section(title).
@@ -59,8 +64,16 @@ func (r *report) CounterSection(title, label string, c Counter) Report {
 		}
 
 		section.AppendN(s, i)
+		total += i
+
 		return nil
 	})
+
+	if section != nil {
+		section.Separator().
+			AppendN("Total", total).
+			End()
+	}
 
 	return r
 }
@@ -94,8 +107,8 @@ type reportSection struct {
 func (s *reportSection) ensureSpace(i int, str string) {
 	l := len(str)
 
-	// Ensure we have a header
-	if i >= len(s.headers) {
+	// Ensure we have a header, if enables
+	if lh := len(s.headers); lh > 0 && i >= lh {
 		h := "col" + strconv.Itoa(i+1)
 		s.headers = append(s.headers, h)
 		l = max(l, len(h))
@@ -115,6 +128,11 @@ func (s *reportSection) Headers(h ...string) ReportSection {
 	for i, hdr := range h {
 		s.ensureSpace(i, hdr)
 	}
+	return s
+}
+
+func (s *reportSection) Separator() ReportSection {
+	s.lines = append(s.lines, []string{})
 	return s
 }
 
@@ -140,14 +158,30 @@ func (s *reportSection) write(w *Writer) {
 
 	w.Writeln()
 	w.Writeln(s.title)
-	w.Writeln(sep)
-	s.writef(w, format, s.headers)
-	w.Writeln(sep)
-	for _, l := range s.lines {
-		s.writef(w, format, l)
-	}
-	if len(s.lines) > 0 {
+
+	lh, ll := len(s.headers) > 0, len(s.lines) > 0
+
+	switch {
+	case lh && ll:
 		w.Writeln(sep)
+		s.writef(w, format, s.headers)
+		w.Writeln(sep)
+		s.writeLines(format, sep, w)
+		w.Writeln(sep)
+	case ll:
+		w.Writeln(sep)
+		s.writeLines(format, sep, w)
+		w.Writeln(sep)
+	}
+}
+
+func (s *reportSection) writeLines(format, sep string, w *Writer) {
+	for _, l := range s.lines {
+		if len(l) == 0 {
+			w.Writeln(sep)
+		} else {
+			s.writef(w, format, l)
+		}
 	}
 }
 

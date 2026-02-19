@@ -1,6 +1,9 @@
 package util
 
-import "sort"
+import (
+	"sort"
+	"strings"
+)
 
 type Counter map[string]int
 
@@ -16,6 +19,10 @@ func (c Counter) Get(k string) int {
 	return c[k]
 }
 
+func (c Counter) Size() int {
+	return len(c)
+}
+
 func (c Counter) Keys() []string {
 	var l []string
 	for k, _ := range c {
@@ -23,7 +30,7 @@ func (c Counter) Keys() []string {
 	}
 
 	sort.SliceStable(l, func(i, j int) bool {
-		return l[i] < l[j]
+		return strings.ToLower(l[i]) < strings.ToLower(l[j])
 	})
 	return l
 }

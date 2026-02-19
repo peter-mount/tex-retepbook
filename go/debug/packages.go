@@ -3,8 +3,12 @@ package debug
 import (
 	"context"
 	"flag"
+	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/regex"
 	"github.com/peter-mount/retep/go/util/task"
+	"path/filepath"
+	"sort"
+	"strconv"
 )
 
 var (
@@ -61,5 +65,43 @@ func (log *LogFile) AddPackage(packageType, name, file string) {
 	log.packages[name] = append(log.packages[name], log.CurrentFile)
 	if *packageFlag {
 		log.Printf("%s %s %s", packageType, name, file)
+	}
+}
+
+func (log *LogFile) reportPackages(s util.ReportSection) {
+	s.Headers("Package", "Usage", "Package") //, "", "", "", "")
+
+	if len(log.packages) == 0 {
+		return
+	}
+
+	// l = sorted package names
+	var l []string
+	for k, c := range log.packages {
+		if len(c) > 0 {
+			l = append(l, k)
+		}
+	}
+	sort.SliceStable(l, func(i, j int) bool {
+		return l[i] < l[j]
+	})
+
+	for _, k := range l {
+		l = nil
+		lines := log.packages[k]
+		numLines := len(lines)
+		v := strconv.Itoa(numLines)
+		for i, e := range lines {
+			l = append(l, filepath.Base(e.FileName))
+			if (i % 5) == 0 {
+				s.Append(k, v, l...)
+				l = nil
+				k, v = "", ""
+			}
+		}
+
+		if len(l) > 0 {
+			s.Append(k, v, l...)
+		}
 	}
 }
