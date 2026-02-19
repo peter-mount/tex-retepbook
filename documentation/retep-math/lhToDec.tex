@@ -2,12 +2,11 @@
 \label{retep:math:lhToDec}
 \index{\textbackslash lhToDec|indexdefinition}
 \index{retep-math!\textbackslash lhToDec|indexdefinition}
-\begin{programSynopsys}
-	\name			\textbackslash lhToDec
-	\syntax			\textbackslash lhToDec\{count0\}\{high\}\{low\}
-	\description	Takes two numbers, one for a high nibble, the other for a low nibble and set a counter with the byte value for those two.
-	
-\end{programSynopsys}
+\programSynopsis{
+	name={\textbackslash lhToDec},
+	syntax={\textbackslash lhToDec\{count0\}\{high\}\{low\}},
+	description={Takes two numbers, one for a high nibble, the other for a low nibble and set a counter with the byte value for those two.},
+}
 This effectively calculates
 \begin{equation*}
 	byte = (16*high) + low

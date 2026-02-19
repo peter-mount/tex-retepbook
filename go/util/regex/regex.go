@@ -30,8 +30,8 @@ type Builder interface {
 
 	// WhiteSpace 0 or more whitespace characters
 	WhiteSpace() Builder
-	// NoWhiteSpace 0 or more non-whitespace characters
-	NoWhiteSpace() Builder
+	// NotWhiteSpace 0 or more non-whitespace characters
+	NotWhiteSpace() Builder
 
 	// NotInComment ensure what follows does not have a % before it
 	NotInComment(*int) Builder
@@ -134,8 +134,8 @@ func (b *builder) WhiteSpace() Builder {
 	return b.Append(`[ \t]*`)
 }
 
-// NoWhiteSpace match 0 or more non-whitespace - specifically that in .tex files
-func (b *builder) NoWhiteSpace() Builder {
+// NotWhiteSpace match 0 or more non-whitespace - specifically that in .tex files
+func (b *builder) NotWhiteSpace() Builder {
 	return b.Append(`[^ \t]*`)
 }
 
@@ -145,7 +145,7 @@ func (b *builder) NotInComment(v *int) Builder {
 
 func (b *builder) Comment(v *int) Builder {
 	return b.
-		NoWhiteSpace().
+		NotWhiteSpace().
 		OptionalGroup(nil).
 		WhiteSpace().Append(`%`).WhiteSpace().
 		Group(v).Append(`.*`).End().

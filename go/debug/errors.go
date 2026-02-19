@@ -1,0 +1,137 @@
+package debug
+
+import (
+	"context"
+	"flag"
+	"github.com/peter-mount/retep/go/util"
+	"github.com/peter-mount/retep/go/util/regex"
+	"github.com/peter-mount/retep/go/util/task"
+	"slices"
+)
+
+var (
+	pErrorText  int
+	pErrorLine  int
+	pErrorText2 int
+	errorRegex  = regex.New().
+			StartOfLine().
+			Append(`!`).WhiteSpace().
+			Group(&pErrorText).Append(`.+`).End().
+			Append(`l\.`).
+			Group(&pErrorLine).Append(`[0-9]+`).End().
+			WhiteSpace().
+			Group(&pErrorText2).Append(`.+`).End().
+			EndOfLine().
+			MustCompile()
+
+	errorFlag = flag.Bool("errors", false, "Show errors")
+)
+
+type Error struct {
+	file        *File
+	lineNo      string
+	message     string
+	explanation []string
+	stack       []*File
+}
+
+func newError(stack []*File, m map[string]*File, f *File) []*File {
+	if f != nil {
+		key := f.FileName
+		//if !SkipFile(key) {
+		if _, exist := m[key]; !exist {
+			m[key] = f
+			stack = append(stack, f)
+		}
+		//}
+	}
+	return stack
+}
+
+func NewError(log *LogFile, lineNo, message string, explanation []string) *Error {
+	var stack []*File
+	m := make(map[string]*File)
+	stack = newError(stack, m, log.CurrentFile)
+	for _, f := range log.fileStack {
+		stack = newError(stack, m, f)
+	}
+	slices.Reverse(stack)
+
+	var ex []string
+	for _, e := range explanation {
+		for len(e) > 75 {
+			ex = append(ex, e[:75])
+			e = e[75:]
+		}
+		if e != "" {
+			ex = append(ex, e)
+		}
+	}
+
+	return &Error{
+		file:        log.CurrentFile,
+		lineNo:      lineNo,
+		message:     message,
+		explanation: ex,
+		stack:       stack,
+	}
+}
+
+func Errors(ctx context.Context) error {
+	log := GetLogFile(ctx)
+
+	startNo, errorMessage := log.FindLast(errorRegex)
+	if startNo == LineNotFound {
+		return nil
+	}
+
+	txtError := NewError(log,
+		errorMessage[pErrorLine], errorMessage[pErrorText2],
+		log.GetLines(startNo, LogBufferSize))
+
+	if *verbose {
+		log.Printf("Error %s:%s", txtError.message, txtError.lineNo)
+	}
+
+	key := txtError.file.FileName
+	ea, exists := log.errors[key]
+	if !exists {
+		log.errorSeq = append(log.errorSeq, key)
+	}
+	log.errors[key] = append(ea, txtError)
+
+	log.counters.Increment("Errors")
+	log.Clear()
+	return task.StopTask
+}
+
+func (log *LogFile) reportErrors(s util.ReportSection) {
+	s.Headers("Error").
+		SetLeft(0)
+
+	first := true
+	for _, k := range log.errorSeq {
+		for _, v := range log.errors[k] {
+			if first {
+				first = false
+			} else {
+				s.Separator()
+			}
+
+			for _, l := range v.explanation {
+				s.Append(l)
+			}
+
+			s.Append("")
+			s.Append("Possible locations of error:")
+
+			for _, fi := range v.stack {
+				l := v.lineNo
+				if !IsFileValid(fi.FileName) {
+					l = "n/a"
+				}
+				s.Append(util.StripCWD(fi.FileName) + ":" + l)
+			}
+		}
+	}
+}

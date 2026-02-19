@@ -124,7 +124,7 @@
 	%% run only if an appendix group exists
 	\ifcsdef{@retep@appdx@list}{%
 		\begingroup
-		%% open an aux file with the name \texttt{\textbackslash jobname.appendices}
+		%% open an aux file with the name \textbackslash jobname.appendices
 		\immediate\openout\@retep@appendix@writeFile=\jobname.appendices%
 		%% Write the list @retep@appdx@def to the file
 		\forlistcsloop{\@retep@appendix@writeEntry}{@retep@appdx@def}%
@@ -189,21 +189,21 @@
 	%% This allows a group to be pre-declared, defining the ordering of groups at the beginning of the document.
 	%%
 	name/.initial={},% Name of the appendix, for sorting if required
-	%% This is not currently implemented but could be by sorting the entries in the generated \texttt{\textbackslash jobname.appendices} auxfile after the initial draft run though the document.
+	%% This is not currently implemented but could be by sorting the entries in the generated \textbackslash jobname.appendices auxfile after the initial draft run though the document.
 	%%
 	append/.code={% append an appendix to the group
 		\@retep@appdx@append{\pgfkeysvalueof{/retep/appendix/group}}{\pgfkeysvalueof{/retep/appendix/name}}{#1}%
 	},
 	%% This takes a \TeX filename as its argument.
 	%%
-	%% \paragraph{Note:} This filename must be relative to the document root, \eg where the document's initial \texttt{.tex} file is located, and not from the current \texttt{.tex} file because when the appendices are inserted they will not know anything about the parent file that inserted the appendix.
+	%% Note: This filename must be relative to the document root, \eg where the document's initial .tex file is located, and not from the current .tex file because when the appendices are inserted they will not know anything about the parent file that inserted the appendix.
 	%%
 %%STOP
 }
 %%START
 
 %%SUBSECTION Extend retepbook class
-%% This adds a key within the \textbackslash mainmatter provided by the \textbf{retepbook} class which allows for an appendix group to be declared there rather than by using the \textbackslash appendix macro.
+%% This adds a key within the \textbackslash mainmatter provided by the retepbook class which allows for an appendix group to be declared there rather than by using the \textbackslash appendix macro.
 %%
 %% Doing it here means we can add this functionality without even using that package so if it's not in use then this does nothing.
 %%REFMACRO \mainmatter

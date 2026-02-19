@@ -12,8 +12,8 @@
 
 \input{nomenclature}
 
-\def\srcMacro#1{\programCommand{#1}}
-\def\vrefSrcMacro#1{\vrefSideSection{\srcMacro{\textbackslash #1}}{src:macro:def:#1}}
+%\def\srcMacro#1{\programCommand{#1}}
+%\def\vrefSrcMacro#1{\vrefSideSection{\srcMacro{\textbackslash #1}}{src:macro:def:#1}}
 
 % Set the page footers. Only set left as right/odd pages default to the left values
 \definePageLayout{
@@ -46,9 +46,6 @@
 		author={Peter Mount},
 		publishers={Project Area51},
 		date={\today},
-		%extratitle={\input{front-cover-front.tex}},
-		%frontispiece={\input{front-cover-back.tex}},
-		%lowertitleback={\input{copyright.tex}},
 		dedication={\input{dedication}},
 		blank pages=intentionally blank,
 		toc,
@@ -61,7 +58,7 @@
 	]
 
 	\appendix[group=files,append={filesappendix.tex}]
-
+%
 	\input{overview}
 
 	\beginPart{title=Books}

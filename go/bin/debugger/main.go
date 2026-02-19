@@ -1,0 +1,33 @@
+package main
+
+import (
+	"context"
+	"flag"
+	"fmt"
+	"github.com/peter-mount/retep/go/debug"
+	"github.com/peter-mount/retep/go/util/file"
+	"github.com/peter-mount/retep/go/util/task"
+	"os"
+)
+
+func main() {
+	flag.Parse()
+
+	if err := task.Of().
+		Then(debug.Counters).
+		Then(debug.Packages).
+		Then(debug.Errors).
+		//
+		//Using(debug.FileUsage).
+		Using(debug.LogContext).
+		Using(debug.AddLogLine).
+		Using(file.Scanner).
+		Using(debug.NewLogFile).
+		Using(file.ScanArgs).
+		//
+		Do(context.Background()); err != nil {
+		_, _ = fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+
+}

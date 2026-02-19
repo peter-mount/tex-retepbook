@@ -8,6 +8,8 @@ SRC=../src
 # Our own tool to build the documentation
 PARSEDOC=../parsedoc
 
+DEBUGGER=../debugger
+
 # Script to generate -print.tex
 PRINTPDF=../print.sh
 

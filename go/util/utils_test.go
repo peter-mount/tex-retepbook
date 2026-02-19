@@ -69,3 +69,28 @@ func Test_TexEscape(t *testing.T) {
 		})
 	}
 }
+
+func TestLabelKey(t *testing.T) {
+	tests := []struct {
+		reference string
+		want      string
+	}{
+		// TODO: Add test cases.
+		// Test \retepIdxItem and \@retepIdxItem differ
+		{
+			reference: `\retepIdxItem`,
+			want:      `src:macro:def:retepIdxItem`,
+		},
+		{
+			reference: `\@retepIdxItem`,
+			want:      `src:macro:def:@retepIdxItem`,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.reference, func(t *testing.T) {
+			if got := LabelKey("src:macro:def:", tt.reference); got != tt.want {
+				t.Errorf("LabelKey() = %v, want %v", got, tt.want)
+			}
+		})
+	}
+}

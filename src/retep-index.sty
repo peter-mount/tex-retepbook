@@ -1,9 +1,6 @@
-%% This package handles index generation based on \programCommand{makeindex} but with a
-%% lot of customisation options available.
+%% This package handles index generation based on \makeIndexIdent but with a lot of customisation options available.
 %%
-%% To work correctly, \programCommand{makeindex} needs to be configured to use our index.ist file
-%% which a copy is included in Appendix \vref{src:index.ist}.
-
+%% To work correctly, \makeIndexIdent needs to be configured to use our index.ist file which a copy is included in the appendices.
 \ProvidesPackage{retep-index}
 \RequirePackage{retep-color}
 \RequirePackage{etoolbox}
@@ -20,7 +17,7 @@
 
 \newlength{\@retep@idx@len@text}% Length of the reference
 
-\newif\ifretep@idx@headings \retep@idx@headingsfalse% True to indicate we want to show headings in the index
+\newif\ifretep@idx@headings \retep@idx@headingstrue% True to indicate we want to show headings in the index
 
 \newif\ifretep@idx@ref \retep@idx@reffalse% This will be true if we are processing a reference in an index item.
 
@@ -33,22 +30,22 @@
 \newif\ifretep@idx@setmark \retep@idx@setmarkfalse % Used to determine if we should update marks or not
 
 %%SECTION Index References and encapsulation
-%% Here we call entries like \emph{see} or \emph{see also} as a reference as they do not include a page number in the index item but instead refer to another item elsewhere.
+%% Here we call entries like see or see also as a reference as they do not include a page number in the index item but instead refer to another item elsewhere.
 %%
-%% Anything that includes a page number, e.g making them \textbf{bold} or in a different colour like indexdefinition \index{|indexdefinition}\index{indexdefinition@indexdefinition}\index[macros]{indexdefinition@\textbackslash indexdefinition} are handled in a similar manner.
+%% Anything that includes a page number, \eg making them bold or in a different colour like indexdefinition are handled in a similar manner.
 %%
 %% The main difference is that, when they are included in the final index, unlike the normal index, the references are moved to the end of the list, after the page numbers.
 %%
 
 %%STOP
-\pgfkeys{
+\pgfkeys{%
 	%%START
 	/retep/index/reference/.code={\pgfkeys{/retep/index/reference/.cd,#1}},% Define the format of the generated index(s)
 	%%
 	/retep/index/reference/.cd,
 	%%
 	page/.code 2 args={ \csgdef{#1}##1{#2} },% Generate a page number encapsulation
-	%% e.g. \textbackslash indexdefinition which decorates a page number, see definition at \vref{ref:indexdefinition:definition}
+	%% \eg \textbackslash indexdefinition which decorates a page number
 	%%
 	reference/.code 2 args={% Generate a reference
 		%% create a new command. Here we undef first so we can reconfigure existing ones and if they dont exist create a new one
@@ -56,7 +53,7 @@
 		\undef{#1}%
 		\newcommand*{#1}[2]{%
 			%% Mark as a reference so the caller can treat it as such
-			\global\retep@idx@reftrue%
+			\retep@idx@reftrue%
 			%% Pass it to the wrapped code for rendering
 			{#2}%
 		}
@@ -65,33 +62,30 @@
 	%% \eg \textbackslash see or \textbackslash  seealso which get split onto their own line in the final index.
 	%% Refer to see and seealso definitions below
 	%%
-	%% \index{retep-color}
 	color/.forward to=/retep/color,% Link to configure new colours if required
 	%%
-	%% Patch \textbackslash see to emph the label and reference in color \index{retep-color!seecolor}seecolor
+	%% Patch \textbackslash see to emph the label and reference in color ``seecolor''
 	reference={\see}{\emph{\seename} \textcolor{seecolor}{#1}},
 	%% You could define the colour here with
-	%% \begin{reteplstplain}
+	%%LISTING
 	%%%    color={
 	%%%        new={seecolor}{rgb}{0,0,1},
 	%%%    },
-	%% \end{reteplstplain}
+	%%END
 	%%
-	%% Patch \textbackslash seealso to emph the label and reference in color \index{retep-color!seealsocolor}seealsocolor
+	%% Patch \textbackslash seealso to emph the label and reference in color ``seealsocolor''
 	reference={\seealso}{\emph{\alsoname} \textcolor{seealsocolor}{#1}},% 
 	%%
 	page={indexdefinition}{\textbf{\hypersetup{linkcolor=indexdefinition}#1}},% Highlight an index page as a definition
-	%% \label{ref:indexdefinition:definition}
-	%% \index{indexdefinition@indexdefinition|indexdefinition}\index[macros]{indexdefinition@\textbackslash indexdefinition|indexdefinition}
-	%% Here we decorate a page number in an index with the \index{retep-color!indexdefinition}indexdefinition
+	%% Here we decorate a page number in an index with the indexdefinition
 	%% colour as well as showing it in bold.
 	%% This is used for index entries where the index item is being defined, rather than a reference to that item.
 	%%
 	%% For exanmple:
-	%% \begin{reteplstplain}
+	%%LISTING
 	%%%    \index{My Entry|indexdefinition}
-	%% \end{reteplstplain}
-	%% You can see this in action with the \textbf{\color{indexdefinition}bold} page numbers in the indexes of this documentation.
+	%%END
+	%% You can see this in action with the bold page numbers in the indexes of this documentation.
 	%%STOP
 }
 %%START
@@ -104,35 +98,37 @@
 %%SECTION Index Items
 
 %%STOP
-\pgfkeys{
+\pgfkeys{%
 %%START
 	/retep/index/item/.code={\pgfkeys{/retep/index/item/.cd,#1}},% Apply key config against this key
 	%%
 	/retep/index/item/.cd,
-%% Table \vref{src:retep-index:index:layout} shows the default configuration for each level.
+%% The table below shows the default configuration for each level.
 %%
 %% There's two parameters which affects the entire table:
-%%% \minisec{page number separator} which delimits each page number or range in an index item.
-%%% \minisec{reference indent} which defines the indent a reference entry has against it's parent index item.
-%% Table \vref{src:retep-index:index:config}
+%%SYNOPSIS
+%% option {page number separator} which delimits each page number or range in an index item.
+%% option {reference indent} which defines the indent a reference entry has against it's parent index item.
+%%END
 %%
 %% For the items themselves, there are three levels supported by makeindex: item, subitem and subsubitem,
 %% each with three properties:
-%% \begin{programSynopsis}
-%%	\item[indent]	the \textbackslash parindent and \textbackslash hangindent
-%%	\item[prefix]	Prefix to the item label
-%%	\item[suffix]	Suffix to the item label
-%%
-%% \end{programSynopsis}
-%% \begin{table}[ht]\caption{Default index layout configuration}\label{src:retep-index:index:config}
+%%SYNOPSIS
+%% option {indent}	the \parindent and \hangindent
+%% option {prefix}	Prefix to the item label
+%% option {suffix}	Suffix to the item label
+%%END
+%%TABLE
+%% \caption{Default index layout configuration}\label{src:retep-index:index:config}
 %% \begin{tabular}{ll}\toprule
 %%% Key & Default value \\ \midrule
 %%% page number separator & \{,\textvisiblespace\} \\
 %%% reference indent      & \{\textbackslash hskip 1.5em\} \\
 %%% \bottomrule
 %% \end{tabular}
-%% \end{table}
-%% \begin{table}[ht]\caption{Default index layout configuration}\label{src:retep-index:index:layout}
+%%END
+%%TABLE
+%%\caption{Default index layout configuration}\label{src:retep-index:index:layout}
 %% \begin{tabular}{lllll}\toprule
 %%% Level   & \textbackslash parindent & \textbackslash hangindent & Prefix & Suffix \\ \midrule
 %%% item    & 0em & 3.5em & \{\} & \{\textbackslash\textvisiblespace\textbackslash\textvisiblespace\} \\
@@ -140,7 +136,7 @@
 %%% subitem & 3em & 6.5em & \{\} & \{\textbackslash\textvisiblespace\textbackslash\textvisiblespace\} \\
 %%% \bottomrule
 %% \end{tabular}
-%% \end{table}
+%%END
 	page number separator/.store in=\@retep@idx@sep,% Define the separator between page numbers, initially ", "
 	page number separator = {, },
 	%%
@@ -183,23 +179,34 @@
 %%SUBSECTION Generate an index item
 %%STOPMACRO
 %%DEFMACRO \retepIdxItem
-%% This is used my makeindex to represent an item within an index.
-%% \begin{programSynopsis}
-%%	\item[\#1]	level a, b or c for the item, subitem and subsubitem levels.
-%%	\item[\#2]	label of the index item
-%%	\item[\#3]	Entries for this index item
-%% \end{programSynopsis}
+%%SYNOPSIS
+%% description This is used by \makeIndexIdent to represent an item within an index.
+%%      syntax \retepIdxItem{level}{label}{entries}
+%%      option {level} a, b or c for the item, subitem and subsubitem levels.
+%%      option {label} of the index item
+%%      option {entries} for this index item
+%%         see \@retepIdxItem
+%%END
 \newcommand*\retepIdxItem[3]{\@retepIdxItem{#1}{#2}{#3}}
 
 %% Copy of original \textbackslash hyperxindexformat
 %%REFMACRO \hyperxindexformat
-\let\@retep@idx@hpx@orig\hyperxindexformat
+%\let\@retep@idx@hpx@orig\hyperxindexformat
 
 %%STOPMACRO
 %%DEFMACRO \@retepIdxItem
-%% This is the implementation for the \textbackslash retepIdxItem macro.
-%% The parameters this accepts is identical to that definition.
+%%SYNOPSIS
+%% description This is the implementation for the \textbackslash retepIdxItem macro.
+%%      syntax \retepIdxItem{level}{label}{entries}
+%%      option {level} a, b or c for the item, subitem and subsubitem levels.
+%%      option {label} of the index item
+%%      option {entries} for this index item
+%%         see \retepIdxItem
+%%END
 \newcommand*\@retepIdxItem[3]{%
+	%% Save the current definitions
+	\let\@retep@idx@hpg@orig\hyperpage
+	\let\@retep@idx@hpx@orig\hyperxindexformat
 	%% \textbackslash @retep@temp holds the index entries label
 	\def\@retep@temp{\csuse{@retep@idx@lev@#1@p}{#2}\csuse{@retep@idx@lev@#1@s}}%
 	%% calculate the width of the label
@@ -281,20 +288,20 @@
 %%SUBSECTION Generate an index header
 
 %%STOP
-\pgfkeys{
+\pgfkeys{%
 %%START
 	/retep/index/headings/.code={\pgfkeys{/retep/index/headings/.cd,#1}},% Index headings
 	%%
 	/retep/index/headings/.cd,
 	%% Control heading visibility
-	show/.is if = retep@idx@headings,% Show headings
+	show/.is if=retep@idx@headings,% Show headings
 	hide/.style = { /retep/index/headings/show=false },% Hide headings
 	%%
 	%% code to render before and after the group heading
 	prefix/.store in=\@retep@idx@grp@p,% Prefix to the heading
 	suffix/.store in=\@retep@idx@grp@s,% Suffix to the heading
 	%%
-	update mark/.is if = retep@idx@setmark,% Update page marks
+	update mark/.is if=retep@idx@setmark,% Update page marks
 	%%
 	not in toc/.style = {% Show headings but do not include them in the TOC
 		/retep/index/headings/.cd,
@@ -309,16 +316,19 @@
 	show,
 	not in toc,
 	%% Default to updating the page marks when a group starts to show both the index title and the group in the page headers
-	update mark,
+%	update mark,
 %%STOP
 }
 %%START
 
 %%STOPMACRO
 %%DEFMACRO \retepIdxHead
-%% \makeIndexIdent uses this to represent the headings.
-%% Parameter \#1 is the group name
-%%REFMACRO \leftmark \rightmark \addsec
+%%SYNOPSIS
+%% description \makeIndexIdent uses this to represent the headings.
+%%      syntax \retepIdxHead{heading}
+%%      option {heading} the group name
+%%         see \leftmark \rightmark \addsec
+%%END
 \newcommand\retepIdxHead[1]{%
 	%% Save a copy of the group name
 	\csdef{@retep@idx@grp@curr}{#1}%
@@ -340,9 +350,11 @@
 
 %%STOPMACRO
 %%DEFMACRO \@retepIdxHead@right
-%%REFMACRO \rightmark \addsec
-%% Handles setting the \textbackslash rightmark if setting marks is enabled
-%% As the first \textbackslash rightmark on a page takes precedence, set it now so that when we use \textbackslash addsec or \textbackslash addsec* which clears it, that change is ignored.
+%%SYNOPSIS
+%% description Handles setting the \rightmark if setting marks are enabled.
+%%        note As the first \rightmark on a page takes precedence, this is set before the section starts (via retepTheIndex) and after the section. This ensures that it is set. When \addsec or \addsec* are called, they try to clear it but that change is ignored.
+%%         see \rightmark \addsec
+%%END
 \def\@retepIdxHead@right{%
 	\ifretep@idx@setmark%
 	\markright{\indexname\ -- \@retep@idx@grp@curr}%
@@ -350,9 +362,12 @@
 }
 
 %%STOPMACRO
-%%DEFMACRO \@retepIdxHead@right
-%%REFMACRO \leftmark \addsec
-%% Handles setting the \textbackslash leftmark if setting marks is enabled.
+%%DEFMACRO \@retepIdxHead@left
+%%SYNOPSIS
+%% description Handles setting the \leftmark if setting marks are enabled.
+%%        note This does not need the extra care that \@retepIdxHead@right involves as the last value set here on a page is the value used, so this just takes care of the formatting.
+%%         see \leftmark \addsec \@retepIdxHead@right
+%%END
 \def\@retepIdxHead@left{%
 	\ifretep@idx@setmark%
 	\markleft{\@retep@idx@grp@curr\ -- \indexname}%
@@ -362,13 +377,9 @@
 %%DEFENVIRONMENT retepTheIndex indexdefinition
 %%STOPMACRO
 %% This is used by \makeIndexIdent to enclose an index, replacing the original theindex environment.
-\newenvironment*{retepTheIndex}%
-%%BEGINENV
-{%
+\newenvironment*{retepTheIndex}{%
 	\begingroup%
-	%% Add a one time hook so on chapter start we wipe the marks
-	%%
-	%% This prevents the mark showing on the first page of the index where it would duplicate the title in the chapter
+	%% Add a one time hook so on chapter start we wipe the marks. This prevents the mark showing on the first page of the index where it would duplicate the title in the chapter.
 	\AddtoOneTimeDoHook{heading/begingroup/chapter}{\markdouble{}}%
 	%%
 	%% This hook ensures we set the \textbackslash rightmark before the section can set it.
@@ -378,9 +389,7 @@
 	}%
 	%% Begin the original theindex
 	\theindex%
-}%
-%%ENDENV
-{%
+}{%
 	%% End the original theindex
 	\endtheindex%
 	\endgroup%
@@ -396,11 +405,13 @@
 %%SUBSECTION Condigure the main alphabetical index
 %% Make LaTeX produce the files required to compile the index.
 \makeindex[columns=2, title=Alphabetical Index, intoc, options=-s index]
-%% \pgfkeys{/retep/synopsis={
-%% item = {columns=2}{As we default to A5 paper then a 2 column index matches the style of book we are going for from the 1980's and this makes sense as there's not as much room with A5 compared to A4 where 3 columns look better.},
-%% item = {options=-s index}{uses our index.ist file to configure \makeIndexIdent to use this package},
-%% item = {intoc}{includes the main index in the Table of Contents},
-%% }}
+%%SYNOPSIS
+%% name \makeindex
+%% option {columns} =2 As we default to A5 paper then a 2 column index matches the style of book we are going for from the 1980's and this makes sense as there's not as much room with A5 compared to A4 where 3 columns look better.
+%% option {title} Sets the title of the main index
+%% option {intoc} includes the main index in the Table of Contents
+%% option {options) =``-s index'' uses our index.ist file to configure \makeIndexIdent to use this package},
+%%END
 
 %%STOPMACRO
 %%DEFMACRO \@retep@idx@append
@@ -454,7 +465,7 @@
 }
 
 %%STOP
-\pgfkeys{
+\pgfkeys{%
 %%START
 	/retep/index/.cd,
 	%%
@@ -479,23 +490,23 @@
 %% This is useful when indexing documents which can then be included within a larger one, or where you want a separate index generated for that section whilst still having it appear in the main index.
 %%
 %% The following example shows an example were we want any indexing within the environment to go to the named index ``lancs'' whilst it also goes into the main index prefixed with ``Lancaster Assembler!''
-%% \begin{reteplstplain}
+%%LISTING
 %%%    \begin{indexing}[name=lancs,prefix=Lancaster Assembler]
 %%%        \index{Local entry}
 %%%        \mainIndex{Main entry}
 %%%        \localIndexDef{Entry}
 %%%    \end{indexing}
-%% \end{reteplstplain}
+%%END
 %%
 %% Macros within the environment:
 %%
-%% \paragraph{\textbackslash index\{\#1\}}
+%% \textbackslash index\{\#1\}
 %% Inserts the entry ``\#1'' within the local index, then under the entry ``prefix!\#1'' in the parent index.
 %%
-%% \paragraph{\textbackslash mainIndex\{\#1\}}
+%% \textbackslash mainIndex\{\#1\}
 %% Inserts the entry ``\#1'' within the parent index only.
 %%
-%% \paragraph{\textbackslash localIndexDef\{\#1\}}
+%% \textbackslash localIndexDef\{\#1\}
 %% calls \textbackslash index\{\#1|indexdefinition\} so that it appears in the local index and under in the main index as ``prefix!\#1'', but also at the root in the main index with ``\#1|see\{prefix\}''.
 %%
 %% The purpose of \textbackslash localIndexDef is to simplify definitions which are globally referenced.
@@ -509,9 +520,7 @@
 %%STOPMACRO
 %%DEFENVIRONMENT indexing
 %%REFMACRO \index
-\newenvironment{indexing}[1][]%
-%%BEGINENV
-{
+\newenvironment{indexing}[1][]{
 	\begingroup
 	%% Copy of original \textbackslash index, we'll use this but expose it with another let for users to break
 	\let\@retep@tmp@index@old=\index
@@ -537,9 +546,7 @@
 		%% Entry in main index \see prefix
 		\@retep@tmp@index@old{##2|see{\@retep@idx@env@prefix}}%
 	}
-}%
-%%ENDENV
-{%
+}{%
 	\endgroup%
 }
 
@@ -550,7 +557,7 @@
 %%SUBSECTION Configuration
 
 %%STOP
-\pgfkeys{
+\pgfkeys{%
 %%START
 	/retep/index/env/.cd,
 	%%
@@ -571,7 +578,7 @@
 %% These handle \textbackslash hyperpage
 %%REFMACRO \hyperpage
 %% Copy of original \textbackslash hyperpage
-\let\@retep@idx@hpg@orig\hyperpage
+%\let\@retep@idx@hpg@orig\hyperpage
 
 %%STOPMACRO
 %%DEFMACRO \@retep@idx@hpg
@@ -601,7 +608,7 @@
 %% Wrapper to \textbackslash hyperxindexformat where we calculate the length of the text before invoking the macro
 \def\@retep@idx@hpx#1#2{%
 	%% see if \#1 is a reference or not
-	%% \paragraph{Note:} This section cannot be de-duped and has to be inline with the macro
+	%% Note: This section cannot be de-duped and has to be inline with the macro
 	%%
 	%% Start as if not a reference
 	\global\retep@idx@reffalse%
@@ -613,7 +620,7 @@
 	\let\hyperpage\@retep@idx@hpg%
 	%% End of the section we cannot de-dupe.
 	%%
-	% If \#1 was a reference, \eg \#1 ran \textbackslash global\textbackslash retep@idx@reftrue during the calll to \textbackslash settowidth
+	%% If \#1 was a reference, \eg \#1 ran \textbackslash global\textbackslash retep@idx@reftrue during the call to \textbackslash settowidth
 	\ifretep@idx@ref%
 		%% Queue the reference
 		\csappto{@retep@idx@queue}{\@retep@idx@hpx@a{#1}{#2}}%
@@ -630,7 +637,7 @@
 \def\@retep@idx@hpx@a#1#2{%
 	%% For first entry only, check if we shoud break
 	\ifretep@idx@first%
-		%% \paragraph{Note:} This section cannot be de-duped and has to be inline with the macro
+		%% Note: This section cannot be de-duped and has to be inline with the macro
 		%%
 		%% Calculate the text width
 		%% Start as if not a reference

@@ -19,7 +19,8 @@ $(BUILD)/content.tex:\
 		retep-math.sty \
 		retep-nomencl.sty \
 		retep-paper.sty \
-		retep-part.sty
+		retep-part.sty\
+		retep-programming.sty
 	@$(call LOG,"PARSEDOC","$@")
 	@$(PARSEDOC) -o $@ -d $(DIST) $^
 

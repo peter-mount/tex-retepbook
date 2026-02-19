@@ -53,16 +53,15 @@ Some of these are also described in more detail in later sections.
 \label{#3}
 %\index{#2|indexdefinition}
 \index{paper styles!#2}
-\begin{programSynopsys}
-	\item[Style]	#1
-	\item[Style ID]	\texttt{#2}
-	\description	#4
-	\item[Usage]	\ttfamily\textbackslash retepPaper\{#2\}
-	\item			\ttfamily\textbackslash pgfkeys\{/retep/paper/#2\}
-	\example		The facing page should be shown with this page style
-	\example		\vref{fig:retep-paper:avail-style:#2} should be shown with this page style
-
-\end{programSynopsys}
+\programSynopsis{
+	item={Style}{#1},
+	item={Style ID}{\texttt{#2}},
+	description={#4},
+	item={Usage}{\ttfamily\textbackslash retepPaper\{#2\}},
+	blank item={\ttfamily\textbackslash pgfkeys\{/retep/paper/#2\}},
+	example={The facing page should be shown with this page style},
+	example={\vref{fig:retep-paper:avail-style:#2} should be shown with this page style},
+}
 
 % Show a "mini" example - commented as it doesn't scale text
 %\begin{figure}[hb]

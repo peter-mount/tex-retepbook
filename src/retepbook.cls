@@ -23,9 +23,9 @@
 \LoadClass{\@baseclass}
 
 %%MINISEC Load the code common to all classes
-\RequirePackage{retep}
 \RequirePackage{pgfkeys}
 \RequirePackage{pgffor}
+\RequirePackage{retep}
 
 %% tikz and default libraries
 \RequirePackage{tikz}
@@ -67,9 +67,9 @@
 %%MINISEC Bibliography file
 %% You need to add the bibliography file outside of the class, not in here as before.
 %% This allows for different naming and alternate locations rather than hardcoding it in the class.
-%% \begin{reteplstplain}
+%%LISTING
 %%%    % \addbibresource{main.bib}
-%% \end{reteplstplain}
+%%END
 
 %%MINISEC inclusions to the toc
 %% Ensure we include the toc, list of figures tables and listings in the toc.
@@ -93,21 +93,17 @@
 %%        note This differs to the layout's as here we clear the page AFTER the content whilst the layouts clear the page before the content.
 %%END
 %%STOPMACRO
-\newenvironment{@retep@book@content}[1]%%
-%%BEGINENV
-{%
+\newenvironment{@retep@book@content}[1]{%
 	%% group to save existing layout
 	\begingroup%
-	%% save current \textbackslash clearpage then disable it so newgeometry doesn't start new page
+	%% save current textbackslash clearpage then disable it so newgeometry doesn't start new page
 	\let\@retep@book@origCP=\clearpage%
 	\def\clearpage{}%
 	%%set the geometry
 	#1%
-	%% restore \textbackslash clearpage for content
+	%% restore textbackslash clearpage for content
 	\def\clearpage{\@retep@book@origCP}%
-}%
-%%ENDENV
-{%
+}{%
 	%% Clear the current page - needed else left pages with longtable do not align
 	\clearpage%
 	%% restore to original layout and settings
@@ -117,26 +113,18 @@
 %%SUBSECTION margincontent environment
 %%DEFENVIRONMENT margincontent
 %%STOPMACRO
-\newenvironment{margincontent}%%
-%%BEGINENV
-{%
+\newenvironment{margincontent}{%
 	\begin{@retep@book@content}{\marginlayout}%
-}%
-%%ENDENV
-{%
+}{%
 	\end{@retep@book@content}% End margincontent environment
 }
 
 %%SUBSECTION margincontent environment
 %%DEFENVIRONMENT widelayout
 %%STOPMACRO
-\newenvironment{widecontent}%
-%%BEGINENV
-{%
+\newenvironment{widecontent}{%
 	\begin{@retep@book@content}{\widelayout}%
-}%
-%%ENDENV
-{%
+}{%
 	\end{@retep@book@content}%
 }
 
@@ -168,17 +156,13 @@
 %%DEFMACRO \chapterstyleretep
 %% Declare new document command for our chapter style
 \DeclareDocumentCommand{\chapterstyleretep}{}{%
-	%%STOPMACRO
 	%% Set the chapterformat
-	%%REFMACRO \chapterformat
 	\renewcommand*{\chapterformat}{%
 		\mbox{\chapappifchapterprefix{\nobreakspace}\scalebox{2.85}{\thechapter\autodot}}%
 	}%
 	%% Set the lines format
-	%%REFMACRO \chapterlinesformat
 	\renewcommand\chapterlinesformat[3]{\retepPagesChapterlinesformat{##1}{##2}{##3}}%
 	%% Finally redeclare the section command
-	%%REFMACRO \RedeclareSectionCommand
 	\RedeclareSectionCommand[beforeskip=0cm,afterskip=10\vscale]{chapter}%
 %	\setlength{\mtocshift}{-3.5\vscale}%
 }
@@ -211,8 +195,6 @@
 %% Command to easily switch between chapter styles
 \DeclareDocumentCommand{\setchapterstyle}{m}{%
 	\ifthenelse{\equal{plain}{#1}}{\chapterstyleplain}{}
-	\ifthenelse{\equal{bar}{#1}}{\chapterstylebar}{}
-	\ifthenelse{\equal{lines}{#1}}{\chapterstylelines}{}
 	\ifthenelse{\equal{retep}{#1}}{\chapterstyleretep}{}
 }
 
@@ -227,79 +209,6 @@
 		\autodot\IfUsePrefixLine{}{\enskip}}}
 	\RedeclareSectionCommand[beforeskip=0cm,afterskip=10\vscale]{chapter}
 %	\setlength{\mtocshift}{-1\vscale}
-}
-
-%%STOPMACRO
-%%DEFMACRO \chapterstylebar
-% Grey bar
-\DeclareDocumentCommand{\chapterstylebar}{}{%
-	\renewcommand*{\chapterformat}{%
-		\mbox{\chapappifchapterprefix{\nobreakspace}\thechapter%
-		\autodot\IfUsePrefixLine{}{\enskip}}%
-	}
-	\renewcommand{\chapterlinesformat}[3]{%
-		\begin{tikzpicture}[remember picture, overlay]
-			\node[
-				anchor=south west,
-				xshift=\dimexpr - \hoffset - \oddsidemargin - 1in -1mm,%-30\textbackslash hscale,
-				yshift=4.3mm,
-				rectangle,
-				fill=gray!20!white,
-				fill opacity=0.8,
-				inner ysep=5\vscale,
-				inner xsep=\dimexpr \hoffset + \oddsidemargin + 1in,%30\textbackslash hscale,
-				text opacity=1,
-				text width=\paperwidth-40\hscale,
-			]{\@hangfrom{##2}{##3}};
-		\end{tikzpicture}
-	}
-	\RedeclareSectionCommand[beforeskip=-55\vscale,afterskip=6\vscale]{chapter}
-%	\setlength{\mtocshift}{-1\vscale}
-}
-
-%%STOPMACRO
-%%DEFMACRO \hrulefill
-\renewcommand{\hrulefill}[1][0.4pt]{%
-	\leavevmode\leaders\hrule height #1\hfill\kern\z@%
-}
-%%STOPMACRO
-%%DEFMACRO \chapterstylelines
-\DeclareDocumentCommand{\chapterstylelines}{}{%
-	\renewcommand*{\chapterformat}{%
-		\chapappifchapterprefix{\nobreakspace}\scalebox{3.5}{\thechapter\autodot}%
-	}%
-	\renewcommand\chapterlinesformat[3]{%
-		\leavevmode%
-		\makebox[0pt][l]{%
-			\makebox[\textwidth][l]{\hrulefill[1pt]##2}%
-			\makebox[\marginparsep][l]{}%
-			\makebox[\marginparwidth][l]{}%
-		}\\
-		\makebox[0pt][l]{%
-			\makebox[\textwidth][l]{##3}%
-			\makebox[\marginparsep][l]{}%
-			\makebox[\marginparwidth][l]{}%
-		}\\
-		\makebox[0pt][l]{%
-			\makebox[\textwidth+\marginparsep+\marginparwidth][l]{\hrulefill[1.1pt]}%
-		}%
-	}%
-	\RedeclareSectionCommand[beforeskip=0cm,afterskip=10\vscale]{chapter}
-%	\setlength{\mtocshift}{-1\vscale}%
-}
-
-%%STOPMACRO
-%%DEFMACRO \setchapterimage
-%% Takes as input the image path and optionally the "beforeskip"
-\DeclareDocumentCommand{\setchapterimage}{O{55\vscale} m}{%
-	\setchapterpreamble[o]{%
-		\vspace*{-27\vscale}\hspace*{\dimexpr - \hoffset - \oddsidemargin - 1in}%
-		\includegraphics[width=\paperwidth,height=#1+27\vscale,keepaspectratio=false]{#2}%
-	}%
-	\chapterstylebar%
-	% beforeskip=-(figure_height-top_margin)
-	\RedeclareSectionCommand[beforeskip=-#1, afterskip=6\vscale]{chapter}%
-%	\setlength{\mtocshift}{0cm}%
 }
 
 %% By default start with the plain style
@@ -331,15 +240,6 @@
 %%STOP
 %\graphicspath{{examples/documentation/images/}{images/}} % Paths in which to look for images
 
-% Make LaTeX produce the files required to compile the index.
-% options=-s index uses our index.ist file to configure how the index looks
-%
-% Note:	As we default to A5 then use a 2 column index - matches the style of book
-%		we are going for from the 1980's and makes sense as there's not as much room
-%		with A5 compared to A4 where 3 columns look better
-%\makeindex[columns=2, title=Alphabetical Index, intoc, options=-s index]
-%%START
-
 %% Make LaTeX produce the files required to compile the glossary
 %%REFMACRO \makeglossaries
 \makeglossaries
@@ -360,9 +260,9 @@
 %%
 %% For the notation/nomenclature page you need to run the following to generate the .nls file
 %% from the .nlo file LaTeX will generate on the first pass:
-%% \begin{reteplstplain}
+%%LISTING
 %%%    makeindex main.nlo -s nomencl.ist -o main.nls
-%% \end{reteplstplain}
+%%END
 
 \def\@retep@fm@dedi#1{% Handles defining the dedication from pgfkeys, including it in the TOC
 	\dedication{\addcontentsline{toc}{chapter}{Dedication}{#1}}%
@@ -480,7 +380,9 @@
 	blank pages/.code={\pgfqkeys{/retep/paper}{#1}},% Select a paper for the blank pages
 	%%
 	layout/.forward to=/retep/paper/layout,%% Define page layout during the frontmatter
+%STOP
 }
+%%START
 
 %%MINISEC Frontmatter
 %% renew \textbackslash frontmatter to run our version
@@ -527,7 +429,7 @@
 	%% Change chapter style
 	\chapterstyleretep%
 	%% Run any config from the optional parameter
-	\pgfqkeys{/retep/book/main}{#1}%
+	\pgfkeys{/retep/book/main/.cd,#1}%
 }
 
 %%SECTION Backmatter
@@ -674,7 +576,7 @@
 %% of the backmatter.
 %% This is run in a couple of places to ensure we keep things in the correct order
 
-\def\@retep@bm@pad#1#2{\pgfqkeys{/retep/paper}{#2,pad pages multiple=#1}}% pad to \#1 number of pages using style \#2
+\def\@retep@bm@pad#1#2{\pgfkeys{/retep/paper/.cd,#2,pad pages multiple=#1}}% pad to \#1 number of pages using style \#2
 
 %%STOP
 \pgfkeys{
@@ -724,7 +626,7 @@
 %%MINISEC \textbackslash backmatter
 %% This replaces the original \textbackslash backmatter macro with it handling our options before running itself.
 \renewcommand{\backmatter}[1][]{%
-	\pgfqkeys{/retep/book/back}{#1}
+	\pgfkeys{/retep/book/back/.cd,#1}
 	\@retep@bm@finish% cleanup
 }
 

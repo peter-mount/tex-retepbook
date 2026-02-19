@@ -18,13 +18,12 @@ Creating the new page style is supported with two commands:
 \label{retep:paper:newtikzpagestyle}
 \index{retep-paper!newtikzpagestyle|indexdefinition}
 \index{newtikzpagestyle|indexdefinition}
-\begin{programSynopsys}
-	\name			newtikzpagestyle
-	\syntax			newtikzpagestyle=\{style id\}\{tikz pic name\}\{false\}
-	\description	Create a new KOMA page style with the supplied id which will use the named tikz pic.
-	It's origin will be at the lower left of the page.
-	
-\end{programSynopsys}
+\programSynopsis{
+	name={newtikzpagestyle},
+	syntax={newtikzpagestyle=\{style id\}\{tikz pic name\}\{false\}},
+	description={Create a new KOMA page style with the supplied id which will use the named tikz pic.},
+	blank item={It's origin will be at the lower left of the page.},
+}
 This is the most common format used.
 The location of the origin is shown in the \vrefSide{Available Area}{retep:paper:available:area} page.
 
@@ -32,13 +31,12 @@ The location of the origin is shown in the \vrefSide{Available Area}{retep:paper
 \label{retep:paper:newtikzcenterpagestyle}
 \index{retep-paper!newtikzcenterpagestyle|indexdefinition}
 \index{newtikzcenterpagestyle|indexdefinition}
-\begin{programSynopsys}
-	\name			newtikzcenterpagestyle
-	\syntax			newtikzcenterpagestyle=\{style id\}\{tikz pic name\}\{false\}
-	\description	Create a new KOMA page style with the supplied id which will use the named tikz pic.
-	It's origin will be at the center of the page.
-	
-\end{programSynopsys}
+\programSynopsis{
+	name={newtikzcenterpagestyle},
+	syntax={newtikzcenterpagestyle=\{style id\}\{tikz pic name\}\{false\}},
+	description={Create a new KOMA page style with the supplied id which will use the named tikz pic.},
+	blank item={It's origin will be at the center of the page.},
+}
 This format is usually used for text like "Intentionally Blank" or for graphics which revolve around the origin.
 
 \input{retep-paper/example-intentblank.tex}

@@ -70,7 +70,7 @@
 %%      option {label} Label for the key
 %%         see \retep@key@def
 %%END
-%% \eg \texttt{\textbackslash normalKey\{A\}} renders \normalKey{A}
+%%% \eg \texttt{\textbackslash normalKey\{A\}} renders \normalKey{A}
 \newcommand\normalKey[2][stdKey]{ \retep@key@def{0.8pt}{1em}{#1}{#2} }%
 
 %%DEFMACRO \mediumKey
@@ -82,7 +82,7 @@
 %%      option {label} Label for the key
 %%         see \retep@key@def
 %%END
-%% \eg \texttt{\textbackslash mediumKey\{Alt\}} renders \mediumKey{Alt}
+%%% \eg \texttt{\textbackslash mediumKey\{Alt\}} renders \mediumKey{Alt}
 \newcommand\mediumKey[2][stdKey]{ \retep@key@def{0.8pt}{2em}{#1}{#2} }
 
 %%DEFMACRO \namedKey
@@ -94,7 +94,7 @@
 %%      option {label} Label for the key
 %%         see \retep@key@def
 %%END
-%% \eg \texttt{\textbackslash namedKey\{Enter\}} renders \namedKey{Enter}
+%%% \eg \texttt{\textbackslash namedKey\{Enter\}} renders \namedKey{Enter}
 \newcommand\namedKey[2][stdKey]{ \retep@key@def{0.8pt}{3em}{#1}{#2} }
 %%STARTMACRO
 
@@ -106,8 +106,7 @@
 %% description A Control key.
 %%      option {label} Label for the key or {}
 %%END
-%% \eg \texttt{\textbackslash controlKey\{\}} renders \controlKey{} whilst
-%% \texttt{\textbackslash controlKey\{C\}} renders \controlKey{C}
+%%% \eg \texttt{\textbackslash controlKey\{\}} renders \controlKey{} whilst \texttt{\textbackslash controlKey\{C\}} renders \controlKey{C}
 \def\controlKey#1{\namedKey[ctrlKey]{CTRL~#1}}
 
 %%STOPMACRO
@@ -117,8 +116,7 @@
 %% description A shift key.
 %%      option {label} Label for the key or {}
 %%END
-%% \eg \texttt{\textbackslash shiftKey\{\}} renders \shiftKey{} whilst
-%% \texttt{\textbackslash shiftKey\{C\}} renders \shiftKey{C}
+%%% \eg \texttt{\textbackslash shiftKey\{\}} renders \shiftKey{} whilst \texttt{\textbackslash shiftKey\{C\}} renders \shiftKey{C}
 \def\shiftKey#1{\namedKey[ctrlKey]{SHIFT~#1}}
 
 %%STOPMACRO
@@ -129,7 +127,7 @@
 %%      option {no} Key number, usually from $1\dots12$ although some keyboards can have more or less, like the BBC Micro keyboard
 %%         see \bbcFkey
 %%END
-%% \eg \texttt{\textbackslash funcKey\{1\}} renders \funcKey{1}
+%%% \eg \texttt{\textbackslash funcKey\{1\}} renders \funcKey{1}
 \def\funcKey#1{\normalKey[funcKey]{F#1}}
 
 %%STOPMACRO
@@ -139,7 +137,7 @@
 %% description Program Function, seen on \IBM 3270 terminals.
 %%      option {no} Key number, usually from $1\dots3$
 %%END
-%% \eg \texttt{\textbackslash prgFuncKey\{1\}} renders \prgFuncKey{1}
+%%% \eg \texttt{\textbackslash prgFuncKey\{1\}} renders \prgFuncKey{1}
 \def\prgFuncKey#1{\normalKey[prgFuncKey]{PF#1}}
 %%STARTMACRO
 
@@ -173,7 +171,7 @@
 \def\keyRight{\normalKey{$\rightarrow$}}
 
 %%SUBSECTION BBC Micro keyboard
-%% \index{BBC Micro}
+%%% \index{BBC Micro}
 %%STOPMACRO
 %%DEFMACRO \bbcFkey
 %%SYNOPSIS
@@ -181,7 +179,7 @@
 %% description Renders the function keys for the BBC Microcomputer, which were a distinct red.
 %%      option {no} Key number between $0\dots9$
 %%END
-%% \eg \texttt{\textbackslash bbcFkey\{0\}} renders \bbcFkey{0}
+%%% \eg \texttt{\textbackslash bbcFkey\{0\}} renders \bbcFkey{0}
 \def\bbcFkey#1{\normalKey[bbcFkey]{f#1}}
 
 %%STOPMACRO
@@ -191,7 +189,7 @@
 %% description BBC Micro Cursor Key
 %%      option {label} The parameter is a \TeX symbol to use for the arrow
 %%END
-%% \eg \texttt{\textbackslash bbcCursorKey\{\$\textbackslash wedge\$\}} renders \bbcCursorKey{$\wedge$}
+%%% \eg \texttt{\textbackslash bbcCursorKey\{\$\textbackslash wedge\$\}} renders \bbcCursorKey{$\wedge$}
 \def\bbcCursorKey#1{\normalKey[bbcCursor]{#1}}
 
 %%STOPMACRO

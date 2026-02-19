@@ -36,3 +36,4 @@ notes/*
 /go/syntax/testoutput.tex
 /go/synopsis/testoutput.tex
 /go/syntax/test
+/debugger
