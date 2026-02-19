@@ -8,10 +8,14 @@ import (
 )
 
 var (
-	reportFlag = flag.Bool("report", true, "Show report")
+	noReportFlag = flag.Bool("noreport", false, "Do not show report")
 )
 
 func (log *LogFile) Report(w io.Writer) {
+	if *noReportFlag {
+		return
+	}
+
 	_, _ = fmt.Fprintf(w, stringFormat, "File", log.FileName)
 	_, _ = fmt.Fprintf(w, intFormat, "Lines", log.lineNo)
 

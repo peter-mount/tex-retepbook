@@ -23,10 +23,10 @@ var (
 			EndOfLine().
 			MustCompile()
 
-	errorFlag = flag.Bool("error", false, "Show errors")
+	errorFlag = flag.Bool("errors", false, "Show errors")
 )
 
-func DebugError(ctx context.Context) error {
+func Errors(ctx context.Context) error {
 	log := GetLogFile(ctx)
 
 	startNo, errorMessage := log.FindLast(errorRegex)

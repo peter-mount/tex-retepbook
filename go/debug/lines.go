@@ -67,19 +67,21 @@ func (log *LogFile) Close() {
 	log.Report(os.Stdout)
 }
 
-func AddLogLine(ctx context.Context) error {
-	state := state2.GetState(ctx)
-	log := GetLogFile(ctx)
+func AddLogLine(a task.Task) task.Task {
+	return func(ctx context.Context) error {
+		state := state2.GetState(ctx)
+		log := GetLogFile(ctx)
 
-	log.lineNo++
+		log.lineNo++
 
-	// Keep last LogBufferSize lines in memory
-	log.lines = append(log.lines, state.RawLine)
-	for len(log.lines) > LogBufferSize {
-		log.lines = log.lines[1:]
+		// Keep last LogBufferSize lines in memory
+		log.lines = append(log.lines, state.RawLine)
+		for len(log.lines) > LogBufferSize {
+			log.lines = log.lines[1:]
+		}
+
+		return a.Do(ctx)
 	}
-
-	return nil
 }
 
 func (log *LogFile) GetLineNo() int {

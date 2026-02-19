@@ -29,11 +29,11 @@ func main() {
 
 	default:
 		if err := task.Of().
-			Then(debug.AddLogLine).
-			Then(debug.DebugPackages).
-			Then(debug.DebugError).
-			//EndMatch().
+			Then(debug.Counters).
+			Then(debug.Packages).
+			Then(debug.Errors).
 			//
+			Using(debug.AddLogLine).
 			Using(file.Scanner).
 			Using(debug.NewLogFile).
 			Using(file.ScanArgs).

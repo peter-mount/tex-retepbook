@@ -31,10 +31,10 @@ var (
 		EndOfLine().
 		MustCompile()
 
-	packageFlag = flag.Bool("package", false, "Show packages")
+	packageFlag = flag.Bool("packages", false, "Show packages")
 )
 
-func DebugPackages(ctx context.Context) error {
+func Packages(ctx context.Context) error {
 	log := GetLogFile(ctx)
 
 	startNo, match := log.FindLast(documentClassRegex)
