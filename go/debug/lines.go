@@ -2,6 +2,7 @@ package debug
 
 import (
 	"context"
+	"fmt"
 	state2 "github.com/peter-mount/retep/go/state"
 	"github.com/peter-mount/retep/go/util/regex"
 	"github.com/peter-mount/retep/go/util/task"
@@ -12,6 +13,7 @@ var (
 	nestRegex = regex.New().OneOf(&pNestType, "(", ")").MustCompile()
 )
 
+// AddLogLine adds the current line to LogFile, handling joining wrapped lines
 func AddLogLine(a task.Task) task.Task {
 	return func(ctx context.Context) error {
 		state := state2.GetState(ctx)
@@ -46,16 +48,40 @@ func AddLogLine(a task.Task) task.Task {
 			return nil
 		}
 
-		// Handle ( ) nesting
+		return a.Do(ctx)
+	}
+}
+
+// LogContext Handle ( ) nesting
+func LogContext(a task.Task) task.Task {
+	return func(ctx context.Context) error {
+		state := state2.GetState(ctx)
+
+		log := GetLogFile(ctx)
 		for _, match := range nestRegex.FindAllStringSubmatch(log.CurrentLine(), -1) {
 			switch match[pNestType] {
 			case "(":
 				log.fileStack = append(log.fileStack, log.CurrentFile)
+				fmt.Println(state.TrimmedLine)
+				if log.CurrentFile != nil {
+					log.Printf("push %s", log.CurrentFile.FileName)
+				} else {
+					log.Printf("push nil")
+				}
+
 			case ")":
 				if len(log.fileStack) == 0 {
 					panic(log.Errorf("Empty File stack: %v", log.CurrentLine()))
 				}
-				log.fileStack = log.fileStack[:len(log.fileStack)-1]
+				l := len(log.fileStack) - 1
+				log.CurrentFile = log.fileStack[l]
+				log.fileStack = log.fileStack[:l]
+				if log.CurrentFile != nil {
+					fmt.Println(state.TrimmedLine)
+					log.Printf("pop %s", log.CurrentFile.FileName)
+				} else {
+					log.Printf("pop nil")
+				}
 			}
 		}
 

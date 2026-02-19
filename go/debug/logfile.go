@@ -29,16 +29,18 @@ const (
 )
 
 type LogFile struct {
-	LogFileName    string             // Log File
-	lines          []string           // Last LogBufferSize lines of file
-	logLineCount   int                // line count of log file
-	concatNext     bool               // if true then we wait for the next line before passing to consumers
-	Counters       util.Counter       // map of our counters and their values
-	packages       map[string][]*File //Map of packages and the line numbers in log file they were referenced
-	texFiles       map[string]*File   // Map of tex files processed and the line numbers in log file they were referenced
-	CurrentFile    *File              // Name of current tex file
-	fileStack      []*File            // stack of files
-	FileExtensions util.Counter       // Counter of file extensions
+	LogFileName    string              // Log File
+	lines          []string            // Last LogBufferSize lines of file
+	logLineCount   int                 // line count of log file
+	concatNext     bool                // if true then we wait for the next line before passing to consumers
+	counters       util.Counter        // map of our counters and their values
+	packages       map[string][]*File  //Map of packages and the line numbers in log file they were referenced
+	texFiles       map[string]*File    // Map of tex files processed and the line numbers in log file they were referenced
+	CurrentFile    *File               // Name of current tex file
+	fileStack      []*File             // stack of files
+	fileExtensions util.Counter        // Counter of file extensions
+	errors         map[string][]*Error // Errors
+	errorSeq       []string
 }
 
 func GetLogFile(ctx context.Context) *LogFile {
@@ -54,8 +56,9 @@ func NewLogFile(a task.Task) task.Task {
 
 		log := &LogFile{
 			LogFileName:    state.FileName,
-			Counters:       make(util.Counter),
-			FileExtensions: make(util.Counter),
+			counters:       make(util.Counter),
+			errors:         make(map[string][]*Error),
+			fileExtensions: make(util.Counter),
 			packages:       make(map[string][]*File),
 			texFiles:       make(map[string]*File),
 		}

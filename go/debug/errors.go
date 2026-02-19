@@ -4,6 +4,7 @@ import (
 	"context"
 	"flag"
 	"fmt"
+	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/regex"
 	"github.com/peter-mount/retep/go/util/task"
 	"strconv"
@@ -93,7 +94,41 @@ func Errors(ctx context.Context) error {
 		fmt.Println(txtError.Explain())
 	}
 
-	log.Counters.Increment("Errors")
+	ea, exists := log.errors[txtError.file.FileName]
+	if !exists {
+		log.errorSeq = append(log.errorSeq, txtError.file.FileName)
+	}
+	log.errors[txtError.file.FileName] = append(ea, txtError)
+
+	log.counters.Increment("Errors")
 	log.Clear()
 	return task.StopTask
+}
+
+func (log *LogFile) reportErrors(s util.ReportSection) {
+	s.Headers("Line", "Error").
+		SetLeft(1)
+
+	first := true
+	for _, k := range log.errorSeq {
+		for _, v := range log.errors[k] {
+			if first {
+				first = false
+			} else {
+				s.Separator()
+			}
+
+			s.Append("Error", v.message)
+
+			for _, l := range v.explanation {
+				s.Append("", l)
+			}
+
+			s.Append(v.lineNo, v.file.FileName)
+
+			for _, fi := range v.file.Includes {
+				s.Append(strconv.Itoa(fi.LineNo), fi.File.FileName)
+			}
+		}
+	}
 }

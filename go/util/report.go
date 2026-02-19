@@ -19,6 +19,8 @@ type Report interface {
 
 type ReportSection interface {
 	Headers(h ...string) ReportSection
+	SetLeft(i int) ReportSection
+
 	Separator() ReportSection
 
 	Append(l, v string, a ...string) ReportSection
@@ -110,33 +112,51 @@ type reportSection struct {
 	headers []string
 	lines   [][]string
 	widths  []int
+	left    []string
 }
 
 func (s *reportSection) ensureSpace(i int, str string) {
 	l := len(str)
 
-	// Ensure we have a header, if enables
-	if lh := len(s.headers); lh > 0 && i >= lh {
-		h := "col" + strconv.Itoa(i+1)
-		s.headers = append(s.headers, h)
-		l = max(l, len(h))
+	if s.hasHeaders() {
+		// Ensure we have headers up to the requested column
+		for i >= len(s.headers) {
+			hi := len(s.headers)
+			h := "col" + strconv.Itoa(hi+1)
+			s.headers = append(s.headers, h)
+			s.left = append(s.left, "")
+			s.ensureSpaceInner(hi, len(h))
+		}
 	}
 
-	// Increase width slice or update
+	s.ensureSpaceInner(i, l)
+}
+
+func (s *reportSection) ensureSpaceInner(i, l int) {
 	if i >= len(s.widths) {
 		s.widths = append(s.widths, l)
 	} else {
 		s.widths[i] = max(s.widths[i], l)
 	}
+}
 
+func (s *reportSection) SetLeft(i int) ReportSection {
+	s.left[i] = "-"
+	return s
 }
 
 func (s *reportSection) Headers(h ...string) ReportSection {
 	s.headers = h
+	s.left = nil
 	for i, hdr := range h {
+		s.left = append(s.left, "")
 		s.ensureSpace(i, hdr)
 	}
 	return s
+}
+
+func (s *reportSection) hasHeaders() bool {
+	return len(s.headers) > 0
 }
 
 func (s *reportSection) Separator() ReportSection {
@@ -155,10 +175,19 @@ func (s *reportSection) writef(w *Writer, format string, l []string) {
 }
 
 func (s *reportSection) write(w *Writer) {
+	if len(s.lines) == 0 {
+		return
+	}
+
 	var format, sep string
-	for _, e := range s.widths {
+	for i, e := range s.widths {
+		align := ""
+		if i < len(s.left) {
+			align = s.left[i]
+		}
+
 		l := strconv.Itoa(e)
-		format = format + "| %" + l + "." + l + "s "
+		format = format + "| %" + align + l + "." + l + "s "
 		sep = sep + "+" + strings.Repeat("-", e+2)
 	}
 	format = format + "|"
@@ -167,23 +196,12 @@ func (s *reportSection) write(w *Writer) {
 	w.Writeln()
 	w.Writeln(s.title)
 
-	lh, ll := len(s.headers) > 0, len(s.lines) > 0
-
-	switch {
-	case lh && ll:
+	if s.hasHeaders() {
 		w.Writeln(sep)
 		s.writef(w, format, s.headers)
-		w.Writeln(sep)
-		s.writeLines(format, sep, w)
-		w.Writeln(sep)
-	case ll:
-		w.Writeln(sep)
-		s.writeLines(format, sep, w)
-		w.Writeln(sep)
 	}
-}
 
-func (s *reportSection) writeLines(format, sep string, w *Writer) {
+	w.Writeln(sep)
 	for _, l := range s.lines {
 		if len(l) == 0 {
 			w.Writeln(sep)
@@ -191,6 +209,7 @@ func (s *reportSection) writeLines(format, sep string, w *Writer) {
 			s.writef(w, format, l)
 		}
 	}
+	w.Writeln(sep)
 }
 
 func (s *reportSection) AppendN(l string, v int) ReportSection {

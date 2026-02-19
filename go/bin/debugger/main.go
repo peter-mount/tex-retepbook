@@ -20,6 +20,7 @@ func main() {
 		Then(debug.Errors).
 		//
 		Using(debug.AddLogLine).
+		Using(debug.LogContext).
 		Using(file.Scanner).
 		Using(debug.NewLogFile).
 		Using(file.ScanArgs).

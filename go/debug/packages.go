@@ -12,27 +12,12 @@ import (
 )
 
 var (
-	pDocumentClassName int
-	pDocumentClassFile int
-	documentClassRegex = regex.New().
-		//
-		Append(`\(`).Group(&pDocumentClassFile).Append(`[0-9a-zA-Z/_-]+`).Append(`.cls`).End().
-		WhiteSpace().
-		Append(`Document Class:`).WhiteSpace().
-		Group(&pDocumentClassName).Append(`[^ \t]+`).End().
-		Append(`.+`).
-		EndOfLine().
-		MustCompile()
-
+	pPackageType int
 	pPackageName int
-	pPackageFile int
 	packageRegex = regex.New().
 		//
-		Append(`\(`).Group(&pPackageFile).Append(`[0-9a-zA-Z/_-]+`).Append(`.sty`).End().
-		Append(`Package:`).WhiteSpace().
+		OneOf(&pPackageType, `Package`, `Document Class`).Append(`:`).WhiteSpace().
 		Group(&pPackageName).Append(`[^ \t]+`).End().
-		Append(`.+`).
-		EndOfLine().
 		MustCompile()
 
 	packageFlag = flag.Bool("packages", false, "Show packages")
@@ -41,16 +26,9 @@ var (
 func Packages(ctx context.Context) error {
 	log := GetLogFile(ctx)
 
-	startNo, match := log.FindLast(documentClassRegex)
+	startNo, match := log.FindLast(packageRegex)
 	if startNo != LineNotFound {
-		log.AddPackage("Document Class", match[pDocumentClassName], match[pDocumentClassFile])
-		log.Clear()
-		return task.StopTask
-	}
-
-	startNo, match = log.FindLast(packageRegex)
-	if startNo != LineNotFound {
-		log.AddPackage("Package", match[pPackageName], match[pPackageFile])
+		log.AddPackage(match[pPackageType], match[pPackageName])
 		log.Clear()
 		return task.StopTask
 	}
@@ -58,13 +36,16 @@ func Packages(ctx context.Context) error {
 	return nil
 }
 
-func (log *LogFile) AddPackage(packageType, name, file string) {
+func (log *LogFile) AddPackage(packageType, name string) {
+	// Count distinct entries
 	if _, exists := log.packages[name]; !exists {
-		log.Counters.Increment(packageType)
+		log.counters.Increment(packageType)
 	}
+
+	// All under packages
 	log.packages[name] = append(log.packages[name], log.CurrentFile)
 	if *packageFlag {
-		log.Printf("%s %s %s", packageType, name, file)
+		log.Printf("%s %s %s", packageType, name, log.CurrentFile.FileName)
 	}
 }
 
@@ -87,12 +68,22 @@ func (log *LogFile) reportPackages(s util.ReportSection) {
 	})
 
 	for _, k := range l {
+		if SkipFile(k) {
+			continue
+		}
+
 		l = nil
 		lines := log.packages[k]
 		numLines := len(lines)
 		v := strconv.Itoa(numLines)
-		for i, e := range lines {
+		i := 0
+		for _, e := range lines {
+			if SkipFile(e.FileName) {
+				continue
+			}
+
 			l = append(l, filepath.Base(e.FileName))
+			i++
 			if (i % 5) == 0 {
 				s.Append(k, v, l...)
 				l = nil

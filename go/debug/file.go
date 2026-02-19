@@ -18,9 +18,9 @@ var (
 		//
 		Append(`\(`).
 		Group(&pFileName).
-		Group(nil).Append(`\.?/`).End().
+		Append(`\.?/`).
 		Append(`[-0-9a-zA-Z/_\.]+`).
-		Group(&pFileExtension).Append(`\.`).Append(`[-0-9a-z/_]+`).End().
+		Group(&pFileExtension).Append(`\.`).Append(`[-0-9a-z_]+`).End().
 		End(). // pFileName
 		MustCompile()
 )
@@ -87,13 +87,14 @@ func FileUsage(ctx context.Context) error {
 			}
 
 			log.texFiles[fileName] = file
-			log.FileExtensions.Increment(fileExt)
+			log.fileExtensions.Increment(fileExt)
 		}
 
 		// Record where we were referenced from
 		file.ImportedBy(log.CurrentFile)
 
 		log.CurrentFile = file
+		log.Printf("Entering %s", log.CurrentFile.FileName)
 	}
 
 	return nil
@@ -116,6 +117,10 @@ func (log *LogFile) reportFiles(s util.ReportSection) {
 	}
 
 	for _, k := range packageNames.Keys() {
+		if SkipFile(k) {
+			continue
+		}
+
 		file := files[k]
 		k = filepath.Base(k)
 
