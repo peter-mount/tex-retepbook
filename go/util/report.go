@@ -70,7 +70,8 @@ func (r *report) CounterSection(title, label string, c Counter) Report {
 	_ = c.ForEach(func(s string, i int) error {
 		if section == nil {
 			section = r.Section(title).
-				Headers(label, "Count")
+				Headers(label, "Count").
+				SetLeft(0)
 		}
 
 		section.AppendN(s, i)

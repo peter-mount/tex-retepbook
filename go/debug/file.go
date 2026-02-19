@@ -1,32 +1,28 @@
 package debug
 
 import (
-	"context"
-	"fmt"
 	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/regex"
-	"github.com/peter-mount/retep/go/util/task"
 	"path/filepath"
 )
 
 var (
-	pFileName      int
-	pFileExtension int
+	//pFileName      int
+	//pFileExtension int
 	fileNameRegexp = regex.New().
 		//
 		Append(`\(`).
-		Group(&pFileName).
+		Group(nil). //&pFileName).
 		Append(`\.?/`).
 		Append(`[-0-9a-zA-Z/_\.]+`).
-		Group(&pFileExtension).Append(`\.`).Append(`[-0-9a-z_]+`).End().
+		Group(nil /*&pFileExtension*/).Append(`\.`).Append(`[-0-9a-z_]+`).End().
 		End(). // pFileName
 		MustCompile()
 )
 
 type File struct {
-	LineNo   int
 	FileName string
-	Includes []*FileImporter
+	imports  []*File
 }
 
 func (f *File) String() string {
@@ -36,74 +32,14 @@ func (f *File) String() string {
 	return f.FileName
 }
 
-type FileImporter struct {
-	File   *File // File including this file
-	LineNo int   // Line number
-}
-
-func (f *File) ImportedBy(b *File) {
+func (f *File) Imports(b *File) {
 	if f != nil && b != nil && f != b {
-		f.Includes = append(f.Includes, &FileImporter{
-			File:   b,
-			LineNo: b.LineNo,
-		})
-	}
-}
-
-func (fi *FileImporter) String() string {
-	return fmt.Sprintf("%s:%d", fi.File.GetPackageName(), fi.LineNo)
-}
-
-func (f *File) GetPackageName() string {
-	return util.StripCWD(f.FileName)
-}
-
-func FileUsage(a task.Task) task.Task {
-	return func(ctx context.Context) error {
-		log := GetLogFile(ctx)
-
-		//if _, match := log.FindLast(fileNameRegexp); match != nil {
-		if match := fileNameRegexp.FindStringSubmatch(log.CurrentLine()); match != nil {
-			fileName, fileExt := match[pFileName], match[pFileExtension]
-
-			// Relative paths will be from where the log file is located not the cwd
-			if !filepath.IsAbs(fileName) {
-				fileName = filepath.Join(log.BaseDir, fileName)
-			}
-
-			if absPath, err := filepath.Abs(fileName); err == nil {
-				fileName = absPath
-			}
-
-			file, exist := log.texFiles[fileName]
-			if !exist {
-				file = &File{
-					LineNo:   1,
-					FileName: fileName,
-				}
-
-				log.texFiles[fileName] = file
-				log.fileExtensions.Increment(fileExt)
-			}
-
-			// Record where we were referenced from
-			if log.CurrentFile != nil && !SkipFile(log.CurrentFile.FileName) {
-				log.CurrentFile.ImportedBy(file)
-			}
-
-			old := log.CurrentFile
-			log.CurrentFile = file
-			if *verbose && old != file {
-				log.Printf("Entering %s", util.StripCWD(log.CurrentFile.FileName))
-			}
-		}
-
-		return a.Do(ctx)
+		f.imports = append(f.imports, b)
 	}
 }
 
 func (log *LogFile) reportFiles(s util.ReportSection) {
-	s.Headers("Usage", "Includes").
+	s.Headers("File", "Imports").
 		SetLeft(0).
 		SetLeft(1)
 
@@ -128,15 +64,16 @@ func (log *LogFile) reportFiles(s util.ReportSection) {
 		file := files[k]
 		k = filepath.Base(k)
 
-		includes := make(util.Counter)
-		for _, user := range file.Includes {
-			e := filepath.Base(user.File.FileName)
-			includes.Increment(e)
+		for _, e := range file.imports {
+			if !SkipFile(e.FileName) {
+				s.Append(k, util.StripCWD(e.FileName))
+				k = ""
+			}
 		}
 
-		for _, e := range includes.Keys() {
-			s.Append(k, e)
-			k = ""
+		// Handle a file which imports no non-skipped file
+		if k != "" {
+			s.Append(k, "")
 		}
 	}
 }

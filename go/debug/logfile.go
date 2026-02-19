@@ -79,9 +79,11 @@ func NewLogFile(a task.Task) task.Task {
 			}
 		}
 
-		defer log.Close()
+		if *verbose {
+			log.enterFile(log.LogFileName)
+		}
 
-		fmt.Printf("Processing file: %s\n\n", log.LogFileName)
+		defer log.Close()
 
 		return a.Do(context.WithValue(ctx, logFileKey, log))
 	}
@@ -95,9 +97,6 @@ func (log *LogFile) Close() {
 }
 
 func (log *LogFile) GetLineNo() int {
-	//if log.CurrentFile != nil {
-	//	return log.CurrentFile.LineNo
-	//}
 	return log.logLineCount
 }
 
