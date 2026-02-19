@@ -29,6 +29,13 @@ type File struct {
 	Includes []*FileImporter
 }
 
+func (f *File) String() string {
+	if f == nil {
+		return "nil"
+	}
+	return f.FileName
+}
+
 type FileImporter struct {
 	File   *File // File including this file
 	LineNo int   // Line number
@@ -84,9 +91,10 @@ func FileUsage(a task.Task) task.Task {
 				log.CurrentFile.ImportedBy(file)
 			}
 
+			old := log.CurrentFile
 			log.CurrentFile = file
-			if *verbose {
-				log.Printf("Entering %s", log.CurrentFile.FileName)
+			if *verbose && old != file {
+				log.Printf("Entering %s", util.StripCWD(log.CurrentFile.FileName))
 			}
 		}
 

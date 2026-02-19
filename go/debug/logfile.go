@@ -95,10 +95,10 @@ func (log *LogFile) Close() {
 }
 
 func (log *LogFile) GetLineNo() int {
-	if log.CurrentFile != nil {
-		return log.CurrentFile.LineNo
-	}
-	return 0
+	//if log.CurrentFile != nil {
+	//	return log.CurrentFile.LineNo
+	//}
+	return log.logLineCount
 }
 
 func (log *LogFile) GetLine(i int) string {

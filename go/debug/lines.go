@@ -3,8 +3,8 @@ package debug
 import (
 	"context"
 	"flag"
-	"fmt"
 	state2 "github.com/peter-mount/retep/go/state"
+	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/regex"
 	"github.com/peter-mount/retep/go/util/task"
 )
@@ -58,32 +58,48 @@ func AddLogLine(a task.Task) task.Task {
 // LogContext Handle ( ) nesting
 func LogContext(a task.Task) task.Task {
 	return func(ctx context.Context) error {
-		state := state2.GetState(ctx)
+		var err error
 
+		found := false
 		log := GetLogFile(ctx)
 		for _, match := range nestRegex.FindAllStringSubmatch(log.CurrentLine(), -1) {
+			found = true
+
 			switch match[pNestType] {
 			case "(":
 				log.fileStack = append(log.fileStack, log.CurrentFile)
-				if *verbose && log.CurrentFile != nil {
-					log.Printf("push %s", log.CurrentFile.FileName)
-					fmt.Println(state.TrimmedLine)
-				}
+				err = a.Do(ctx)
 
 			case ")":
 				if len(log.fileStack) == 0 {
 					panic(log.Errorf("Empty File stack: %v", log.CurrentLine()))
 				}
+
+				old := log.CurrentFile
+
 				l := len(log.fileStack) - 1
 				log.CurrentFile = log.fileStack[l]
 				log.fileStack = log.fileStack[:l]
-				if *verbose && log.CurrentFile != nil {
-					fmt.Println(state.TrimmedLine)
-					log.Printf("pop %s", log.CurrentFile.FileName)
+
+				if *verbose && old != nil && old != log.CurrentFile {
+					log.Printf("Exiting %s", util.StripCWD(old.FileName))
 				}
+
+				err = a.Do(ctx)
+
+			default:
+				err = a.Do(ctx)
+			}
+
+			if err != nil {
+				break
 			}
 		}
 
-		return a.Do(ctx)
+		if err == nil && !found {
+			err = a.Do(ctx)
+		}
+
+		return err
 	}
 }

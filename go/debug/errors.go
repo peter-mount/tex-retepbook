@@ -3,12 +3,10 @@ package debug
 import (
 	"context"
 	"flag"
-	"fmt"
 	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/regex"
 	"github.com/peter-mount/retep/go/util/task"
-	"strconv"
-	"strings"
+	"slices"
 )
 
 var (
@@ -34,47 +32,48 @@ type Error struct {
 	lineNo      string
 	message     string
 	explanation []string
+	stack       []*File
 }
 
-func (e *Error) string() []string {
-	return []string{
-		fmt.Sprintf("%s:%s:Error %s", e.file.FileName, e.lineNo, e.message),
-	}
-}
-
-func (e *Error) String() string {
-	s := e.string()
-
-	for _, l := range e.explanation {
-		if len(l) > 0 {
-			s = append(s, e.explanation[0])
-			break
+func newError(stack []*File, m map[string]*File, f *File) []*File {
+	if f != nil {
+		key := f.FileName
+		//if !SkipFile(key) {
+		if _, exist := m[key]; !exist {
+			m[key] = f
+			stack = append(stack, f)
 		}
+		//}
 	}
-	return strings.Join(s, "\n")
-}
-
-func (e *Error) Explain() string {
-	l := e.string()
-	l = append(l, e.explanation...)
-	l = append(l, "File path:",
-		fmt.Sprintf("%s:%s Error at this location", e.file.FileName, e.lineNo))
-
-	for i, fi := range e.file.Includes {
-		l = append(l, fi.String()+" caller "+strconv.Itoa(i+1))
-	}
-
-	l = append(l, "", "-----")
-
-	return strings.Join(l, "\n")
+	return stack
 }
 
 func NewError(log *LogFile, lineNo, message string, explanation []string) *Error {
+	var stack []*File
+	m := make(map[string]*File)
+	stack = newError(stack, m, log.CurrentFile)
+	for _, f := range log.fileStack {
+		stack = newError(stack, m, f)
+	}
+	slices.Reverse(stack)
+
+	var ex []string
+	for _, e := range explanation {
+		for len(e) > 75 {
+			ex = append(ex, e[:75])
+			e = e[75:]
+		}
+		if e != "" {
+			ex = append(ex, e)
+		}
+	}
+
 	return &Error{
 		file:        log.CurrentFile,
 		lineNo:      lineNo,
 		message:     message,
-		explanation: explanation,
+		explanation: ex,
+		stack:       stack,
 	}
 }
 
@@ -88,17 +87,18 @@ func Errors(ctx context.Context) error {
 
 	txtError := NewError(log,
 		errorMessage[pErrorLine], errorMessage[pErrorText2],
-		log.GetLines(startNo+1, LogBufferSize))
+		log.GetLines(startNo, LogBufferSize))
 
-	if *errorFlag {
-		fmt.Println(txtError.Explain())
+	if *verbose {
+		log.Printf("Error %s:%s", txtError.message, txtError.lineNo)
 	}
 
-	ea, exists := log.errors[txtError.file.FileName]
+	key := txtError.file.FileName
+	ea, exists := log.errors[key]
 	if !exists {
-		log.errorSeq = append(log.errorSeq, txtError.file.FileName)
+		log.errorSeq = append(log.errorSeq, key)
 	}
-	log.errors[txtError.file.FileName] = append(ea, txtError)
+	log.errors[key] = append(ea, txtError)
 
 	log.counters.Increment("Errors")
 	log.Clear()
@@ -106,8 +106,8 @@ func Errors(ctx context.Context) error {
 }
 
 func (log *LogFile) reportErrors(s util.ReportSection) {
-	s.Headers("Line", "Error").
-		SetLeft(1)
+	s.Headers("Error").
+		SetLeft(0)
 
 	first := true
 	for _, k := range log.errorSeq {
@@ -118,17 +118,19 @@ func (log *LogFile) reportErrors(s util.ReportSection) {
 				s.Separator()
 			}
 
-			s.Append("Error", v.message)
-
 			for _, l := range v.explanation {
-				s.Append("", l)
+				s.Append(l)
 			}
 
-			s.Append(v.lineNo, v.file.FileName)
+			s.Append("")
+			s.Append("Possible locations of error:")
 
-			for _, fi := range v.file.Includes {
-				l := strconv.Itoa(fi.LineNo)
-				s.Append(l, util.StripCWD(fi.File.FileName)+":"+l)
+			for _, fi := range v.stack {
+				l := v.lineNo
+				if !IsFileValid(fi.FileName) {
+					l = "n/a"
+				}
+				s.Append(util.StripCWD(fi.FileName) + ":" + l)
 			}
 		}
 	}

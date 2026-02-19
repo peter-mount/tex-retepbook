@@ -23,7 +23,7 @@ type ReportSection interface {
 
 	Separator() ReportSection
 
-	Append(l, v string, a ...string) ReportSection
+	Append(l string, a ...string) ReportSection
 	AppendN(l string, v int) ReportSection
 
 	End() Report
@@ -215,9 +215,9 @@ func (s *reportSection) AppendN(l string, v int) ReportSection {
 	return s.Append(l, strconv.Itoa(v))
 }
 
-func (s *reportSection) Append(l, v string, a ...string) ReportSection {
+func (s *reportSection) Append(l string, a ...string) ReportSection {
 	var line []string
-	line = append(line, l, v)
+	line = append(line, l)
 	line = append(line, a...)
 
 	s.lines = append(s.lines, line)

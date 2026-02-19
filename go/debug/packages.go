@@ -77,6 +77,7 @@ func (log *LogFile) reportPackages(s util.ReportSection) {
 		numLines := len(lines)
 		v := strconv.Itoa(numLines)
 		i := 0
+		l = append(l, v)
 		for _, e := range lines {
 			if SkipFile(e.FileName) {
 				continue
@@ -85,14 +86,15 @@ func (log *LogFile) reportPackages(s util.ReportSection) {
 			l = append(l, filepath.Base(e.FileName))
 			i++
 			if (i % 5) == 0 {
-				s.Append(k, v, l...)
+				s.Append(k, l...)
 				l = nil
-				k, v = "", ""
+				k = ""
+				l = append(l, "")
 			}
 		}
 
 		if len(l) > 0 {
-			s.Append(k, v, l...)
+			s.Append(k, l...)
 		}
 	}
 }
