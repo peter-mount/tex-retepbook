@@ -14,13 +14,13 @@ func main() {
 	flag.Parse()
 
 	if err := task.Of().
-		Then(debug.FileUsage).
 		Then(debug.Counters).
 		Then(debug.Packages).
 		Then(debug.Errors).
 		//
-		Using(debug.AddLogLine).
+		Using(debug.FileUsage).
 		Using(debug.LogContext).
+		Using(debug.AddLogLine).
 		Using(file.Scanner).
 		Using(debug.NewLogFile).
 		Using(file.ScanArgs).

@@ -40,7 +40,7 @@ type LogFile struct {
 	fileStack      []*File             // stack of files
 	fileExtensions util.Counter        // Counter of file extensions
 	errors         map[string][]*Error // Errors
-	errorSeq       []string
+	errorSeq       []string            // Sequence of packages errors first generated in
 }
 
 func GetLogFile(ctx context.Context) *LogFile {

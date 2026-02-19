@@ -2,6 +2,7 @@ package debug
 
 import (
 	"context"
+	"flag"
 	"fmt"
 	state2 "github.com/peter-mount/retep/go/state"
 	"github.com/peter-mount/retep/go/util/regex"
@@ -11,6 +12,8 @@ import (
 var (
 	pNestType int
 	nestRegex = regex.New().OneOf(&pNestType, "(", ")").MustCompile()
+
+	verbose = flag.Bool("v", false, "Verbose")
 )
 
 // AddLogLine adds the current line to LogFile, handling joining wrapped lines
@@ -62,11 +65,9 @@ func LogContext(a task.Task) task.Task {
 			switch match[pNestType] {
 			case "(":
 				log.fileStack = append(log.fileStack, log.CurrentFile)
-				fmt.Println(state.TrimmedLine)
-				if log.CurrentFile != nil {
+				if *verbose && log.CurrentFile != nil {
 					log.Printf("push %s", log.CurrentFile.FileName)
-				} else {
-					log.Printf("push nil")
+					fmt.Println(state.TrimmedLine)
 				}
 
 			case ")":
@@ -76,11 +77,9 @@ func LogContext(a task.Task) task.Task {
 				l := len(log.fileStack) - 1
 				log.CurrentFile = log.fileStack[l]
 				log.fileStack = log.fileStack[:l]
-				if log.CurrentFile != nil {
+				if *verbose && log.CurrentFile != nil {
 					fmt.Println(state.TrimmedLine)
 					log.Printf("pop %s", log.CurrentFile.FileName)
-				} else {
-					log.Printf("pop nil")
 				}
 			}
 		}

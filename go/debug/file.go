@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/regex"
+	"github.com/peter-mount/retep/go/util/task"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -69,35 +70,40 @@ func (f *File) GetPackageName() string {
 	return StripCWD(f.FileName)
 }
 
-func FileUsage(ctx context.Context) error {
-	log := GetLogFile(ctx)
+func FileUsage(a task.Task) task.Task {
+	return func(ctx context.Context) error {
+		log := GetLogFile(ctx)
 
-	if _, match := log.FindLast(fileNameRegexp); match != nil {
-		fileName, fileExt := match[pFileName], match[pFileExtension]
+		//if _, match := log.FindLast(fileNameRegexp); match != nil {
+		if match := fileNameRegexp.FindStringSubmatch(log.CurrentLine()); match != nil {
+			fileName, fileExt := match[pFileName], match[pFileExtension]
 
-		if absPath, err := filepath.Abs(fileName); err == nil {
-			fileName = absPath
-		}
-
-		file, exist := log.texFiles[fileName]
-		if !exist {
-			file = &File{
-				LineNo:   1,
-				FileName: fileName,
+			if absPath, err := filepath.Abs(fileName); err == nil {
+				fileName = absPath
 			}
 
-			log.texFiles[fileName] = file
-			log.fileExtensions.Increment(fileExt)
+			file, exist := log.texFiles[fileName]
+			if !exist {
+				file = &File{
+					LineNo:   1,
+					FileName: fileName,
+				}
+
+				log.texFiles[fileName] = file
+				log.fileExtensions.Increment(fileExt)
+			}
+
+			// Record where we were referenced from
+			file.ImportedBy(log.CurrentFile)
+
+			log.CurrentFile = file
+			if *verbose {
+				log.Printf("Entering %s", log.CurrentFile.FileName)
+			}
 		}
 
-		// Record where we were referenced from
-		file.ImportedBy(log.CurrentFile)
-
-		log.CurrentFile = file
-		log.Printf("Entering %s", log.CurrentFile.FileName)
+		return a.Do(ctx)
 	}
-
-	return nil
 }
 
 func (log *LogFile) reportFiles(s util.ReportSection) {
