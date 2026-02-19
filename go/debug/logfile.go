@@ -7,6 +7,7 @@ import (
 	state2 "github.com/peter-mount/retep/go/state"
 	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/task"
+	"path/filepath"
 	"regexp"
 	"strings"
 )
@@ -29,8 +30,8 @@ const (
 
 type LogFile struct {
 	LogFileName    string             // Log File
-	lineNo         int                // Line number in log file
 	lines          []string           // Last LogBufferSize lines of file
+	logLineCount   int                // line count of log file
 	concatNext     bool               // if true then we wait for the next line before passing to consumers
 	Counters       util.Counter       // map of our counters and their values
 	packages       map[string][]*File //Map of packages and the line numbers in log file they were referenced
@@ -53,12 +54,14 @@ func NewLogFile(a task.Task) task.Task {
 
 		log := &LogFile{
 			LogFileName:    state.FileName,
-			lineNo:         0,
-			lines:          nil,
 			Counters:       make(util.Counter),
 			FileExtensions: make(util.Counter),
 			packages:       make(map[string][]*File),
 			texFiles:       make(map[string]*File),
+		}
+
+		if absPath, err := filepath.Abs(log.LogFileName); err == nil {
+			log.LogFileName = absPath
 		}
 
 		defer log.Close()
@@ -77,7 +80,10 @@ func (log *LogFile) Close() {
 }
 
 func (log *LogFile) GetLineNo() int {
-	return log.lineNo
+	if log.CurrentFile != nil {
+		return log.CurrentFile.LineNo
+	}
+	return 0
 }
 
 func (log *LogFile) GetLine(i int) string {
@@ -108,7 +114,7 @@ func (log *LogFile) Clear() {
 }
 
 func (log *LogFile) Sprintf(f string, a ...any) string {
-	return util.Join("", fmt.Sprintf(lineFormat, log.lineNo), fmt.Sprintf(f, a...))
+	return util.Join("", fmt.Sprintf(lineFormat, log.GetLineNo()), fmt.Sprintf(f, a...))
 }
 
 func (log *LogFile) Printf(f string, a ...any) {

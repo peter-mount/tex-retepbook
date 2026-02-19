@@ -3,6 +3,9 @@ package debug
 import (
 	"context"
 	"github.com/peter-mount/retep/go/util/regex"
+	"os"
+	"path/filepath"
+	"strings"
 )
 
 var (
@@ -20,14 +23,26 @@ var (
 )
 
 type File struct {
-	LogLineNo int
-	FileName  string
-	Includes  []*FileImporter
+	LineNo   int
+	FileName string
+	Includes []*FileImporter
 }
 
 type FileImporter struct {
 	File   *File // File including this file
 	LineNo int   // Line number
+}
+
+func (f *File) GetPackageName() string {
+	p, _ := filepath.Abs(f.FileName)
+
+	if pwd, err := os.Getwd(); err == nil {
+		if strings.HasPrefix(p, pwd) {
+			return p[len(pwd):]
+		}
+	}
+
+	return p
 }
 
 func FileUsage(ctx context.Context) error {
@@ -36,11 +51,15 @@ func FileUsage(ctx context.Context) error {
 	if _, match := log.FindLast(fileNameRegexp); match != nil {
 		fileName, fileExt := match[pFileName], match[pFileExtension]
 
+		if absPath, err := filepath.Abs(fileName); err == nil {
+			fileName = absPath
+		}
+
 		file, exist := log.texFiles[fileName]
 		if !exist {
 			file = &File{
-				LogLineNo: log.lineNo,
-				FileName:  fileName,
+				LineNo:   1,
+				FileName: fileName,
 			}
 
 			log.texFiles[fileName] = file
@@ -51,7 +70,7 @@ func FileUsage(ctx context.Context) error {
 		if log.CurrentFile != nil {
 			file.Includes = append(file.Includes, &FileImporter{
 				log.CurrentFile,
-				log.lineNo,
+				log.GetLineNo(),
 			})
 		}
 

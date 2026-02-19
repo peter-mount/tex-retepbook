@@ -3,6 +3,7 @@ package debug
 import (
 	"context"
 	"flag"
+	"fmt"
 	"github.com/peter-mount/retep/go/util/regex"
 	"github.com/peter-mount/retep/go/util/task"
 	"strings"
@@ -26,6 +27,44 @@ var (
 	errorFlag = flag.Bool("errors", false, "Show errors")
 )
 
+type Error struct {
+	file        *File
+	lineNo      string
+	message     string
+	explanation []string
+}
+
+func (e *Error) string() []string {
+	return []string{
+		fmt.Sprintf("%s:%s:Error %s", e.file.FileName, e.lineNo, e.message),
+	}
+}
+
+func (e *Error) String() string {
+	s := e.string()
+
+	for _, l := range e.explanation {
+		if len(l) > 0 {
+			s = append(s, e.explanation[0])
+			break
+		}
+	}
+	return strings.Join(s, "\n")
+}
+
+func (e *Error) Explain() string {
+	return strings.Join(append(e.string(), e.explanation...), "\n")
+}
+
+func NewError(log *LogFile, lineNo, message string, explanation []string) *Error {
+	return &Error{
+		file:        log.CurrentFile,
+		lineNo:      lineNo,
+		message:     message,
+		explanation: explanation,
+	}
+}
+
 func Errors(ctx context.Context) error {
 	log := GetLogFile(ctx)
 
@@ -34,11 +73,12 @@ func Errors(ctx context.Context) error {
 		return nil
 	}
 
-	msg := []string{errorMessage[pErrorText]}
-	msg = append(msg, log.GetLines(startNo+1, LogBufferSize)...)
+	txtError := NewError(log,
+		errorMessage[pErrorLine], errorMessage[pErrorText2],
+		log.GetLines(startNo+1, LogBufferSize))
 
 	if *errorFlag {
-		log.Printf("Error in line %s: %s\n%s\n", errorMessage[pErrorLine], errorMessage[pErrorText2], strings.Join(msg, "\n"))
+		fmt.Println(txtError.Explain())
 	}
 
 	log.Counters.Increment("Errors")
