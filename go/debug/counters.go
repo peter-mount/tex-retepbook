@@ -33,7 +33,7 @@ func Counters(ctx context.Context) error {
 	if match := counterRegex.FindStringSubmatch(log.CurrentLine()); match != nil {
 		name, cType, seq := match[pCounterName], match[pCounterType], match[pCounterSeq]
 
-		log.IncrementCounter(cType)
+		log.Counters.Increment(cType)
 
 		if *counterFlag {
 			log.Printf("Counter %s = %s %s", name, cType, seq)

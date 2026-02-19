@@ -56,9 +56,9 @@ func Packages(ctx context.Context) error {
 
 func (log *LogFile) AddPackage(packageType, name, file string) {
 	if _, exists := log.packages[name]; !exists {
-		log.IncrementCounter(packageType)
+		log.Counters.Increment(packageType)
 	}
-	log.packages[name] = append(log.packages[name], log.lineNo)
+	log.packages[name] = append(log.packages[name], log.CurrentFile)
 	if *packageFlag {
 		log.Printf("%s %s %s", packageType, name, file)
 	}

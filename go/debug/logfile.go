@@ -1,0 +1,146 @@
+package debug
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	state2 "github.com/peter-mount/retep/go/state"
+	"github.com/peter-mount/retep/go/util"
+	"github.com/peter-mount/retep/go/util/task"
+	"regexp"
+	"strings"
+)
+
+const (
+	logFileKey = "LogFile"
+
+	LogBufferSize = 12
+
+	LineNotFound = -1
+
+	lineFormat = "%06d: "
+
+	keyFormat     = "%16.16s "
+	headingFormat = "%s\n"
+	stringFormat  = keyFormat + "%s\n"
+	intFormat     = keyFormat + "% 5d\n"
+	intVarFormat  = keyFormat + "% 5d %v"
+)
+
+type LogFile struct {
+	LogFileName    string             // Log File
+	lineNo         int                // Line number in log file
+	lines          []string           // Last LogBufferSize lines of file
+	concatNext     bool               // if true then we wait for the next line before passing to consumers
+	Counters       util.Counter       // map of our counters and their values
+	packages       map[string][]*File //Map of packages and the line numbers in log file they were referenced
+	texFiles       map[string]*File   // Map of tex files processed and the line numbers in log file they were referenced
+	CurrentFile    *File              // Name of current tex file
+	fileStack      []*File            // stack of files
+	FileExtensions util.Counter       // Counter of file extensions
+}
+
+func GetLogFile(ctx context.Context) *LogFile {
+	if log, ok := ctx.Value(logFileKey).(*LogFile); ok {
+		return log
+	}
+	return nil
+}
+
+func NewLogFile(a task.Task) task.Task {
+	return func(ctx context.Context) error {
+		state := state2.GetState(ctx)
+
+		log := &LogFile{
+			LogFileName:    state.FileName,
+			lineNo:         0,
+			lines:          nil,
+			Counters:       make(util.Counter),
+			FileExtensions: make(util.Counter),
+			packages:       make(map[string][]*File),
+			texFiles:       make(map[string]*File),
+		}
+
+		defer log.Close()
+
+		fmt.Printf("Processing file: %s\n\n", log.LogFileName)
+
+		return a.Do(context.WithValue(ctx, logFileKey, log))
+	}
+}
+
+func (log *LogFile) Close() {
+	err := log.Report()
+	if err != nil {
+		panic(err)
+	}
+}
+
+func (log *LogFile) GetLineNo() int {
+	return log.lineNo
+}
+
+func (log *LogFile) GetLine(i int) string {
+	if i < 0 || i > len(log.lines) {
+		return ""
+	}
+	return log.lines[i]
+}
+
+func (log *LogFile) GetLines(s, e int) []string {
+	if s > e {
+		panic(fmt.Errorf("GetLines(%d,%d) start after end", s, e))
+	}
+
+	s, e = max(0, s), max(0, e)
+	l := len(log.lines) - 1
+	s, e = min(s, l), min(e, l)
+
+	var r []string
+	for i := s; i <= e; i++ {
+		r = append(r, log.lines[i])
+	}
+	return r
+}
+
+func (log *LogFile) Clear() {
+	log.lines = nil
+}
+
+func (log *LogFile) Sprintf(f string, a ...any) string {
+	return util.Join("", fmt.Sprintf(lineFormat, log.lineNo), fmt.Sprintf(f, a...))
+}
+
+func (log *LogFile) Printf(f string, a ...any) {
+	fmt.Println(log.Sprintf(f, a...))
+}
+
+func (log *LogFile) Errorf(f string, a ...any) error {
+	return errors.New(log.Sprintf(f, a...))
+}
+
+func (log *LogFile) Size() int {
+	return len(log.lines)
+}
+
+func (log *LogFile) CurrentLine() string {
+	return log.GetLine(len(log.lines) - 1)
+}
+
+func (log *LogFile) FindFirst(regex *regexp.Regexp) (int, []string) {
+	for i := 0; i < len(log.lines); i++ {
+		if match := regex.FindStringSubmatch(strings.Join(log.lines[i:], " ")); match != nil {
+			return i, match
+		}
+	}
+	return LineNotFound, nil
+}
+
+func (log *LogFile) FindLast(regex *regexp.Regexp) (int, []string) {
+	for i := len(log.lines) - 1; i > 0; i-- {
+		if match := regex.FindStringSubmatch(strings.Join(log.lines[i:], " ")); match != nil {
+			return i, match
+		}
+	}
+	return LineNotFound, nil
+}

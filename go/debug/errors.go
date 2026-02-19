@@ -41,7 +41,7 @@ func Errors(ctx context.Context) error {
 		log.Printf("Error in line %s: %s\n%s\n", errorMessage[pErrorLine], errorMessage[pErrorText2], strings.Join(msg, "\n"))
 	}
 
-	log.IncrementCounter("Errors")
+	log.Counters.Increment("Errors")
 	log.Clear()
 	return task.StopTask
 }

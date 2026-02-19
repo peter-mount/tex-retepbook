@@ -2,50 +2,56 @@ package debug
 
 import (
 	"flag"
-	"fmt"
-	"io"
+	"github.com/peter-mount/retep/go/util"
 	"sort"
 )
 
 var (
-	noReportFlag = flag.Bool("noreport", false, "Do not show report")
+	reportFlag = flag.String("o", "", "Write report to file")
 )
 
-func (log *LogFile) Report(w io.Writer) {
-	if *noReportFlag {
-		return
+func (log *LogFile) Report() error {
+	if *reportFlag == "" {
+		return nil
 	}
 
-	_, _ = fmt.Fprintf(w, stringFormat, "File", log.FileName)
-	_, _ = fmt.Fprintf(w, intFormat, "Lines", log.lineNo)
+	w, err := util.NewWriter(*reportFlag)
+	if err != nil {
+		return err
+	}
+	defer w.Close()
+
+	w.Writef("Log file: %s", log.LogFileName)
+	w.Writef(intFormat, "Lines", log.lineNo)
 
 	log.reportCounters(w)
 	log.reportPackages(w)
 
-	_, _ = fmt.Fprintln(w)
+	w.Writeln()
+
+	return w.Error()
 }
 
-func (log *LogFile) reportCounters(w io.Writer) {
-	var l []string
-	for k, _ := range log.counters {
-		l = append(l, k)
-	}
+func (log *LogFile) reportCounters(w *util.Writer) {
+	reportCounter("Counter", log.Counters, w)
+	reportCounter("File Extension", log.FileExtensions, w)
+}
 
-	if len(l) > 0 {
-		sort.SliceStable(l, func(i, j int) bool {
-			return l[i] < l[j]
-		})
-
-		_, _ = fmt.Fprintln(w)
-		_, _ = fmt.Fprintf(w, stringFormat, "Counter", "Value")
-
-		for _, k := range l {
-			_, _ = fmt.Fprintf(w, intFormat, k, log.counters[k])
+func reportCounter(label string, c util.Counter, w *util.Writer) {
+	first := false
+	_ = c.ForEach(func(s string, i int) error {
+		if !first {
+			first = true
+			w.Writeln()
+			w.Writef(stringFormat, label, "Count")
 		}
-	}
+
+		w.Writef(intFormat, s, i)
+		return nil
+	})
 }
 
-func (log *LogFile) reportPackages(w io.Writer) {
+func (log *LogFile) reportPackages(w *util.Writer) {
 	var l []string
 	for k, c := range log.packages {
 		if len(c) > 0 {
@@ -58,15 +64,15 @@ func (log *LogFile) reportPackages(w io.Writer) {
 			return l[i] < l[j]
 		})
 
-		_, _ = fmt.Fprintln(w)
-		_, _ = fmt.Fprintf(w, headingFormat, "Packages used more than once")
-		_, _ = fmt.Fprintf(w, stringFormat, "Package", "Usage Lines")
+		w.Writeln()
+		w.Writef(headingFormat, "Packages used more than once")
+		w.Writef(stringFormat, "Package", "Usage Lines")
 
 		for _, k := range l {
 			lines := log.packages[k]
 			numLines := len(lines)
 			if numLines > 1 {
-				_, _ = fmt.Fprintf(w, intVarFormat, k, numLines, lines)
+				w.Writef(intVarFormat, k, numLines, lines)
 			}
 		}
 	}

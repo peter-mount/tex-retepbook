@@ -11,37 +11,22 @@ import (
 )
 
 func main() {
-	followFile := flag.Bool("F", false, "Follow log in real time")
 	flag.Parse()
 
-	projects := flag.Args()
-
-	switch {
-	case len(projects) == 0:
-		flag.PrintDefaults()
+	if err := task.Of().
+		Then(debug.FileUsage).
+		Then(debug.Counters).
+		Then(debug.Packages).
+		Then(debug.Errors).
+		//
+		Using(debug.AddLogLine).
+		Using(file.Scanner).
+		Using(debug.NewLogFile).
+		Using(file.ScanArgs).
+		//
+		Do(context.Background()); err != nil {
+		_, _ = fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
-
-	case *followFile && len(projects) > 1:
-		_, _ = fmt.Fprintln(os.Stderr, "Can only follow one project at a time")
-		os.Exit(1)
-
-	case *followFile:
-
-	default:
-		if err := task.Of().
-			Then(debug.Counters).
-			Then(debug.Packages).
-			Then(debug.Errors).
-			//
-			Using(debug.AddLogLine).
-			Using(file.Scanner).
-			Using(debug.NewLogFile).
-			Using(file.ScanArgs).
-			//
-			Do(context.Background()); err != nil {
-			_, _ = fmt.Fprintln(os.Stderr, err)
-			os.Exit(1)
-		}
 	}
 
 }
