@@ -1,6 +1,7 @@
 package util
 
 import (
+	"bytes"
 	"strconv"
 	"strings"
 )
@@ -13,6 +14,7 @@ type Report interface {
 
 	Write(w *Writer)
 	WriteToFile(string) error
+	String() string
 }
 
 type ReportSection interface {
@@ -50,6 +52,12 @@ func (r *report) WriteToFile(fileName string) error {
 	r.Write(w)
 
 	return w.Error()
+}
+
+func (r *report) String() string {
+	var buf bytes.Buffer
+	r.Write(NewIoWriter(&buf))
+	return buf.String()
 }
 
 func (r *report) CounterSection(title, label string, c Counter) Report {

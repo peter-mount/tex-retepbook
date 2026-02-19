@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"github.com/peter-mount/retep/go/util/regex"
 	"github.com/peter-mount/retep/go/util/task"
+	"strconv"
 	"strings"
 )
 
@@ -53,7 +54,18 @@ func (e *Error) String() string {
 }
 
 func (e *Error) Explain() string {
-	return strings.Join(append(e.string(), e.explanation...), "\n")
+	l := e.string()
+	l = append(l, e.explanation...)
+	l = append(l, "File path:",
+		fmt.Sprintf("%s:%s Error at this location", e.file.FileName, e.lineNo))
+
+	for i, fi := range e.file.Includes {
+		l = append(l, fi.String()+" caller "+strconv.Itoa(i+1))
+	}
+
+	l = append(l, "", "-----")
+
+	return strings.Join(l, "\n")
 }
 
 func NewError(log *LogFile, lineNo, message string, explanation []string) *Error {

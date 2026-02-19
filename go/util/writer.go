@@ -6,8 +6,8 @@ import (
 )
 
 type Writer struct {
-	w   io.WriteCloser // Writer to file being generated
-	err error          // Pending error
+	w   io.Writer // Writer to file being generated
+	err error     // Pending error
 }
 
 func NewWriter(destName string) (*Writer, error) {
@@ -18,13 +18,19 @@ func NewWriter(destName string) (*Writer, error) {
 	return &Writer{w: w}, nil
 }
 
+func NewIoWriter(w io.Writer) *Writer {
+	return &Writer{w: w}
+}
+
 func (w *Writer) Error() error {
 	return w.err
 }
 
 func (w *Writer) Close() {
 	if w != nil {
-		_ = w.w.Close()
+		if wc, ok := w.w.(io.WriteCloser); ok {
+			_ = wc.Close()
+		}
 	}
 }
 

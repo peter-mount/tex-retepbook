@@ -2,6 +2,7 @@ package debug
 
 import (
 	"context"
+	"fmt"
 	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/regex"
 	"os"
@@ -42,6 +43,10 @@ func (f *File) ImportedBy(b *File) {
 			LineNo: b.LineNo,
 		})
 	}
+}
+
+func (fi *FileImporter) String() string {
+	return fmt.Sprintf("%s:%d", fi.File.GetPackageName(), fi.LineNo)
 }
 
 func StripCWD(fileName string) string {
