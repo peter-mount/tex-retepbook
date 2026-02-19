@@ -17,9 +17,9 @@
 
 \newlength{\@retep@idx@len@text}% Length of the reference
 
-\global\newif\ifretep@idx@headings \retep@idx@headingstrue% True to indicate we want to show headings in the index
+\newif\ifretep@idx@headings \retep@idx@headingstrue% True to indicate we want to show headings in the index
 
-\global\newif\ifretep@idx@ref \retep@idx@reffalse% This will be true if we are processing a reference in an index item.
+\newif\ifretep@idx@ref \retep@idx@reffalse% This will be true if we are processing a reference in an index item.
 
 \newif\ifretep@idx@first \retep@idx@firstfalse% True if the first entry, false otherwise
 
@@ -38,7 +38,7 @@
 %%
 
 %%STOP
-\pgfkeys{
+\pgfkeys{%
 	%%START
 	/retep/index/reference/.code={\pgfkeys{/retep/index/reference/.cd,#1}},% Define the format of the generated index(s)
 	%%
@@ -53,7 +53,7 @@
 		\undef{#1}%
 		\newcommand*{#1}[2]{%
 			%% Mark as a reference so the caller can treat it as such
-			\global\retep@idx@reftrue%
+			\retep@idx@reftrue%
 			%% Pass it to the wrapped code for rendering
 			{#2}%
 		}
@@ -98,7 +98,7 @@
 %%SECTION Index Items
 
 %%STOP
-\pgfkeys{
+\pgfkeys{%
 %%START
 	/retep/index/item/.code={\pgfkeys{/retep/index/item/.cd,#1}},% Apply key config against this key
 	%%
@@ -191,7 +191,7 @@
 
 %% Copy of original \textbackslash hyperxindexformat
 %%REFMACRO \hyperxindexformat
-\let\@retep@idx@hpx@orig\hyperxindexformat
+%\let\@retep@idx@hpx@orig\hyperxindexformat
 
 %%STOPMACRO
 %%DEFMACRO \@retepIdxItem
@@ -204,6 +204,9 @@
 %%         see \retepIdxItem
 %%END
 \newcommand*\@retepIdxItem[3]{%
+	%% Save the current definitions
+	\let\@retep@idx@hpg@orig\hyperpage
+	\let\@retep@idx@hpx@orig\hyperxindexformat
 	%% \textbackslash @retep@temp holds the index entries label
 	\def\@retep@temp{\csuse{@retep@idx@lev@#1@p}{#2}\csuse{@retep@idx@lev@#1@s}}%
 	%% calculate the width of the label
@@ -285,7 +288,7 @@
 %%SUBSECTION Generate an index header
 
 %%STOP
-\pgfkeys{
+\pgfkeys{%
 %%START
 	/retep/index/headings/.code={\pgfkeys{/retep/index/headings/.cd,#1}},% Index headings
 	%%
@@ -462,7 +465,7 @@
 }
 
 %%STOP
-\pgfkeys{
+\pgfkeys{%
 %%START
 	/retep/index/.cd,
 	%%
@@ -554,7 +557,7 @@
 %%SUBSECTION Configuration
 
 %%STOP
-\pgfkeys{
+\pgfkeys{%
 %%START
 	/retep/index/env/.cd,
 	%%
@@ -575,7 +578,7 @@
 %% These handle \textbackslash hyperpage
 %%REFMACRO \hyperpage
 %% Copy of original \textbackslash hyperpage
-\let\@retep@idx@hpg@orig\hyperpage
+%\let\@retep@idx@hpg@orig\hyperpage
 
 %%STOPMACRO
 %%DEFMACRO \@retep@idx@hpg

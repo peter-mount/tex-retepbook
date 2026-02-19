@@ -295,20 +295,20 @@
 %%CLEARPAGE
 %%SECTION pgfkeys handlers
 
-\pgfkeysdef{/handlers/.print to log}{% pgfkeys handler to print \#1 to the log file
-	\pgfkeysgetvalue{\pgfkeyscurrentpath}{\temp}%
-	%% XXXX is a rare prefix in the log, so can be grepped easily
-	\typeout{XXXX \pgfkeyscurrentpath = \temp}%
-}
-
-\pgfkeysdef{/handlers/.value of}{% Simple handler which returns the current value
-	\pgfkeysvalueof{\pgfkeyscurrentpath}%
-}
-
-\pgfkeysdef{/handlers/.vref}{% Passes the value to vref for output. If the reference does not exist then it returns nothing.
-	\pgfkeysgetvalue{\pgfkeyscurrentpath}{\temp}%
-	\ifcsdef{r@\temp}{\vref\temp}{}%
-}%
+%\pgfkeysdef{/handlers/.print to log}{% pgfkeys handler to print \#1 to the log file
+%	\pgfkeysgetvalue{\pgfkeyscurrentpath}{\temp}%
+	% XXXX is a rare prefix in the log, so can be grepped easily
+%	\typeout{XXXX \pgfkeyscurrentpath = \temp}%
+%}
+%
+%\pgfkeysdef{/handlers/.value of}{% Simple handler which returns the current value
+%	\pgfkeysvalueof{\pgfkeyscurrentpath}%
+%}
+%
+%\pgfkeysdef{/handlers/.vref}{% Passes the value to vref for output. If the reference does not exist then it returns nothing.
+%	\pgfkeysgetvalue{\pgfkeyscurrentpath}{\temp}%
+%	\ifcsdef{r@\temp}{\vref\temp}{}%
+%}%
 
 %%SECTION References
 %%STOPMACRO

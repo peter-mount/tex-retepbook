@@ -12,12 +12,11 @@ An example of this is \vrefSide{\textbackslash programAssembly}{retep:programmin
 The first thing to do is to create a new table key.
 
 To do this you use the \textbf{\textbackslash retepCommonTableInit} macro passing it the full key name for the table.
-\begin{programSynopsys}
-	\name			\textbackslash retepCommonTableInit
-	\syntax			\textbackslash retepCommonTableInit\{key\}
-	\description	Create table config under the supplied key
-	
-\end{programSynopsys}
+\programSynopsis{
+	name={\textbackslash retepCommonTableInit},
+	syntax={\textbackslash retepCommonTableInit\{key\}},
+	description={Create table config under the supplied key},
+}
 This will then create the keys listed in Table \vref{retep:common:tables:keys} as subkeys to that key.
 
 \begin{table}[ht]
@@ -80,12 +79,11 @@ Listing \vref{retep:common:tables:config:lst} shows an example of creating and c
 \index{\textbackslash retepCommonTable|indexdefinition}
 \index{retep-common!\textbackslash retepCommonTable|indexdefinition}
 To use a table you call the \textbf{\textbackslash retepCommonTable} macro.
-\begin{programSynopsys}
-	\name			\textbackslash retepCommonTable
-	\syntax			\textbackslash retepCommonTable\{key\}\{before\}\{code\}
-	\description	Use table config to typeset a table
-	
-\end{programSynopsys}
+\programSynopsis{
+	name={\textbackslash retepCommonTable},
+	syntax{\textbackslash retepCommonTable\{key\}\{before\}\{code\}},
+	description={Use table config to typeset a table},
+}
 Here it takes three parameters.
 \begin{itemize}
 	\item[key]		The full path to the table config

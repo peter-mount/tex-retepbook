@@ -6,12 +6,11 @@
 \label{retep:math:retepTabular}
 \index{\textbackslash retepTabular|indexdefinition}
 \index{retep-common!\textbackslash retepTabular|indexdefinition}
-\begin{programSynopsys}
-	\name			\textbackslash retepTabular
-	\syntax			\textbackslash retepTabular\{macro\}
-	\description	Begin a tabular environment taking the column definitions from a macro
-	
-\end{programSynopsys}
+\programSynopsis{
+	name={\textbackslash retepTabular},
+	syntax={\textbackslash retepTabular\{macro\}},
+	description={Begin a tabular environment taking the column definitions from a macro},
+}
 This macro begins a tabular environment. However, the regular tabular cannot take it's column definitions from a macro so cannot be dynamic on it's config.
 
 This macro gets around this limitation by using a trick that I found in CircuiTikZ\sidesupercite{texliveCircuiTikZ}.
