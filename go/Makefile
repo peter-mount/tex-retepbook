@@ -1,7 +1,7 @@
 include ../Makefile.inc
 include ../Makefile.common
 
-all: test $(PARSEDOC)
+all: test $(PARSEDOC) $(DEBUGGER)
 
 clean:
 	@$(call LOGPWD,"CLEAN")
@@ -9,7 +9,11 @@ clean:
 
 #%% \section{Source documentation generation}
 #%% Our custom tool to generate documentation from \teX source files
-$(PARSEDOC): bin/main.go $(wildcard **/*.go)
+$(PARSEDOC): bin/parsedoc/main.go $(wildcard **/*.go)
+	@$(call LOG,"GO BUILD", "$@")
+	@go build -o $@ $<
+
+$(DEBUGGER): bin/debugger/main.go $(wildcard **/*.go)
 	@$(call LOG,"GO BUILD", "$@")
 	@go build -o $@ $<
 
