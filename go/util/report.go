@@ -133,11 +133,10 @@ func (s *reportSection) ensureSpace(i int, str string) {
 }
 
 func (s *reportSection) ensureSpaceInner(i, l int) {
-	if i >= len(s.widths) {
-		s.widths = append(s.widths, l)
-	} else {
-		s.widths[i] = max(s.widths[i], l)
+	for i >= len(s.widths) {
+		s.widths = append(s.widths, 0)
 	}
+	s.widths[i] = max(s.widths[i], l)
 }
 
 func (s *reportSection) SetLeft(i int) ReportSection {

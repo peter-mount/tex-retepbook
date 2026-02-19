@@ -23,14 +23,14 @@ func (log *LogFile) Report() error {
 	return util.NewReport().
 		// Logfile details
 		Section("Log File").
-		Append("File name", StripCWD(log.LogFileName)).
+		Append("File name", util.StripCWD(log.LogFileName)).
 		AppendN("Size", int(fi.Size())).
 		AppendN("Lines", log.logLineCount).
 		End().
 		// Report sections
 		CounterSection("LaTeX Counters", "Counter", log.counters).
 		CounterSection("File extensions used", "Extension", log.fileExtensions).
-		AlternateSection("Package Use", log.reportPackages).
+		//AlternateSection("Package Use", log.reportPackages).
 		AlternateSection("Files", log.reportFiles).
 		AlternateSection("Errors", log.reportErrors).
 		//

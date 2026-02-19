@@ -6,10 +6,7 @@ import (
 	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/regex"
 	"github.com/peter-mount/retep/go/util/task"
-	"os"
 	"path/filepath"
-	"strconv"
-	"strings"
 )
 
 var (
@@ -50,24 +47,8 @@ func (fi *FileImporter) String() string {
 	return fmt.Sprintf("%s:%d", fi.File.GetPackageName(), fi.LineNo)
 }
 
-func StripCWD(fileName string) string {
-	p, _ := filepath.Abs(fileName)
-
-	if pwd, err := os.Getwd(); err == nil {
-		if strings.HasPrefix(p, pwd) {
-			p = p[len(pwd):]
-			if strings.HasPrefix(p, string(filepath.Separator)) {
-				p = "." + p
-			}
-			return p
-		}
-	}
-
-	return fileName
-}
-
 func (f *File) GetPackageName() string {
-	return StripCWD(f.FileName)
+	return util.StripCWD(f.FileName)
 }
 
 func FileUsage(a task.Task) task.Task {
@@ -77,6 +58,11 @@ func FileUsage(a task.Task) task.Task {
 		//if _, match := log.FindLast(fileNameRegexp); match != nil {
 		if match := fileNameRegexp.FindStringSubmatch(log.CurrentLine()); match != nil {
 			fileName, fileExt := match[pFileName], match[pFileExtension]
+
+			// Relative paths will be from where the log file is located not the cwd
+			if !filepath.IsAbs(fileName) {
+				fileName = filepath.Join(log.BaseDir, fileName)
+			}
 
 			if absPath, err := filepath.Abs(fileName); err == nil {
 				fileName = absPath
@@ -94,7 +80,9 @@ func FileUsage(a task.Task) task.Task {
 			}
 
 			// Record where we were referenced from
-			file.ImportedBy(log.CurrentFile)
+			if log.CurrentFile != nil && !SkipFile(log.CurrentFile.FileName) {
+				log.CurrentFile.ImportedBy(file)
+			}
 
 			log.CurrentFile = file
 			if *verbose {
@@ -107,7 +95,9 @@ func FileUsage(a task.Task) task.Task {
 }
 
 func (log *LogFile) reportFiles(s util.ReportSection) {
-	s.Headers("File", "Usage", "User", "Line")
+	s.Headers("Usage", "Includes").
+		SetLeft(0).
+		SetLeft(1)
 
 	if len(log.texFiles) == 0 {
 		return
@@ -131,18 +121,14 @@ func (log *LogFile) reportFiles(s util.ReportSection) {
 		k = filepath.Base(k)
 
 		includes := make(util.Counter)
-		m := make(map[string]*FileImporter)
 		for _, user := range file.Includes {
 			e := filepath.Base(user.File.FileName)
 			includes.Increment(e)
-			m[e] = user
 		}
 
-		v := strconv.Itoa(len(file.Includes))
 		for _, e := range includes.Keys() {
-			user := m[e]
-			s.Append(k, v, e, strconv.Itoa(user.LineNo))
-			k, v = "", ""
+			s.Append(k, e)
+			k = ""
 		}
 	}
 }

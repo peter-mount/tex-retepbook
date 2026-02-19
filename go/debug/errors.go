@@ -127,7 +127,8 @@ func (log *LogFile) reportErrors(s util.ReportSection) {
 			s.Append(v.lineNo, v.file.FileName)
 
 			for _, fi := range v.file.Includes {
-				s.Append(strconv.Itoa(fi.LineNo), fi.File.FileName)
+				l := strconv.Itoa(fi.LineNo)
+				s.Append(l, util.StripCWD(fi.File.FileName)+":"+l)
 			}
 		}
 	}

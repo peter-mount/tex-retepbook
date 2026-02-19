@@ -7,6 +7,7 @@ import (
 	state2 "github.com/peter-mount/retep/go/state"
 	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/task"
+	"os"
 	"path/filepath"
 	"regexp"
 	"strings"
@@ -30,6 +31,7 @@ const (
 
 type LogFile struct {
 	LogFileName    string              // Log File
+	BaseDir        string              // Base path to LogFileName
 	lines          []string            // Last LogBufferSize lines of file
 	logLineCount   int                 // line count of log file
 	concatNext     bool                // if true then we wait for the next line before passing to consumers
@@ -65,6 +67,16 @@ func NewLogFile(a task.Task) task.Task {
 
 		if absPath, err := filepath.Abs(log.LogFileName); err == nil {
 			log.LogFileName = absPath
+		}
+		log.BaseDir = filepath.Dir(log.LogFileName)
+
+		if pwd, err := os.Getwd(); err == nil {
+			if strings.HasPrefix(log.BaseDir, pwd) {
+				log.BaseDir = log.BaseDir[len(pwd):]
+				if strings.HasPrefix(log.BaseDir, string(filepath.Separator)) {
+					log.BaseDir = "." + log.BaseDir
+				}
+			}
 		}
 
 		defer log.Close()
