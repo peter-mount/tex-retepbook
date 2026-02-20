@@ -179,7 +179,8 @@ func (s *reportSection) write(w *Writer) {
 		return
 	}
 
-	var format, sep string
+	// Form format and separator for each column
+	var fa, sa []string
 	for i, e := range s.widths {
 		align := ""
 		if i < len(s.left) {
@@ -187,11 +188,23 @@ func (s *reportSection) write(w *Writer) {
 		}
 
 		l := strconv.Itoa(e)
-		format = format + "| %" + align + l + "." + l + "s "
-		sep = sep + "+" + strings.Repeat("-", e+2)
+		fa = append(fa, "%"+align+l+"."+l+"s")
+		sa = append(sa, strings.Repeat("-", e))
 	}
-	format = format + "|"
-	sep = sep + "+"
+
+	// Merge, only including column separators if we have more than 1 column
+	var format, sep string
+	switch len(s.widths) {
+	case 0:
+		return
+	case 1:
+		format = fa[0]
+		sep = sa[0]
+
+	default:
+		format = "| " + strings.Join(fa, " | ") + " |"
+		sep = "+-" + strings.Join(sa, "-+-") + "-+"
+	}
 
 	w.Writeln()
 	w.Writeln(s.title)
