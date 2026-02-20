@@ -576,7 +576,7 @@ func (m *SequentialMap[K, V]) ForEach(f func(K, V) error) error {
 }
 
 // Stack implements a FIFO stack
-type Stack[V any] []V
+type Stack[V comparable] []V
 
 // Push a value onto the stack
 func (s *Stack[V]) Push(v V) {
@@ -641,6 +641,15 @@ func (s *Stack[V]) Find(f func(V) bool) V {
 		}
 	}
 	return result
+}
+
+// AddToList adds the stack contents to the specified List.
+// This will order them with the most recent/top entry first then goes down the stack
+func (s *Stack[V]) AddToList(l *List[V]) {
+	_ = s.ForEach(func(_ int, v V) error {
+		l.Add(v)
+		return nil
+	})
 }
 
 // List is a slice of elements

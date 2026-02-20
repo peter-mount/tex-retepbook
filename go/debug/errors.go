@@ -2,7 +2,6 @@ package debug
 
 import (
 	"context"
-	"flag"
 	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/regex"
 	"github.com/peter-mount/retep/go/util/task"
@@ -22,8 +21,6 @@ var (
 			Group(&pErrorText2).Append(`.+`).End().
 			EndOfLine().
 			MustCompile()
-
-	errorFlag = flag.Bool("errors", false, "Show errors")
 )
 
 type Error struct {
@@ -54,10 +51,7 @@ func NewError(log *LogFile, lineNo, message string, explanation []string) *Error
 
 	// Create stack of files leading to this error
 	err.stack.Add(log.CurrentFile)
-	_ = log.fileStack.ForEach(func(_ int, file *File) error {
-		err.stack.Add(file)
-		return nil
-	})
+	log.fileStack.AddToList(&err.stack)
 
 	return err
 }

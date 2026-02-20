@@ -19,6 +19,7 @@ func main() {
 		Then(debug.OutputFiles).
 		Then(debug.Packages).
 		Then(debug.Errors).
+		Then(debug.Warnings).
 		//
 		Using(debug.LogContext).
 		Using(debug.AddLogLine).

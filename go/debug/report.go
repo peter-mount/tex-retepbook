@@ -41,6 +41,7 @@ func (log *LogFile) Report() error {
 		CounterSection("File extensions used", "Extension", log.fileExtensions, util.CounterCount|util.CounterTotal).
 		//AlternateSection("Package Use", log.reportPackages).
 		AlternateSection("Files read", log.reportFiles).
+		AlternateSection("Reported Warnings", log.reportWarnings).
 		AlternateSection("Reported Errors", log.reportErrors).
 		//
 		Write(w)

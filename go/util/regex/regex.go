@@ -105,6 +105,9 @@ func (b *builder) Group(i *int) Builder {
 func (b *builder) group(i *int, t string) Builder {
 	b.groupNum++
 	if i != nil {
+		if *i > 0 {
+			panic("group variable already in use")
+		}
 		*i = b.groupNum
 	}
 	return b.Append(`(`).begin(t)
