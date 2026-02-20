@@ -137,9 +137,33 @@ type Replacer[K comparable, V any] func(K, V) V
 // Map of key value pairs.
 type Map[K comparable, V any] map[K]V
 
+func (m *Map[K, V]) init() {
+	if *m == nil {
+		*m = make(Map[K, V])
+	}
+}
+
 // Get returns the named value or nil of not present
 func (m *Map[K, V]) Get(k K) V {
-	return (*m)[k]
+	v, _ := m.get(k)
+	return v
+}
+
+// ContainsKey returns true if the key exists
+func (m *Map[K, V]) ContainsKey(k K) bool {
+	_, exists := m.get(k)
+	return exists
+}
+
+func (m *Map[K, V]) get(k K) (V, bool) {
+	// Return nil or zero depending on type of V
+	if m == nil {
+		var r V
+		return r, false
+	}
+
+	v, exists := (*m)[k]
+	return v, exists
 }
 
 // IsEmpty returns true if the map is empty
@@ -154,18 +178,14 @@ func (m *Map[K, V]) Size() int {
 	return len(*m)
 }
 
-// ContainsKey returns true if the key exists
-func (m *Map[K, V]) ContainsKey(k K) bool {
-	_, exists := (*m)[k]
-	return exists
-}
-
 // Put a new value into the map. Any existing entry is replaced.
 // This does nothing if either key for value is nil.
 // The returned value is the original value or nil if not present.
 func (m *Map[K, V]) Put(k K, v V) V {
-	old := m.Get(k)
+	var old V
 	if !IsNil(k) && !IsNil(v) {
+		m.init()
+		old = (*m)[k]
 		(*m)[k] = v
 	}
 	return old
@@ -181,7 +201,7 @@ func (m *Map[K, V]) Put(k K, v V) V {
 //
 // If nil is returned then the key did not exist and the factory returned nil.
 func (m *Map[K, V]) PutIfAbsent(k K, f Factory[K, V]) V {
-	v, exists := (*m)[k]
+	v, exists := m.get(k)
 	if !exists {
 		v = f(k)
 		m.Put(k, v)
@@ -212,8 +232,10 @@ func (m *Map[K, V]) PutAll(b Map[K, V], f func(k K, v V) (K, V, error)) error {
 
 // Remove the named key, returning the value removed or nil if it didn't exist.
 func (m *Map[K, V]) Remove(k K) V {
-	old := m.Get(k)
-	delete(*m, k)
+	old, exists := m.get(k)
+	if exists {
+		delete(*m, k)
+	}
 	return old
 }
 
@@ -236,21 +258,25 @@ func (m *Map[K, V]) Replace(k K, f Replacer[K, V]) V {
 
 // Clear removes all keys from the map
 func (m *Map[K, V]) Clear() {
-	// Get a copy of the keys first, so we can safely delete them
-	var keys []K
-	for k, _ := range *m {
-		keys = append(keys, k)
-	}
-	for _, k := range keys {
-		m.Remove(k)
+	if m != nil {
+		// Get a copy of the keys first, so we can safely delete them
+		var keys []K
+		for k, _ := range *m {
+			keys = append(keys, k)
+		}
+		for _, k := range keys {
+			m.Remove(k)
+		}
 	}
 }
 
 // Keys returns a slice of the keys in the map.
 func (m *Map[K, V]) Keys() []K {
 	var l []K
-	for k, _ := range *m {
-		l = append(l, k)
+	if m != nil {
+		for k, _ := range *m {
+			l = append(l, k)
+		}
 	}
 	return l
 }
@@ -263,6 +289,9 @@ func (m *Map[K, V]) SortedKeys(f func(K, K) bool) []K {
 
 // ForEach calls a function for each key,value pair
 func (m *Map[K, V]) ForEach(f func(K, V) error) error {
+	if m == nil {
+		return nil
+	}
 	return ForEachMapKey(*m, f)
 }
 
