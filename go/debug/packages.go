@@ -24,11 +24,11 @@ var (
 
 func Packages(ctx context.Context) error {
 	log := GetLogFile(ctx)
+	buf := log.LineBuffer
 
-	startNo, match := log.FindLast(packageRegex)
-	if startNo != LineNotFound {
+	if startNo, match := buf.FindLast(packageRegex); startNo != util.LineNotFound {
 		log.AddPackage(match[pPackageType], match[pPackageName])
-		log.Clear()
+		buf.Clear()
 		return task.StopTask
 	}
 

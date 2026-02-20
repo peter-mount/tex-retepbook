@@ -9,7 +9,6 @@ import (
 	"github.com/peter-mount/retep/go/util/task"
 	"os"
 	"path/filepath"
-	"regexp"
 	"strings"
 )
 
@@ -17,8 +16,6 @@ const (
 	logFileKey = "LogFile"
 
 	LogBufferSize = 12
-
-	LineNotFound = -1
 
 	lineFormat = "%06d: "
 
@@ -31,7 +28,7 @@ const (
 type LogFile struct {
 	LogFileName    string                               // Log File
 	BaseDir        string                               // Base path to LogFileName
-	lines          []string                             // Last LogBufferSize lines of file
+	LineBuffer     util.LineBuffer                      // Buffer of lines being processed
 	concatNext     bool                                 // if true then we wait for the next line before passing to consumers
 	stats          util.Counter                         // Statistics
 	counters       util.Counter                         // map of our counters and their values
@@ -57,6 +54,7 @@ func NewLogFile(a task.Task) task.Task {
 
 		log := &LogFile{
 			LogFileName:    state.FileName,
+			LineBuffer:     util.NewLineBuffer(LogBufferSize),
 			stats:          make(util.Counter),
 			counters:       make(util.Counter),
 			packages:       make(map[string][]*File),
@@ -100,33 +98,6 @@ func (log *LogFile) GetLineNo() int {
 	return log.stats.Get(logLineCount)
 }
 
-func (log *LogFile) GetLine(i int) string {
-	if i < 0 || i > len(log.lines) {
-		return ""
-	}
-	return log.lines[i]
-}
-
-func (log *LogFile) GetLines(s, e int) []string {
-	if s > e {
-		panic(fmt.Errorf("GetLines(%d,%d) start after end", s, e))
-	}
-
-	s, e = max(0, s), max(0, e)
-	l := len(log.lines) - 1
-	s, e = min(s, l), min(e, l)
-
-	var r []string
-	for i := s; i <= e; i++ {
-		r = append(r, log.lines[i])
-	}
-	return r
-}
-
-func (log *LogFile) Clear() {
-	log.lines = nil
-}
-
 func (log *LogFile) Sprintf(f string, a ...any) string {
 	return util.Join("", fmt.Sprintf(lineFormat, log.GetLineNo()), fmt.Sprintf(f, a...))
 }
@@ -137,30 +108,4 @@ func (log *LogFile) Printf(f string, a ...any) {
 
 func (log *LogFile) Errorf(f string, a ...any) error {
 	return errors.New(log.Sprintf(f, a...))
-}
-
-func (log *LogFile) Size() int {
-	return len(log.lines)
-}
-
-func (log *LogFile) CurrentLine() string {
-	return log.GetLine(len(log.lines) - 1)
-}
-
-func (log *LogFile) FindFirst(regex *regexp.Regexp) (int, []string) {
-	for i := 0; i < len(log.lines); i++ {
-		if match := regex.FindStringSubmatch(strings.Join(log.lines[i:], " ")); match != nil {
-			return i, match
-		}
-	}
-	return LineNotFound, nil
-}
-
-func (log *LogFile) FindLast(regex *regexp.Regexp) (int, []string) {
-	for i := len(log.lines) - 1; i > 0; i-- {
-		if match := regex.FindStringSubmatch(strings.Join(log.lines[i:], " ")); match != nil {
-			return i, match
-		}
-	}
-	return LineNotFound, nil
 }

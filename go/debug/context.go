@@ -28,7 +28,7 @@ var (
 func LogContext(a task.Task) task.Task {
 	return func(ctx context.Context) error {
 		log := GetLogFile(ctx)
-		for _, match := range nestRegex.FindAllStringSubmatch(log.CurrentLine(), -1) {
+		for _, match := range nestRegex.FindAllStringSubmatch(log.LineBuffer.CurrentLine(), -1) {
 			switch match[pNestType] {
 			case "(":
 				log.enterFile(match[pFileName])

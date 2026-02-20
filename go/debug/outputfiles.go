@@ -21,7 +21,7 @@ var (
 func OutputFiles(ctx context.Context) error {
 	log := GetLogFile(ctx)
 
-	if match := outputFileRegex.FindStringSubmatch(log.CurrentLine()); match != nil {
+	if match := log.LineBuffer.FindStringSubmatch(outputFileRegex); match != nil {
 		log.outputFiles.Increment(match[pOutputFileName])
 		return task.StopTask
 	}

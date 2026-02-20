@@ -30,7 +30,7 @@ var (
 func Counters(ctx context.Context) error {
 	log := GetLogFile(ctx)
 
-	if match := counterRegex.FindStringSubmatch(log.CurrentLine()); match != nil {
+	if match := counterRegex.FindStringSubmatch(log.LineBuffer.CurrentLine()); match != nil {
 		name, cType, seq := match[pCounterName], match[pCounterType], match[pCounterSeq]
 
 		log.counters.Increment(cType)

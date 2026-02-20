@@ -81,15 +81,16 @@ func NewError(log *LogFile, lineNo, message string, explanation []string) *Error
 // Errors scans the log for errors
 func Errors(ctx context.Context) error {
 	log := GetLogFile(ctx)
+	buf := log.LineBuffer
 
-	startNo, errorMessage := log.FindLast(errorRegex)
-	if startNo == LineNotFound {
+	startNo, errorMessage := buf.FindLast(errorRegex)
+	if startNo == util.LineNotFound {
 		return nil
 	}
 
 	txtError := NewError(log,
 		errorMessage[pErrorLine], errorMessage[pErrorText2],
-		log.GetLines(startNo, LogBufferSize))
+		buf.GetLines(startNo, LogBufferSize))
 
 	if *verbose {
 		log.Printf("Error %s:%s", txtError.message, txtError.lineNo)
@@ -102,7 +103,7 @@ func Errors(ctx context.Context) error {
 		})
 
 	log.stats.Increment("Errors")
-	log.Clear()
+	log.LineBuffer.Clear()
 	return task.StopTask
 }
 
