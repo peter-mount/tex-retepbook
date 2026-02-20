@@ -12,15 +12,23 @@ var (
 	pErrorLine  int
 	pErrorText2 int
 	errorRegex  = regex.New().
-			StartOfLine().
-			Append(`!`).WhiteSpace().
-			Group(&pErrorText).Append(`.+`).End().
-			Append(`l\.`).
-			Group(&pErrorLine).Append(`[0-9]+`).End().
-			WhiteSpace().
-			Group(&pErrorText2).Append(`.+`).End().
-			EndOfLine().
-			MustCompile()
+		//
+		StartOfLine().
+		Append(`!`).WhiteSpace().
+		Group(&pErrorText).Append(`.+`).End().
+		//
+		WhiteSpace().
+		Group(nil).
+		Append(`l\.`).
+		Or().Append(`line`).
+		End().
+		WhiteSpace().
+		//
+		Group(&pErrorLine).Append(`[0-9]+`).End().
+		WhiteSpace().
+		Group(&pErrorText2).Append(`.+`).End().
+		EndOfLine().
+		MustCompile()
 )
 
 type Error struct {

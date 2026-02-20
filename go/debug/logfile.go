@@ -23,6 +23,7 @@ const (
 	logFileSize  = "Log size"
 	filesOpened  = "Filed read"
 	filesWritten = "Files written"
+	fatalError   = "Fatal Errors"
 )
 
 type LogFile struct {

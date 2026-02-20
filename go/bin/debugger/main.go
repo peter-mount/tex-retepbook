@@ -18,6 +18,7 @@ func main() {
 		Then(debug.Counters).
 		Then(debug.OutputFiles).
 		Then(debug.Packages).
+		Then(debug.FatalError).
 		Then(debug.Errors).
 		Then(debug.Warnings).
 		//
