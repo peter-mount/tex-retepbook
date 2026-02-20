@@ -21,6 +21,22 @@ func AppendIfNotPresent[S ~[]E, E comparable](s S, v E) S {
 	return s
 }
 
+// SortEntries returns a new slice with the elements sorted by a function which accepts two elements.
+func SortEntries[S ~[]E, E any](s S, f func(E, E) bool) []E {
+	var l []E
+	for _, e := range s {
+		l = append(l, e)
+	}
+	return sortEntries(l, f)
+}
+
+func sortEntries[S ~[]E, E any](s S, f func(E, E) bool) []E {
+	sort.SliceStable(s, func(i, j int) bool {
+		return f(s[i], s[j])
+	})
+	return s
+}
+
 // ForEachEntry calls a function for every entry within a slice
 func ForEachEntry[S ~[]E, E any](s S, f func(E) error) error {
 	for _, v := range s {
@@ -214,6 +230,21 @@ func (m *Map[K, V]) Clear() {
 	}
 }
 
+// Keys returns a slice of the keys in the map.
+func (m *Map[K, V]) Keys() []K {
+	var l []K
+	for k, _ := range *m {
+		l = append(l, k)
+	}
+	return l
+}
+
+// SortedKeys returns a slice of keys sorted by a function.
+// The function should return true if the first key precedes the second
+func (m *Map[K, V]) SortedKeys(f func(K, K) bool) []K {
+	return sortEntries(m.Keys(), f)
+}
+
 // ForEach calls a function for each key,value pair
 func (m *Map[K, V]) ForEach(f func(K, V) error) error {
 	return ForEachMapKey(*m, f)
@@ -341,6 +372,28 @@ func (m *StringMap[V]) ForEachSortedInsensitiveKey(f func(string, V) error) erro
 	return ForEachMapSortedInsensitiveKey(*m, f)
 }
 
+// Keys returns a slice of the keys in the map.
+func (m *StringMap[V]) Keys() []string {
+	var l []string
+	for k, _ := range *m {
+		l = append(l, k)
+	}
+	return l
+}
+
+// SortedKeys returns a slice of keys sorted by a function.
+// The function should return true if the first string precedes the second
+func (m *StringMap[V]) SortedKeys(f func(string, string) bool) []string {
+	return sortEntries(m.Keys(), f)
+}
+
+// ForEachSliceStable like ForEachSortedInsensitiveKey except the key is passed to a function to translate it first.
+func (m *StringMap[V]) ForEachSliceStable(t func(a, b string) bool, f func(string, V) error) error {
+	return forEachMapKey(*m, f, func(_ StringMap[V]) []string {
+		return m.SortedKeys(t)
+	})
+}
+
 // SequentialMap of key value pairs.
 type SequentialMap[K comparable, V any] struct {
 	m map[K]V // Underlying map
@@ -368,6 +421,11 @@ func (m *SequentialMap[K, V]) IsEmpty() bool {
 func (m *SequentialMap[K, V]) ContainsKey(k K) bool {
 	_, exists := m.getMap()[k]
 	return exists
+}
+
+// Keys returns a slice of the keys in the map.
+func (m *SequentialMap[K, V]) Keys() []K {
+	return m.s.Slice()
 }
 
 // Put a new value into the map. Any existing entry is replaced.
@@ -572,4 +630,16 @@ func (l *List[E]) Clear() {
 // ForEach calls a function for each element in the List
 func (l *List[E]) ForEach(f func(E) error) error {
 	return ForEachEntry(*l, f)
+}
+
+// Slice returns a copy of the elements in a new slice
+func (l *List[E]) Slice() []E {
+	e := make([]E, l.Size())
+	copy(e, *l)
+	return e
+}
+
+// Sort sorts the list. The function should return true if the first element precedes the second.
+func (l *List[E]) Sort(f func(E, E) bool) {
+	SortEntries(*l, f)
 }

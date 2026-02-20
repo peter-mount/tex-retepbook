@@ -3,7 +3,6 @@ package debug
 import (
 	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/regex"
-	"path/filepath"
 )
 
 var (
@@ -59,34 +58,36 @@ func (log *LogFile) reportFiles(s util.ReportSection) {
 		return
 	}
 
-	_ = log.texFiles.ForEachSortedInsensitiveKey(func(k string, file *File) error {
-		if SkipFile(k) {
+	_ = log.texFiles.ForEachSliceStable(
+		util.StripCWDSlicer,
+		func(k string, file *File) error {
+			if SkipFile(k) {
+				return nil
+			}
+
+			k = util.StripCWD(k)
+
+			lOpen, lBy := len(file.imports), len(file.importer)
+			lMax := max(lOpen, lBy)
+			for i := 0; i < lMax; i++ {
+				opens, opened := "", ""
+				if i < lOpen { //&& !SkipFile(file.imports[i].FileName) {
+					opens = util.StripCWD(file.imports[i].String())
+				}
+
+				if i < lBy { //&& !SkipFile(file.importer[i].FileName) {
+					opened = util.StripCWD(file.importer[i].String())
+				}
+
+				s.Append(k, opens, opened)
+				k = ""
+			}
+
+			// Handle a file which imports no non-skipped file
+			if k != "" {
+				s.Append(k, "", "")
+			}
+
 			return nil
-		}
-
-		k = filepath.Base(k)
-
-		lOpen, lBy := len(file.imports), len(file.importer)
-		lMax := max(lOpen, lBy)
-		for i := 0; i < lMax; i++ {
-			opens, opened := "", ""
-			if i < lOpen { //&& !SkipFile(file.imports[i].FileName) {
-				opens = filepath.Base(file.imports[i].String())
-			}
-
-			if i < lBy { //&& !SkipFile(file.importer[i].FileName) {
-				opened = filepath.Base(file.importer[i].String())
-			}
-
-			s.Append(k, opens, opened)
-			k = ""
-		}
-
-		// Handle a file which imports no non-skipped file
-		if k != "" {
-			s.Append(k, "", "")
-		}
-
-		return nil
-	})
+		})
 }
