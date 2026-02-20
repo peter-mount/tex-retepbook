@@ -1,7 +1,9 @@
 package regex
 
 import (
+	"fmt"
 	"regexp"
+	"regexp/syntax"
 	"strings"
 )
 
@@ -45,6 +47,9 @@ type Builder interface {
 
 	StartOfLine() Builder
 	EndOfLine() Builder
+
+	// ToggleFlag the syntax.Flags within the regex
+	ToggleFlag(syntax.Flags) Builder
 
 	// String version of the regex
 	String() string
@@ -103,6 +108,30 @@ func (b *builder) group(i *int, t string) Builder {
 		*i = b.groupNum
 	}
 	return b.Append(`(`).begin(t)
+}
+
+func (b *builder) ToggleFlag(f syntax.Flags) Builder {
+	var p []string
+	if (f & syntax.FoldCase) == syntax.FoldCase {
+		p = append(p, "(?i)")
+	}
+	if (f & syntax.OneLine) == syntax.OneLine {
+		p = append(p, "(?m)")
+	}
+	if (f & syntax.DotNL) == syntax.DotNL {
+		p = append(p, "(?s)")
+	}
+	if (f & syntax.NonGreedy) == syntax.NonGreedy {
+		p = append(p, "(?U)")
+	}
+
+	if len(p) == 0 {
+		panic(fmt.Errorf("invalid Flag %02x", f))
+	}
+
+	s := strings.Join(p, "")
+	return b.Append(s).
+		begin(s)
 }
 
 func (b *builder) StartOfLine() Builder {
