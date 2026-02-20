@@ -647,13 +647,16 @@ func (s *Stack[V]) Find(f func(V) bool) V {
 type List[E comparable] []E
 
 // Add an entry to the end of the List
+// If v is nill this does nothing
 func (l *List[E]) Add(v E) {
-	*l = append(*l, v)
+	if !IsNil(v) {
+		*l = append(*l, v)
+	}
 }
 
 // AddIfNotPresent adds an entry to the end of the List if the entry is not in the list
 func (l *List[E]) AddIfNotPresent(e E) {
-	if !l.Contains(e) {
+	if !IsNil(e) && !l.Contains(e) {
 		l.Add(e)
 	}
 }
