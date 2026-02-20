@@ -5,7 +5,7 @@ all: test $(PARSEDOC) $(DEBUGGER)
 
 clean:
 	@$(call LOGPWD,"CLEAN")
-	@$(call EXEC,$(RM) $(PARSEDOC))
+	@$(call EXEC,$(RM) $(PARSEDOC) $(DEBUGGER))
 
 #%% \section{Source documentation generation}
 #%% Our custom tool to generate documentation from \teX source files
