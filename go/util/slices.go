@@ -772,6 +772,25 @@ func (l *List[E]) Clear() {
 	*l = nil
 }
 
+func (l *List[E]) RemoveFirst() E {
+	var e E
+	if len(*l) > 0 {
+		e = (*l)[0]
+		*l = (*l)[1:]
+	}
+	return e
+}
+
+func (l *List[E]) RemoveLast() E {
+	var e E
+	n := len(*l) - 1
+	if n > -1 {
+		e = (*l)[n]
+		*l = (*l)[:n]
+	}
+	return e
+}
+
 // ForEach calls a function for each element in the List
 func (l *List[E]) ForEach(f func(E) error) error {
 	return ForEachEntry(*l, f)
@@ -782,6 +801,19 @@ func (l *List[E]) Slice() []E {
 	e := make([]E, l.Size())
 	copy(e, *l)
 	return e
+}
+
+func (l *List[E]) Search(f func(E) bool) List[E] {
+	var r List[E]
+
+	_ = l.ForEach(func(e E) error {
+		if f(e) {
+			r.Add(e)
+		}
+		return nil
+	})
+
+	return r
 }
 
 // Sort sorts the list. The function should return true if the first element precedes the second.
