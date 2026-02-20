@@ -5,13 +5,21 @@ import (
 )
 
 type File struct {
-	fileName string  // Filename
-	imports  []*File // File's this file imports
-	importer []*File // File's importing this File
+	fileName string           // Filename
+	imports  util.List[*File] // File's this file imports
+	importer util.List[*File] // File's importing this File
 }
 
 func NewFile(fileName string) *File {
 	return &File{fileName: fileName}
+}
+
+func FileSkip(f *File) bool {
+	return f == nil || SkipFile(f.fileName)
+}
+
+func FileNoSkip(f *File) bool {
+	return f != nil && !SkipFile(f.fileName)
 }
 
 func (f *File) FileName() string {
@@ -21,15 +29,19 @@ func (f *File) FileName() string {
 	return f.fileName
 }
 
+func (f *File) RelFileName() string {
+	return util.StripCWD(f.FileName())
+}
+
 func (f *File) Imports(b *File) {
 	if f != nil && b != nil && f != b {
-		f.imports = util.AppendIfNotPresent(f.imports, b)
+		f.imports.AddIfNotPresent(b)
 	}
 }
 
 func (f *File) OpenedBy(b *File) {
 	if f != nil && b != nil && f != b {
-		f.importer = util.AppendIfNotPresent(f.importer, b)
+		f.importer.AddIfNotPresent(b)
 	}
 }
 
@@ -52,19 +64,10 @@ func (log *LogFile) reportFiles(s util.ReportSection) {
 
 			k = util.StripCWD(k)
 
-			lOpen, lBy := len(file.imports), len(file.importer)
-			lMax := max(lOpen, lBy)
-			for i := 0; i < lMax; i++ {
-				opens, opened := "", ""
-				if i < lOpen { //&& !SkipFile(file.imports[i].FileName) {
-					opens = util.StripCWD(file.imports[i].FileName())
-				}
-
-				if i < lBy { //&& !SkipFile(file.importer[i].FileName) {
-					opened = util.StripCWD(file.importer[i].FileName())
-				}
-
-				s.Append(k, opens, opened)
+			imports := file.imports.Search(FileNoSkip)
+			importer := file.importer.Search(FileNoSkip)
+			for !(imports.IsEmpty() && importer.IsEmpty()) {
+				s.Append(k, imports.RemoveFirst().RelFileName(), importer.RemoveFirst().RelFileName())
 				k = ""
 			}
 

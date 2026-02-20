@@ -7,15 +7,16 @@ import (
 )
 
 func StripCWD(fileName string) string {
-	p, _ := filepath.Abs(fileName)
+	if fileName != "" {
+		fileName, _ = filepath.Abs(fileName)
 
-	if pwd, err := os.Getwd(); err == nil {
-		if strings.HasPrefix(p, pwd) {
-			p = p[len(pwd):]
-			if strings.HasPrefix(p, string(filepath.Separator)) {
-				p = "." + p
+		if pwd, err := os.Getwd(); err == nil {
+			if strings.HasPrefix(fileName, pwd) {
+				fileName = fileName[len(pwd):]
+				if strings.HasPrefix(fileName, string(filepath.Separator)) {
+					fileName = "." + fileName
+				}
 			}
-			return p
 		}
 	}
 

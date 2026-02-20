@@ -36,17 +36,19 @@ func (log *LogFile) Report() error {
 	util.NewReport().
 		// Report sections
 		CounterSection("Statistics", "Stat", log.stats, util.CounterNone).
-		CounterSection("LaTeX Counters", "Counter", log.counters, util.CounterCount|util.CounterTotal).
-		CounterSection("Files written to", "File", log.outputFiles, util.CounterCount).
-		CounterSection("File extensions used", "Extension", log.fileExtensions, util.CounterCount|util.CounterTotal).
 		//
 		AlternateSection("Undefined References", reportRefWarnings("Reference", log.undefinedRefs)).
 		AlternateSection("Undefined Citations", reportRefWarnings("Citation", log.undefinedCites)).
 		//
-		//AlternateSection("Package Use", log.reportPackages).
-		AlternateSection("Files read", log.reportFiles).
-		AlternateSection("Reported Warnings", log.reportWarnings).
 		AlternateSection("Reported Errors", log.reportErrors).
+		AlternateSection("Reported Warnings", log.reportWarnings).
+		//
+		CounterSection("LaTeX Counters", "Counter", log.counters, util.CounterCount|util.CounterTotal).
+		CounterSection("Files written to", "File", log.outputFiles, util.CounterCount).
+		CounterSection("File extensions used", "Extension", log.fileExtensions, util.CounterCount|util.CounterTotal).
+		//AlternateSection("Package Use", log.reportPackages).
+		//
+		AlternateSection("Files read", log.reportFiles).
 		//
 		Write(w)
 
