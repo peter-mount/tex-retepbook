@@ -2,21 +2,6 @@ package debug
 
 import (
 	"github.com/peter-mount/retep/go/util"
-	"github.com/peter-mount/retep/go/util/regex"
-)
-
-var (
-	//pFileName      int
-	//pFileExtension int
-	fileNameRegexp = regex.New().
-		//
-		Append(`\(`).
-		Group(nil). //&pFileName).
-		Append(`\.?/`).
-		Append(`[-0-9a-zA-Z/_\.]+`).
-		Group(nil /*&pFileExtension*/).Append(`\.`).Append(`[-0-9a-z_]+`).End().
-		End(). // pFileName
-		MustCompile()
 )
 
 type File struct {

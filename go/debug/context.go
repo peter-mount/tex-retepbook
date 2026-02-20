@@ -3,8 +3,22 @@ package debug
 import (
 	"context"
 	"github.com/peter-mount/retep/go/util"
+	"github.com/peter-mount/retep/go/util/regex"
 	"github.com/peter-mount/retep/go/util/task"
 	"path/filepath"
+)
+
+var (
+	pNestType int
+	pFileName int
+	nestRegex = regex.New().
+		//
+		OneOf(&pNestType, "(", ")").
+		OptionalGroup(&pFileName).
+		Append(`\.?/`).
+		Append(`[-0-9a-z/_\.]+`). // Do not use A-Z, all files in TeXlive are lowercase and this can break package detection
+		End().                    // filename group
+		MustCompile()
 )
 
 // LogContext Handle ( ) nesting and detecting which file the log is referencing to.
@@ -78,10 +92,6 @@ func (log *LogFile) enterFile(fileName string) {
 }
 
 func (log *LogFile) exitFile() {
-	if len(log.fileStack) == 0 {
-		panic(log.Errorf("Empty File stack: %v", log.CurrentLine()))
-	}
-
 	old := log.CurrentFile
 
 	nextFile := log.fileStack.Pop()
@@ -99,11 +109,8 @@ func (log *LogFile) GetCurrentFile() *File {
 		return log.CurrentFile
 	}
 
-	for i := len(log.fileStack) - 1; i >= 0; i-- {
-		if file := log.fileStack[i]; file != nil {
-			return file
-		}
-	}
-
-	return nil
+	// Current is nil so find the first non-nil entry in the stack
+	return log.fileStack.Find(func(file *File) bool {
+		return file != nil
+	})
 }

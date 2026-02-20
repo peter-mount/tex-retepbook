@@ -582,6 +582,36 @@ func (s *Stack[V]) IsEmpty() bool {
 	return len(*s) == 0
 }
 
+// ForEach calls a function for each entry in the stack from the most recent to oldest elements.
+// The function called will be passed the position of the element and the element.
+// 0 is the most recent, 1 the next entry and so on.
+func (s *Stack[V]) ForEach(f func(int, V) error) error {
+	if !s.IsEmpty() {
+		idx := 0
+		// Note: the most recent is the last element so traverse backwards
+		for i := len(*s) - 1; i >= 0; i-- {
+			if err := f(idx, (*s)[i]); err != nil {
+				return err
+			}
+			idx++
+		}
+	}
+	return nil
+}
+
+// Find will return the first element in the stack that a predicate returns true for
+func (s *Stack[V]) Find(f func(V) bool) V {
+	var result V
+	if !s.IsEmpty() {
+		found := false
+		// Note: the most recent is the last element so traverse backwards
+		for i := len(*s) - 1; i >= 0 && !found; i-- {
+			found = f((*s)[i])
+		}
+	}
+	return result
+}
+
 // List is a slice of elements
 type List[E comparable] []E
 
@@ -642,4 +672,17 @@ func (l *List[E]) Slice() []E {
 // Sort sorts the list. The function should return true if the first element precedes the second.
 func (l *List[E]) Sort(f func(E, E) bool) {
 	SortEntries(*l, f)
+}
+
+// Find will return the first element in the List that a predicate returns true for
+func (l *List[E]) Find(f func(E) bool) E {
+	var result E
+	if !l.IsEmpty() {
+		found := false
+		// Note: the most recent is the last element so traverse backwards
+		for i := len(*l) - 1; i >= 0 && !found; i-- {
+			found = f((*l)[i])
+		}
+	}
+	return result
 }

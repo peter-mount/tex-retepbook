@@ -4,22 +4,10 @@ import (
 	"context"
 	"flag"
 	state2 "github.com/peter-mount/retep/go/state"
-	"github.com/peter-mount/retep/go/util/regex"
 	"github.com/peter-mount/retep/go/util/task"
 )
 
 var (
-	pNestType int
-	pFileName int
-	nestRegex = regex.New().
-		//
-		OneOf(&pNestType, "(", ")").
-		OptionalGroup(&pFileName).
-		Append(`\.?/`).
-		Append(`[-0-9a-zA-Z/_\.]+`).
-		End(). // filename group
-		MustCompile()
-
 	verbose = flag.Bool("v", false, "Verbose")
 )
 
