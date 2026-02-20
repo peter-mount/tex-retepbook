@@ -175,7 +175,7 @@ func (r *report) Section(title string) ReportSection {
 type reportSection struct {
 	report  *report
 	title   string
-	headers []*reportCell
+	headers []string
 	lines   []*reportRow
 	widths  []int
 	left    []string
@@ -187,13 +187,8 @@ type reportSection struct {
 type reportRow struct {
 	sec       *reportSection
 	idx       int
-	cols      []*reportCell
+	cols      []string
 	separator bool
-}
-
-type reportCell struct {
-	s    string
-	skip bool
 }
 
 func (s *reportSection) isLeft(i int) bool {
@@ -208,7 +203,7 @@ func (s *reportSection) ensureSpace(i int, str string) {
 		for i >= len(s.headers) {
 			hi := len(s.headers)
 			h := "col" + strconv.Itoa(hi+1)
-			s.headers = append(s.headers, &reportCell{s: h})
+			s.headers = append(s.headers, h)
 			s.left = append(s.left, "")
 			s.ensureSpaceInner(hi, len(h))
 		}
@@ -233,10 +228,7 @@ func (s *reportSection) SetLeft(i int) ReportSection {
 }
 
 func (s *reportSection) Headers(h ...string) ReportSection {
-	s.headers = nil
-	for _, e := range h {
-		s.headers = append(s.headers, &reportCell{s: e})
-	}
+	s.headers = h
 	s.left = nil
 	for i, hdr := range h {
 		s.left = append(s.left, "")
@@ -260,10 +252,10 @@ func (s *reportSection) Separator() ReportSection {
 	return s
 }
 
-func (s *reportSection) writef(w *Writer, format string, l []*reportCell) {
+func (s *reportSection) writef(w *Writer, format string, l []string) {
 	var a []any
 	for _, e := range l {
-		a = append(a, e.s)
+		a = append(a, e)
 	}
 
 	w.Writef(format, a...)
@@ -332,7 +324,7 @@ func (s *reportSection) writeHtml(w *Writer) {
 	if s.hasHeaders() {
 		w.Writef("<tr>")
 		for _, h := range s.headers {
-			w.Writef("<th>%s</th>", h.s)
+			w.Writef("<th>%s</th>", h)
 		}
 		w.Writeln("</tr>")
 	}
@@ -350,7 +342,7 @@ func (l *reportRow) size() int {
 }
 
 func (l *reportRow) get(i int) string {
-	return l.cols[i].s
+	return l.cols[i]
 }
 
 func (l *reportRow) writeText(w *Writer) {
@@ -376,27 +368,11 @@ func (l *reportRow) writeHtml(w *Writer) {
 		l.sec.class = ""
 
 		for ci, c := range l.cols {
-			if l.idx == 0 || !c.skip {
-				rs := 1
-				ll := len(l.sec.lines) - 1
-				for i := l.idx + 1; i < ll; i++ {
-					nl := l.sec.lines[i]
-					if nl.separator || !nl.cols[ci].skip {
-						break
-					}
-					rs++
-				}
-				cl := "right"
-				if l.sec.isLeft(ci) {
-					cl = "left"
-				}
-
-				if rs > 1 {
-					w.Writef("<td class=\"%s\" rowspan=\"%d\">%s</td>", cl, rs, c.s)
-				} else {
-					w.Writef("<td class=\"%s\">%s</td>", cl, c.s)
-				}
+			cl := "right"
+			if l.sec.isLeft(ci) {
+				cl = "left"
 			}
+			w.Writef("<td class=\"%s\">%s</td>", cl, c)
 		}
 		w.Writeln("</tr>")
 	}
@@ -407,16 +383,14 @@ func (s *reportSection) AppendN(l string, v int) ReportSection {
 }
 
 func (s *reportSection) Append(l string, a ...string) ReportSection {
-	var line []*reportCell
-	line = append(line, &reportCell{s: l})
-	for _, e := range a {
-		line = append(line, &reportCell{s: e})
-	}
+	var line []string
+	line = append(line, l)
+	line = append(line, a...)
 
 	s.addRow(&reportRow{cols: line})
 
 	for i, e := range line {
-		s.ensureSpace(i, e.s)
+		s.ensureSpace(i, e)
 	}
 	return s
 }
