@@ -28,11 +28,12 @@ func (log *LogFile) Report() error {
 		AppendN("Lines", log.logLineCount).
 		End().
 		// Report sections
+		CounterSection("Files written to", "File", log.outputFiles).
 		CounterSection("LaTeX Counters", "Counter", log.counters).
 		CounterSection("File extensions used", "Extension", log.fileExtensions).
 		//AlternateSection("Package Use", log.reportPackages).
-		AlternateSection("Files", log.reportFiles).
-		AlternateSection("Errors", log.reportErrors).
+		AlternateSection("Files read", log.reportFiles).
+		AlternateSection("Reported Errors", log.reportErrors).
 		//
 		WriteToFile(*reportFlag)
 }

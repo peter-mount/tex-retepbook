@@ -28,35 +28,36 @@ var (
 )
 
 type Error struct {
-	file        *File
-	lineNo      string
-	message     string
-	explanation []string
-	stack       []*File
+	file        *File    // File reporting the error
+	lineNo      string   // Line number, from l.#### in log
+	message     string   // Message after l.####
+	explanation []string // Explanation, message between !... l.###
+	stack       []*File  // File stack leading up to the error
 }
 
 func newError(stack []*File, m map[string]*File, f *File) []*File {
 	if f != nil {
 		key := f.FileName
-		//if !SkipFile(key) {
 		if _, exist := m[key]; !exist {
 			m[key] = f
 			stack = append(stack, f)
 		}
-		//}
 	}
 	return stack
 }
 
 func NewError(log *LogFile, lineNo, message string, explanation []string) *Error {
+	// Create stack of files leading to this error
 	var stack []*File
 	m := make(map[string]*File)
 	stack = newError(stack, m, log.CurrentFile)
 	for _, f := range log.fileStack {
 		stack = newError(stack, m, f)
 	}
+	// reverse it as the log stack is LIFO and we need the uppermost entry first
 	slices.Reverse(stack)
 
+	// Take the explanation list but wrap it at 75 chars
 	var ex []string
 	for _, e := range explanation {
 		for len(e) > 75 {
@@ -77,6 +78,7 @@ func NewError(log *LogFile, lineNo, message string, explanation []string) *Error
 	}
 }
 
+// Errors scans the log for errors
 func Errors(ctx context.Context) error {
 	log := GetLogFile(ctx)
 

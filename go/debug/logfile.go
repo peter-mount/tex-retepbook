@@ -38,6 +38,7 @@ type LogFile struct {
 	counters       util.Counter        // map of our counters and their values
 	packages       map[string][]*File  //Map of packages and the line numbers in log file they were referenced
 	texFiles       map[string]*File    // Map of tex files processed and the line numbers in log file they were referenced
+	outputFiles    util.Counter        // map of files written to
 	CurrentFile    *File               // Name of current tex file
 	fileStack      []*File             // stack of files
 	fileExtensions util.Counter        // Counter of file extensions
@@ -59,10 +60,11 @@ func NewLogFile(a task.Task) task.Task {
 		log := &LogFile{
 			LogFileName:    state.FileName,
 			counters:       make(util.Counter),
-			errors:         make(map[string][]*Error),
-			fileExtensions: make(util.Counter),
 			packages:       make(map[string][]*File),
 			texFiles:       make(map[string]*File),
+			outputFiles:    make(util.Counter),
+			fileExtensions: make(util.Counter),
+			errors:         make(map[string][]*Error),
 		}
 
 		if absPath, err := filepath.Abs(log.LogFileName); err == nil {

@@ -14,7 +14,9 @@ func main() {
 	flag.Parse()
 
 	if err := task.Of().
+		// Tasks on every line
 		Then(debug.Counters).
+		Then(debug.OutputFiles).
 		Then(debug.Packages).
 		Then(debug.Errors).
 		//
