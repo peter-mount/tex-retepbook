@@ -160,6 +160,9 @@ func (s *reportSection) ensureSpaceInner(i, l int) {
 }
 
 func (s *reportSection) SetLeft(i int) ReportSection {
+	for len(s.left) <= i {
+		s.left = append(s.left, "")
+	}
 	s.left[i] = "-"
 	return s
 }
