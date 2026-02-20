@@ -44,7 +44,7 @@ func (log *LogFile) AddPackage(packageType, name string) {
 	// All under packages
 	log.packages[name] = append(log.packages[name], log.CurrentFile)
 	if *packageFlag {
-		log.Printf("%s: %s %s", packageType, name, log.CurrentFile.FileName)
+		log.Printf("%s: %s %s", packageType, name, log.CurrentFile.FileName())
 	}
 }
 
