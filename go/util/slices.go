@@ -772,6 +772,26 @@ func (l *List[E]) Clear() {
 	*l = nil
 }
 
+// GetFirst the first entry or nil if empty
+func (l *List[E]) GetFirst() E {
+	var e E
+	if len(*l) > 0 {
+		e = (*l)[0]
+	}
+	return e
+}
+
+// GetLast the last entry or nil if empty
+func (l *List[E]) GetLast() E {
+	var e E
+	n := len(*l) - 1
+	if n > -1 {
+		e = (*l)[n]
+	}
+	return e
+}
+
+// RemoveFirst remove the first entry and return it. returns nil if empty
 func (l *List[E]) RemoveFirst() E {
 	var e E
 	if len(*l) > 0 {
@@ -781,6 +801,7 @@ func (l *List[E]) RemoveFirst() E {
 	return e
 }
 
+// RemoveLast remove the last entry and return it. returns nil if empty
 func (l *List[E]) RemoveLast() E {
 	var e E
 	n := len(*l) - 1
@@ -803,6 +824,7 @@ func (l *List[E]) Slice() []E {
 	return e
 }
 
+// Search the list and return a new list containing those entries which the function returned true for
 func (l *List[E]) Search(f func(E) bool) List[E] {
 	var r List[E]
 
