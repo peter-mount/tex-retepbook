@@ -66,7 +66,7 @@ func (log *LogFile) reportFiles(s util.ReportSection) {
 
 		for _, e := range file.imports {
 			if !SkipFile(e.FileName) {
-				s.Append(k, util.StripCWD(e.FileName))
+				s.Append(k, filepath.Base(e.FileName))
 				k = ""
 			}
 		}

@@ -18,7 +18,6 @@ func main() {
 		Then(debug.Packages).
 		Then(debug.Errors).
 		//
-		//Using(debug.FileUsage).
 		Using(debug.LogContext).
 		Using(debug.AddLogLine).
 		Using(file.Scanner).
