@@ -6,7 +6,6 @@ import (
 	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/regex"
 	"github.com/peter-mount/retep/go/util/task"
-	"slices"
 )
 
 var (
@@ -28,54 +27,39 @@ var (
 )
 
 type Error struct {
-	lineNo      string   // Line number, from l.#### in log
-	message     string   // Message after l.####
-	explanation []string // Explanation, message between !... l.###
-	file        *File    // File reporting the error
-	stack       []*File  // File stack leading up to the error
-}
-
-func newError(stack []*File, m map[string]*File, f *File) []*File {
-	if f != nil {
-		key := f.FileName()
-		if _, exist := m[key]; !exist {
-			m[key] = f
-			stack = append(stack, f)
-		}
-	}
-	return stack
+	lineNo      string           // Line number, from l.#### in log
+	message     string           // Message after l.####
+	explanation []string         // Explanation, message between !... l.###
+	file        *File            // File reporting the error
+	stack       util.List[*File] // File stack leading up to the error
 }
 
 func NewError(log *LogFile, lineNo, message string, explanation []string) *Error {
-	// Create stack of files leading to this error
-	var stack []*File
-	m := make(map[string]*File)
-	stack = newError(stack, m, log.CurrentFile)
-	for _, f := range log.fileStack {
-		stack = newError(stack, m, f)
+	err := &Error{
+		lineNo:  lineNo,
+		message: message,
+		file:    log.CurrentFile,
 	}
-	// reverse it as the log stack is LIFO and we need the uppermost entry first
-	slices.Reverse(stack)
 
 	// Take the explanation list but wrap it at 75 chars
-	var ex []string
 	for _, e := range explanation {
 		for len(e) > 75 {
-			ex = append(ex, e[:75])
+			err.explanation = append(err.explanation, e[:75])
 			e = e[75:]
 		}
 		if e != "" {
-			ex = append(ex, e)
+			err.explanation = append(err.explanation, e)
 		}
 	}
 
-	return &Error{
-		lineNo:      lineNo,
-		message:     message,
-		explanation: ex,
-		file:        log.CurrentFile,
-		stack:       stack,
-	}
+	// Create stack of files leading to this error
+	err.stack.Add(log.CurrentFile)
+	_ = log.fileStack.ForEach(func(_ int, file *File) error {
+		err.stack.Add(file)
+		return nil
+	})
+
+	return err
 }
 
 // Errors scans the log for errors
@@ -108,8 +92,7 @@ func Errors(ctx context.Context) error {
 }
 
 func (log *LogFile) reportErrors(s util.ReportSection) {
-	s.Headers("Error").
-		SetLeft(0)
+	s.SetLeft(0)
 
 	first := true
 	_ = log.errors.ForEach(func(k string, errors util.List[*Error]) error {
