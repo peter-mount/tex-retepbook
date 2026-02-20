@@ -82,7 +82,7 @@ func (log *LogFile) enterFile(fileName string) {
 		old.Imports(log.CurrentFile)
 
 		if *verbose {
-			log.Printf("Entering %s", util.StripCWD(log.CurrentFile.FileName))
+			log.Printf("Entering %s", util.StripCWD(log.CurrentFile.FileName()))
 		}
 	} else {
 		// Record nil so ")" doesn't change the current file
@@ -100,7 +100,7 @@ func (log *LogFile) exitFile() {
 	}
 
 	if *verbose && old != nil && old != log.CurrentFile {
-		log.Printf("Exiting %s", util.StripCWD(old.FileName))
+		log.Printf("Exiting %s", util.StripCWD(old.FileName()))
 	}
 }
 

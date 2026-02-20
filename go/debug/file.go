@@ -5,20 +5,20 @@ import (
 )
 
 type File struct {
-	FileName string  // Filename
+	fileName string  // Filename
 	imports  []*File // File's this file imports
 	importer []*File // File's importing this File
 }
 
 func NewFile(fileName string) *File {
-	return &File{FileName: fileName}
+	return &File{fileName: fileName}
 }
 
-func (f *File) String() string {
+func (f *File) FileName() string {
 	if f == nil {
 		return ""
 	}
-	return f.FileName
+	return f.fileName
 }
 
 func (f *File) Imports(b *File) {
@@ -57,11 +57,11 @@ func (log *LogFile) reportFiles(s util.ReportSection) {
 			for i := 0; i < lMax; i++ {
 				opens, opened := "", ""
 				if i < lOpen { //&& !SkipFile(file.imports[i].FileName) {
-					opens = util.StripCWD(file.imports[i].String())
+					opens = util.StripCWD(file.imports[i].FileName())
 				}
 
 				if i < lBy { //&& !SkipFile(file.importer[i].FileName) {
-					opened = util.StripCWD(file.importer[i].String())
+					opened = util.StripCWD(file.importer[i].FileName())
 				}
 
 				s.Append(k, opens, opened)

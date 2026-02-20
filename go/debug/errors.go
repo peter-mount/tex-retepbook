@@ -37,7 +37,7 @@ type Error struct {
 
 func newError(stack []*File, m map[string]*File, f *File) []*File {
 	if f != nil {
-		key := f.FileName
+		key := f.FileName()
 		if _, exist := m[key]; !exist {
 			m[key] = f
 			stack = append(stack, f)
@@ -96,7 +96,7 @@ func Errors(ctx context.Context) error {
 	}
 
 	log.errors.Replace(
-		txtError.file.FileName,
+		txtError.file.FileName(),
 		func(key string, errors []*Error) []*Error {
 			return append(errors, txtError)
 		})
@@ -128,10 +128,10 @@ func (log *LogFile) reportErrors(s util.ReportSection) {
 
 			for _, fi := range v.stack {
 				l := v.lineNo
-				if !IsFileValid(fi.FileName) {
+				if !IsFileValid(fi.FileName()) {
 					l = "n/a"
 				}
-				s.Append(util.StripCWD(fi.FileName) + ":" + l)
+				s.Append(util.StripCWD(fi.FileName()) + ":" + l)
 			}
 
 			return nil

@@ -66,11 +66,11 @@ func (log *LogFile) reportPackages(s util.ReportSection) {
 		i := 0
 		l = append(l, v)
 		for _, e := range lines {
-			if SkipFile(e.FileName) {
+			if SkipFile(e.FileName()) {
 				continue
 			}
 
-			l = append(l, filepath.Base(e.FileName))
+			l = append(l, filepath.Base(e.FileName()))
 			i++
 			if (i % 5) == 0 {
 				s.Append(k, l...)
