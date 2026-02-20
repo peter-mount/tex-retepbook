@@ -15,25 +15,35 @@ func (log *LogFile) Report() error {
 		return nil
 	}
 
-	fi, err := os.Stat(log.LogFileName)
+	// Set the log file size in bytes
+	if fi, err := os.Stat(log.LogFileName); err != nil {
+		return err
+	} else {
+		log.stats.Set(logFileSize, int(fi.Size()))
+	}
+
+	// Tally the number of files written
+	log.stats.Set(filesWritten, log.outputFiles.Size())
+
+	w, err := util.NewWriter(*reportFlag)
 	if err != nil {
 		return err
 	}
+	defer w.Close()
 
-	return util.NewReport().
-		// Logfile details
-		Section("Log File").
-		Append("File name", util.StripCWD(log.LogFileName)).
-		AppendN("Size", int(fi.Size())).
-		AppendN("Lines", log.logLineCount).
-		End().
+	w.Writef("Log File: %s\n\n", util.StripCWD(log.LogFileName))
+
+	util.NewReport().
 		// Report sections
-		CounterSection("Files written to", "File", log.outputFiles).
-		CounterSection("LaTeX Counters", "Counter", log.counters).
-		CounterSection("File extensions used", "Extension", log.fileExtensions).
+		CounterSection("Statistics", "Stat", log.stats, util.CounterNone).
+		CounterSection("LaTeX Counters", "Counter", log.counters, util.CounterCount|util.CounterTotal).
+		CounterSection("Files written to", "File", log.outputFiles, util.CounterCount).
+		CounterSection("File extensions used", "Extension", log.fileExtensions, util.CounterCount|util.CounterTotal).
 		//AlternateSection("Package Use", log.reportPackages).
 		AlternateSection("Files read", log.reportFiles).
 		AlternateSection("Reported Errors", log.reportErrors).
 		//
-		WriteToFile(*reportFlag)
+		Write(w)
+
+	return w.Error()
 }

@@ -38,7 +38,7 @@ func Packages(ctx context.Context) error {
 func (log *LogFile) AddPackage(packageType, name string) {
 	// Count distinct entries
 	if _, exists := log.packages[name]; !exists {
-		log.counters.Increment(packageType)
+		log.stats.Increment(packageType)
 	}
 
 	// All under packages

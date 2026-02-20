@@ -8,7 +8,8 @@ import (
 
 type Report interface {
 	Section(title string) ReportSection
-	CounterSection(title, label string, c Counter) Report
+
+	CounterSection(title, label string, c Counter, counterType CounterType) Report
 
 	AlternateSection(title string, f func(ReportSection)) Report
 
@@ -62,7 +63,15 @@ func (r *report) String() string {
 	return buf.String()
 }
 
-func (r *report) CounterSection(title, label string, c Counter) Report {
+type CounterType uint8
+
+const (
+	CounterNone  CounterType = iota
+	CounterTotal CounterType = 1 << (iota - 1)
+	CounterCount
+)
+
+func (r *report) CounterSection(title, label string, c Counter, counterType CounterType) Report {
 	var section ReportSection
 
 	total := 0
@@ -81,9 +90,19 @@ func (r *report) CounterSection(title, label string, c Counter) Report {
 	})
 
 	if section != nil {
-		section.Separator().
-			AppendN("Total", total).
-			End()
+		if counterType != CounterNone {
+			section.Separator()
+		}
+
+		if (counterType & CounterCount) != 0 {
+			section.AppendN("Count", c.Size())
+		}
+
+		if (counterType & CounterTotal) != 0 {
+			section.AppendN("Total", total)
+		}
+
+		section.End()
 	}
 
 	return r

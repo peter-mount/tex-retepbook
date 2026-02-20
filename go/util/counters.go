@@ -22,6 +22,18 @@ func (c Counter) Keys() []string {
 	return SortMapKeysInsensitive(c)
 }
 
+func (c Counter) Set(k string, v int) {
+	c[k] = v
+}
+
+func (c Counter) Total() int {
+	r := 0
+	for _, v := range c {
+		r = r + v
+	}
+	return r
+}
+
 func (c Counter) ForEach(f func(string, int) error) error {
 	return ForEachMapSortedInsensitiveKey(c, f)
 }

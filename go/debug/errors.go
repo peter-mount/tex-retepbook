@@ -101,7 +101,7 @@ func Errors(ctx context.Context) error {
 			return append(errors, txtError)
 		})
 
-	log.counters.Increment("Errors")
+	log.stats.Increment("Errors")
 	log.Clear()
 	return task.StopTask
 }

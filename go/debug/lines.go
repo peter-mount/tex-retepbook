@@ -20,7 +20,7 @@ func AddLogLine(a task.Task) task.Task {
 		log := GetLogFile(ctx)
 
 		// Count line number
-		log.logLineCount++
+		log.stats.Increment(logLineCount)
 
 		// If concatNext is true then we append it to the last line in the buffer.
 		// This unwraps the log file

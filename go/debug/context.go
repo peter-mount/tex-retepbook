@@ -66,6 +66,7 @@ func (log *LogFile) enterFile(fileName string) {
 		file := NewFile(key)
 
 		log.fileExtensions.Increment(fileExt)
+		log.stats.Increment(filesOpened)
 
 		// Set the importer to the most recent non-nil File
 		file.OpenedBy(log.GetCurrentFile())

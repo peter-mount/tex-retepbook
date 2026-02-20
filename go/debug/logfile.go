@@ -22,19 +22,18 @@ const (
 
 	lineFormat = "%06d: "
 
-	keyFormat     = "%16.16s "
-	headingFormat = "%s\n"
-	stringFormat  = keyFormat + "%s\n"
-	intFormat     = keyFormat + "% 5d\n"
-	intVarFormat  = keyFormat + "% 5d %v"
+	logLineCount = "Log lines"
+	logFileSize  = "Log size"
+	filesOpened  = "Filed read"
+	filesWritten = "Files written"
 )
 
 type LogFile struct {
 	LogFileName    string                               // Log File
 	BaseDir        string                               // Base path to LogFileName
 	lines          []string                             // Last LogBufferSize lines of file
-	logLineCount   int                                  // line count of log file
 	concatNext     bool                                 // if true then we wait for the next line before passing to consumers
+	stats          util.Counter                         // Statistics
 	counters       util.Counter                         // map of our counters and their values
 	packages       map[string][]*File                   //Map of packages and the line numbers in log file they were referenced
 	texFiles       util.StringMap[*File]                // Map of tex files processed and the line numbers in log file they were referenced
@@ -58,6 +57,7 @@ func NewLogFile(a task.Task) task.Task {
 
 		log := &LogFile{
 			LogFileName:    state.FileName,
+			stats:          make(util.Counter),
 			counters:       make(util.Counter),
 			packages:       make(map[string][]*File),
 			texFiles:       make(util.StringMap[*File]),
@@ -97,7 +97,7 @@ func (log *LogFile) Close() {
 }
 
 func (log *LogFile) GetLineNo() int {
-	return log.logLineCount
+	return log.stats.Get(logLineCount)
 }
 
 func (log *LogFile) GetLine(i int) string {
