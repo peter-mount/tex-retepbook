@@ -151,9 +151,9 @@ func (log *LogFile) reportErrorBreakdown(s util.ReportSection) {
 				}
 			}
 			// Remove last line which is usually a line ref as we merge similar errors
-			if l := len(ka); l > 0 {
-				ka = ka[:l-1]
-			}
+			//if l := len(ka); l > 0 {
+			//	ka = ka[:l-1]
+			//}
 			key := strings.Join(ka, "\n")
 
 			// Strip the leading ! on some errors
