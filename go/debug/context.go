@@ -48,16 +48,15 @@ func (log *LogFile) enterFile(fileName string) {
 		fileName = absPath
 	}
 
-	file, exist := log.texFiles[fileName]
-	if !exist {
-		file = NewFile(fileName)
+	file := log.texFiles.PutIfAbsent(fileName, func(key string) *File {
+		file := NewFile(key)
 
-		log.texFiles[fileName] = file
 		log.fileExtensions.Increment(fileExt)
 
 		// Set the importer to the most recent non-nil File
 		file.OpenedBy(log.GetCurrentFile())
-	}
+		return file
+	})
 
 	old := log.CurrentFile
 	log.CurrentFile = file

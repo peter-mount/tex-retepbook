@@ -30,20 +30,19 @@ const (
 )
 
 type LogFile struct {
-	LogFileName    string              // Log File
-	BaseDir        string              // Base path to LogFileName
-	lines          []string            // Last LogBufferSize lines of file
-	logLineCount   int                 // line count of log file
-	concatNext     bool                // if true then we wait for the next line before passing to consumers
-	counters       util.Counter        // map of our counters and their values
-	packages       map[string][]*File  //Map of packages and the line numbers in log file they were referenced
-	texFiles       map[string]*File    // Map of tex files processed and the line numbers in log file they were referenced
-	outputFiles    util.Counter        // map of files written to
-	CurrentFile    *File               // Name of current tex file
-	fileStack      util.Stack[*File]   // stack of files
-	fileExtensions util.Counter        // Counter of file extensions
-	errors         map[string][]*Error // Errors
-	errorSeq       []string            // Sequence of packages errors first generated in
+	LogFileName    string                               // Log File
+	BaseDir        string                               // Base path to LogFileName
+	lines          []string                             // Last LogBufferSize lines of file
+	logLineCount   int                                  // line count of log file
+	concatNext     bool                                 // if true then we wait for the next line before passing to consumers
+	counters       util.Counter                         // map of our counters and their values
+	packages       map[string][]*File                   //Map of packages and the line numbers in log file they were referenced
+	texFiles       util.StringMap[*File]                // Map of tex files processed and the line numbers in log file they were referenced
+	outputFiles    util.Counter                         // map of files written to
+	CurrentFile    *File                                // Name of current tex file
+	fileStack      util.Stack[*File]                    // stack of files
+	fileExtensions util.Counter                         // Counter of file extensions
+	errors         util.SequentialMap[string, []*Error] // Errors
 }
 
 func GetLogFile(ctx context.Context) *LogFile {
@@ -61,10 +60,9 @@ func NewLogFile(a task.Task) task.Task {
 			LogFileName:    state.FileName,
 			counters:       make(util.Counter),
 			packages:       make(map[string][]*File),
-			texFiles:       make(map[string]*File),
+			texFiles:       make(util.StringMap[*File]),
 			outputFiles:    make(util.Counter),
 			fileExtensions: make(util.Counter),
-			errors:         make(map[string][]*Error),
 		}
 
 		if absPath, err := filepath.Abs(log.LogFileName); err == nil {

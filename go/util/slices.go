@@ -1,10 +1,17 @@
 package util
 
 import (
+	"reflect"
 	"slices"
 	"sort"
 	"strings"
 )
+
+// IsNil returns true if the argument is nil.
+func IsNil(v any) bool {
+	vt := reflect.ValueOf(v)
+	return !vt.IsValid() || vt.IsZero()
+}
 
 // AppendIfNotPresent appends v to s if s does not contain v
 func AppendIfNotPresent[S ~[]E, E comparable](s S, v E) S {
@@ -74,14 +81,14 @@ func ForEachMapKey[S ~map[K]V, K comparable, V any](s S, f func(K, V) error) err
 	return nil
 }
 
-// ForEachMapSortedKey run f against each key,value in a map. keys are sorted case-sensitively before hand
+// ForEachMapSortedKey run f against each key,value in a map. keys are sorted case-sensitively beforehand
 func ForEachMapSortedKey[S ~map[string]V, V any](s S, f func(string, V) error) error {
 	return forEachMapKey(s, f, func(s S) []string {
 		return SortMapKeys(s)
 	})
 }
 
-// ForEachMapSortedInsensitiveKey run f against each key,value in a map. keys are sorted case-insensitively before hand
+// ForEachMapSortedInsensitiveKey run f against each key,value in a map. keys are sorted case-insensitively beforehand
 func ForEachMapSortedInsensitiveKey[S ~map[string]V, V any](s S, f func(string, V) error) error {
 	return forEachMapKey(s, f, func(s S) []string {
 		return SortMapKeysInsensitive(s)
@@ -89,7 +96,7 @@ func ForEachMapSortedInsensitiveKey[S ~map[string]V, V any](s S, f func(string, 
 }
 
 func forEachMapKey[S ~map[string]V, V any](s S, f func(string, V) error, keys func(S) []string) error {
-	for _, k := range SortMapKeys(s) {
+	for _, k := range keys(s) {
 		if err := f(k, s[k]); err != nil {
 			return err
 		}
@@ -97,6 +104,389 @@ func forEachMapKey[S ~map[string]V, V any](s S, f func(string, V) error, keys fu
 	return nil
 }
 
+// Factory which creates a value based on it's key
+type Factory[K comparable, V any] func(K) V
+
+type Replacer[K comparable, V any] func(K, V) V
+
+// Map of key value pairs.
+type Map[K comparable, V any] map[K]V
+
+// Get returns the named value or nil of not present
+func (m *Map[K, V]) Get(k K) V {
+	return (*m)[k]
+}
+
+// IsEmpty returns true if the map is empty
+func (m *Map[K, V]) IsEmpty() bool {
+	return len(*m) == 0
+}
+
+// ContainsKey returns true if the key exists
+func (m *Map[K, V]) ContainsKey(k K) bool {
+	_, exists := (*m)[k]
+	return exists
+}
+
+// Put a new value into the map. Any existing entry is replaced.
+// This does nothing if either key for value is nil.
+// The returned value is the original value or nil if not present.
+func (m *Map[K, V]) Put(k K, v V) V {
+	old := m.Get(k)
+	if !IsNil(k) && !IsNil(v) {
+		(*m)[k] = v
+	}
+	return old
+}
+
+// PutIfAbsent puts a value into the map only if it does not exist.
+//
+// When the key does not exist then the factory function is used to create the entry.
+//
+// This does nothing if k is nil or the factory returns nil.
+//
+// The value returned is the key now present.
+//
+// If nil is returned then the key did not exist and the factory returned nil.
+func (m *Map[K, V]) PutIfAbsent(k K, f Factory[K, V]) V {
+	v, exists := (*m)[k]
+	if !exists {
+		v = f(k)
+		m.Put(k, v)
+	}
+	return v
+}
+
+// PutAll puts every key in Map b into this map.
+// The function is called for each key,value pair and returns the key and value to insert.
+//
+// If the function is nil, then all keys are copied verbatim.
+//
+// If the key or value returned by the function is nil then that key,value pair is not copied - e.g. it's been filtered.
+//
+// If the function returns an error the copy is aborted leaving this map with a partial copy of the values.
+func (m *Map[K, V]) PutAll(b Map[K, V], f func(k K, v V) (K, V, error)) error {
+	return b.ForEach(func(k K, v V) (err error) {
+		if f != nil {
+			k, v, err = f(k, v)
+		}
+		if err == nil {
+			m.Put(k, v)
+		}
+
+		return
+	})
+}
+
+// Remove the named key, returning the value removed or nil if it didn't exist.
+func (m *Map[K, V]) Remove(k K) V {
+	old := m.Get(k)
+	delete(*m, k)
+	return old
+}
+
+// Replace will call a function for the given key.
+//
+// The value passed to the function is the current value or nil if there is none.
+//
+// The value returned from the function will be placed in the map if it is not nil.
+//
+// If the value returned from the function is nil then the existing value of the key is removed.
+func (m *Map[K, V]) Replace(k K, f Replacer[K, V]) V {
+	v := f(k, m.Get(k))
+	if IsNil(v) {
+		m.Remove(k)
+	} else {
+		m.Put(k, v)
+	}
+	return v
+}
+
+// Clear removes all keys from the map
+func (m *Map[K, V]) Clear() {
+	// Get a copy of the keys first, so we can safely delete them
+	var keys []K
+	for k, _ := range *m {
+		keys = append(keys, k)
+	}
+	for _, k := range keys {
+		m.Remove(k)
+	}
+}
+
+// ForEach calls a function for each key,value pair
+func (m *Map[K, V]) ForEach(f func(K, V) error) error {
+	return ForEachMapKey(*m, f)
+}
+
+// StringMap a map keyed with string
+type StringMap[V any] map[string]V
+
+// Get returns the named value or nil of not present
+func (m *StringMap[V]) Get(k string) V {
+	return (*m)[k]
+}
+
+// IsEmpty returns true if the map is empty
+func (m *StringMap[V]) IsEmpty() bool {
+	return len(*m) == 0
+}
+
+// ContainsKey returns true if the key exists
+func (m *StringMap[V]) ContainsKey(k string) bool {
+	_, exists := (*m)[k]
+	return exists
+}
+
+// Put a new value into the map. Any existing entry is replaced.
+// This does nothing if either key is "" or the value is nil
+// The returned value is the original value or nil if not present.
+func (m *StringMap[V]) Put(k string, v V) V {
+	var old V
+	if k != "" && !IsNil(v) {
+		old = (*m)[k]
+		(*m)[k] = v
+	}
+	return old
+}
+
+// PutIfAbsent puts a value into the map only if it does not exist.
+//
+// When the key does not exist then the factory function is used to create the entry.
+//
+// This does nothing if k is "" or the factory returns nil.
+//
+// The value returned is the key now present.
+//
+// If nil is returned then the key did not exist and the factory returned nil.
+func (m *StringMap[V]) PutIfAbsent(k string, f Factory[string, V]) V {
+	v, exists := (*m)[k]
+	if !exists {
+		v = f(k)
+		(*m)[k] = v
+	}
+	return v
+}
+
+// PutAll puts every key in Map b into this map.
+// The function is called for each key,value pair and returns the key and value to insert.
+//
+// If the function is nil, then all keys are copied verbatim.
+//
+// If the key is "" or the value returned by the function is nil then that key,value pair is not copied - e.g. it's been filtered.
+//
+// If the function returns an error the copy is aborted leaving this map with a partial copy of the values.
+func (m *StringMap[V]) PutAll(b StringMap[V], f func(k string, v V) (string, V, error)) error {
+	return b.ForEach(func(k string, v V) (err error) {
+		if f != nil {
+			k, v, err = f(k, v)
+		}
+
+		if err == nil {
+			m.Put(k, v)
+		}
+
+		return
+	})
+}
+
+// Remove the named key, returning the value removed or nil if it didn't exist.
+func (m *StringMap[V]) Remove(k string) V {
+	old := (*m)[k]
+	delete(*m, k)
+	return old
+}
+
+// Replace will call a function for the given key.
+//
+// The value passed to the function is the current value or nil if there is none.
+//
+// The value returned from the function will be placed in the map if it is not nil.
+//
+// If the value returned from the function is nil then the existing value of the key is removed.
+func (m *StringMap[V]) Replace(k string, f Replacer[string, V]) V {
+	v := f(k, m.Get(k))
+	if IsNil(v) {
+		m.Remove(k)
+	} else {
+		m.Put(k, v)
+	}
+	return v
+}
+
+// Clear removes all keys from the map
+func (m *StringMap[V]) Clear() {
+	// Get a copy of the keys first, so we can safely delete them
+	var keys []string
+	for k, _ := range *m {
+		keys = append(keys, k)
+	}
+	for _, k := range keys {
+		m.Remove(k)
+	}
+}
+
+// ForEach calls a function for each key,value pair
+func (m *StringMap[V]) ForEach(f func(string, V) error) error {
+	return ForEachMapKey(*m, f)
+}
+
+// ForEachSortedKey calls a function for each key,value pair. The order will be the keys sorted case-sensitively.
+func (m *StringMap[V]) ForEachSortedKey(f func(string, V) error) error {
+	return ForEachMapSortedKey(*m, f)
+}
+
+// ForEachSortedInsensitiveKey calls a function for each key,value pair. The order will be the keys sorted case-insensitively.
+func (m *StringMap[V]) ForEachSortedInsensitiveKey(f func(string, V) error) error {
+	return ForEachMapSortedInsensitiveKey(*m, f)
+}
+
+// SequentialMap of key value pairs.
+type SequentialMap[K comparable, V any] struct {
+	m map[K]V // Underlying map
+	s List[K] // Keys in sequence inserted
+}
+
+func (m *SequentialMap[K, V]) getMap() map[K]V {
+	if m.m == nil {
+		m.m = make(map[K]V)
+	}
+	return m.m
+}
+
+// Get returns the named value or nil of not present
+func (m *SequentialMap[K, V]) Get(k K) V {
+	return m.getMap()[k]
+}
+
+// IsEmpty returns true if the map is empty
+func (m *SequentialMap[K, V]) IsEmpty() bool {
+	return m.m == nil || len(m.m) == 0
+}
+
+// ContainsKey returns true if the key exists
+func (m *SequentialMap[K, V]) ContainsKey(k K) bool {
+	_, exists := m.getMap()[k]
+	return exists
+}
+
+// Put a new value into the map. Any existing entry is replaced.
+// This does nothing if either key for value is nil
+// The returned value is the original value or nil if not present.
+func (m *SequentialMap[K, V]) Put(k K, v V) V {
+	var old V
+
+	if !IsNil(k) && !IsNil(v) {
+		m.getMap()
+
+		var exists bool
+		old, exists = m.m[k]
+		if !exists {
+			m.s.AddIfNotPresent(k)
+		}
+
+		m.m[k] = v
+	}
+	return old
+}
+
+// PutIfAbsent puts a value into the map only if it does not exist.
+//
+// When the key does not exist then the factory function is used to create the entry.
+//
+// This does nothing if k is nil or the factory returns nil.
+//
+// The value returned is the key now present.
+//
+// If nil is returned then the key did not exist and the factory returned nil.
+func (m *SequentialMap[K, V]) PutIfAbsent(k K, f Factory[K, V]) V {
+	v, exists := m.getMap()[k]
+	if !exists {
+		v = f(k)
+		m.Put(k, v)
+	}
+	return v
+}
+
+// PutAll puts every key in Map b into this map.
+// The function is called for each key,value pair and returns the key and value to insert.
+//
+// If the function is nil, then all keys are copied verbatim.
+//
+// If the key or value returned by the function is nil then that key,value pair is not copied - e.g. it's been filtered.
+//
+// If the function returns an error the copy is aborted leaving this map with a partial copy of the values.
+func (m *SequentialMap[K, V]) PutAll(b Map[K, V], f func(k K, v V) (K, V, error)) error {
+	return b.ForEach(func(k K, v V) (err error) {
+		if f != nil {
+			k, v, err = f(k, v)
+		}
+		if err == nil {
+			m.Put(k, v)
+		}
+
+		return
+	})
+}
+
+// Remove the named key, returning the value removed or nil if it didn't exist.
+func (m *SequentialMap[K, V]) Remove(k K) V {
+	old, exists := m.getMap()[k]
+	if exists {
+		delete(m.m, k)
+		m.s.Remove(k)
+	}
+	return old
+}
+
+// Replace will call a function for the given key.
+//
+// The value passed to the function is the current value or nil if there is none.
+//
+// The value returned from the function will be placed in the map if it is not nil.
+//
+// If the value returned from the function is nil then the existing value of the key is removed.
+func (m *SequentialMap[K, V]) Replace(k K, f Replacer[K, V]) V {
+	v := f(k, m.Get(k))
+	if IsNil(v) {
+		m.Remove(k)
+	} else {
+		m.Put(k, v)
+	}
+	return v
+}
+
+// Clear removes all keys from the map
+func (m *SequentialMap[K, V]) Clear() {
+	if m.IsEmpty() {
+		return
+	}
+
+	// Get a copy of the keys first, so we can safely delete them
+	var keys []K
+	for k, _ := range m.m {
+		keys = append(keys, k)
+	}
+	for _, k := range keys {
+		m.Remove(k)
+	}
+}
+
+// ForEach calls a function for each key,value pair. The order is that of when the keys were first inserted into the map.
+func (m *SequentialMap[K, V]) ForEach(f func(K, V) error) error {
+	if m.IsEmpty() {
+		return nil
+	}
+
+	return m.s.ForEach(func(k K) error {
+		if v, exists := m.m[k]; exists {
+			return f(k, v)
+		}
+		return nil
+	})
+}
+
+// Stack implements a FIFO stack
 type Stack[V any] []V
 
 // Push a value onto the stack
@@ -132,4 +522,54 @@ func (s *Stack[V]) Size() int {
 // IsEmpty true if the stack is empty
 func (s *Stack[V]) IsEmpty() bool {
 	return len(*s) == 0
+}
+
+// List is a slice of elements
+type List[E comparable] []E
+
+// Add an entry to the end of the List
+func (l *List[E]) Add(v E) {
+	*l = append(*l, v)
+}
+
+// AddIfNotPresent adds an entry to the end of the List if the entry is not in the list
+func (l *List[E]) AddIfNotPresent(v E) {
+	AppendIfNotPresent(*l, v)
+}
+
+// Get returns the entry at index i
+func (l *List[E]) Get(i int) E {
+	return (*l)[i]
+}
+
+// IndexOf returns the index of e in the list or -1 if not present.
+func (l *List[E]) IndexOf(e E) int {
+	return slices.Index(*l, e)
+}
+
+// Remove every instance of  entry from the list
+func (l *List[E]) Remove(v E) {
+	slices.DeleteFunc(*l, func(e E) bool {
+		return e == v
+	})
+}
+
+// IsEmpty returns true if the list is empty
+func (l *List[E]) IsEmpty() bool {
+	return len(*l) == 0
+}
+
+// Size of the  list
+func (l *List[E]) Size() int {
+	return len(*l)
+}
+
+// Clear removes all entries from the list
+func (l *List[E]) Clear() {
+	*l = nil
+}
+
+// ForEach calls a function for each element in the List
+func (l *List[E]) ForEach(f func(E) error) error {
+	return ForEachEntry(*l, f)
 }

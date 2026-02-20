@@ -55,25 +55,15 @@ func (log *LogFile) reportFiles(s util.ReportSection) {
 		SetLeft(1).
 		SetLeft(2)
 
-	if len(log.texFiles) == 0 {
+	if log.texFiles.IsEmpty() {
 		return
 	}
 
-	// files map of files by package name, packageNames used to get sorted keys
-	packageNames := make(util.Counter)
-	files := make(map[string]*File)
-	for k, v := range log.texFiles {
-		k = filepath.Base(k)
-		packageNames.Increment(k)
-		files[k] = v
-	}
-
-	for _, k := range packageNames.Keys() {
+	_ = log.texFiles.ForEachSortedInsensitiveKey(func(k string, file *File) error {
 		if SkipFile(k) {
-			continue
+			return nil
 		}
 
-		file := files[k]
 		k = filepath.Base(k)
 
 		lOpen, lBy := len(file.imports), len(file.importer)
@@ -96,5 +86,7 @@ func (log *LogFile) reportFiles(s util.ReportSection) {
 		if k != "" {
 			s.Append(k, "", "")
 		}
-	}
+
+		return nil
+	})
 }

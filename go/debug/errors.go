@@ -95,12 +95,11 @@ func Errors(ctx context.Context) error {
 		log.Printf("Error %s:%s", txtError.message, txtError.lineNo)
 	}
 
-	key := txtError.file.FileName
-	ea, exists := log.errors[key]
-	if !exists {
-		log.errorSeq = append(log.errorSeq, key)
-	}
-	log.errors[key] = append(ea, txtError)
+	log.errors.Replace(
+		txtError.file.FileName,
+		func(key string, errors []*Error) []*Error {
+			return append(errors, txtError)
+		})
 
 	log.counters.Increment("Errors")
 	log.Clear()
@@ -112,8 +111,8 @@ func (log *LogFile) reportErrors(s util.ReportSection) {
 		SetLeft(0)
 
 	first := true
-	for _, k := range log.errorSeq {
-		for _, v := range log.errors[k] {
+	_ = log.errors.ForEach(func(k string, errors []*Error) error {
+		return util.ForEachEntry(errors, func(v *Error) error {
 			if first {
 				first = false
 			} else {
@@ -134,6 +133,8 @@ func (log *LogFile) reportErrors(s util.ReportSection) {
 				}
 				s.Append(util.StripCWD(fi.FileName) + ":" + l)
 			}
-		}
-	}
+
+			return nil
+		})
+	})
 }
