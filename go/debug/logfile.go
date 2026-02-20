@@ -40,8 +40,8 @@ type LogFile struct {
 	fileExtensions util.Counter                                    // Counter of file extensions
 	errors         util.SequentialMap[string, util.List[*Error]]   // Errors
 	warnings       util.SequentialMap[string, util.List[*Warning]] // Warnings
-	undefinedRefs  util.Counter                                    // Undefined references
-	undefinedCites util.Counter                                    // Undefined citations
+	undefinedRefs  util.SequentialMap[string, util.List[string]]   // Undefined references
+	undefinedCites util.SequentialMap[string, util.List[string]]   // Undefined citations
 }
 
 func GetLogFile(ctx context.Context) *LogFile {

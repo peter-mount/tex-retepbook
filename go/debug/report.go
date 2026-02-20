@@ -40,8 +40,8 @@ func (log *LogFile) Report() error {
 		CounterSection("Files written to", "File", log.outputFiles, util.CounterCount).
 		CounterSection("File extensions used", "Extension", log.fileExtensions, util.CounterCount|util.CounterTotal).
 		//
-		CounterSection("Undefined References", "Label", log.undefinedRefs, util.CounterCount).
-		CounterSection("Undefined Citations", "Citation", log.undefinedCites, util.CounterCount).
+		AlternateSection("Undefined References", reportRefWarnings("Reference", log.undefinedRefs)).
+		AlternateSection("Undefined Citations", reportRefWarnings("Citation", log.undefinedCites)).
 		//
 		//AlternateSection("Package Use", log.reportPackages).
 		AlternateSection("Files read", log.reportFiles).

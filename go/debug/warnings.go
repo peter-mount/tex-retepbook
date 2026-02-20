@@ -70,6 +70,10 @@ type Warning struct {
 	stack       util.List[*File] // File stack leading up to the Warning
 }
 
+func (w *Warning) LineRef() string {
+	return util.Join(":", util.StripCWD(w.file.FileName()), w.lineNo)
+}
+
 func (w *Warning) LineNo() string {
 	return w.lineNo
 }
@@ -150,12 +154,18 @@ func Warnings(ctx context.Context) error {
 	log.stats.Increment("Warnings")
 
 	if warning.WarningDef() == warningUndefined && warning.WarningRef() != "" {
+
+		replacer := func(_ string, u util.List[string]) util.List[string] {
+			u.AddIfNotPresent(warning.LineRef())
+			return u
+		}
+
 		switch warning.WarningType() {
 		case "Reference", "Hyper reference":
-			log.undefinedRefs.Increment(warning.WarningRef())
+			log.undefinedRefs.Replace(warning.WarningRef(), replacer)
 
 		case "Citation":
-			log.undefinedCites.Increment(warning.WarningRef())
+			log.undefinedCites.Replace(warning.WarningRef(), replacer)
 		}
 	}
 
@@ -166,6 +176,22 @@ func Warnings(ctx context.Context) error {
 const (
 	warningUndefined = "undefined"
 )
+
+func reportRefWarnings(label string, m util.SequentialMap[string, util.List[string]]) func(s util.ReportSection) {
+	return func(s util.ReportSection) {
+		s.Headers(label, "Location").
+			SetLeft(0).
+			SetLeft(1)
+
+		_ = m.ForEach(func(k string, warnings util.List[string]) error {
+			return warnings.ForEach(func(v string) error {
+				s.Append(k, v)
+				k = ""
+				return nil
+			})
+		})
+	}
+}
 
 func (log *LogFile) reportWarnings(s util.ReportSection) {
 	s.SetLeft(0)
