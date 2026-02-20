@@ -32,7 +32,7 @@ type LogFile struct {
 	concatNext     bool                                            // if true then we wait for the next line before passing to consumers
 	stats          util.Counter                                    // Statistics
 	counters       util.Counter                                    // map of our counters and their values
-	packages       map[string][]*File                              //Map of packages and the line numbers in log file they were referenced
+	packages       util.StringMap[[]*File]                         //Map of packages and the line numbers in log file they were referenced
 	texFiles       util.StringMap[*File]                           // Map of tex files processed and the line numbers in log file they were referenced
 	outputFiles    util.Counter                                    // map of files written to
 	CurrentFile    *File                                           // Name of current tex file
@@ -58,8 +58,6 @@ func NewLogFile(a task.Task) task.Task {
 		log := &LogFile{
 			LogFileName: state.FileName,
 			LineBuffer:  util.NewLineBuffer(LogBufferSize),
-			packages:    make(map[string][]*File),
-			texFiles:    make(util.StringMap[*File]),
 		}
 
 		if absPath, err := filepath.Abs(log.LogFileName); err == nil {

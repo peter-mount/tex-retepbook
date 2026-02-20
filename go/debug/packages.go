@@ -37,12 +37,15 @@ func Packages(ctx context.Context) error {
 
 func (log *LogFile) AddPackage(packageType, name string) {
 	// Count distinct entries
-	if _, exists := log.packages[name]; !exists {
+	if log.packages.ContainsKey(name) {
 		log.stats.Increment(packageType)
 	}
 
 	// All under packages
-	log.packages[name] = append(log.packages[name], log.CurrentFile)
+	log.packages.Replace(name, func(_ string, files []*File) []*File {
+		return append(files, log.CurrentFile)
+	})
+
 	if *packageFlag {
 		log.Printf("%s: %s %s", packageType, name, log.CurrentFile.FileName())
 	}
@@ -51,11 +54,11 @@ func (log *LogFile) AddPackage(packageType, name string) {
 func (log *LogFile) reportPackages(s util.ReportSection) {
 	s.Headers("Package", "Usage", "Package")
 
-	if len(log.packages) == 0 {
+	if log.packages.IsEmpty() {
 		return
 	}
 
-	_ = util.ForEachMapSortedInsensitiveKey(log.packages, func(k string, lines []*File) error {
+	_ = log.packages.ForEachSortedInsensitiveKey(func(k string, lines []*File) error {
 		if SkipFile(k) {
 			return nil
 		}

@@ -269,9 +269,33 @@ func (m *Map[K, V]) ForEach(f func(K, V) error) error {
 // StringMap a map keyed with string
 type StringMap[V any] map[string]V
 
+func (m *StringMap[V]) init() {
+	if *m == nil {
+		*m = make(StringMap[V])
+	}
+}
+
 // Get returns the named value or nil of not present
 func (m *StringMap[V]) Get(k string) V {
-	return (*m)[k]
+	v, _ := m.get(k)
+	return v
+}
+
+// ContainsKey returns true if the key exists
+func (m *StringMap[V]) ContainsKey(k string) bool {
+	_, exists := m.get(k)
+	return exists
+}
+
+func (m *StringMap[V]) get(k string) (V, bool) {
+	// Return nil or zero depending on type of V
+	if m == nil {
+		var r V
+		return r, false
+	}
+
+	v, exists := (*m)[k]
+	return v, exists
 }
 
 // IsEmpty returns true if the map is empty
@@ -286,18 +310,13 @@ func (m *StringMap[V]) Size() int {
 	return len(*m)
 }
 
-// ContainsKey returns true if the key exists
-func (m *StringMap[V]) ContainsKey(k string) bool {
-	_, exists := (*m)[k]
-	return exists
-}
-
 // Put a new value into the map. Any existing entry is replaced.
 // This does nothing if either key is "" or the value is nil
 // The returned value is the original value or nil if not present.
 func (m *StringMap[V]) Put(k string, v V) V {
 	var old V
 	if k != "" && !IsNil(v) {
+		m.init()
 		old = (*m)[k]
 		(*m)[k] = v
 	}
@@ -314,10 +333,10 @@ func (m *StringMap[V]) Put(k string, v V) V {
 //
 // If nil is returned then the key did not exist and the factory returned nil.
 func (m *StringMap[V]) PutIfAbsent(k string, f Factory[string, V]) V {
-	v, exists := (*m)[k]
+	v, exists := m.get(k)
 	if !exists {
 		v = f(k)
-		(*m)[k] = v
+		m.Put(k, v)
 	}
 	return v
 }
@@ -346,8 +365,10 @@ func (m *StringMap[V]) PutAll(b StringMap[V], f func(k string, v V) (string, V, 
 
 // Remove the named key, returning the value removed or nil if it didn't exist.
 func (m *StringMap[V]) Remove(k string) V {
-	old := (*m)[k]
-	delete(*m, k)
+	old, exists := m.get(k)
+	if exists {
+		delete(*m, k)
+	}
 	return old
 }
 
@@ -370,36 +391,49 @@ func (m *StringMap[V]) Replace(k string, f Replacer[string, V]) V {
 
 // Clear removes all keys from the map
 func (m *StringMap[V]) Clear() {
-	// Get a copy of the keys first, so we can safely delete them
-	var keys []string
-	for k, _ := range *m {
-		keys = append(keys, k)
-	}
-	for _, k := range keys {
-		m.Remove(k)
+	if m != nil {
+		// Get a copy of the keys first, so we can safely delete them
+		var keys []string
+		for k, _ := range *m {
+			keys = append(keys, k)
+		}
+		for _, k := range keys {
+			m.Remove(k)
+		}
 	}
 }
 
 // ForEach calls a function for each key,value pair
 func (m *StringMap[V]) ForEach(f func(string, V) error) error {
+	if m == nil {
+		return nil
+	}
 	return ForEachMapKey(*m, f)
 }
 
 // ForEachSortedKey calls a function for each key,value pair. The order will be the keys sorted case-sensitively.
 func (m *StringMap[V]) ForEachSortedKey(f func(string, V) error) error {
+	if m == nil {
+		return nil
+	}
 	return ForEachMapSortedKey(*m, f)
 }
 
 // ForEachSortedInsensitiveKey calls a function for each key,value pair. The order will be the keys sorted case-insensitively.
 func (m *StringMap[V]) ForEachSortedInsensitiveKey(f func(string, V) error) error {
+	if m == nil {
+		return nil
+	}
 	return ForEachMapSortedInsensitiveKey(*m, f)
 }
 
 // Keys returns a slice of the keys in the map.
 func (m *StringMap[V]) Keys() []string {
 	var l []string
-	for k, _ := range *m {
-		l = append(l, k)
+	if m != nil {
+		for k, _ := range *m {
+			l = append(l, k)
+		}
 	}
 	return l
 }
@@ -412,6 +446,9 @@ func (m *StringMap[V]) SortedKeys(f func(string, string) bool) []string {
 
 // ForEachSliceStable like ForEachSortedInsensitiveKey except the key is passed to a function to translate it first.
 func (m *StringMap[V]) ForEachSliceStable(t func(a, b string) bool, f func(string, V) error) error {
+	if m == nil {
+		return nil
+	}
 	return forEachMapKey(*m, f, func(_ StringMap[V]) []string {
 		return m.SortedKeys(t)
 	})
