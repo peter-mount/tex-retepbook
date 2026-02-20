@@ -40,6 +40,8 @@ type LogFile struct {
 	fileExtensions util.Counter                                    // Counter of file extensions
 	errors         util.SequentialMap[string, util.List[*Error]]   // Errors
 	warnings       util.SequentialMap[string, util.List[*Warning]] // Warnings
+	undefinedRefs  util.Counter                                    // Undefined references
+	undefinedCites util.Counter                                    // Undefined citations
 }
 
 func GetLogFile(ctx context.Context) *LogFile {
@@ -54,14 +56,10 @@ func NewLogFile(a task.Task) task.Task {
 		state := state2.GetState(ctx)
 
 		log := &LogFile{
-			LogFileName:    state.FileName,
-			LineBuffer:     util.NewLineBuffer(LogBufferSize),
-			stats:          make(util.Counter),
-			counters:       make(util.Counter),
-			packages:       make(map[string][]*File),
-			texFiles:       make(util.StringMap[*File]),
-			outputFiles:    make(util.Counter),
-			fileExtensions: make(util.Counter),
+			LogFileName: state.FileName,
+			LineBuffer:  util.NewLineBuffer(LogBufferSize),
+			packages:    make(map[string][]*File),
+			texFiles:    make(util.StringMap[*File]),
 		}
 
 		if absPath, err := filepath.Abs(log.LogFileName); err == nil {

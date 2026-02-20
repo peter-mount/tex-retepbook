@@ -2,7 +2,6 @@ package debug
 
 import (
 	"context"
-	"fmt"
 	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/regex"
 	"github.com/peter-mount/retep/go/util/task"
@@ -11,11 +10,12 @@ import (
 
 var (
 	pWarningMessage int
-	pWarningType    int
-	pWarningType2   int
+	pWarningType    int // set with optional ref
 	pWarningRef     int
-	pWarningPage    int
-	pWarningLine    int
+	pWarningType2   int // Set when no ref
+	pWarningPage    int // page number
+	pWarningLine    int // line number
+	pWarningDef     int // Sometimes set for references
 	warningRegex    = regex.New().
 		//
 		Append(`LaTeX Warning:`).WhiteSpace().
@@ -42,8 +42,12 @@ var (
 		Append("on page").WhiteSpace().
 		Group(&pWarningPage).Append(`[0-9]+`).End().
 		End().
-		//
+		// For references this can be undefined
+		WhiteSpace().
+		Group(&pWarningDef).
 		ToggleFlag(syntax.NonGreedy).Append(`.+`).End(). // non-greedy text
+		End().
+		WhiteSpace().
 		// on input line nnn
 		OptionalGroup(nil).
 		Append("on input line").WhiteSpace().
@@ -56,17 +60,62 @@ var (
 )
 
 type Warning struct {
-	lineNo  string           // Line number
-	message string           // Message
-	file    *File            // File reporting the Warning
-	stack   util.List[*File] // File stack leading up to the Warning
+	lineNo      string           // Line number
+	pageNo      string           // Page number
+	message     string           // Message
+	warningType string           // Reference, Hyper reference, Citation etc
+	warningRef  string           // undefined for references
+	warningDef  string           // undefined for references
+	file        *File            // File reporting the Warning
+	stack       util.List[*File] // File stack leading up to the Warning
+}
+
+func (w *Warning) LineNo() string {
+	return w.lineNo
+}
+
+func (w *Warning) PageNo() string {
+	return w.pageNo
+}
+
+func (w *Warning) Message() string {
+	return w.message
+}
+
+func (w *Warning) WarningType() string {
+	return w.warningType
+}
+
+func (w *Warning) WarningDef() string {
+	return w.warningDef
+}
+
+func (w *Warning) WarningRef() string {
+	return w.warningRef
+}
+
+func (w *Warning) File() *File {
+	return w.file
+}
+
+func (w *Warning) Stack() util.List[*File] {
+	return w.stack
 }
 
 func NewWarning(log *LogFile, match []string) *Warning {
 	err := &Warning{
-		lineNo:  match[pWarningLine],
-		message: match[pWarningMessage],
-		file:    log.CurrentFile,
+		lineNo:     match[pWarningLine],
+		pageNo:     match[pWarningPage],
+		message:    match[pWarningMessage],
+		warningDef: match[pWarningDef],
+		warningRef: match[pWarningRef],
+		file:       log.CurrentFile,
+	}
+
+	if match[pWarningType] != "" {
+		err.warningType = match[pWarningType]
+	} else {
+		err.warningType = match[pWarningType2]
 	}
 
 	// Create stack of files leading to this Warning
@@ -86,30 +135,37 @@ func Warnings(ctx context.Context) error {
 		return nil
 	}
 
-	fmt.Printf(
-		"Warning:\ntext %q\ntype %q\n ref %q\nline %q\n",
-		match[pWarningMessage],
-		match[pWarningType],
-		match[pWarningRef],
-		match[pWarningLine],
-	)
-
-	txtWarning := NewWarning(log, match)
+	warning := NewWarning(log, match)
 
 	if *verbose {
-		log.Printf("Warning %s:%s", txtWarning.message, txtWarning.lineNo)
+		log.Printf("Warning %s:%s", warning.message, warning.lineNo)
 	}
 
-	log.warnings.Replace(
-		txtWarning.file.FileName(),
-		func(key string, Warnings util.List[*Warning]) util.List[*Warning] {
-			return append(Warnings, txtWarning)
-		})
+	key := warning.file.FileName()
+
+	log.warnings.Replace(key, func(_ string, list util.List[*Warning]) util.List[*Warning] {
+		return append(list, warning)
+	})
 
 	log.stats.Increment("Warnings")
+
+	if warning.WarningDef() == warningUndefined && warning.WarningRef() != "" {
+		switch warning.WarningType() {
+		case "Reference", "Hyper reference":
+			log.undefinedRefs.Increment(warning.WarningRef())
+
+		case "Citation":
+			log.undefinedCites.Increment(warning.WarningRef())
+		}
+	}
+
 	log.LineBuffer.Clear()
 	return task.StopTask
 }
+
+const (
+	warningUndefined = "undefined"
+)
 
 func (log *LogFile) reportWarnings(s util.ReportSection) {
 	s.SetLeft(0)

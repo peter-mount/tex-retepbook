@@ -16,6 +16,7 @@ func TestWarningRegex(t *testing.T) {
 		wantMessage string
 		wantType    string
 		wantRef     string
+		wantDef     string
 	}{
 		{
 			name:        "citation",
@@ -43,6 +44,7 @@ func TestWarningRegex(t *testing.T) {
 			wantPage:    "63",
 			wantType:    "Reference",
 			wantRef:     "retep:paper:styles",
+			wantDef:     "undefined",
 		},
 		{
 			name:        "marginpar",
@@ -50,6 +52,7 @@ func TestWarningRegex(t *testing.T) {
 			wantMessage: "Marginpar on page 74 moved.",
 			wantPage:    "74",
 			wantType:    "Marginpar",
+			wantDef:     "moved",
 		},
 	}
 	for _, tt := range tests {
@@ -92,12 +95,17 @@ func TestWarningRegex(t *testing.T) {
 				t.Errorf("Wrong ref = %q, wanted %q", match[pWarningRef], tt.wantRef)
 			}
 
+			if tt.wantDef != "" && tt.wantDef != match[pWarningDef] {
+				t.Errorf("Wrong def = %q, wanted %q", match[pWarningDef], tt.wantDef)
+			}
+
 			if t.Failed() {
 				fmt.Printf(
-					"text %q\ntype %q %q\n ref %q\nline %q\npage %q\n",
+					"text %q\ntype %q %q\n ref %q\n def %q\nline %q\npage %q\n",
 					match[pWarningMessage],
 					match[pWarningType], match[pWarningType2],
 					match[pWarningRef],
+					match[pWarningDef],
 					match[pWarningLine],
 					match[pWarningPage],
 				)
