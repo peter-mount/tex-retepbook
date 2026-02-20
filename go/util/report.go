@@ -372,7 +372,23 @@ func (l *reportRow) writeHtml(w *Writer) {
 			if l.sec.isLeft(ci) {
 				cl = "left"
 			}
-			w.Writef("<td class=\"%s\">%s</td>", cl, c)
+			w.Writef("<td class=\"%s\">", cl)
+			if strings.HasPrefix(c, "/") || strings.HasPrefix(c, "./") {
+				sn := strings.SplitN(c, ":", 2)
+				switch {
+				case ci == 0 && l.sec.title == "Files read":
+					w.Writef("<a name=\"%s\"></a>%s", sn[0], c)
+
+				case len(sn) == 1:
+					w.Writef("<a href=\"#%s\">%s</a>", sn[0], sn[0])
+
+				default:
+					w.Writef("<a href=\"#%s\">%s</a>:%s", sn[0], sn[0], sn[1])
+				}
+			} else {
+				w.Writef("%s", c)
+			}
+			w.Writef("</td>")
 		}
 		w.Writeln("</tr>")
 	}
