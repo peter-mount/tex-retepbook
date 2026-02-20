@@ -22,3 +22,8 @@ build:
 deploy:
 #	@$(call LOG,"DEPLOY")
 #	@$(call EXEC,cp -pv */*.pdf $(DIST))
+
+
+debug:
+	@$(MAKE) -C go clean all
+	./debugger -o report.html documentation/retep.log

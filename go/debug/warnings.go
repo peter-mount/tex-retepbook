@@ -183,7 +183,13 @@ func reportRefWarnings(label string, m util.SequentialMap[string, util.List[stri
 			SetLeft(0).
 			SetLeft(1)
 
+		first := true
 		_ = m.ForEach(func(k string, warnings util.List[string]) error {
+			if first {
+				first = false
+			} else {
+				s.Separator()
+			}
 			return warnings.ForEach(func(v string) error {
 				s.Append(k, v)
 				k = ""

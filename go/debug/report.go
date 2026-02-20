@@ -4,6 +4,7 @@ import (
 	"flag"
 	"github.com/peter-mount/retep/go/util"
 	"os"
+	"path/filepath"
 )
 
 var (
@@ -33,9 +34,13 @@ func (log *LogFile) Report() error {
 
 	w.Writef("Log File: %s\n\n", util.StripCWD(log.LogFileName))
 
-	util.NewReport().
-		// Report sections
-		CounterSection("Statistics", "Stat", log.stats, util.CounterNone).
+	r := util.NewReport()
+	if filepath.Ext(*reportFlag) == ".html" {
+		r.Html()
+	}
+
+	// Report sections
+	r.CounterSection("Statistics", "Stat", log.stats, util.CounterNone).
 		//
 		AlternateSection("Undefined References", reportRefWarnings("Reference", log.undefinedRefs)).
 		AlternateSection("Undefined Citations", reportRefWarnings("Citation", log.undefinedCites)).

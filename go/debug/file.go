@@ -55,11 +55,18 @@ func (log *LogFile) reportFiles(s util.ReportSection) {
 		return
 	}
 
+	first := true
 	_ = log.texFiles.ForEachSliceStable(
 		util.StripCWDSlicer,
 		func(k string, file *File) error {
 			if SkipFile(k) {
 				return nil
+			}
+
+			if first {
+				first = false
+			} else {
+				s.Separator()
 			}
 
 			k = util.StripCWD(k)
