@@ -140,13 +140,22 @@ func (log *LogFile) reportErrorBreakdown(s util.ReportSection) {
 	_ = log.errors.ForEach(func(_ string, u util.List[*Error]) error {
 		return u.ForEach(func(e *Error) error {
 			// Default with message then use the first non "" line in explanation
-			key := e.message
+			var ka []string
 			for _, ex := range e.explanation {
-				if ex != "" {
-					key = ex
-					break
+				for len(ex) > 75 {
+					ka = append(ka, safe(ex[:75]))
+					ex = ex[75:]
+				}
+				if len(ex) > 0 {
+					ka = append(ka, safe(ex))
 				}
 			}
+			// Remove last line which is usually a line ref as we merge similar errors
+			if l := len(ka); l > 0 {
+				ka = ka[:l-1]
+			}
+			key := strings.Join(ka, "\n")
+
 			// Strip the leading ! on some errors
 			key = strings.TrimSpace(key)
 			key = strings.TrimPrefix(key, "!")
@@ -169,26 +178,29 @@ func (log *LogFile) reportErrorBreakdown(s util.ReportSection) {
 	})
 
 	first := true
-	_ = results.ForEach(func(k string, errors util.List[string]) error {
+	_ = results.ForEach(func(k string, l util.List[string]) error {
 		if first {
 			first = false
 		} else {
 			s.Separator()
 		}
 
-		c := strconv.Itoa(errors.Size())
+		c := strconv.Itoa(l.Size())
+		var ka util.List[string]
+		ka = strings.Split(k, "\n")
 
-		_ = errors.ForEach(func(v string) error {
-			s.Append(c, k, v)
-			c, k = "", ""
-			return nil
-		})
-
-		if k != "" {
-			s.Append(c, k, "No reference?")
+		for !(ka.IsEmpty() && l.IsEmpty()) {
+			s.Append(c, ka.RemoveFirst(), l.RemoveFirst())
+			c = ""
 		}
 
 		return nil
 	})
 
+}
+
+func safe(s string) string {
+	s = strings.ReplaceAll(s, "<", "&lt;")
+	s = strings.ReplaceAll(s, ">", "&gt;")
+	return s
 }

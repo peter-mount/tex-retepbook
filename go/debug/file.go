@@ -19,7 +19,7 @@ func FileSkip(f *File) bool {
 }
 
 func FileNoSkip(f *File) bool {
-	return f != nil //&& !SkipFile(f.fileName)
+	return f != nil && !SkipFile(f.fileName)
 }
 
 func (f *File) FileName() string {
