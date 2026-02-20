@@ -46,7 +46,7 @@ func Table(w *util.Writer, packageName string) {
 }
 
 func requirementTableRows(b builder.Builder, reqs *Requirements) {
-	reqs.ForEach(func(req Requirement) {
+	reqs.ForEach(func(req Requirement) error {
 		firstOpt := true
 		for _, opt := range req.Options {
 			opt = strings.TrimSpace(opt)
@@ -78,5 +78,7 @@ func requirementTableRows(b builder.Builder, reqs *Requirements) {
 
 			firstOpt = false
 		}
+
+		return nil
 	})
 }

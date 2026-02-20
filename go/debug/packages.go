@@ -7,7 +7,6 @@ import (
 	"github.com/peter-mount/retep/go/util/regex"
 	"github.com/peter-mount/retep/go/util/task"
 	"path/filepath"
-	"sort"
 	"strconv"
 )
 
@@ -50,30 +49,18 @@ func (log *LogFile) AddPackage(packageType, name string) {
 }
 
 func (log *LogFile) reportPackages(s util.ReportSection) {
-	s.Headers("Package", "Usage", "Package") //, "", "", "", "")
+	s.Headers("Package", "Usage", "Package")
 
 	if len(log.packages) == 0 {
 		return
 	}
 
-	// l = sorted package names
-	var l []string
-	for k, c := range log.packages {
-		if len(c) > 0 {
-			l = append(l, k)
-		}
-	}
-	sort.SliceStable(l, func(i, j int) bool {
-		return l[i] < l[j]
-	})
-
-	for _, k := range l {
+	_ = util.ForEachMapSortedInsensitiveKey(log.packages, func(k string, lines []*File) error {
 		if SkipFile(k) {
-			continue
+			return nil
 		}
 
-		l = nil
-		lines := log.packages[k]
+		var l []string
 		numLines := len(lines)
 		v := strconv.Itoa(numLines)
 		i := 0
@@ -96,5 +83,7 @@ func (log *LogFile) reportPackages(s util.ReportSection) {
 		if len(l) > 0 {
 			s.Append(k, l...)
 		}
-	}
+
+		return nil
+	})
 }

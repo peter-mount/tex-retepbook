@@ -1,6 +1,7 @@
 package requirements
 
 import (
+	"github.com/peter-mount/retep/go/util"
 	"sort"
 	"strings"
 )
@@ -36,11 +37,7 @@ func (r *Requirements) Type() string {
 func (r *Requirements) IsEmpty() bool { return r == nil || len(r.packages) == 0 }
 
 func (r *Requirements) Requirements() []Requirement {
-	var a []Requirement
-
-	for _, v := range r.packages {
-		a = append(a, v)
-	}
+	a := util.MapValues(r.packages)
 
 	sort.SliceStable(a, func(i, j int) bool {
 		return strings.ToLower(a[i].Package) < strings.ToLower(a[j].Package)
@@ -49,14 +46,12 @@ func (r *Requirements) Requirements() []Requirement {
 	return a
 }
 
-func (r *Requirements) ForEach(f func(req Requirement)) {
+func (r *Requirements) ForEach(f func(req Requirement) error) {
 	if r.IsEmpty() {
 		return
 	}
 
-	for _, e := range r.Requirements() {
-		f(e)
-	}
+	_ = util.ForEachEntry(r.Requirements(), f)
 }
 
 type Requirement struct {

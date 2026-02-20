@@ -28,6 +28,7 @@ func LogContext(a task.Task) task.Task {
 	}
 }
 
+// enterFile called when the log starts reading from fileName
 func (log *LogFile) enterFile(fileName string) {
 
 	// No match so record nil so ")" doesn't change anything
@@ -49,17 +50,20 @@ func (log *LogFile) enterFile(fileName string) {
 
 	file, exist := log.texFiles[fileName]
 	if !exist {
-		file = &File{FileName: fileName}
+		file = NewFile(fileName)
 
 		log.texFiles[fileName] = file
 		log.fileExtensions.Increment(fileExt)
+
+		// Set the importer to the most recent non-nil File
+		file.OpenedBy(log.GetCurrentFile())
 	}
 
 	old := log.CurrentFile
 	log.CurrentFile = file
 	if old != file {
 		// Record the old file so ")" reverts back to it
-		log.fileStack = append(log.fileStack, old)
+		log.fileStack.Push(old)
 
 		// Include the new file in old's import list
 		old.Imports(log.CurrentFile)
@@ -69,7 +73,7 @@ func (log *LogFile) enterFile(fileName string) {
 		}
 	} else {
 		// Record nil so ")" doesn't change the current file
-		log.fileStack = append(log.fileStack, nil)
+		log.fileStack.Push(nil)
 	}
 
 }
@@ -81,15 +85,26 @@ func (log *LogFile) exitFile() {
 
 	old := log.CurrentFile
 
-	l := len(log.fileStack) - 1
-	nextFile := log.fileStack[l]
-	log.fileStack = log.fileStack[:l]
-
-	if nextFile != nil || len(log.fileStack) == 0 {
+	nextFile := log.fileStack.Pop()
+	if nextFile != nil || log.fileStack.IsEmpty() {
 		log.CurrentFile = nextFile
 	}
 
 	if *verbose && old != nil && old != log.CurrentFile {
 		log.Printf("Exiting %s", util.StripCWD(old.FileName))
 	}
+}
+
+func (log *LogFile) GetCurrentFile() *File {
+	if log.CurrentFile != nil {
+		return log.CurrentFile
+	}
+
+	for i := len(log.fileStack) - 1; i >= 0; i-- {
+		if file := log.fileStack[i]; file != nil {
+			return file
+		}
+	}
+
+	return nil
 }

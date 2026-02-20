@@ -40,7 +40,7 @@ type LogFile struct {
 	texFiles       map[string]*File    // Map of tex files processed and the line numbers in log file they were referenced
 	outputFiles    util.Counter        // map of files written to
 	CurrentFile    *File               // Name of current tex file
-	fileStack      []*File             // stack of files
+	fileStack      util.Stack[*File]   // stack of files
 	fileExtensions util.Counter        // Counter of file extensions
 	errors         map[string][]*Error // Errors
 	errorSeq       []string            // Sequence of packages errors first generated in

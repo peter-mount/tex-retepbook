@@ -63,7 +63,7 @@ func NewDocument(task task.Task) task.Task {
 		if reqs := requirements.Get(state.PackageName); reqs != nil {
 			// As we cannot index within the TopicLongTable (it inserts a blank line somehow)
 			// Add the relevant index references here pointing to the start of the table
-			reqs.ForEach(func(req requirements.Requirement) {
+			reqs.ForEach(func(req requirements.Requirement) error {
 				b.
 					IndexMacro("", req.Package, "").
 					IndexMacro("packages", req.Package, "")
@@ -73,6 +73,8 @@ func NewDocument(task task.Task) task.Task {
 					b.IndexMacro("", `\usepackage!`+req.Package, "")
 				}
 				b.NL()
+
+				return nil
 			})
 		}
 
