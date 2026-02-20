@@ -28,10 +28,10 @@ var (
 )
 
 type Error struct {
-	file        *File    // File reporting the error
 	lineNo      string   // Line number, from l.#### in log
 	message     string   // Message after l.####
 	explanation []string // Explanation, message between !... l.###
+	file        *File    // File reporting the error
 	stack       []*File  // File stack leading up to the error
 }
 
@@ -70,10 +70,10 @@ func NewError(log *LogFile, lineNo, message string, explanation []string) *Error
 	}
 
 	return &Error{
-		file:        log.CurrentFile,
 		lineNo:      lineNo,
 		message:     message,
 		explanation: ex,
+		file:        log.CurrentFile,
 		stack:       stack,
 	}
 }
@@ -98,7 +98,7 @@ func Errors(ctx context.Context) error {
 
 	log.errors.Replace(
 		txtError.file.FileName(),
-		func(key string, errors []*Error) []*Error {
+		func(key string, errors util.List[*Error]) util.List[*Error] {
 			return append(errors, txtError)
 		})
 
@@ -112,8 +112,8 @@ func (log *LogFile) reportErrors(s util.ReportSection) {
 		SetLeft(0)
 
 	first := true
-	_ = log.errors.ForEach(func(k string, errors []*Error) error {
-		return util.ForEachEntry(errors, func(v *Error) error {
+	_ = log.errors.ForEach(func(k string, errors util.List[*Error]) error {
+		return errors.ForEach(func(v *Error) error {
 			if first {
 				first = false
 			} else {

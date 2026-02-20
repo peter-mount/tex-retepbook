@@ -15,10 +15,19 @@ func IsNil(v any) bool {
 
 // AppendIfNotPresent appends v to s if s does not contain v
 func AppendIfNotPresent[S ~[]E, E comparable](s S, v E) S {
-	if !slices.Contains(s, v) {
+	if !Contains(s, v) {
 		return append(s, v)
 	}
 	return s
+}
+
+func Contains[S ~[]E, E comparable](s S, e E) bool {
+	for _, x := range s {
+		if x == e {
+			return true
+		}
+	}
+	return false
 }
 
 // SortEntries returns a new slice with the elements sorted by a function which accepts two elements.
@@ -136,6 +145,13 @@ func (m *Map[K, V]) Get(k K) V {
 // IsEmpty returns true if the map is empty
 func (m *Map[K, V]) IsEmpty() bool {
 	return len(*m) == 0
+}
+
+func (m *Map[K, V]) Size() int {
+	if m == nil {
+		return 0
+	}
+	return len(*m)
 }
 
 // ContainsKey returns true if the key exists
@@ -261,6 +277,13 @@ func (m *StringMap[V]) Get(k string) V {
 // IsEmpty returns true if the map is empty
 func (m *StringMap[V]) IsEmpty() bool {
 	return len(*m) == 0
+}
+
+func (m *StringMap[V]) Size() int {
+	if m == nil {
+		return 0
+	}
+	return len(*m)
 }
 
 // ContainsKey returns true if the key exists
@@ -417,6 +440,13 @@ func (m *SequentialMap[K, V]) IsEmpty() bool {
 	return m.m == nil || len(m.m) == 0
 }
 
+func (m *SequentialMap[K, V]) Size() int {
+	if m.m == nil {
+		return 0
+	}
+	return len(m.m)
+}
+
 // ContainsKey returns true if the key exists
 func (m *SequentialMap[K, V]) ContainsKey(k K) bool {
 	_, exists := m.getMap()[k]
@@ -445,6 +475,7 @@ func (m *SequentialMap[K, V]) Put(k K, v V) V {
 
 		m.m[k] = v
 	}
+
 	return old
 }
 
@@ -621,8 +652,10 @@ func (l *List[E]) Add(v E) {
 }
 
 // AddIfNotPresent adds an entry to the end of the List if the entry is not in the list
-func (l *List[E]) AddIfNotPresent(v E) {
-	AppendIfNotPresent(*l, v)
+func (l *List[E]) AddIfNotPresent(e E) {
+	if !l.Contains(e) {
+		l.Add(e)
+	}
 }
 
 // Get returns the entry at index i
@@ -633,6 +666,10 @@ func (l *List[E]) Get(i int) E {
 // IndexOf returns the index of e in the list or -1 if not present.
 func (l *List[E]) IndexOf(e E) int {
 	return slices.Index(*l, e)
+}
+
+func (l *List[E]) Contains(e E) bool {
+	return Contains(*l, e)
 }
 
 // Remove every instance of  entry from the list
