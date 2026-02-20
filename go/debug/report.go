@@ -40,6 +40,7 @@ func (log *LogFile) Report() error {
 		AlternateSection("Undefined References", reportRefWarnings("Reference", log.undefinedRefs)).
 		AlternateSection("Undefined Citations", reportRefWarnings("Citation", log.undefinedCites)).
 		//
+		AlternateSection("Error breakdown", log.reportErrorBreakdown).
 		AlternateSection("Reported Errors", log.reportErrors).
 		AlternateSection("Reported Warnings", log.reportWarnings).
 		//

@@ -5,6 +5,8 @@ import (
 	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/regex"
 	"github.com/peter-mount/retep/go/util/task"
+	"strconv"
+	"strings"
 )
 
 var (
@@ -37,6 +39,10 @@ type Error struct {
 	explanation []string         // Explanation, message between !... l.###
 	file        *File            // File reporting the error
 	stack       util.List[*File] // File stack leading up to the error
+}
+
+func (e *Error) RefLine() string {
+	return util.Join(":", e.file.RelFileName(), e.lineNo)
 }
 
 func NewError(log *LogFile, lineNo, message string, explanation []string) *Error {
@@ -123,4 +129,66 @@ func (log *LogFile) reportErrors(s util.ReportSection) {
 			return nil
 		})
 	})
+}
+
+func (log *LogFile) reportErrorBreakdown(s util.ReportSection) {
+	s.Headers("#", "Error", "Location").
+		SetLeft(1).
+		SetLeft(2)
+
+	var results util.SequentialMap[string, util.List[string]]
+	_ = log.errors.ForEach(func(_ string, u util.List[*Error]) error {
+		return u.ForEach(func(e *Error) error {
+			// Default with message then use the first non "" line in explanation
+			key := e.message
+			for _, ex := range e.explanation {
+				if ex != "" {
+					key = ex
+					break
+				}
+			}
+			// Strip the leading ! on some errors
+			key = strings.TrimSpace(key)
+			key = strings.TrimPrefix(key, "!")
+			key = strings.TrimSpace(key)
+
+			// Get the first file containing the error
+			f := e.stack.GetFirst()
+			if f == nil {
+				f = e.file
+			}
+
+			results.Replace(key, func(s string, u util.List[string]) util.List[string] {
+				if FileNoSkip(f) {
+					u.AddIfNotPresent(util.Join(":", f.RelFileName(), e.lineNo))
+				}
+				return u
+			})
+			return nil
+		})
+	})
+
+	first := true
+	_ = results.ForEach(func(k string, errors util.List[string]) error {
+		if first {
+			first = false
+		} else {
+			s.Separator()
+		}
+
+		c := strconv.Itoa(errors.Size())
+
+		_ = errors.ForEach(func(v string) error {
+			s.Append(c, k, v)
+			c, k = "", ""
+			return nil
+		})
+
+		if k != "" {
+			s.Append(c, k, "No reference?")
+		}
+
+		return nil
+	})
+
 }
