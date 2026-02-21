@@ -3,6 +3,7 @@ package report
 import (
 	"bytes"
 	"html/template"
+	"time"
 )
 
 const (
@@ -10,18 +11,26 @@ const (
 <style>
 table {
 	border: 1pt solid black;
+	border-spacing: 0px;
 	font-size: 80%;
 }
-tr:hover { background: #ccc; }
-tr.sep td {
-	border-top: 1pt solid black;
-}
-th {
+
+tr:first-child {
+	background: #ddd;
 	border-bottom: 1pt solid black;
 }
+tr:first-child:not(:last-child) th { border-bottom: 1pt solid black; }
+
+tr:hover:not(:first-child) { background: #ccc; }
+
+tr.sep td { border-top: 1pt solid black; }
+
 td,th {
 	vertical-align: top;
+	padding-left: 0.25em;
+	padding-right: 0.25em;
 }
+td:not(:last-child) { border-right: 1px solid black; }
 td.left { text-align:left; }
 td.right {
 	text-align: right;
@@ -32,6 +41,12 @@ body {
 	margin: 0;
 	padding: 0;
 	overflow: hidden;
+}
+h1,
+h2 {
+	background: #ddd;
+	border-top: 1px solid black;
+	border-bottom: 1px solid black;
 }
 
 .navOuter {
@@ -45,30 +60,14 @@ body {
 	overflow: hidden;
 }
 
-.navInner {
+.navSide {
 	position: absolute;
 	top: 0;
 	left: 0;
 	bottom: 0;
-	width: 12em;
+	width: 10em;
 	border-right: 1px solid black;
-	padding-left: 0.2em;
-	padding-right: 0.2em;
-	overflow-y: auto;
-	font-size: 80%;
 }
-
-.navInner h1 { font-size: 130%; }
-.navInner h2 { font-size: 100%; }
-.navInner h3 { font-size: 100%; }
-
-.navInner a {
-	display: block;
-	color: blue;
-}
-
-.navInner a:visited { color: blue; }
-.navInner a:hover {	background: #0cc; }
 
 .navBody {
 	position: absolute;
@@ -76,29 +75,81 @@ body {
 	left: 10em;
 	right: 0;
 	bottom: 0;
-	padding-left: 0.5em;
 	overflow-y: scroll;
-	padding-bottom: 0.5em;
+	margin-top: 0.5em;
+	margin-bottom: 0.5em;
+	margin-left: 1px;
+}
+
+.navInner {
+	width: 100%;
+	overflow-y: auto;
+	font-size: 80%;
+}
+
+.navInner h1,
+.navInner h2,
+.navInner h3 {
+	width: 100%;
+	text-align: center;
+	padding-left: 2px;
+	padding-right: 2px;
+	margin-left: 0;
+	margin-right: 0;
+}
+.navInner h1 { font-size: 130%; }
+.navInner h2 { font-size: 100%; }
+.navInner h3 { font-size: 100%; }
+
+.navInner a {
+	width: 100%;
+	display: block;
+	color: blue;
+	padding-left: 0.2em;
+	padding-right: 0.2em;
+}
+.navInner a:visited { color: blue; }
+.navInner a:hover {	background: #ccc; }
+
+.navInner table {
+	width: 100%;
+	border-left: 0;
+	border-right: 0;
+}
+.navInner table td:first-child { padding-left: 0.5em; }
+.navInner table td:last-child { padding-right: 0.5em; }
+
+.navBody table {
+	margin-left: 0.3em;
+	margin-right: 0.3em;
+}
+
+.navBody h1,
+.navBody h2,
+.navBody h3 {
+	padding-left: 0.3em;
 }
 
 </style>
 <title>{{.Get "title"}}</title>
 </head><body>
 <div class="navOuter">
-	<div class="navInner">
-		<h1>{{.Get "title"}}</h1>
-		<a href="#top">Top</a>
-		{{ range $s := .Sections -}}
-			{{ if eq $s.Class "group" -}}
-				<h2>{{$s.Title}}</h2> 
-			{{- else -}}
-				<a href="#{{$s.Id}}">{{$s.Title}}</a>
+	<div class="navSide">
+		<div class="navInner">
+			<h1>{{.Get "title"}}</h1>
+			<a href="#top">Top</a>
+			{{ range $s := .Sections -}}
+				{{ if eq $s.Class "group" -}}
+					<h2>{{$s.Title}}</h2> 
+				{{- else -}}
+					<a href="#{{$s.Id}}">{{$s.Title}}</a>
+				{{- end }}
 			{{- end }}
-		{{- end }}
+			{{ includeTemplate (.Get "nav") . }}
+		</div>
 	</div>
 	<div class="navBody">
 		<a name="top"></a>
-		<h1>{{.Get "title"}}</h1>
 		{{ includeTemplate (.Get "frontMatter") . }}
 		{{ range $s := .Sections -}}
 			{{ includeTemplate $s.Class $s }}
@@ -113,7 +164,7 @@ body {
 
 	sectionTemplate = `
 <a name="{{.Id}}"></a><h3>{{.Title}}</h3>
-<table cellspacing="0">
+<table>
 <tr>
 {{- range $h:=.Headers }}<th>{{$h}}</th>{{ end -}}
 </tr>
@@ -136,6 +187,7 @@ func init() {
 		New("").
 		Funcs(map[string]any{
 			"includeTemplate": includeTemplate,
+			"timestamp":       timestamp,
 		})
 	err := NewTemplate("report", reportTemplate)
 
@@ -171,4 +223,8 @@ func includeTemplate(name string, data any) (template.HTML, error) {
 		return "", err
 	}
 	return template.HTML(buf.String()), nil
+}
+
+func timestamp(t time.Time) string {
+	return t.Format("2006-01-02 15:04:05 Z07:00")
 }

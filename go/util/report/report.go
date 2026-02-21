@@ -28,7 +28,8 @@ func NewReport() Report {
 	return r.
 		Set("title", "Report").
 		Set("frontMatter", "blank").
-		Set("backMatter", "blank")
+		Set("backMatter", "blank").
+		Set("nav", "blank")
 }
 
 type report struct {
