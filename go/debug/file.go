@@ -46,11 +46,8 @@ func (f *File) OpenedBy(b *File) {
 	}
 }
 
-func (log *LogFile) reportFiles(s report.ReportSection) {
-	s.Headers("File", "Opens", "Opened by").
-		SetLeft(0).
-		SetLeft(1).
-		SetLeft(2)
+func (log *LogFile) reportFiles(s report.Section) {
+	s.SetHeaders("File", "Opens", "Opened by")
 
 	if log.texFiles.IsEmpty() {
 		return

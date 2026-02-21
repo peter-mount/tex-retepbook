@@ -1,124 +1,130 @@
 package report
 
 import (
-	"github.com/peter-mount/retep/go/util"
 	"strconv"
 )
 
-type ReportSection interface {
-	Headers(h ...string) ReportSection
-	SetLeft(i int) ReportSection
+type Section interface {
+	SetHeaders(h ...string) Section
+	Align(i int, a Align) Section
 
-	Separator() ReportSection
+	Separator() Section
 
-	Append(l string, a ...string) ReportSection
-	AppendN(l string, v int) ReportSection
+	Append(l string, a ...string) Section
+	AppendN(l string, v int) Section
 
 	End() Report
-	write(w *util.Writer)
 }
 
-type reportSection struct {
-	report  *report
-	title   string
-	headers []string
-	lines   []*reportRow
-	left    []string
-	class   string // html class
+type Align uint8
+
+func (a Align) Class() string {
+	i := int(a)
+	if i < 0 || i >= len(alignClass) {
+		i = 0
+	}
+	return alignClass[i]
 }
 
-func (s *reportSection) isLeft(i int) bool {
-	return i < len(s.left) && s.left[i] != ""
+const (
+	AlignLeft Align = iota
+	AlignRight
+	AlignCenter
+)
+
+var (
+	alignClass = []string{"left", "right", "center"}
+)
+
+type section struct {
+	Report  *report
+	Id      string
+	Title   string
+	Headers []string
+	Lines   []*row
+	align   []Align
 }
 
-func (s *reportSection) ensureSpace(i int) {
+func (s *section) ensureSpace(i int) {
 
-	if s.hasHeaders() {
+	if s.HasHeaders() {
 		// Ensure we have headers up to the requested column
-		for i >= len(s.headers) {
-			hi := len(s.headers)
+		for i > len(s.Headers) {
+			hi := len(s.Headers)
 			h := "col" + strconv.Itoa(hi+1)
-			s.headers = append(s.headers, h)
+			s.Headers = append(s.Headers, h)
 		}
 	}
 
-	for i >= len(s.left) {
-		s.left = append(s.left, "")
+	for i > len(s.align) {
+		s.align = append(s.align, AlignLeft)
 	}
 }
 
-func (s *reportSection) SetLeft(i int) ReportSection {
-	for len(s.left) <= i {
-		s.left = append(s.left, "")
-	}
-	s.left[i] = "-"
+func (s *section) Align(i int, a Align) Section {
+	s.ensureSpace(i)
+	s.align[i] = a
 	return s
 }
 
-func (s *reportSection) Headers(h ...string) ReportSection {
-	s.headers = h
-	s.left = nil
+func (s *section) GetAlign(i int) Align {
+	if i >= 0 && i < len(s.align) {
+		return s.align[i]
+	}
+	return AlignLeft
+}
+
+func (s *section) SetHeaders(h ...string) Section {
+	s.Headers = h
+	s.align = nil
 	s.ensureSpace(len(h))
 	return s
 }
 
-func (s *reportSection) hasHeaders() bool {
-	return len(s.headers) > 0
+func (s *section) HasHeaders() bool {
+	return len(s.Headers) > 0
 }
 
-func (s *reportSection) addRow(r *reportRow) {
-	r.sec = s
-	r.idx = len(s.lines)
-	s.lines = append(s.lines, r)
+func (s *section) addRow(r *row) {
+	r.Section = s
+	s.Lines = append(s.Lines, r)
 }
 
-func (s *reportSection) Separator() ReportSection {
-	s.addRow(&reportRow{separator: true})
+func (s *section) Separator() Section {
+	s.addRow(&row{Separator: true})
 	return s
 }
 
-func (s *reportSection) write(w *util.Writer) {
-	if len(s.lines) == 0 {
-		return
-	}
-
-	w.Writef("<a name=\"%s\"></a>\n", s.title)
-	w.Writef("<h1>%s</h1>\n", s.title)
-
-	w.Writeln("<table cellspacing=\"0\">")
-
-	if s.hasHeaders() {
-		w.Writef("<tr>")
-		for _, h := range s.headers {
-			w.Writef("<th>%s</th>", h)
-		}
-		w.Writeln("</tr>")
-	}
-
-	s.class = ""
-	for _, l := range s.lines {
-		l.write(w)
-	}
-
-	w.Writeln("</table>")
-}
-
-func (s *reportSection) AppendN(l string, v int) ReportSection {
+func (s *section) AppendN(l string, v int) Section {
 	return s.Append(l, strconv.Itoa(v))
 }
 
-func (s *reportSection) Append(l string, a ...string) ReportSection {
-	var line []string
-	line = append(line, l)
-	line = append(line, a...)
+func (s *section) Append(l string, a ...string) Section {
+	var columns []string
+	columns = append(columns, l)
+	columns = append(columns, a...)
 
-	s.addRow(&reportRow{cols: line})
+	switch rl := len(s.Lines) - 1; {
+	// First line or we already have columns in the previous row
+	// then a new row
+	case rl < 0,
+		len(s.Lines[rl].Columns) > 0:
+		s.addRow(&row{Columns: columns})
 
-	s.ensureSpace(len(line))
+	// Last line marked as a separator so include content there
+	case s.Lines[rl].Separator:
+		s.Lines[rl].Columns = columns
+
+	// Any other state a new row
+	default:
+		s.addRow(&row{Columns: columns})
+	}
+
+	s.ensureSpace(len(columns))
 
 	return s
 }
 
-func (s *reportSection) End() Report {
-	return s.report
+func (s *section) End() Report {
+	return s.Report
 }

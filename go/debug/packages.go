@@ -52,8 +52,8 @@ func (log *LogFile) AddPackage(packageType, name string) {
 	}
 }
 
-func (log *LogFile) reportPackages(s report.ReportSection) {
-	s.Headers("Package", "Usage", "Package")
+func (log *LogFile) reportPackages(s report.Section) {
+	s.SetHeaders("Package", "Usage", "Package")
 
 	if log.packages.IsEmpty() {
 		return

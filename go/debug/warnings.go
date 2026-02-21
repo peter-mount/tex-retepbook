@@ -178,11 +178,9 @@ const (
 	warningUndefined = "undefined"
 )
 
-func reportRefWarnings(label string, m util.SequentialMap[string, util.List[string]]) func(s report.ReportSection) {
-	return func(s report.ReportSection) {
-		s.Headers(label, "Location").
-			SetLeft(0).
-			SetLeft(1)
+func reportRefWarnings(label string, m util.SequentialMap[string, util.List[string]]) func(s report.Section) {
+	return func(s report.Section) {
+		s.SetHeaders(label, "Location")
 
 		first := true
 		_ = m.ForEach(func(k string, warnings util.List[string]) error {
@@ -200,9 +198,7 @@ func reportRefWarnings(label string, m util.SequentialMap[string, util.List[stri
 	}
 }
 
-func (log *LogFile) reportWarnings(s report.ReportSection) {
-	s.SetLeft(0)
-
+func (log *LogFile) reportWarnings(s report.Section) {
 	first := true
 	_ = log.warnings.ForEach(func(k string, warnings util.List[*Warning]) error {
 		return warnings.ForEach(func(v *Warning) error {

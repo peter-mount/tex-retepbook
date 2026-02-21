@@ -2,8 +2,16 @@ package report
 
 import "github.com/peter-mount/retep/go/util"
 
+type CounterType uint8
+
+const (
+	CounterNone  CounterType = iota
+	CounterTotal CounterType = 1 << (iota - 1)
+	CounterCount
+)
+
 func (r *report) CounterSection(title, label string, c util.Counter, counterType CounterType) Report {
-	var section ReportSection
+	var section Section
 
 	total := 0
 
@@ -11,8 +19,8 @@ func (r *report) CounterSection(title, label string, c util.Counter, counterType
 	_ = c.ForEach(func(s string, i int) error {
 		if section == nil {
 			section = r.Section(title).
-				Headers(label, "Count").
-				SetLeft(0)
+				SetHeaders(label, "Count").
+				Align(1, AlignRight)
 		}
 
 		if first {

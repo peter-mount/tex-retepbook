@@ -100,9 +100,7 @@ func Errors(ctx context.Context) error {
 	return task.StopTask
 }
 
-func (log *LogFile) reportErrors(s report.ReportSection) {
-	s.SetLeft(0)
-
+func (log *LogFile) reportErrors(s report.Section) {
 	first := true
 	_ = log.errors.ForEach(func(k string, errors util.List[*Error]) error {
 		return errors.ForEach(func(v *Error) error {
@@ -132,10 +130,9 @@ func (log *LogFile) reportErrors(s report.ReportSection) {
 	})
 }
 
-func (log *LogFile) reportErrorBreakdown(s report.ReportSection) {
-	s.Headers("#", "Error", "Location").
-		SetLeft(1).
-		SetLeft(2)
+func (log *LogFile) reportErrorBreakdown(s report.Section) {
+	s.SetHeaders("#", "Error", "Location").
+		Align(0, report.AlignRight)
 
 	var results util.SequentialMap[string, util.List[string]]
 	_ = log.errors.ForEach(func(_ string, u util.List[*Error]) error {

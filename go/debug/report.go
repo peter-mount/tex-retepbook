@@ -11,6 +11,14 @@ var (
 	reportFlag = flag.String("o", "", "Write report to file")
 )
 
+func init() {
+	err := report.NewTemplate("debugHeader", `Log file: {{.Get "logfile"}}`)
+
+	if err != nil {
+		panic(err)
+	}
+}
+
 func (log *LogFile) Report() error {
 	if *reportFlag == "" {
 		return nil
@@ -26,15 +34,14 @@ func (log *LogFile) Report() error {
 	// Tally the number of files written
 	log.stats.Set(filesWritten, log.outputFiles.Size())
 
-	w, err := util.NewWriter(*reportFlag)
-	if err != nil {
-		return err
-	}
-	defer w.Close()
-
-	w.Writef("Log File: %s\n\n", util.StripCWD(log.LogFileName))
-
-	report.NewReport().
+	return report.NewReport().
+		//
+		Set("title", "TeX Debug").
+		// Use debugHeader template before the content
+		Set("frontMatter", "debugHeader").
+		//
+		Set("log", log).
+		Set("logfile", util.StripCWD(log.LogFileName)).
 		// Report sections
 		CounterSection("Statistics", "Stat", log.stats, report.CounterNone).
 		//
@@ -52,7 +59,5 @@ func (log *LogFile) Report() error {
 		//
 		AlternateSection("Files read", log.reportFiles).
 		//
-		Write(w)
-
-	return w.Error()
+		WriteToFile(*reportFlag)
 }

@@ -1,67 +1,66 @@
 package report
 
 import (
-	"bytes"
 	"github.com/peter-mount/retep/go/util"
+	"io"
+	"os"
+	"strconv"
 )
 
 type Report interface {
-	Section(title string) ReportSection
+	Set(k string, v any) Report
+	Get(k string) any
+
+	Section(title string) Section
 
 	CounterSection(title, label string, c util.Counter, counterType CounterType) Report
 
-	AlternateSection(title string, f func(ReportSection)) Report
+	AlternateSection(title string, f func(Section)) Report
 
-	Write(w *util.Writer)
+	Write(io.Writer) error
 	WriteToFile(string) error
-	String() string
 }
 
 func NewReport() Report {
-	return &report{}
+	r := &report{}
+	r.Report = r // link back to itself for reports
+	return r.
+		Set("title", "Report").
+		Set("frontMatter", "blank").
+		Set("backMatter", "blank")
 }
 
 type report struct {
-	sections []ReportSection
+	Report   Report // For templates
+	Sections []Section
+
+	Data util.StringMap[any]
 }
 
-func (r *report) Write(w *util.Writer) {
-	w.Writeln()
+func (r *report) Set(k string, v any) Report {
+	r.Data.Put(k, v)
+	return r
+}
 
-	for _, sec := range r.sections {
-		sec.write(w)
-	}
+func (r *report) Get(k string) any {
+	return r.Data.Get(k)
+}
 
-	w.Writeln(`</body></html>`)
+func (r *report) Write(w io.Writer) error {
+	return rootTemplate.ExecuteTemplate(w, "report", r)
 }
 
 func (r *report) WriteToFile(fileName string) error {
-	w, err := util.NewWriter(fileName)
+	w, err := os.Create(fileName)
 	if err != nil {
 		return err
 	}
 	defer w.Close()
 
-	r.Write(w)
-
-	return w.Error()
+	return r.Write(w)
 }
 
-func (r *report) String() string {
-	var buf bytes.Buffer
-	r.Write(util.NewIoWriter(&buf))
-	return buf.String()
-}
-
-type CounterType uint8
-
-const (
-	CounterNone  CounterType = iota
-	CounterTotal CounterType = 1 << (iota - 1)
-	CounterCount
-)
-
-func (r *report) AlternateSection(title string, f func(ReportSection)) Report {
+func (r *report) AlternateSection(title string, f func(Section)) Report {
 	if f != nil {
 		s := r.Section(title)
 		defer s.End()
@@ -70,11 +69,12 @@ func (r *report) AlternateSection(title string, f func(ReportSection)) Report {
 	return r
 }
 
-func (r *report) Section(title string) ReportSection {
-	s := &reportSection{
-		report: r,
-		title:  title,
+func (r *report) Section(title string) Section {
+	s := &section{
+		Report: r,
+		Id:     "sec" + strconv.Itoa(len(r.Sections)+1),
+		Title:  title,
 	}
-	r.sections = append(r.sections, s)
+	r.Sections = append(r.Sections, s)
 	return s
 }
