@@ -14,7 +14,7 @@
 # There are 4 usable targets here:
 #
 #   all     runs book and print in sequence
-#	clean	cleans any aux and pdf files
+#	clean	cleans any auxfile and pdf files
 #	book	generates the main $(BOOK).pdf file
 #	print	generates the $(BOOK)-print.pdf file suitable for printing. This requires book to have been run first
 #
@@ -22,7 +22,7 @@
 
 all: book print
 
-# Generates the book by doing a draft, then any aux files, another draft then final pdf generation
+# Generates the book by doing a draft, then any auxfile files, another draft then final pdf generation
 book: $(GENERATE_TARGETS)
 	@$(call LOG,"GENERATE PDF","$(BOOK)")
 	@$(MAKEQUIET) $(BOOK)-draft

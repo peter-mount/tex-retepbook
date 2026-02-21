@@ -3,6 +3,7 @@ package debug
 import (
 	"context"
 	"github.com/peter-mount/retep/go/cmd"
+	"github.com/peter-mount/retep/go/debug/auxfile"
 	"github.com/peter-mount/retep/go/util/file"
 	"github.com/peter-mount/retep/go/util/task"
 	"github.com/spf13/cobra"
@@ -45,6 +46,8 @@ func runDebugCommand(cmd *cobra.Command, args []string) error {
 		Using(AddLogLine).
 		Using(file.Scanner).
 		Using(NewLogFile).
+		Using(auxfile.ScanAuxFile).
+		Using(auxfile.ScanAuxFile).
 		Using(file.ScanArgs(args)).
 		//
 		Do(context.Background())

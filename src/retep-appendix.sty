@@ -70,7 +70,7 @@
 	\@retep@appdx@declaregroup{#1}%
 	%% Add the file to the group, but only once
 	\@retep@appdx@addlst{@retep@appdx@list@#1}{#3}%
-	%% Record as-is to the aux file
+	%% Record as-is to the auxfile file
 	\listcsxadd{@retep@appdx@def}{group={#1},name={#2},append={#3}}%
 }
 
@@ -113,10 +113,10 @@
 	\forlistcsloop{\input}{@retep@appdx@list@#1}%
 }
 
-%%SECTION The \jobname.appendices aux file
+%%SECTION The \jobname.appendices auxfile file
 %%REFMACRO \AtEndDocument
 %%STOPMACRO
-%% At the end of the document, write any appendix definitions to an aux file.
+%% At the end of the document, write any appendix definitions to an auxfile file.
 %%
 %% Currently this file is not used but it is intended to allow for an external program to sort the appendices based on their groupId and name.
 \newwrite\@retep@appendix@writeFile
@@ -124,7 +124,7 @@
 	%% run only if an appendix group exists
 	\ifcsdef{@retep@appdx@list}{%
 		\begingroup
-		%% open an aux file with the name \textbackslash jobname.appendices
+		%% open an auxfile file with the name \textbackslash jobname.appendices
 		\immediate\openout\@retep@appendix@writeFile=\jobname.appendices%
 		%% Write the list @retep@appdx@def to the file
 		\forlistcsloop{\@retep@appendix@writeEntry}{@retep@appdx@def}%
@@ -138,7 +138,7 @@
 %%STOPMACRO
 %%SYNOPSIS
 %%      syntax \@retep@appdx@writeEntry{definition}
-%% description Writes an entry to the aux file written to at the end of the document
+%% description Writes an entry to the auxfile file written to at the end of the document
 %%      option {definition} Appendix definition
 %%END
 %% This is called by the AtEndDocument hook.

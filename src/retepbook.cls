@@ -256,7 +256,7 @@
 %%SECTION Front matter
 %% This generates the front matter including the TOC's.
 %%
-%% The list of Figures, Tables, Listings and Nomenclature will appear if their respective aux files exist.
+%% The list of Figures, Tables, Listings and Nomenclature will appear if their respective auxfile files exist.
 %%
 %% For the notation/nomenclature page you need to run the following to generate the .nls file
 %% from the .nlo file LaTeX will generate on the first pass:
@@ -435,7 +435,7 @@
 %%SECTION Backmatter
 %% This generates the back matter including the LOx's and Indices.
 %%
-%% The list of Figures, Tables, Listings and Index will appear if their respective aux files exist.
+%% The list of Figures, Tables, Listings and Index will appear if their respective auxfile files exist.
 
 \newif\ifindexrecursion\indexrecursionfalse% Undocumented, figure it out in the source ;-)
 

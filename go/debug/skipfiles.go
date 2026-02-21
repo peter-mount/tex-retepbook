@@ -7,7 +7,7 @@ import (
 
 func SkipFile(s string) bool {
 	return strings.HasSuffix(s, ".mw") ||
-		strings.HasSuffix(s, ".aux")
+		strings.HasSuffix(s, ".auxfile")
 }
 
 func IsFileValid(s string) bool {

@@ -2,7 +2,6 @@ package debug
 
 import (
 	"context"
-	"fmt"
 	"github.com/peter-mount/retep/go/cmd"
 	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/regex"
@@ -161,7 +160,7 @@ func Warnings(ctx context.Context) error {
 
 	log.stats.Increment("Warnings")
 
-	if /*warning.WarningDef() == warningUndefined &&*/ warning.WarningRef() != "" {
+	if warning.WarningRef() != "" {
 
 		replacer := func(_ string, u util.List[string]) util.List[string] {
 			u.AddIfNotPresent(warning.LineRef())
@@ -176,13 +175,6 @@ func Warnings(ctx context.Context) error {
 			log.undefinedCites.Replace(warning.WarningRef(), replacer)
 
 		case "Label":
-			fmt.Printf("%q %q %q %q %q\n",
-				warning.WarningType(),
-				warning.WarningRef(),
-				warning.WarningDef(),
-				warning.PageNo(),
-				warning.LineNo(),
-			)
 			switch warning.WarningDef() {
 			case "multiply defined":
 				log.duplicatedLabels.Replace(warning.WarningRef(), replacer)
