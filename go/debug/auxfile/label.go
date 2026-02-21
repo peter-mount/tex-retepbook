@@ -80,3 +80,41 @@ func newlabel(ctx context.Context) error {
 
 	return nil
 }
+
+func (a *Aux) DuplicatedLabels() [][][]string {
+	var r [][][]string
+
+	_ = a.Labels.ForEach(func(_ string, u util.List[*Label]) error {
+		if u.Size() > 1 {
+			var block [][]string
+
+			_ = u.ForEach(func(l *Label) error {
+				row := []string{
+					l.Ref,
+					l.Section,
+					l.Page,
+					l.Text,
+					a.LineRef(l.LineNo),
+				}
+
+				if lr := len(block) - 1; lr > -1 {
+					last := block[lr]
+
+					for _, i := range []int{0, 3} {
+						if row[i] == last[i] {
+							row[i] = ""
+						}
+					}
+				}
+
+				block = append(block, row)
+				return nil
+			})
+
+			r = append(r, block)
+		}
+		return nil
+	})
+
+	return r
+}

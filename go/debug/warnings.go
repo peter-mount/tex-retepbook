@@ -174,11 +174,13 @@ func Warnings(ctx context.Context) error {
 		case "Citation":
 			log.undefinedCites.Replace(warning.WarningRef(), replacer)
 
-		case "Label":
-			switch warning.WarningDef() {
-			case "multiply defined":
-				log.duplicatedLabels.Replace(warning.WarningRef(), replacer)
-			}
+			/* Ignore as done via aux file
+			case "Label":
+				switch warning.WarningDef() {
+				case "multiply defined":
+					log.duplicatedLabels.Replace(warning.WarningRef(), replacer)
+				}
+			*/
 		}
 	}
 

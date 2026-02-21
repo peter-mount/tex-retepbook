@@ -2,6 +2,7 @@ package report
 
 import (
 	"bytes"
+	"github.com/peter-mount/retep/go/util"
 	"html/template"
 	"io"
 	"time"
@@ -17,6 +18,7 @@ func init() {
 		Funcs(map[string]any{
 			"includeTemplate": includeTemplate,
 			"timestamp":       timestamp,
+			"genid":           util.GenRef,
 		})
 
 	NewTemplate("report", `<!DOCTYPE html>

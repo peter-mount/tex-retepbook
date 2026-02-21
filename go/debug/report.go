@@ -142,17 +142,19 @@ func (log *LogFile) Report() error {
 		"backMatter":  "blank",
 		//
 		"log":         log,
+		"state":       state,
+		"aux":         log.Aux,
 		"logfile":     util.StripCWD(log.LogFileName),
 		"logfileInfo": fi,
-		"state":       state,
 		"stats":       log.stats,
 		"logFiles":    logFiles,
 		"reports":     reports.Values(),
+		//
 		// References
-		"duplicatedLabels": util.NewDataSet(log.duplicatedLabels,
-			"seqMapList",
+		"duplicatedLabels": util.NewDataSet(log.Aux.DuplicatedLabels(),
+			"stringMultiRow",
 			"Duplicated Labels",
-			"Label", "Location"),
+			"Label", "Section", "Page", "Text", "Location"),
 		"undefinedRefs": util.NewDataSet(log.undefinedRefs,
 			"seqMapList",
 			"Undefined References",

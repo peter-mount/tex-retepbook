@@ -9,6 +9,7 @@ import (
 	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/task"
 	"os"
+	"strconv"
 )
 
 const (
@@ -25,6 +26,10 @@ type Aux struct {
 
 func (a *Aux) FileName() string {
 	return a.fileName
+}
+
+func (a *Aux) LineRef(i int) string {
+	return util.Join(":", a.fileName, strconv.Itoa(i))
 }
 
 func (a *Aux) LineNo() int {

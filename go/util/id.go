@@ -43,6 +43,11 @@ func GenID(s string) string {
 	return string(encode(c))
 }
 
+// GenRef similar to GenID except when we need the ref to be identical for the string every time
+func GenRef(s string) string {
+	return string(encode(md5.New().Sum([]byte(s))))
+}
+
 func compress(b []byte) []byte {
 	// Now compress by xor each 2 bytes into 1. do this multiple times to create a short
 	// final uid that should be unique but not take up much space as this
