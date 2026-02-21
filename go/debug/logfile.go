@@ -30,6 +30,7 @@ const (
 type LogFile struct {
 	LogFileName    string                                          // Log File
 	BaseDir        string                                          // Base path to LogFileName
+	State          *state2.State                                   // State
 	LineBuffer     util.LineBuffer                                 // Buffer of lines being processed
 	concatNext     bool                                            // if true then we wait for the next line before passing to consumers
 	stats          util.Counter                                    // Statistics
@@ -60,6 +61,7 @@ func NewLogFile(a task.Task) task.Task {
 		log := &LogFile{
 			LogFileName: state.FileName,
 			LineBuffer:  util.NewLineBuffer(LogBufferSize),
+			State:       state,
 		}
 
 		if absPath, err := filepath.Abs(log.LogFileName); err == nil {

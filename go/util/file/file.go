@@ -28,6 +28,9 @@ func ScanArgs(args []string) task2.Factory {
 				}
 
 				state := state2.NewState(fileName)
+				state.Args = make([]string, len(args))
+				copy(state.Args, args)
+
 				err = task.Do(state.WithKey(ctx))
 				if err != nil {
 					return err

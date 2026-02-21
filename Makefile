@@ -25,5 +25,5 @@ deploy:
 
 
 debug:
-	@$(MAKE) -C go clean all
-	./debugger -o report.html documentation/retep.log
+	make -C go clean all
+	./gendoc debug documentation/*.log

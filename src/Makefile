@@ -21,7 +21,10 @@ $(BUILD)/content.tex:\
 		retep-paper.sty \
 		retep-part.sty\
 		retep-programming.sty
-	@$(call LOG,"GENDOC","$@")
-	$(GENDOC) gendoc -o $(BUILD) -d $(DIST) $^ -v
+	@$(call LOG,"GENDOC","gendoc $(BUILD)")
+	@$(GENDOC) gendoc -o $(BUILD) $^
+
+# Version with -d to generate distribution files
+#	@$(GENDOC) gendoc -o $(BUILD) -d $(DIST) $^
 
 #	@$(call EXEC,$(PARSEDOC) -o $@ -d $(DIST) $^)

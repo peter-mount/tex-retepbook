@@ -5,7 +5,7 @@ all: test $(GENDOC)
 
 clean:
 	@$(call LOGPWD,"CLEAN")
-	@$(call EXEC,$(RM) $(PARSEDOC))
+	@$(call EXEC,$(RM) $(GENDOC))
 
 #%% \section{Source documentation generation}
 #%% Our custom tool to generate documentation from \teX source files

@@ -1,4 +1,4 @@
-package parser
+package gendoc
 
 import (
 	"context"
@@ -33,8 +33,14 @@ func init() {
 	flags := genDocCommand.Flags()
 	flags.StringVarP(&indexFile, "output", "o", "", "Directory to write documentation to.")
 	err := cobra.MarkFlagRequired(flags, "output")
+	if err == nil {
+		err = cobra.MarkFlagDirname(flags, "output")
+	}
 
-	flags.StringVarP(&indexFile, "dist", "d", "", "Distribution directory to write stripped packages to.")
+	if err == nil {
+		flags.StringVarP(&indexFile, "dist", "d", "", "Distribution directory to write stripped packages to.")
+		err = cobra.MarkFlagDirname(flags, "dist")
+	}
 
 	if err != nil {
 		panic(err)

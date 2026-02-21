@@ -22,8 +22,8 @@ var debugCommand = &cobra.Command{
 
 func init() {
 	flags := debugCommand.Flags()
-	flags.StringVarP(&reportFile, "output", "o", "", "HTML file to write the report to")
-	err := cobra.MarkFlagRequired(flags, "output")
+	flags.StringVarP(&reportFile, "output", "o", "", "Output directory to write the report to")
+	err := cobra.MarkFlagDirname(flags, "output")
 
 	if err != nil {
 		panic(err)

@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"github.com/peter-mount/retep/go/cmd"
 	_ "github.com/peter-mount/retep/go/debug"
-	_ "github.com/peter-mount/retep/go/parser"
+	_ "github.com/peter-mount/retep/go/gendoc"
 	"os"
 )
 

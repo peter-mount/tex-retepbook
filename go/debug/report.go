@@ -4,46 +4,86 @@ import (
 	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/report"
 	"os"
+	"path/filepath"
 )
 
 func init() {
-	err := report.NewTemplate("debugHeader", `
+	report.NewTemplate("debugNav", `
+<h2>Undefined References</h2>
+{{template "navDataset" .references}}
+{{template "navDataset" .citations}}
+
+<h2>Errors/Warnings</h2>
+
+<h2>Statistics</h2>
+{{template "navDataset" .counters}}
+
+<h2>Files</h2>
+
+<h3></h3>
+<table>
+<tr><th>Statistic</th><th>Count</th></th>
+{{ range $k, $v := .stats -}}
+<tr><td>{{$k}}</td><td class="right">{{$v}}</td></tr>
+{{- end }}
+</table>
+
+<h2>Reports</h2>
+{{ range $v := .reports -}}
+<a href="{{$v.Value}}">{{$v.Key}}</a>
+{{- end }}
+
+`)
+
+	report.NewTemplate("debugBody", `
+{{ template "debugHeader" . }}
+
+<h2>Undefined References</h2>
+{{template "dataset" .references}}
+{{template "dataset" .citations}}
+
+<h2>Errors/Warnings</h2>
+
+<h2>Statistics</h2>
+
+<h2>Statistics</h2>
+{{template "dataset" .counters}}
+
+<h2>Files</h2>
+
+`)
+
+	report.NewTemplate("debugHeader", `
 <table>
 <tr><th>Log File</th><th>Lines</th><th>Bytes</th><th>Timestamp</th></tr>
 <tr>
-	<td>{{.Get "logfile"}}</td>
-	<td class="right">{{(.Get "log").GetLineNo}}</td>
-	<td class="right">{{(.Get "logfileInfo").Size}}</td>
-	<td>{{(.Get "logfileInfo").ModTime|timestamp}}</td>
+	<td>{{.logfile}}</td>
+	<td class="right">{{.log.GetLineNo}}</td>
+	<td class="right">{{.logfileInfo.Size}}</td>
+	<td>{{.logfileInfo.ModTime|timestamp}}</td>
 </tr>
 </table>
 `)
 
-	if err == nil {
-		err = report.NewTemplate("debugNav", `
-<h3></h3>
-<table>
-<tr><th>Statistic</th><th>Count</th></th>
-{{ range $k, $v := .Get "stats" -}}
-<tr><td>{{$k}}</td><td class="right">{{$v}}</td></tr>
-{{- end }}
-</table>
-`)
-	}
-	if err != nil {
-		panic(err)
-	}
 }
 
 func (log *LogFile) Report() error {
-	if reportFile == "" {
-		return nil
+	destFile := reportFile
+	if destFile == "" {
+		destFile = util.ReplaceExt(log.LogFileName, ".html")
+	}
+	if p, err := filepath.Abs(destFile); err != nil {
+		return err
+	} else {
+		destFile = p
 	}
 
 	// Set the log file size in bytes
-	fi, err := os.Stat(log.LogFileName)
-	if err != nil {
+	var fi os.FileInfo
+	if p, err := os.Stat(log.LogFileName); err != nil {
 		return err
+	} else {
+		fi = p
 	}
 
 	log.stats.Set(logFileSize, int(fi.Size()))
@@ -51,39 +91,98 @@ func (log *LogFile) Report() error {
 	// Tally the number of files written
 	log.stats.Set(filesWritten, log.outputFiles.Size())
 
-	r := report.NewReport().
-		//
-		Set("title", "TeX Debug").
+	state := log.State
+	var logFiles util.List[string]
+	logFiles.AddAll(state.Args, func(s string) string {
+		if filepath.Ext(s) == ".log" {
+			return s
+		}
+		return ""
+	})
+
+	cwd, _ := os.Getwd()
+	destPath := filepath.Dir(destFile)
+	if p, err := filepath.Rel(cwd, filepath.Dir(destFile)); err != nil {
+		return err
+	} else {
+		destPath = p
+	}
+
+	var reports util.StringMap[string]
+	if err := logFiles.ForEach(func(s string) error {
+		p, err := filepath.Rel(destPath, s)
+		if err == nil {
+			reports.Put(filepath.Base(p), util.ReplaceExt(p, ".html"))
+		}
+		return err
+	}); err != nil {
+		return err
+	}
+
+	properties := map[string]any{
+		"title": "TeX Debug",
 		// Use debugHeader template before the content
-		Set("frontMatter", "debugHeader").
-		Set("nav", "debugNav").
+		"frontMatter": "debugHeader",
+		"nav":         "debugNav",
+		"body":        "debugBody",
+		"backMatter":  "blank",
 		//
-		Set("log", log).
-		Set("logfile", util.StripCWD(log.LogFileName)).
-		Set("logfileInfo", fi).
-		Set("stats", log.stats).
-		// Report sections
-		Group("Undefined References").
-		AlternateSection("References", reportRefWarnings("Reference", log.undefinedRefs)).
-		AlternateSection("Citations", reportRefWarnings("Citation", log.undefinedCites)).
+		"log":         log,
+		"logfile":     util.StripCWD(log.LogFileName),
+		"logfileInfo": fi,
+		"state":       state,
+		"stats":       log.stats,
+		"logFiles":    logFiles,
+		"reports":     reports.Values(),
 		//
-		Group("Errors/Warnings").
-		AlternateSection("Error breakdown", log.reportErrorBreakdown).
-		AlternateSection("Reported Errors", log.reportErrors).
-		AlternateSection("Reported Warnings", log.reportWarnings).
+		// Undefined
+		"references": util.NewDataSet(log.undefinedRefs,
+			"seqMapList",
+			"References",
+			"Reference", "Location"),
+		"citations": util.NewDataSet(log.undefinedCites,
+			"seqMapList",
+			"Citations",
+			"Citation", "Location"),
 		//
-		Group("Statistics").
-		// Stats now in nav bar
-		//CounterSection("Statistics", "Stat", log.stats, report.CounterNone).
-		CounterSection("LaTeX Counters", "Counter", log.counters, report.CounterCount|report.CounterTotal).
-		//
-		//
-		Group("Files").
-		CounterSection("File extensions", "Extension", log.fileExtensions, report.CounterCount|report.CounterTotal).
-		AlternateSection("Files read", log.reportFiles).
-		CounterSection("Files written", "File", log.outputFiles, report.CounterCount)
+		// Statistics
+		"counters": log.counters.DataSet("Counters", "Counter", "Count"),
+	}
 
-	//AlternateSection("Package Use", log.reportPackages).
+	f, err := os.Create(destFile)
+	if err != nil {
+		return err
+	}
+	defer f.Close()
+	return report.ExecuteTemplate(f, properties)
+	/*
+		r := report.NewReport().
+			// Report sections
+			Group("Undefined References").
+			AlternateSection("References", reportRefWarnings("Reference", log.undefinedRefs)).
+			AlternateSection("Citations", reportRefWarnings("Citation", log.undefinedCites)).
+			//
+			Group("Errors/Warnings").
+			AlternateSection("Error breakdown", log.reportErrorBreakdown).
+			AlternateSection("Reported Errors", log.reportErrors).
+			AlternateSection("Reported Warnings", log.reportWarnings).
+			//
+			Group("Statistics").
+			// Stats now in nav bar
+			//CounterSection("Statistics", "Stat", log.stats, report.CounterNone).
+			CounterSection("LaTeX Counters", "Counter", log.counters, report.CounterCount|report.CounterTotal).
+			//
+			//
+			Group("Files").
+			CounterSection("File extensions", "Extension", log.fileExtensions, report.CounterCount|report.CounterTotal).
+			AlternateSection("Files read", log.reportFiles).
+			CounterSection("Files written", "File", log.outputFiles, report.CounterCount)
 
-	return r.WriteToFile(reportFile)
+		//AlternateSection("Package Use", log.reportPackages).
+
+		if cmd.IsVerbose() {
+			fmt.Printf("Generating %s\n", destFile)
+		}
+		return r.WriteToFile(destFile)
+	*/
 }

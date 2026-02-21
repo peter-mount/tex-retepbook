@@ -14,6 +14,7 @@ import (
 type State struct {
 	PackageName string // BaseFileName minus any suffix like .sty .cls etc
 
+	Args     []string    // Copy of command args
 	FileName string      // FileName being processed
 	FileInfo os.FileInfo // FileInfo of source file
 

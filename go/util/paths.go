@@ -32,3 +32,11 @@ func StripCWDSlicer(a, b string) bool {
 
 	return a < b
 }
+
+// ReplaceExt replaces the file extension.
+// ext must start with a dot.
+func ReplaceExt(p, ext string) string {
+	return filepath.Join(
+		filepath.Dir(p),
+		strings.TrimSuffix(filepath.Base(p), filepath.Ext(p))+ext)
+}

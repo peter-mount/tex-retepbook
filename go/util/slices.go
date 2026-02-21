@@ -134,6 +134,29 @@ type Factory[K comparable, V any] func(K) V
 
 type Replacer[K comparable, V any] func(K, V) V
 
+type KeyValue[K comparable, V any] struct {
+	Key   K
+	Value V
+}
+
+type Dataset[V any] struct {
+	Id       string   // Generated id
+	Title    string   // Title
+	Headers  []string // Column headers
+	Template string   // Template name for content
+	Data     V        // Underlying data, template specific
+}
+
+func NewDataSet[V any](data V, template, title string, headers ...string) *Dataset[V] {
+	return &Dataset[V]{
+		Id:       GenID(title),
+		Title:    title,
+		Headers:  headers,
+		Template: template,
+		Data:     data,
+	}
+}
+
 // Map of key value pairs.
 type Map[K comparable, V any] map[K]V
 
@@ -293,6 +316,17 @@ func (m *Map[K, V]) ForEach(f func(K, V) error) error {
 		return nil
 	}
 	return ForEachMapKey(*m, f)
+}
+
+// Values returns a slice of KeyValue's in natural order for the underlying map
+func (m *Map[K, V]) Values() []KeyValue[K, V] {
+	var r []KeyValue[K, V]
+	if m != nil {
+		for k, v := range *m {
+			r = append(r, KeyValue[K, V]{k, v})
+		}
+	}
+	return r
 }
 
 // StringMap a map keyed with string
@@ -483,6 +517,18 @@ func (m *StringMap[V]) ForEachSliceStable(t func(a, b string) bool, f func(strin
 	})
 }
 
+// Values returns a slice of KeyValue's in natural order for the underlying map
+func (m *StringMap[V]) Values() []KeyValue[string, V] {
+	var r []KeyValue[string, V]
+	if m != nil {
+		_ = m.ForEachSortedInsensitiveKey(func(k string, v V) error {
+			r = append(r, KeyValue[string, V]{k, v})
+			return nil
+		})
+	}
+	return r
+}
+
 // SequentialMap of key value pairs.
 type SequentialMap[K comparable, V any] struct {
 	m map[K]V // Underlying map
@@ -579,7 +625,6 @@ func (m *SequentialMap[K, V]) PutAll(b Map[K, V], f func(k K, v V) (K, V, error)
 		if err == nil {
 			m.Put(k, v)
 		}
-
 		return
 	})
 }
@@ -639,6 +684,17 @@ func (m *SequentialMap[K, V]) ForEach(f func(K, V) error) error {
 		}
 		return nil
 	})
+}
+
+// Values returns a slice of KeyValue's in natural order for the underlying map
+func (m *SequentialMap[K, V]) Values() []KeyValue[K, V] {
+	var r []KeyValue[K, V]
+	if !m.IsEmpty() {
+		for k, v := range m.m {
+			r = append(r, KeyValue[K, V]{k, v})
+		}
+	}
+	return r
 }
 
 // Stack implements a FIFO stack
@@ -854,4 +910,20 @@ func (l *List[E]) Find(f func(E) bool) E {
 		}
 	}
 	return result
+}
+
+// AddAll adds all entries in a list to this one.
+// If func is defined, it can transform or filter the elements. If it returns nil then the element is not
+// copied to the new list.
+// If f is nil then no transform is performed.
+func (l *List[E]) AddAll(b List[E], f func(E) E) {
+	_ = b.ForEach(func(e E) error {
+		if f != nil {
+			e = f(e)
+		}
+		if !IsNil(e) {
+			l.Add(e)
+		}
+		return nil
+	})
 }

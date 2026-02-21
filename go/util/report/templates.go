@@ -3,11 +3,24 @@ package report
 import (
 	"bytes"
 	"html/template"
+	"io"
 	"time"
 )
 
-const (
-	reportTemplate = `<html><head>
+var (
+	rootTemplate *template.Template
+)
+
+func init() {
+	rootTemplate = template.
+		New("").
+		Funcs(map[string]any{
+			"includeTemplate": includeTemplate,
+			"timestamp":       timestamp,
+		})
+
+	NewTemplate("report", `<!DOCTYPE html>
+<html><head>
 <style>
 table {
 	border: 1pt solid black;
@@ -67,6 +80,7 @@ h2 {
 	bottom: 0;
 	width: 10em;
 	border-right: 1px solid black;
+	overflow: hidden;
 }
 
 .navBody {
@@ -90,7 +104,9 @@ h2 {
 .navInner h1,
 .navInner h2,
 .navInner h3 {
-	width: 100%;
+	position: relative;
+	left:0;
+	right:0;
 	text-align: center;
 	padding-left: 2px;
 	padding-right: 2px;
@@ -102,10 +118,12 @@ h2 {
 .navInner h3 { font-size: 100%; }
 
 .navInner a {
-	width: 100%;
+	position: relative;
+	left:0;
+	right:0;
 	display: block;
 	color: blue;
-	padding-left: 0.2em;
+	padding-left: 0.5em;
 	padding-right: 0.2em;
 }
 .navInner a:visited { color: blue; }
@@ -131,90 +149,71 @@ h2 {
 }
 
 </style>
-<title>{{.Get "title"}}</title>
+<title>{{.title}}</title>
 </head><body>
 <div class="navOuter">
 	<div class="navSide">
 		<div class="navInner">
-			<h1>{{.Get "title"}}</h1>
+			<h1>{{.title}}</h1>
 			<a href="#top">Top</a>
-			{{ range $s := .Sections -}}
-				{{ if eq $s.Class "group" -}}
-					<h2>{{$s.Title}}</h2> 
-				{{- else -}}
-					<a href="#{{$s.Id}}">{{$s.Title}}</a>
-				{{- end }}
-			{{- end }}
-			{{ includeTemplate (.Get "nav") . }}
+			{{ includeTemplate .nav . }}
 		</div>
 	</div>
 	<div class="navBody">
 		<a name="top"></a>
-		{{ includeTemplate (.Get "frontMatter") . }}
-		{{ range $s := .Sections -}}
-			{{ includeTemplate $s.Class $s }}
-		{{- end }}
-		{{ includeTemplate (.Get "backMatter") . }}
+		{{ includeTemplate .body . }}
 	</div>
 </div>
 </body></html>
-`
+`)
 
-	groupTemplate = `<a name="{{.Id}}"></a><h2>{{.Title}}</h2>`
+	NewTemplate("blank", "")
 
-	sectionTemplate = `
-<a name="{{.Id}}"></a><h3>{{.Title}}</h3>
+	// Shows the nav bar to link to a Dataset
+	NewTemplate("navDataset", `<a href="#{{.Id}}">{{.Title}}</a>`)
+
+	NewTemplate("dataset", `
+<a name="{{$.Id}}"></a>
+<h3>{{$.Title}}</h3>
 <table>
-<tr>
-{{- range $h:=.Headers }}<th>{{$h}}</th>{{ end -}}
-</tr>
-{{ range $r:=.Lines }}{{ template "row" $r }}{{ end }}
+	<tr>{{range $.Headers}}<th>{{.}}</th>{{end}}</tr>
+	{{- includeTemplate .Template . -}}
 </table>
-`
+`)
 
-	rowTemplate = `{{ $r := . }}<tr class="{{.Class}}">
-{{- range $i,$c:=.Columns }}<td class="{{$r.CellClass $i}}">{{$c}}</td>{{ end -}}
-</tr>
-`
-)
+	// Shows a Dataset[Counter]
+	NewTemplate("counter", `
+{{$c:=.}}
+{{- range $k:= $c.Data.Keys}}
+<tr><td class="left">{{$k}}</td><td class="right">{{$c.Data.Get $k}}</td></tr>
+{{- end}}`)
 
-var (
-	rootTemplate *template.Template
-)
+	// Shows a Dataset[SequentialMap[string,List[string]]]
+	NewTemplate("seqMapList", `
+{{$c:=.}}
+{{- range $k:= $c.Data.Keys}}
+	{{- $l := $c.Data.Get $k }}
+	{{- if eq 0 (len $l) }}
+		<tr><td class="left">{{$k}}</td><td>Empty</td></tr>
+	{{- else -}}
+		{{ range $e := $l }}
+			<tr><td>{{$k}}</td><td>{{.}}</td></tr>
+			{{- $k = "" }}
+		{{- end }}
+	{{- end}}
+{{- end}}`)
 
-func init() {
-	rootTemplate = template.
-		New("").
-		Funcs(map[string]any{
-			"includeTemplate": includeTemplate,
-			"timestamp":       timestamp,
-		})
-	err := NewTemplate("report", reportTemplate)
+}
 
-	if err == nil {
-		err = NewTemplate("group", groupTemplate)
-	}
-
-	if err == nil {
-		err = NewTemplate("section", sectionTemplate)
-	}
-
-	if err == nil {
-		err = NewTemplate("row", rowTemplate)
-	}
-
-	if err == nil {
-		err = NewTemplate("blank", "")
-	}
-
+func NewTemplate(name, text string) {
+	_, err := rootTemplate.New(name).Parse(text)
 	if err != nil {
 		panic(err)
 	}
 }
 
-func NewTemplate(name, text string) error {
-	_, err := rootTemplate.New(name).Parse(text)
-	return err
+func ExecuteTemplate(w io.Writer, props any) error {
+	return rootTemplate.ExecuteTemplate(w, "report", props)
 }
 
 func includeTemplate(name string, data any) (template.HTML, error) {
