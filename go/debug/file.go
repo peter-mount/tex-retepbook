@@ -2,6 +2,7 @@ package debug
 
 import (
 	"github.com/peter-mount/retep/go/util"
+	"github.com/peter-mount/retep/go/util/report"
 )
 
 type File struct {
@@ -45,7 +46,7 @@ func (f *File) OpenedBy(b *File) {
 	}
 }
 
-func (log *LogFile) reportFiles(s util.ReportSection) {
+func (log *LogFile) reportFiles(s report.ReportSection) {
 	s.Headers("File", "Opens", "Opened by").
 		SetLeft(0).
 		SetLeft(1).

@@ -4,6 +4,7 @@ import (
 	"context"
 	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/regex"
+	"github.com/peter-mount/retep/go/util/report"
 	"github.com/peter-mount/retep/go/util/task"
 	"regexp/syntax"
 )
@@ -177,8 +178,8 @@ const (
 	warningUndefined = "undefined"
 )
 
-func reportRefWarnings(label string, m util.SequentialMap[string, util.List[string]]) func(s util.ReportSection) {
-	return func(s util.ReportSection) {
+func reportRefWarnings(label string, m util.SequentialMap[string, util.List[string]]) func(s report.ReportSection) {
+	return func(s report.ReportSection) {
 		s.Headers(label, "Location").
 			SetLeft(0).
 			SetLeft(1)
@@ -199,7 +200,7 @@ func reportRefWarnings(label string, m util.SequentialMap[string, util.List[stri
 	}
 }
 
-func (log *LogFile) reportWarnings(s util.ReportSection) {
+func (log *LogFile) reportWarnings(s report.ReportSection) {
 	s.SetLeft(0)
 
 	first := true

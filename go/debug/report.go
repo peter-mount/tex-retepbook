@@ -3,8 +3,8 @@ package debug
 import (
 	"flag"
 	"github.com/peter-mount/retep/go/util"
+	"github.com/peter-mount/retep/go/util/report"
 	"os"
-	"path/filepath"
 )
 
 var (
@@ -34,13 +34,9 @@ func (log *LogFile) Report() error {
 
 	w.Writef("Log File: %s\n\n", util.StripCWD(log.LogFileName))
 
-	r := util.NewReport()
-	if filepath.Ext(*reportFlag) == ".html" {
-		r.Html()
-	}
-
-	// Report sections
-	r.CounterSection("Statistics", "Stat", log.stats, util.CounterNone).
+	report.NewReport().
+		// Report sections
+		CounterSection("Statistics", "Stat", log.stats, report.CounterNone).
 		//
 		AlternateSection("Undefined References", reportRefWarnings("Reference", log.undefinedRefs)).
 		AlternateSection("Undefined Citations", reportRefWarnings("Citation", log.undefinedCites)).
@@ -49,9 +45,9 @@ func (log *LogFile) Report() error {
 		AlternateSection("Reported Errors", log.reportErrors).
 		AlternateSection("Reported Warnings", log.reportWarnings).
 		//
-		CounterSection("LaTeX Counters", "Counter", log.counters, util.CounterCount|util.CounterTotal).
-		CounterSection("Files written to", "File", log.outputFiles, util.CounterCount).
-		CounterSection("File extensions used", "Extension", log.fileExtensions, util.CounterCount|util.CounterTotal).
+		CounterSection("LaTeX Counters", "Counter", log.counters, report.CounterCount|report.CounterTotal).
+		CounterSection("Files written to", "File", log.outputFiles, report.CounterCount).
+		CounterSection("File extensions used", "Extension", log.fileExtensions, report.CounterCount|report.CounterTotal).
 		//AlternateSection("Package Use", log.reportPackages).
 		//
 		AlternateSection("Files read", log.reportFiles).

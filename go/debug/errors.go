@@ -4,6 +4,7 @@ import (
 	"context"
 	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/regex"
+	"github.com/peter-mount/retep/go/util/report"
 	"github.com/peter-mount/retep/go/util/task"
 	"strconv"
 	"strings"
@@ -99,7 +100,7 @@ func Errors(ctx context.Context) error {
 	return task.StopTask
 }
 
-func (log *LogFile) reportErrors(s util.ReportSection) {
+func (log *LogFile) reportErrors(s report.ReportSection) {
 	s.SetLeft(0)
 
 	first := true
@@ -131,7 +132,7 @@ func (log *LogFile) reportErrors(s util.ReportSection) {
 	})
 }
 
-func (log *LogFile) reportErrorBreakdown(s util.ReportSection) {
+func (log *LogFile) reportErrorBreakdown(s report.ReportSection) {
 	s.Headers("#", "Error", "Location").
 		SetLeft(1).
 		SetLeft(2)

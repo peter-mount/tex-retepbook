@@ -5,6 +5,7 @@ import (
 	"flag"
 	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/regex"
+	"github.com/peter-mount/retep/go/util/report"
 	"github.com/peter-mount/retep/go/util/task"
 	"path/filepath"
 	"strconv"
@@ -51,7 +52,7 @@ func (log *LogFile) AddPackage(packageType, name string) {
 	}
 }
 
-func (log *LogFile) reportPackages(s util.ReportSection) {
+func (log *LogFile) reportPackages(s report.ReportSection) {
 	s.Headers("Package", "Usage", "Package")
 
 	if log.packages.IsEmpty() {
