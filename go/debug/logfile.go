@@ -28,23 +28,24 @@ const (
 )
 
 type LogFile struct {
-	LogFileName    string                                          // Log File
-	BaseDir        string                                          // Base path to LogFileName
-	State          *state2.State                                   // State
-	LineBuffer     util.LineBuffer                                 // Buffer of lines being processed
-	concatNext     bool                                            // if true then we wait for the next line before passing to consumers
-	stats          util.Counter                                    // Statistics
-	counters       util.Counter                                    // map of our counters and their values
-	packages       util.StringMap[[]*File]                         //Map of packages and the line numbers in log file they were referenced
-	texFiles       util.StringMap[*File]                           // Map of tex files processed and the line numbers in log file they were referenced
-	outputFiles    util.Counter                                    // map of files written to
-	CurrentFile    *File                                           // Name of current tex file
-	fileStack      util.Stack[*File]                               // stack of files
-	fileExtensions util.Counter                                    // Counter of file extensions
-	errors         util.SequentialMap[string, util.List[*Error]]   // Errors
-	warnings       util.SequentialMap[string, util.List[*Warning]] // Warnings
-	undefinedRefs  util.SequentialMap[string, util.List[string]]   // Undefined references
-	undefinedCites util.SequentialMap[string, util.List[string]]   // Undefined citations
+	LogFileName      string                                          // Log File
+	BaseDir          string                                          // Base path to LogFileName
+	State            *state2.State                                   // State
+	LineBuffer       util.LineBuffer                                 // Buffer of lines being processed
+	concatNext       bool                                            // if true then we wait for the next line before passing to consumers
+	stats            util.Counter                                    // Statistics
+	counters         util.Counter                                    // map of our counters and their values
+	packages         util.StringMap[[]*File]                         //Map of packages and the line numbers in log file they were referenced
+	texFiles         util.StringMap[*File]                           // Map of tex files processed and the line numbers in log file they were referenced
+	outputFiles      util.Counter                                    // map of files written to
+	CurrentFile      *File                                           // Name of current tex file
+	fileStack        util.Stack[*File]                               // stack of files
+	fileExtensions   util.Counter                                    // Counter of file extensions
+	errors           util.SequentialMap[string, util.List[*Error]]   // Errors
+	warnings         util.SequentialMap[string, util.List[*Warning]] // Warnings
+	duplicatedLabels util.SequentialMap[string, util.List[string]]   // Duplicated Labels
+	undefinedCites   util.SequentialMap[string, util.List[string]]   // Undefined citations
+	undefinedRefs    util.SequentialMap[string, util.List[string]]   // Undefined references
 }
 
 func GetLogFile(ctx context.Context) *LogFile {

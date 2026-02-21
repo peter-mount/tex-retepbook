@@ -2,12 +2,14 @@ package debug
 
 import (
 	"context"
+	"fmt"
 	"github.com/peter-mount/retep/go/cmd"
 	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/regex"
 	"github.com/peter-mount/retep/go/util/report"
 	"github.com/peter-mount/retep/go/util/task"
 	"regexp/syntax"
+	"strings"
 )
 
 var (
@@ -38,6 +40,7 @@ var (
 		End().
 		End().
 		WhiteSpace().
+		End(). // pWarningMessage
 		//
 		// on page nnn
 		OptionalGroup(nil).
@@ -57,7 +60,6 @@ var (
 		End().
 		// Seems warnings end with .
 		Append(`\.`).
-		End(). // pWarningMessage
 		MustCompile()
 )
 
@@ -108,6 +110,10 @@ func (w *Warning) Stack() util.List[*File] {
 	return w.stack
 }
 
+func (w *Warning) Key() string {
+	return util.JoinNonBlank(" ", w.Message(), w.warningDef)
+}
+
 func NewWarning(log *LogFile, match []string) *Warning {
 	err := &Warning{
 		lineNo:     match[pWarningLine],
@@ -147,7 +153,7 @@ func Warnings(ctx context.Context) error {
 		log.Printf("Warning %s:%s", warning.message, warning.lineNo)
 	}
 
-	key := warning.file.FileName()
+	key := warning.Key()
 
 	log.warnings.Replace(key, func(_ string, list util.List[*Warning]) util.List[*Warning] {
 		return append(list, warning)
@@ -155,7 +161,7 @@ func Warnings(ctx context.Context) error {
 
 	log.stats.Increment("Warnings")
 
-	if warning.WarningDef() == warningUndefined && warning.WarningRef() != "" {
+	if /*warning.WarningDef() == warningUndefined &&*/ warning.WarningRef() != "" {
 
 		replacer := func(_ string, u util.List[string]) util.List[string] {
 			u.AddIfNotPresent(warning.LineRef())
@@ -168,6 +174,19 @@ func Warnings(ctx context.Context) error {
 
 		case "Citation":
 			log.undefinedCites.Replace(warning.WarningRef(), replacer)
+
+		case "Label":
+			fmt.Printf("%q %q %q %q %q\n",
+				warning.WarningType(),
+				warning.WarningRef(),
+				warning.WarningDef(),
+				warning.PageNo(),
+				warning.LineNo(),
+			)
+			switch warning.WarningDef() {
+			case "multiply defined":
+				log.duplicatedLabels.Replace(warning.WarningRef(), replacer)
+			}
 		}
 	}
 
@@ -199,29 +218,36 @@ func reportRefWarnings(label string, m util.SequentialMap[string, util.List[stri
 	}
 }
 
-func (log *LogFile) reportWarnings(s report.Section) {
-	first := true
+func (log *LogFile) reportWarnings() [][][]string {
+	var results [][][]string
 	_ = log.warnings.ForEach(func(k string, warnings util.List[*Warning]) error {
-		return warnings.ForEach(func(v *Warning) error {
-			if first {
-				first = false
-			} else {
-				s.Separator()
-			}
-			s.Append(v.message)
-
-			s.Append("")
-			s.Append("Possible locations of warning:")
-
-			for _, fi := range v.stack {
-				l := v.lineNo
-				if !IsFileValid(fi.FileName()) {
-					l = "n/a"
-				}
-				s.Append(util.StripCWD(fi.FileName()) + ":" + l)
-			}
-
+		var lineRefs util.SequentialMap[string, *Warning]
+		_ = warnings.ForEach(func(w *Warning) error {
+			lineRefs.PutIfAbsent(w.LineRef(), func(_ string) *Warning {
+				return w
+			})
 			return nil
 		})
+
+		var msg util.List[string]
+		msg = util.WordWrap(75, strings.Split(k, "\n")...)
+
+		var lineRefSeq util.List[string]
+		lineRefSeq = lineRefs.Keys()
+
+		var block [][]string
+		for !(msg.IsEmpty() && lineRefSeq.IsEmpty()) {
+			lRef := lineRefSeq.RemoveFirst()
+			page := ""
+			if w := lineRefs.Get(lRef); w != nil {
+				page = w.PageNo()
+			}
+			block = append(block, []string{msg.RemoveFirst(), page, lRef})
+		}
+
+		results = append(results, block)
+		return nil
 	})
+
+	return results
 }

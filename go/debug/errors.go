@@ -104,16 +104,7 @@ func (log *LogFile) reportErrorBreakdown() [][][]string {
 	_ = log.errors.ForEach(func(_ string, u util.List[*Error]) error {
 		return u.ForEach(func(e *Error) error {
 			// Default with message then use the first non "" line in explanation
-			var ka []string
-			for _, ex := range e.explanation {
-				for len(ex) > 75 {
-					ka = append(ka, ex[:75])
-					ex = ex[75:]
-				}
-				if len(ex) > 0 {
-					ka = append(ka, ex)
-				}
-			}
+			ka := util.WordWrap(75, e.explanation...)
 			if len(ka) > 0 {
 				// Strip the leading ! on some errors
 				key := ka[0]

@@ -10,11 +10,13 @@ import (
 func init() {
 	report.NewTemplate("debugNav", `
 <h2>Undefined References</h2>
-{{template "navDataset" .references}}
-{{template "navDataset" .citations}}
+{{template "navDataset" .duplicatedLabels}}
+{{template "navDataset" .undefinedRefs}}
+{{template "navDataset" .undefinedCites}}
 
 <h2>Errors/Warnings</h2>
 {{template "navDataset" .errors}}
+{{template "navDataset" .warnings}}
 
 <h2>Statistics</h2>
 {{template "navDataset" .counters}}
@@ -43,12 +45,14 @@ func init() {
 	report.NewTemplate("debugBody", `
 {{ template "debugHeader" . }}
 
-<h2>Undefined References</h2>
-{{template "dataset" .references}}
-{{template "dataset" .citations}}
+<h2>References</h2>
+{{template "dataset" .duplicatedLabels}}
+{{template "dataset" .undefinedRefs}}
+{{template "dataset" .undefinedCites}}
 
 <h2>Errors/Warnings</h2>
 {{template "dataset" .errors}}
+{{template "dataset" .warnings}}
 
 <h2>Statistics</h2>
 
@@ -144,20 +148,28 @@ func (log *LogFile) Report() error {
 		"stats":       log.stats,
 		"logFiles":    logFiles,
 		"reports":     reports.Values(),
-		// Undefined references
-		"references": util.NewDataSet(log.undefinedRefs,
+		// References
+		"duplicatedLabels": util.NewDataSet(log.duplicatedLabels,
 			"seqMapList",
-			"References",
+			"Duplicated Labels",
+			"Label", "Location"),
+		"undefinedRefs": util.NewDataSet(log.undefinedRefs,
+			"seqMapList",
+			"Undefined References",
 			"Reference", "Location"),
-		"citations": util.NewDataSet(log.undefinedCites,
+		"undefinedCites": util.NewDataSet(log.undefinedCites,
 			"seqMapList",
-			"Citations",
+			"Undefined Citations",
 			"Citation", "Location"),
 		// errors/warnings
 		"errors": util.NewDataSet(log.reportErrorBreakdown(),
 			"stringMultiRow",
 			"Errors",
 			"Error", "Location"),
+		"warnings": util.NewDataSet(log.reportWarnings(),
+			"stringMultiRow",
+			"Warnings",
+			"Warning", "Page", "Location"),
 		// Statistics
 		"counters": log.counters.DataSet("Counters", "Counter", "Count"),
 	}

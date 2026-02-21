@@ -2,12 +2,11 @@ package debug
 
 import (
 	"fmt"
+	"github.com/peter-mount/retep/go/util"
 	"testing"
 )
 
 func TestWarningRegex(t *testing.T) {
-	fmt.Println(warningRegex)
-
 	tests := []struct {
 		name        string
 		line        string
@@ -21,7 +20,7 @@ func TestWarningRegex(t *testing.T) {
 		{
 			name:        "citation",
 			line:        `LaTeX Warning: Citation 'kaobook' on page 7 undefined on input line 3.`,
-			wantMessage: "Citation 'kaobook' on page 7 undefined on input line 3.",
+			wantMessage: "Citation 'kaobook' undefined",
 			wantLine:    "3",
 			wantPage:    "7",
 			wantType:    "Citation",
@@ -30,7 +29,7 @@ func TestWarningRegex(t *testing.T) {
 		{
 			name:        "hyperreference",
 			line:        "LaTeX Warning: Hyper reference `retep:paper:styles:notes:titled' on page 72 undefined on input line 6.",
-			wantMessage: "Hyper reference `retep:paper:styles:notes:titled' on page 72 undefined on input line 6.",
+			wantMessage: "Hyper reference `retep:paper:styles:notes:titled' undefined",
 			wantLine:    "6",
 			wantPage:    "72",
 			wantType:    "Hyper reference",
@@ -39,7 +38,7 @@ func TestWarningRegex(t *testing.T) {
 		{
 			name:        "reference",
 			line:        "LaTeX Warning: Reference `retep:paper:styles' on page 63 undefined on input line 24.",
-			wantMessage: "Reference `retep:paper:styles' on page 63 undefined on input line 24.",
+			wantMessage: "Reference `retep:paper:styles' undefined",
 			wantLine:    "24",
 			wantPage:    "63",
 			wantType:    "Reference",
@@ -49,7 +48,7 @@ func TestWarningRegex(t *testing.T) {
 		{
 			name:        "marginpar",
 			line:        "LaTeX Warning: Marginpar on page 74 moved.",
-			wantMessage: "Marginpar on page 74 moved.",
+			wantMessage: "Marginpar moved",
 			wantPage:    "74",
 			wantType:    "Marginpar",
 			wantDef:     "moved",
@@ -71,8 +70,10 @@ func TestWarningRegex(t *testing.T) {
 				t.Errorf("Wrong page = %q, wanted %q", match[pWarningPage], tt.wantPage)
 			}
 
-			if tt.wantMessage != "" && tt.wantMessage != match[pWarningMessage] {
-				t.Errorf("Wrong message = %q, wanted %q", match[pWarningMessage], tt.wantMessage)
+			// Message is formed of multiple fields, which have page removed
+			msg := util.JoinNonBlank(" ", match[pWarningMessage], match[pWarningDef])
+			if tt.wantMessage != "" && tt.wantMessage != msg {
+				t.Errorf("Wrong message = %q, wanted %q", msg, tt.wantMessage)
 			}
 
 			// We have 2 fields

@@ -117,6 +117,31 @@ func Join(sep string, s ...string) string {
 	return strings.Join(s, sep)
 }
 
+func JoinNonBlank(sep string, s ...string) string {
+	var r []string
+	for _, e := range s {
+		e = strings.TrimSpace(e)
+		if e != "" {
+			r = append(r, e)
+		}
+	}
+	return strings.Join(r, sep)
+}
+
+func WordWrap(maxWidth int, s ...string) []string {
+	var a []string
+	for _, e := range s {
+		for len(e) > maxWidth {
+			a = append(a, e[:maxWidth])
+			e = e[maxWidth:]
+		}
+		if len(e) > 0 {
+			a = append(a, e)
+		}
+	}
+	return a
+}
+
 // LabelKey converts ref into a label.
 // Any \, /, @ or ! are transformed into :
 // The label is guaranteed not to start with a :
