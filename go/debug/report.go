@@ -34,7 +34,7 @@ func (log *LogFile) Report() error {
 	// Tally the number of files written
 	log.stats.Set(filesWritten, log.outputFiles.Size())
 
-	return report.NewReport().
+	r := report.NewReport().
 		//
 		Set("title", "TeX Debug").
 		// Use debugHeader template before the content
@@ -43,21 +43,26 @@ func (log *LogFile) Report() error {
 		Set("log", log).
 		Set("logfile", util.StripCWD(log.LogFileName)).
 		// Report sections
+		Group("Statistics").
 		CounterSection("Statistics", "Stat", log.stats, report.CounterNone).
+		CounterSection("LaTeX Counters", "Counter", log.counters, report.CounterCount|report.CounterTotal).
 		//
-		AlternateSection("Undefined References", reportRefWarnings("Reference", log.undefinedRefs)).
-		AlternateSection("Undefined Citations", reportRefWarnings("Citation", log.undefinedCites)).
+		Group("Undefined References").
+		AlternateSection("References", reportRefWarnings("Reference", log.undefinedRefs)).
+		AlternateSection("Citations", reportRefWarnings("Citation", log.undefinedCites)).
 		//
+		Group("Errors/Warnings").
 		AlternateSection("Error breakdown", log.reportErrorBreakdown).
 		AlternateSection("Reported Errors", log.reportErrors).
 		AlternateSection("Reported Warnings", log.reportWarnings).
 		//
-		CounterSection("LaTeX Counters", "Counter", log.counters, report.CounterCount|report.CounterTotal).
-		CounterSection("Files written to", "File", log.outputFiles, report.CounterCount).
-		CounterSection("File extensions used", "Extension", log.fileExtensions, report.CounterCount|report.CounterTotal).
-		//AlternateSection("Package Use", log.reportPackages).
 		//
+		Group("Files").
+		CounterSection("File extensions", "Extension", log.fileExtensions, report.CounterCount|report.CounterTotal).
 		AlternateSection("Files read", log.reportFiles).
-		//
-		WriteToFile(*reportFlag)
+		CounterSection("Files written", "File", log.outputFiles, report.CounterCount)
+
+	//AlternateSection("Package Use", log.reportPackages).
+
+	return r.WriteToFile(*reportFlag)
 }

@@ -37,12 +37,25 @@ var (
 )
 
 type section struct {
-	Report  *report
-	Id      string
-	Title   string
+	child
 	Headers []string
 	Lines   []*row
 	align   []Align
+}
+
+func (r *report) Section(title string) Section {
+	s := &section{
+		child: child{
+			Report: r,
+			Title:  title,
+		},
+	}
+	r.addChild(s)
+	return s
+}
+
+func (s *section) Class() string {
+	return "section"
 }
 
 func (s *section) ensureSpace(i int) {

@@ -11,6 +11,7 @@ type Report interface {
 	Set(k string, v any) Report
 	Get(k string) any
 
+	Group(title string) Report
 	Section(title string) Section
 
 	CounterSection(title, label string, c util.Counter, counterType CounterType) Report
@@ -32,7 +33,7 @@ func NewReport() Report {
 
 type report struct {
 	Report   Report // For templates
-	Sections []Section
+	Sections []any
 
 	Data util.StringMap[any]
 }
@@ -69,12 +70,19 @@ func (r *report) AlternateSection(title string, f func(Section)) Report {
 	return r
 }
 
-func (r *report) Section(title string) Section {
-	s := &section{
-		Report: r,
-		Id:     "sec" + strconv.Itoa(len(r.Sections)+1),
-		Title:  title,
+type child struct {
+	Report *report
+	Id     string
+	Title  string
+}
+
+func (r *report) addChild(s any) {
+	id := "sec" + strconv.Itoa(len(r.Sections)+1)
+	if c, ok := s.(*group); ok {
+		c.Id = id
+	} else if c, ok := s.(*section); ok {
+		c.Id = id
 	}
+
 	r.Sections = append(r.Sections, s)
-	return s
 }

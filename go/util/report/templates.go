@@ -28,20 +28,91 @@ td.right {
 	font-family: mono;
 }
 
+body {
+	margin: 0;
+	padding: 0;
+	overflow: hidden;
+}
+
+.navOuter {
+	position: absolute;
+	top: 0;
+	left: 0;
+	bottom: 0;
+	right: 0;
+	margin: 0;
+	padding: 0;
+	overflow: hidden;
+}
+
+.navInner {
+	position: absolute;
+	top: 0;
+	left: 0;
+	bottom: 0;
+	width: 12em;
+	border-right: 1px solid black;
+	padding-left: 0.2em;
+	padding-right: 0.2em;
+	overflow-y: auto;
+	font-size: 80%;
+}
+
+.navInner h1 { font-size: 130%; }
+.navInner h2 { font-size: 100%; }
+.navInner h3 { font-size: 100%; }
+
+.navInner a {
+	display: block;
+	color: blue;
+}
+
+.navInner a:visited { color: blue; }
+.navInner a:hover {	background: #0cc; }
+
+.navBody {
+	position: absolute;
+	top: 0;
+	left: 10em;
+	right: 0;
+	bottom: 0;
+	padding-left: 0.5em;
+	overflow-y: scroll;
+	padding-bottom: 0.5em;
+}
+
 </style>
 <title>{{.Get "title"}}</title>
 </head><body>
-<h1>{{.Get "title"}}</h1>
-{{ includeTemplate (.Get "frontMatter") . }}
-{{ range $s := .Sections -}}
-	{{ template "section" $s }}
-{{- end }}
-{{ includeTemplate (.Get "backMatter") . }}
+<div class="navOuter">
+	<div class="navInner">
+		<h1>{{.Get "title"}}</h1>
+		<a href="#top">Top</a>
+		{{ range $s := .Sections -}}
+			{{ if eq $s.Class "group" -}}
+				<h2>{{$s.Title}}</h2> 
+			{{- else -}}
+				<a href="#{{$s.Id}}">{{$s.Title}}</a>
+			{{- end }}
+		{{- end }}
+	</div>
+	<div class="navBody">
+		<a name="top"></a>
+		<h1>{{.Get "title"}}</h1>
+		{{ includeTemplate (.Get "frontMatter") . }}
+		{{ range $s := .Sections -}}
+			{{ includeTemplate $s.Class $s }}
+		{{- end }}
+		{{ includeTemplate (.Get "backMatter") . }}
+	</div>
+</div>
 </body></html>
 `
 
+	groupTemplate = `<a name="{{.Id}}"></a><h2>{{.Title}}</h2>`
+
 	sectionTemplate = `
-<a name="{{.Id}}"></a><h1>{{.Title}}</h1>
+<a name="{{.Id}}"></a><h3>{{.Title}}</h3>
 <table cellspacing="0">
 <tr>
 {{- range $h:=.Headers }}<th>{{$h}}</th>{{ end -}}
@@ -67,6 +138,10 @@ func init() {
 			"includeTemplate": includeTemplate,
 		})
 	err := NewTemplate("report", reportTemplate)
+
+	if err == nil {
+		err = NewTemplate("group", groupTemplate)
+	}
 
 	if err == nil {
 		err = NewTemplate("section", sectionTemplate)
