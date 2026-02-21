@@ -28,15 +28,12 @@ table {
 	font-size: 80%;
 }
 
-tr:first-child {
-	background: #ddd;
-	border-bottom: 1pt solid black;
-}
-tr:first-child:not(:last-child) th { border-bottom: 1pt solid black; }
+thead tr { background: #ddd; }
+thead tr:last-child th { border-bottom: 1pt solid black; }
 
-tr:hover:not(:first-child) { background: #ccc; }
+tbody tr:hover { background: #ccc; }
 
-tr.sep td { border-top: 1pt solid black; }
+tbody tr.sep:not(:first-child) td { border-top: 1pt solid black; }
 
 td,th {
 	vertical-align: top;
@@ -176,8 +173,12 @@ h2 {
 <a name="{{$.Id}}"></a>
 <h3>{{$.Title}}</h3>
 <table>
-	<tr>{{range $.Headers}}<th>{{.}}</th>{{end}}</tr>
-	{{- includeTemplate .Template . -}}
+	<thead>
+		<tr>{{range $.Headers}}<th>{{.}}</th>{{end}}</tr>
+	</thead>
+	<tbody>
+		{{- includeTemplate .Template . -}}
+	</tbody>
 </table>
 `)
 
@@ -200,6 +201,18 @@ h2 {
 			<tr><td>{{$k}}</td><td>{{.}}</td></tr>
 			{{- $k = "" }}
 		{{- end }}
+	{{- end}}
+{{- end}}`)
+
+	// Shows a [][][]string where we have outer slice blocks, then inner slice of rows and columns
+	NewTemplate("stringMultiRow", `
+{{$c:=.}}
+{{- range $block:= $c.Data}}
+	{{- $class := "sep" }}
+	{{- range $row := $block }}
+		<tr class="{{$class}}">
+		{{- range $row }}<td>{{.}}</td>{{end -}}
+		</tr>{{ $class = "" -}}
 	{{- end}}
 {{- end}}`)
 

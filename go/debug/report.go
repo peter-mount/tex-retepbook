@@ -14,6 +14,7 @@ func init() {
 {{template "navDataset" .citations}}
 
 <h2>Errors/Warnings</h2>
+{{template "navDataset" .errors}}
 
 <h2>Statistics</h2>
 {{template "navDataset" .counters}}
@@ -22,10 +23,14 @@ func init() {
 
 <h3></h3>
 <table>
-<tr><th>Statistic</th><th>Count</th></th>
-{{ range $k, $v := .stats -}}
-<tr><td>{{$k}}</td><td class="right">{{$v}}</td></tr>
-{{- end }}
+	<thead>
+		<tr><th>Statistic</th><th>Count</th></th>
+	</thead>
+	<tbody>
+		{{ range $k, $v := .stats -}}
+			<tr><td>{{$k}}</td><td class="right">{{$v}}</td></tr>
+		{{- end }}
+	</tbody>
 </table>
 
 <h2>Reports</h2>
@@ -43,6 +48,7 @@ func init() {
 {{template "dataset" .citations}}
 
 <h2>Errors/Warnings</h2>
+{{template "dataset" .errors}}
 
 <h2>Statistics</h2>
 
@@ -55,13 +61,17 @@ func init() {
 
 	report.NewTemplate("debugHeader", `
 <table>
-<tr><th>Log File</th><th>Lines</th><th>Bytes</th><th>Timestamp</th></tr>
-<tr>
-	<td>{{.logfile}}</td>
-	<td class="right">{{.log.GetLineNo}}</td>
-	<td class="right">{{.logfileInfo.Size}}</td>
-	<td>{{.logfileInfo.ModTime|timestamp}}</td>
-</tr>
+	<thead>
+		<tr><th>Log File</th><th>Lines</th><th>Bytes</th><th>Timestamp</th></tr>
+	</thead>
+	<tbody>
+		<tr>
+			<td>{{.logfile}}</td>
+			<td class="right">{{.log.GetLineNo}}</td>
+			<td class="right">{{.logfileInfo.Size}}</td>
+			<td>{{.logfileInfo.ModTime|timestamp}}</td>
+		</tr>
+	</tbody>
 </table>
 `)
 
@@ -134,8 +144,7 @@ func (log *LogFile) Report() error {
 		"stats":       log.stats,
 		"logFiles":    logFiles,
 		"reports":     reports.Values(),
-		//
-		// Undefined
+		// Undefined references
 		"references": util.NewDataSet(log.undefinedRefs,
 			"seqMapList",
 			"References",
@@ -144,7 +153,11 @@ func (log *LogFile) Report() error {
 			"seqMapList",
 			"Citations",
 			"Citation", "Location"),
-		//
+		// errors/warnings
+		"errors": util.NewDataSet(log.reportErrorBreakdown(),
+			"stringMultiRow",
+			"Errors",
+			"Error", "Location"),
 		// Statistics
 		"counters": log.counters.DataSet("Counters", "Counter", "Count"),
 	}
@@ -156,12 +169,6 @@ func (log *LogFile) Report() error {
 	defer f.Close()
 	return report.ExecuteTemplate(f, properties)
 	/*
-		r := report.NewReport().
-			// Report sections
-			Group("Undefined References").
-			AlternateSection("References", reportRefWarnings("Reference", log.undefinedRefs)).
-			AlternateSection("Citations", reportRefWarnings("Citation", log.undefinedCites)).
-			//
 			Group("Errors/Warnings").
 			AlternateSection("Error breakdown", log.reportErrorBreakdown).
 			AlternateSection("Reported Errors", log.reportErrors).

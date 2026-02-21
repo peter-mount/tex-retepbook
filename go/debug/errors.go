@@ -5,9 +5,7 @@ import (
 	"github.com/peter-mount/retep/go/cmd"
 	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/regex"
-	"github.com/peter-mount/retep/go/util/report"
 	"github.com/peter-mount/retep/go/util/task"
-	"strconv"
 	"strings"
 )
 
@@ -101,64 +99,32 @@ func Errors(ctx context.Context) error {
 	return task.StopTask
 }
 
-func (log *LogFile) reportErrors(s report.Section) {
-	first := true
-	_ = log.errors.ForEach(func(k string, errors util.List[*Error]) error {
-		return errors.ForEach(func(v *Error) error {
-			if first {
-				first = false
-			} else {
-				s.Separator()
-			}
-
-			for _, l := range v.explanation {
-				s.Append(l)
-			}
-
-			s.Append("")
-			s.Append("Possible locations of error:")
-
-			for _, fi := range v.stack {
-				l := v.lineNo
-				if !IsFileValid(fi.FileName()) {
-					l = "n/a"
-				}
-				s.Append(util.StripCWD(fi.FileName()) + ":" + l)
-			}
-
-			return nil
-		})
-	})
-}
-
-func (log *LogFile) reportErrorBreakdown(s report.Section) {
-	s.SetHeaders("#", "Error", "Location").
-		Align(0, report.AlignRight)
-
-	var results util.SequentialMap[string, util.List[string]]
+func (log *LogFile) reportErrorBreakdown() [][][]string {
+	var results util.SequentialMap[string, *util.MultiKey]
 	_ = log.errors.ForEach(func(_ string, u util.List[*Error]) error {
 		return u.ForEach(func(e *Error) error {
 			// Default with message then use the first non "" line in explanation
 			var ka []string
 			for _, ex := range e.explanation {
 				for len(ex) > 75 {
-					ka = append(ka, safe(ex[:75]))
+					ka = append(ka, ex[:75])
 					ex = ex[75:]
 				}
 				if len(ex) > 0 {
-					ka = append(ka, safe(ex))
+					ka = append(ka, ex)
 				}
 			}
-			// Remove last line which is usually a line ref as we merge similar errors
-			//if l := len(ka); l > 0 {
-			//	ka = ka[:l-1]
-			//}
-			key := strings.Join(ka, "\n")
+			if len(ka) > 0 {
+				// Strip the leading ! on some errors
+				key := ka[0]
+				key = strings.TrimSpace(key)
+				key = strings.TrimPrefix(key, "!")
+				key = strings.TrimSpace(key)
+				ka[0] = key
+			}
 
-			// Strip the leading ! on some errors
-			key = strings.TrimSpace(key)
-			key = strings.TrimPrefix(key, "!")
-			key = strings.TrimSpace(key)
+			// Long key but it ensures we group related errors together
+			key := strings.Join(ka, "\n")
 
 			// Get the first file containing the error
 			f := e.stack.GetFirst()
@@ -166,40 +132,24 @@ func (log *LogFile) reportErrorBreakdown(s report.Section) {
 				f = e.file
 			}
 
-			results.Replace(key, func(s string, u util.List[string]) util.List[string] {
+			results.Replace(key, func(_ string, k *util.MultiKey) *util.MultiKey {
 				if FileNoSkip(f) {
-					u.AddIfNotPresent(util.Join(":", f.RelFileName(), e.lineNo))
+					if k == nil {
+						k = &util.MultiKey{Key: ka}
+					}
+
+					k.Value.AddIfNotPresent(util.Join(":", f.RelFileName(), e.lineNo))
 				}
-				return u
+				return k
 			})
 			return nil
 		})
 	})
 
-	first := true
-	_ = results.ForEach(func(k string, l util.List[string]) error {
-		if first {
-			first = false
-		} else {
-			s.Separator()
-		}
-
-		c := strconv.Itoa(l.Size())
-		var ka util.List[string]
-		ka = strings.Split(k, "\n")
-
-		for !(ka.IsEmpty() && l.IsEmpty()) {
-			s.Append(c, ka.RemoveFirst(), l.RemoveFirst())
-			c = ""
-		}
-
+	var r [][][]string
+	_ = results.ForEach(func(k string, v *util.MultiKey) error {
+		r = append(r, v.Values())
 		return nil
 	})
-
-}
-
-func safe(s string) string {
-	s = strings.ReplaceAll(s, "<", "&lt;")
-	s = strings.ReplaceAll(s, ">", "&gt;")
-	return s
+	return r
 }

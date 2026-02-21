@@ -139,6 +139,21 @@ type KeyValue[K comparable, V any] struct {
 	Value V
 }
 
+type MultiKey struct {
+	Key   List[string]
+	Value List[string]
+}
+
+func (e *MultiKey) Values() [][]string {
+	var r [][]string
+
+	for (len(e.Key) + len(e.Value)) > 0 {
+		r = append(r, []string{e.Key.RemoveFirst(), e.Value.RemoveFirst()})
+	}
+
+	return r
+}
+
 type Dataset[V any] struct {
 	Id       string   // Generated id
 	Title    string   // Title
