@@ -3,6 +3,7 @@ package document
 import (
 	"context"
 	"fmt"
+	"github.com/peter-mount/retep/go/cmd"
 	"github.com/peter-mount/retep/go/distribution"
 	"github.com/peter-mount/retep/go/document/requirements"
 	"github.com/peter-mount/retep/go/index"
@@ -41,7 +42,9 @@ func NewDocument(task task.Task) task.Task {
 			inpreamble:   true,
 		}
 
-		//fmt.Printf("Creating: %s\n", doc.DocName)
+		if cmd.IsVerbose() {
+			fmt.Printf("Creating %s\n", doc.DocName)
+		}
 
 		var err error
 		doc.Writer, err = util.NewWriter(doc.DocName)
@@ -104,8 +107,13 @@ func (w *Document) startListing() {
 		w.listing = nil
 		w.listing = nil
 
-		// First line number in distribution file for this listing once we append it
-		w.listingStartLineNo = w.Distribution.LineNo + 1
+		if w.Distribution.IsActive() {
+			// First line number in distribution file for this listing once we append it
+			w.listingStartLineNo = w.Distribution.LineNo + 1
+		} else {
+			// Use source line number when no distribution
+			w.listingStartLineNo = w.State.LineNo
+		}
 	}
 }
 
@@ -194,6 +202,9 @@ func (w *Document) Close() {
 			NL())
 		w.Writer.Close()
 		w.Writer = nil
+		if cmd.IsVerbose() {
+			fmt.Printf("Closed %s\n", w.DocName)
+		}
 	}
 }
 

@@ -88,7 +88,7 @@ func Test_macroDefinition(t *testing.T) {
 				//
 				Using(document.NewDocument).
 				Using(distribution.Compile).
-				Using(index.NewIndex("testoutput.tex", "/tmp")).
+				Using(index.NewIndex("/tmp", "/tmp")).
 				// Now run it
 				Do(ctx); err != nil {
 				t.Errorf("task returned %v", err)

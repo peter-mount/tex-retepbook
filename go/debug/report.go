@@ -1,14 +1,9 @@
 package debug
 
 import (
-	"flag"
 	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/report"
 	"os"
-)
-
-var (
-	reportFlag = flag.String("o", "", "Write report to file")
 )
 
 func init() {
@@ -41,7 +36,7 @@ func init() {
 }
 
 func (log *LogFile) Report() error {
-	if *reportFlag == "" {
+	if reportFile == "" {
 		return nil
 	}
 
@@ -90,5 +85,5 @@ func (log *LogFile) Report() error {
 
 	//AlternateSection("Package Use", log.reportPackages).
 
-	return r.WriteToFile(*reportFlag)
+	return r.WriteToFile(reportFile)
 }

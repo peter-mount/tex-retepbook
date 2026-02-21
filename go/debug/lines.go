@@ -2,13 +2,8 @@ package debug
 
 import (
 	"context"
-	"flag"
 	state2 "github.com/peter-mount/retep/go/state"
 	"github.com/peter-mount/retep/go/util/task"
-)
-
-var (
-	verbose = flag.Bool("v", false, "Verbose")
 )
 
 // AddLogLine adds the current line to LogFile, handling joining wrapped lines

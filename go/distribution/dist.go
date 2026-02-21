@@ -3,6 +3,7 @@ package distribution
 import (
 	"context"
 	"fmt"
+	"github.com/peter-mount/retep/go/cmd"
 	"github.com/peter-mount/retep/go/index"
 	state2 "github.com/peter-mount/retep/go/state"
 	"github.com/peter-mount/retep/go/util"
@@ -27,24 +28,32 @@ func Compile(task task.Task) task.Task {
 			DocName: filepath.Join(index.DistDir, filepath.Base(state.FileName)),
 		}
 
-		//fmt.Printf("Creating: %s\n", dist.DocName)
+		if index.DistDir != "" {
+			if cmd.IsVerbose() {
+				fmt.Printf("Creating %s\n", dist.DocName)
+			}
 
-		var err error
-		dist.Writer, err = util.NewWriter(dist.DocName)
-		if err != nil {
-			return err
+			var err error
+			dist.Writer, err = util.NewWriter(dist.DocName)
+			if err != nil {
+				return err
+			}
+			defer dist.Close()
+
+			// Use AppendLine as we need to include it in line count
+			dist.AppendLine(fmt.Sprintf(
+				"%% Created from %s at %s",
+				state.FileName,
+				time.Now().Format(time.RFC1123),
+			))
 		}
-		defer dist.Close()
-
-		// Use AppendLine as we need to include it in line count
-		dist.AppendLine(fmt.Sprintf(
-			"%% Created from %s at %s",
-			state.FileName,
-			time.Now().Format(time.RFC1123),
-		))
 
 		return task.Do(dist.WithKey(ctx))
 	}
+}
+
+func (w *Distribution) IsActive() bool {
+	return w.Writer != nil
 }
 
 func (w *Distribution) WithKey(ctx context.Context) context.Context {
@@ -56,16 +65,22 @@ func GetDistribution(ctx context.Context) *Distribution {
 }
 
 func (w *Distribution) Close() {
-	if w.Writer != nil {
+	if w.IsActive() {
 		w.Writer.Close()
 		w.Writer = nil
+		if cmd.IsVerbose() {
+			fmt.Printf("Closed %s\n", w.DocName)
+		}
 	}
 }
 
 func (w *Distribution) AppendLine(line string) {
 	// We do this than write line so we count any \n as a separate line
 	for _, s := range strings.Split(line, "\n") {
-		w.Writer.Writeln(s)
+		// Delimit here so we keel LineNo in sync as required by the doc's
+		if w.IsActive() {
+			w.Writer.Writeln(s)
+		}
 		w.LineNo++
 	}
 }

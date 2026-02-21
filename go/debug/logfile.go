@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"github.com/peter-mount/retep/go/cmd"
 	state2 "github.com/peter-mount/retep/go/state"
 	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/task"
@@ -75,7 +76,7 @@ func NewLogFile(a task.Task) task.Task {
 			}
 		}
 
-		if *verbose {
+		if cmd.IsVerbose() {
 			log.enterFile(log.LogFileName)
 		}
 

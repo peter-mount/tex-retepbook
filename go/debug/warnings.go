@@ -2,6 +2,7 @@ package debug
 
 import (
 	"context"
+	"github.com/peter-mount/retep/go/cmd"
 	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/regex"
 	"github.com/peter-mount/retep/go/util/report"
@@ -142,7 +143,7 @@ func Warnings(ctx context.Context) error {
 
 	warning := NewWarning(log, match)
 
-	if *verbose {
+	if cmd.IsVerbose() {
 		log.Printf("Warning %s:%s", warning.message, warning.lineNo)
 	}
 

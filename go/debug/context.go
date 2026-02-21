@@ -2,6 +2,7 @@ package debug
 
 import (
 	"context"
+	"github.com/peter-mount/retep/go/cmd"
 	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/regex"
 	"github.com/peter-mount/retep/go/util/task"
@@ -82,7 +83,7 @@ func (log *LogFile) enterFile(fileName string) {
 		// Include the new file in old's import list
 		old.Imports(log.CurrentFile)
 
-		if *verbose {
+		if cmd.IsVerbose() {
 			log.Printf("Entering %s", util.StripCWD(log.CurrentFile.FileName()))
 		}
 	} else {
@@ -100,7 +101,7 @@ func (log *LogFile) exitFile() {
 		log.CurrentFile = nextFile
 	}
 
-	if *verbose && old != nil && old != log.CurrentFile {
+	if cmd.IsVerbose() && old != nil && old != log.CurrentFile {
 		log.Printf("Exiting %s", util.StripCWD(old.FileName()))
 	}
 }

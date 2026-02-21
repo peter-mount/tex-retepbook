@@ -2,7 +2,7 @@ package debug
 
 import (
 	"context"
-	"flag"
+	"github.com/peter-mount/retep/go/cmd"
 	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/regex"
 	"github.com/peter-mount/retep/go/util/report"
@@ -19,8 +19,6 @@ var (
 		OneOf(&pPackageType, `Package`, `Document Class`).Append(`:`).WhiteSpace().
 		Group(&pPackageName).Append(`[^ \t]+`).End().
 		MustCompile()
-
-	packageFlag = flag.Bool("packages", false, "Show packages")
 )
 
 func Packages(ctx context.Context) error {
@@ -47,7 +45,7 @@ func (log *LogFile) AddPackage(packageType, name string) {
 		return append(files, log.CurrentFile)
 	})
 
-	if *packageFlag {
+	if cmd.IsVerbose() {
 		log.Printf("%s: %s %s", packageType, name, log.CurrentFile.FileName())
 	}
 }

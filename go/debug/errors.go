@@ -2,6 +2,7 @@ package debug
 
 import (
 	"context"
+	"github.com/peter-mount/retep/go/cmd"
 	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/regex"
 	"github.com/peter-mount/retep/go/util/report"
@@ -85,7 +86,7 @@ func Errors(ctx context.Context) error {
 		errorMessage[pErrorLine], errorMessage[pErrorText2],
 		buf.GetLines(startNo, LogBufferSize))
 
-	if *verbose {
+	if cmd.IsVerbose() {
 		log.Printf("Error %s:%s", txtError.message, txtError.lineNo)
 	}
 

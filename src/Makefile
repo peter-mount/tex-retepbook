@@ -21,7 +21,7 @@ $(BUILD)/content.tex:\
 		retep-paper.sty \
 		retep-part.sty\
 		retep-programming.sty
-	@$(call LOG,"PARSEDOC","$@")
-	@$(PARSEDOC) -o $@ -d $(DIST) $^
+	@$(call LOG,"GENDOC","$@")
+	$(GENDOC) gendoc -o $(BUILD) -d $(DIST) $^ -v
 
 #	@$(call EXEC,$(PARSEDOC) -o $@ -d $(DIST) $^)

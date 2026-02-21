@@ -3,7 +3,6 @@ package file
 import (
 	"bufio"
 	"context"
-	"flag"
 	"fmt"
 	state2 "github.com/peter-mount/retep/go/state"
 	"github.com/peter-mount/retep/go/util"
@@ -14,27 +13,29 @@ import (
 
 // ScanArgs factory which will run util against each file with a State
 // object present
-func ScanArgs(task task2.Task) task2.Task {
-	return func(ctx context.Context) error {
-		for _, fileName := range flag.Args() {
-			var fi os.FileInfo
-			fi, err := os.Stat(fileName)
-			if err != nil {
-				return err
+func ScanArgs(args []string) task2.Factory {
+	return func(task task2.Task) task2.Task {
+		return func(ctx context.Context) error {
+			for _, fileName := range args {
+				var fi os.FileInfo
+				fi, err := os.Stat(fileName)
+				if err != nil {
+					return err
+				}
+
+				if fi.IsDir() {
+					return fmt.Errorf("%q is a directory", fileName)
+				}
+
+				state := state2.NewState(fileName)
+				err = task.Do(state.WithKey(ctx))
+				if err != nil {
+					return err
+				}
 			}
 
-			if fi.IsDir() {
-				return fmt.Errorf("%q is a directory", fileName)
-			}
-
-			state := state2.NewState(fileName)
-			err = task.Do(state.WithKey(ctx))
-			if err != nil {
-				return err
-			}
+			return nil
 		}
-
-		return nil
 	}
 }
 

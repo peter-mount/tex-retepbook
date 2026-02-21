@@ -2,7 +2,7 @@ package debug
 
 import (
 	"context"
-	"flag"
+	"github.com/peter-mount/retep/go/cmd"
 	"github.com/peter-mount/retep/go/util/regex"
 	"github.com/peter-mount/retep/go/util/task"
 )
@@ -23,8 +23,6 @@ var (
 		Group(&pCounterSeq).Append(`[0-9]+`).End().
 		EndOfLine().
 		MustCompile()
-
-	counterFlag = flag.Bool("counters", false, "Show TeX counter use")
 )
 
 func Counters(ctx context.Context) error {
@@ -35,7 +33,7 @@ func Counters(ctx context.Context) error {
 
 		log.counters.Increment(cType)
 
-		if *counterFlag {
+		if cmd.IsVerbose() {
 			log.Printf("Counter %s = %s %s", name, cType, seq)
 		}
 		return task.StopTask

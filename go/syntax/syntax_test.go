@@ -144,7 +144,7 @@ func TestEncodeSyntax(t *testing.T) {
 					}
 					return nil
 				}).
-				Using(index.NewIndex("test", "/tmp")).
+				Using(index.NewIndex("/tmp", "/tmp")).
 				Do(context.Background()); err != nil {
 				t.Errorf("Failed with %v", err)
 			}

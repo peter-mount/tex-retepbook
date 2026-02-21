@@ -155,7 +155,7 @@ item={\color{programOption}number}{to convert},
 
 					return nil
 				}).
-				Using(index.NewIndex("testoutput.tex", "/tmp")).
+				Using(index.NewIndex("/tmp", "/tmp")).
 				// Now run it
 				Do(ctx); err != nil {
 				t.Errorf("task returned %v", err)

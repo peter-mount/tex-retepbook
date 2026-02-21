@@ -2,6 +2,7 @@ package parser
 
 import (
 	"context"
+	"github.com/peter-mount/retep/go/cmd"
 	"github.com/peter-mount/retep/go/distribution"
 	"github.com/peter-mount/retep/go/document"
 	"github.com/peter-mount/retep/go/document/requirements"
@@ -12,9 +13,36 @@ import (
 	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/file"
 	"github.com/peter-mount/retep/go/util/task"
+	"github.com/spf13/cobra"
 )
 
-func Parser(ctx context.Context) error {
+var (
+	genDocCommand = &cobra.Command{
+		Use:   "gendoc",
+		Short: "Generate TeX documentation of packages",
+		Long:  "Generates TeX documentation of a package based on inline metadata.",
+		Args:  cobra.MinimumNArgs(1),
+		RunE:  runGenDocCommand,
+	}
+
+	indexFile string
+	distDir   string
+)
+
+func init() {
+	flags := genDocCommand.Flags()
+	flags.StringVarP(&indexFile, "output", "o", "", "Directory to write documentation to.")
+	err := cobra.MarkFlagRequired(flags, "output")
+
+	flags.StringVarP(&indexFile, "dist", "d", "", "Distribution directory to write stripped packages to.")
+
+	if err != nil {
+		panic(err)
+	}
+	cmd.AddCommand(genDocCommand)
+}
+
+func runGenDocCommand(cmd *cobra.Command, args []string) error {
 	return task.Of().
 		// Requirements
 		Then(requirements.RequirePackage).
@@ -42,10 +70,13 @@ func Parser(ctx context.Context) error {
 		// Create distribution version
 		Using(distribution.Compile).
 		//Run this util against each source file
-		Using(file.ScanArgs).
+		Using(file.ScanArgs(args)).
 		Using(tex.RetepColorPhase1).
 		Using(task.WithMatchContext).
 		// Run the tasks twice to resolve forward references
 		Repeat(2).
-		Do(ctx)
+		//
+		Using(index.NewIndex(indexFile, distDir)).
+		//
+		Do(context.Background())
 }

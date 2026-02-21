@@ -5,6 +5,7 @@ import (
 	"crypto/md5"
 	"encoding/base32"
 	"fmt"
+	"github.com/peter-mount/retep/go/cmd"
 	state2 "github.com/peter-mount/retep/go/state"
 	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/task"
@@ -25,18 +26,21 @@ type Index struct {
 	macros   map[string]interface{} // map of macros defined by us in every project
 }
 
-func NewIndex(name, distDir string) task.Factory {
+func NewIndex(buildDir, distDir string) task.Factory {
 	return func(task task.Task) task.Task {
 		return func(ctx context.Context) error {
 			i := &Index{
-				DestName: name,
-				BuildDir: filepath.Dir(name),
+				DestName: filepath.Join(buildDir, "content.tex"),
+				BuildDir: buildDir,
 				DistDir:  distDir,
 				defMap:   make(map[string]bool),
 				fileMap:  make(map[string]string),
 				macros:   make(map[string]interface{}),
 			}
 
+			if cmd.IsVerbose() {
+				fmt.Printf("Creating %s\n", i.DestName)
+			}
 			w, err := util.NewWriter(i.DestName)
 			if err != nil {
 				return err
@@ -76,6 +80,10 @@ func (i *Index) Close() {
 
 	i.w.Close()
 	i.w = nil
+
+	if cmd.IsVerbose() {
+		fmt.Printf("Closed %s\n", i.DestName)
+	}
 }
 
 func (i *Index) AddDef(f ...string) *Index {
