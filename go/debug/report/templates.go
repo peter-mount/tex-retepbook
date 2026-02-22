@@ -1,9 +1,29 @@
 package report
 
-import "github.com/peter-mount/retep/go/util/report"
-
 func init() {
-	report.NewTemplate("debugNav", `
+
+	NewTemplate("report", `<!DOCTYPE html>
+<html><head>
+{{ template "styles" . }}
+<title>{{.title}}</title>
+</head><body>
+<div class="navOuter">
+	<div class="navSide">
+		<div class="navInner">
+			<h1>{{.title}}</h1>
+			<a href="#top">Top</a>
+			{{ template "nav" . }}
+		</div>
+	</div>
+	<div class="navBody">
+		<a name="top"></a>
+		{{ template "body" . }}
+	</div>
+</div>
+</body></html>
+`)
+
+	NewTemplate("nav", `
 <h2>Undefined References</h2>
 {{template "navDataset" .duplicatedLabels}}
 {{template "navDataset" .undefinedRefs}}
@@ -40,7 +60,7 @@ func init() {
 
 `)
 
-	report.NewTemplate("debugBody", `
+	NewTemplate("body", `
 {{ $root := . }}
 {{ template "auxFileTable" . }}
 
@@ -69,7 +89,57 @@ func init() {
 
 `)
 
-	report.NewTemplate("toc", `
+	// Shows the nav bar to link to a Dataset
+	NewTemplate("navDataset", `<a href="#{{.Id}}">{{.Title}}</a>`)
+
+	NewTemplate("dataset", `
+<a name="{{$.Id}}"></a>
+<h3>{{$.Title}}</h3>
+<table{{ if ne $.Class ""}} class="{{$.Class}}"{{end}}>
+	<thead>
+		<tr>{{range $.Headers}}<th>{{.}}</th>{{end}}</tr>
+	</thead>
+	<tbody>
+		{{- includeTemplate .Template . -}}
+	</tbody>
+</table>
+`)
+
+	// Shows a Dataset[SequentialMap[string,List[string]]]
+	NewTemplate("seqMapList", `
+{{$c:=.}}
+{{- range $k:= $c.Data.Keys}}
+	{{- $l := $c.Data.Get $k }}
+	{{- if eq 0 (len $l) }}
+		<tr><td class="left">{{$k}}</td><td>Empty</td></tr>
+	{{- else -}}
+		{{ range $e := $l }}
+			<tr><td>{{$k}}</td><td>{{.}}</td></tr>
+			{{- $k = "" }}
+		{{- end }}
+	{{- end}}
+{{- end}}`)
+
+	// Shows a [][][]string where we have outer slice blocks, then inner slice of rows and columns
+	NewTemplate("stringMultiRow", `
+{{$c:=.}}
+{{- range $block:= $c.Data}}
+	{{- $class := "sep" }}
+	{{- range $row := $block }}
+		<tr class="{{$class}}">
+		{{- range $row }}<td>{{.}}</td>{{end -}}
+		</tr>{{ $class = "" -}}
+	{{- end}}
+{{- end}}`)
+
+	// Shows a Dataset[Counter]
+	NewTemplate("counter", `
+{{$c:=.}}
+{{- range $k:= $c.Data.Keys}}
+<tr><td class="left">{{$k}}</td><td class="right">{{$c.Data.Get $k}}</td></tr>
+{{- end}}`)
+
+	NewTemplate("toc", `
 <table>
 	<thead>
 		<tr><th>Type</th><th>Section</th><th>Page</th><th>Title</th></tr>
@@ -87,7 +157,7 @@ func init() {
 </table>
 `)
 
-	report.NewTemplate("auxFileTable", `
+	NewTemplate("auxFileTable", `
 <table>
 	<thead>
 		<tr><th>Aux File</th><th>Lines</th><th>Bytes</th><th>Timestamp</th></tr>

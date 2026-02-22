@@ -22,10 +22,7 @@ func Manager(a task.Task) task.Task {
 		state := state2.GetState(ctx)
 
 		rep.Put("state", state).
-			Put("title", "TeX Debug").
-			Put("nav", "debugNav").
-			Put("body", "debugBody").
-			Put("backMatter", "blank")
+			Put("title", "TeX Debug")
 
 		destFile := rep.Get("logfile").(string)
 		if destFile == "" {

@@ -2,7 +2,6 @@ package report
 
 import (
 	"context"
-	"github.com/peter-mount/retep/go/util/report"
 	"io"
 )
 
@@ -42,5 +41,5 @@ func (r *reporter) Get(k string) any {
 }
 
 func (r *reporter) execute(w io.Writer) error {
-	return report.ExecuteTemplate(w, r.properties)
+	return rootTemplate.ExecuteTemplate(w, "report", r.properties)
 }
