@@ -64,26 +64,7 @@ const (
 	Margin = "margin"
 )
 
-// Colours
-const (
-	ParagraphColor   = "paragraphcolor"
-	ProgramCommand   = "programCommand"
-	ProgramOption    = "programOption"
-	ProgramStatement = "programStatement"
-)
-
 // Index references etc
 const (
 	IndexDefinition = "indexdefinition"
-)
-
-// our macros used in documentation only
-const (
-	OurDescSetup = `\retepSimpleDescSetup`
-	OurDesc      = `\retepSimpleDesc`
-)
-
-const (
-	DefineMacro      = "%%DEFINE "
-	RegexMacroPrefix = "%%REGEXMACRO "
 )

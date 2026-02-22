@@ -8,9 +8,7 @@ import (
 	"github.com/peter-mount/retep/go/docs/document/requirements"
 	"github.com/peter-mount/retep/go/docs/index"
 	"github.com/peter-mount/retep/go/docs/macros"
-	"github.com/peter-mount/retep/go/regex"
 	"github.com/peter-mount/retep/go/tex"
-	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/file"
 	"github.com/peter-mount/retep/go/util/task"
 	"github.com/spf13/cobra"
@@ -59,8 +57,6 @@ func runGenDocCommand(cmd *cobra.Command, args []string) error {
 		Using(tex.PgfKeys).
 		// ===================================
 		// Start of matching %% style commands
-		Match(regex.DeclareRegexMacroTask, util.HasPrefix, util.RegexMacroPrefix).
-		Match(index.DefineMacroTask, util.HasPrefix, util.DefineMacro).
 		// These match in this specific order, so changing the order can break things
 		Using(macros.MatchMacros).
 		Using(document2.MatchDocument).

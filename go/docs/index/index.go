@@ -6,7 +6,6 @@ import (
 	"encoding/base32"
 	"fmt"
 	"github.com/peter-mount/retep/go/cmd"
-	state2 "github.com/peter-mount/retep/go/state"
 	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/task"
 	"path/filepath"
@@ -111,14 +110,6 @@ func (i *Index) AddFile(f string) {
 		i.fileMap[k] = f
 		i.files = append(i.files, f)
 	}
-}
-
-func DefineMacroTask(ctx context.Context) error {
-	state := state2.GetState(ctx)
-	GetIndex(ctx).
-		AddDef("% From " + state.FileName).
-		AddDef(state.TrimmedLine[len(util.DefineMacro):])
-	return nil
 }
 
 func (i *Index) DefineMacro(k string) *Index {

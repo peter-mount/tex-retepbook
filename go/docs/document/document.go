@@ -7,7 +7,6 @@ import (
 	"github.com/peter-mount/retep/go/distribution"
 	"github.com/peter-mount/retep/go/docs/document/requirements"
 	"github.com/peter-mount/retep/go/docs/index"
-	"github.com/peter-mount/retep/go/regex"
 	"github.com/peter-mount/retep/go/state"
 	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/builder"
@@ -309,16 +308,7 @@ func documentNewline(ctx context.Context) error {
 func DocumentSourceLine(ctx context.Context) error {
 	doc := GetDocument(ctx)
 	state := state.GetState(ctx)
-	matches := regex.ScanRegex(ctx, state.TrimmedLine)
-	switch {
-	// In listing but no matches then just write the line
-	case len(matches) == 0:
-		doc.Listing(state.RawLine)
-
-	// Inject the TeX code into the listing
-	default:
-		doc.ListingRef(state.RawLine, strings.Join(matches, ""))
-	}
+	doc.Listing(state.RawLine)
 	return nil
 }
 
