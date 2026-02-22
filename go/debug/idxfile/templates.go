@@ -26,8 +26,14 @@ func init() {
 		<tr><th>Item</th><th>SubItem</th><th>SubSubItem</th><th class="pageType">Page</th><th class="referenceType">Reference</th></tr>
 	</thead>
 	<tbody>
-		{{ range $r := (index $root "indices" $f.Name) -}}
-			<tr>{{range $r.Row}}<td>{{.}}</td>{{end}}</tr>
+		{{ range $gi, $g := (index $root "indices" $f.Name) -}}
+			{{ if ge $gi 0 -}}
+				<tr class="indexGroup{{ if ge $gi 1}} indexGroupNotFirst{{end}}"><th>{{(index $g 0).Group}}</th><th colspan="4"></th></tr>
+				<tr class="indexHead"><th>Item</th><th>SubItem</th><th>SubSubItem</th><th class="pageType">Page</th><th class="referenceType">Reference</th></tr>
+			{{ end -}}
+			{{ range $r := $g -}}
+				<tr>{{range $r.Row}}<td>{{.}}</td>{{end}}</tr>
+			{{end -}}
 		{{end -}}
 	</tbody>
 </table>

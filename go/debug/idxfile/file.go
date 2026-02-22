@@ -45,7 +45,7 @@ type IndexRow struct {
 	Row   []string
 }
 
-func (i *Index) genIndex(name string) []*IndexRow {
+func (i *Index) genIndex(name string) [][]*IndexRow {
 	var r []*IndexRow
 	_ = i.Indices.Get(name).entries.ForEach(func(e *Entry) error {
 		r = append(r, e.Encode())
@@ -102,7 +102,24 @@ func (i *Index) genIndex(name string) []*IndexRow {
 		}
 	}
 
-	return r
+	// Finally group into seq
+	lastSeq := -99
+	var result [][]*IndexRow
+	var group []*IndexRow
+	for _, e := range r {
+		if lastSeq != e.Seq {
+			lastSeq = e.Seq
+			if group != nil {
+				result = append(result, group)
+			}
+			group = nil
+		}
+		group = append(group, e)
+	}
+	if group != nil {
+		result = append(result, group)
+	}
+	return result
 }
 
 func sortKey(s string) string {

@@ -11,10 +11,14 @@ body {
 
 {{/* Global table styles */ -}}
 table {
-	border: 1pt solid black;
+	border-top: 1pt solid black;
+	border-bottom: 1pt solid black;
 	border-spacing: 0px;
 	font-size: 80%;
 }
+
+table tr td:first-child, table tr th:first-child { border-left: 1px solid black; }
+table tr td:last-child, table tr th:last-child { border-right: 1px solid black; }
 
 {{/* Headers have same background as h1, h2 etc. Last row has border on bottom */ -}}
 thead tr { background: #ddd; }
@@ -170,6 +174,20 @@ Template specific fields
 .sizeType		{ width:5em; max-width:5em; }
 .timestampType 	{ width:16em; max-width:11em; }
 .tocType 		{ width:8em; max-width:8em; }
+
+
+table.index { border-top: 0 }
+table.index thead {display:none;}
+table.index tr.indexGroup td:first-child, table.index tr.indexGroup th:first-child { border-left: 1px solid transparent; }
+table.index tr.indexGroup td:last-child, table.index tr.indexGroup th:last-child { border-right: 1px solid transparent; }
+table.index tr.indexGroup { background: transparent; }
+table.index tr.indexGroup:hover { background: transparent; }
+table.index tr.indexGroup th { font-size: 120%; text-align: left; }
+table.index tr.indexGroupNotFirst th { border-top: 1px solid black; }
+
+table.index tr.indexHead { background: #ddd; border-top: 1px solid black; border-bottom: 1px solid black; }
+table.index tr.indexHead:hover { background: #ddd; }
+table.index tr.indexHead th { border-top: 1px solid black; border-bottom: 1px solid black; }
 
 </style>
 `)

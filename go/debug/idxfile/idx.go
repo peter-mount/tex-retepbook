@@ -72,7 +72,7 @@ func scanIndex(task2 task.Task) task.Task {
 }
 
 func (i *Index) Close(ctx context.Context) {
-	indices := make(map[string][]*IndexRow)
+	indices := make(map[string][][]*IndexRow)
 	_ = i.Indices.ForEach(func(name string, file *File) error {
 		indices[name] = i.genIndex(name)
 		return nil
