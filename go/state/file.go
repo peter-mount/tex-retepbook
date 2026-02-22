@@ -12,32 +12,31 @@ import (
 
 // ScanArgs factory which will run util against each file with a State
 // object present
-func ScanArgs(args []string) task2.Factory {
-	return func(task task2.Task) task2.Task {
-		return func(ctx context.Context) error {
-			for _, fileName := range args {
-				var fi os.FileInfo
-				fi, err := os.Stat(fileName)
-				if err != nil {
-					return err
-				}
-
-				if fi.IsDir() {
-					return fmt.Errorf("%q is a directory", fileName)
-				}
-
-				state := NewState(fileName)
-				state.Args = make([]string, len(args))
-				copy(state.Args, args)
-
-				err = task.Do(state.WithKey(ctx))
-				if err != nil {
-					return err
-				}
+func ScanArgs(task task2.Task) task2.Task {
+	return func(ctx context.Context) error {
+		args := task2.GetCommandArgs(ctx)
+		for _, fileName := range args {
+			var fi os.FileInfo
+			fi, err := os.Stat(fileName)
+			if err != nil {
+				return err
 			}
 
-			return nil
+			if fi.IsDir() {
+				return fmt.Errorf("%q is a directory", fileName)
+			}
+
+			state := NewState(fileName)
+			state.Args = make([]string, len(args))
+			copy(state.Args, args)
+
+			err = task.Do(state.WithKey(ctx))
+			if err != nil {
+				return err
+			}
 		}
+
+		return nil
 	}
 }
 
