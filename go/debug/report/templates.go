@@ -79,7 +79,7 @@ func init() {
 			<tr>
 				<td>{{.Type}}</td>
 				<td>{{.Section}}</td>
-				<td>{{.Page}}</td>
+				<td class="right">{{.Page}}</td>
 				<td>{{.Title}}</td>
 			</tr>
 		{{- end }}

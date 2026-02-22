@@ -67,6 +67,7 @@ func ScanAuxFile(nextTask task.Task) task.Task {
 
 func (a *Aux) Close(ctx context.Context) {
 	report.GetReport(ctx).
+		Put("aux", a).
 		// References
 		Put("duplicatedLabels", util.NewDataSet(a.DuplicatedLabels(),
 			"stringMultiRow",
