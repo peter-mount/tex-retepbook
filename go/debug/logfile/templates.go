@@ -18,7 +18,11 @@ func init() {
 	</thead>
 	<tbody>
 		{{ range $f := $root.logFileList -}}
-			<tr{{if $f.Sep}} class="sep"{{end}}><td>{{$f.File}}</td><td>{{$f.Opens}}</td><td>{{$f.Opened}}</td></tr>
+			<tr{{if $f.Sep}} class="sep"{{end}}>
+				<td>{{if ne $f.File ""}}<a name="{{genid $f.File}}"></a>{{$f.File}}{{end}}</td>
+				<td>{{if ne $f.Opens ""}}<a href="#{{genid $f.Opens}}">{{$f.Opens}}</a>{{end}}</td>
+				<td>{{if ne $f.Opened ""}}<a href="#{{genid $f.Opened}}">{{$f.Opened}}</a>{{end}}</td>
+			</tr>
 		{{end -}}
 	</tbody>
 </table>
