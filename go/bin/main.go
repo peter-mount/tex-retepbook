@@ -9,10 +9,13 @@ import (
 	"github.com/peter-mount/retep/go/util"
 	"github.com/spf13/cobra"
 	"os"
+	"path/filepath"
 )
 
 func main() {
-	rootCmd := &cobra.Command{}
+	rootCmd := &cobra.Command{
+		Use: filepath.Base(os.Args[0]), // This sets the command name we executed as
+	}
 
 	err := util.InitCommands(rootCmd,
 		util.InitVerbose,
