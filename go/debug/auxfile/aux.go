@@ -3,6 +3,7 @@ package auxfile
 import (
 	"context"
 	"fmt"
+	"github.com/peter-mount/retep/go/debug/report"
 	state2 "github.com/peter-mount/retep/go/state"
 	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/task"
@@ -51,6 +52,8 @@ func ScanAuxFile(nextTask task.Task) task.Task {
 
 		aux := &Aux{fileName: util.ReplaceExt(state.FileName, ".aux")}
 
+		defer aux.Close(ctx)
+
 		return task.Of().
 			// Tasks to scan aux file
 			Then(newlabel).
@@ -60,6 +63,15 @@ func ScanAuxFile(nextTask task.Task) task.Task {
 			Then(nextTask).
 			Do(context.WithValue(ctx, auxKey, aux))
 	}
+}
+
+func (a *Aux) Close(ctx context.Context) {
+	report.GetReport(ctx).
+		// References
+		Put("duplicatedLabels", util.NewDataSet(a.DuplicatedLabels(),
+			"stringMultiRow",
+			"Duplicated Labels",
+			duplicatedLabelsColumns...))
 }
 
 func (a *Aux) Printf(f string, args ...any) {

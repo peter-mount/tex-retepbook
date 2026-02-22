@@ -119,5 +119,5 @@ func (a *Aux) DuplicatedLabels() [][][]string {
 }
 
 var (
-	DuplicatedLabelsColumns = []string{"Label", "Section", "Page", "Text", "Location"}
+	duplicatedLabelsColumns = []string{"Label", "Section", "Page", "Text", "Location"}
 )

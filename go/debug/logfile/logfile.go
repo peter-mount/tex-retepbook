@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"github.com/peter-mount/retep/go/debug/auxfile"
+	report2 "github.com/peter-mount/retep/go/debug/report"
 	state2 "github.com/peter-mount/retep/go/state"
 	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/task"
@@ -18,9 +19,11 @@ const (
 
 	lineFormat = "%06d: "
 
+	logFileSize  = "Log size"
 	logLineCount = "Log lines"
 	filesOpened  = "Filed read"
 	fatalError   = "Fatal Errors"
+	filesWritten = "Files written"
 )
 
 type LogFile struct {
@@ -50,22 +53,6 @@ func (log *LogFile) Errors() *util.SequentialMap[string, util.List[*Error]] {
 
 func (log *LogFile) Warnings() *util.SequentialMap[string, util.List[*Warning]] {
 	return &log.warnings
-}
-
-func (log *LogFile) UndefinedCites() *util.SequentialMap[string, util.List[string]] {
-	return &log.undefinedCites
-}
-
-func (log *LogFile) UndefinedRefs() *util.SequentialMap[string, util.List[string]] {
-	return &log.undefinedRefs
-}
-
-func (log *LogFile) Stats() *util.Counter {
-	return &log.stats
-}
-
-func (log *LogFile) Counters() *util.Counter {
-	return &log.counters
 }
 
 func (log *LogFile) TexFiles() util.StringMap[*File] {
@@ -102,6 +89,7 @@ func NewLogFile(a task.Task) task.Task {
 			log.enterFile(log.LogFileName)
 		}
 
+		defer log.Close(ctx)
 		return a.Do(context.WithValue(ctx, logFileKey, log))
 	}
 }
@@ -120,4 +108,37 @@ func (log *LogFile) Printf(f string, a ...any) {
 
 func (log *LogFile) Errorf(f string, a ...any) error {
 	return errors.New(log.Sprintf(f, a...))
+}
+
+func (log *LogFile) Close(ctx context.Context) {
+	global := state2.GetGlobalState(ctx)
+	// Update with line count
+	global.GetFile(log.LogFileName).SetLines(log.GetLineNo())
+
+	// Tally the number of files written
+	log.stats.Set(filesWritten, log.outputFiles.Size())
+
+	report2.GetReport(ctx).
+		Put("log", log).
+		Put("logfile", util.StripCWD(log.LogFileName)).
+		Put("stats", log.stats).
+		Put("undefinedRefs", util.NewDataSet(log.undefinedRefs,
+			"seqMapList",
+			"Undefined References",
+			"Reference", "Location")).
+		Put("undefinedCites", util.NewDataSet(log.undefinedCites,
+			"seqMapList",
+			"Undefined Citations",
+			"Citation", "Location")).
+		// errors/warnings
+		Put("errors", util.NewDataSet(log.reportErrorBreakdown(),
+			"stringMultiRow",
+			"Errors",
+			"Error", "Location")).
+		Put("warnings", util.NewDataSet(log.reportWarnings(),
+			"stringMultiRow",
+			"Warnings",
+			"Warning", "Page", "Location")).
+		// Statistics
+		Put("counters", log.counters.DataSet("Counters", "Counter", "Count"))
 }

@@ -2,128 +2,64 @@ package report
 
 import (
 	"context"
-	"github.com/peter-mount/retep/go/debug/auxfile"
-	"github.com/peter-mount/retep/go/debug/logfile"
+	"errors"
 	state2 "github.com/peter-mount/retep/go/state"
 	"github.com/peter-mount/retep/go/util"
-	"os"
-	"path/filepath"
+	"github.com/peter-mount/retep/go/util/task"
 )
 
-func GenerateReport(ctx context.Context) error {
-	global := state2.GetGlobalState(ctx)
-	state := state2.GetState(ctx)
-	log := logfile.GetLogFile(ctx)
+func Manager(a task.Task) task.Task {
+	return func(ctx context.Context) error {
+		rep := newReport()
 
-	rep := NewReport().
-		Put("title", "TeX Debug").
-		Put("frontMatter", "debugHeader").
-		Put("nav", "debugNav").
-		Put("body", "debugBody").
-		Put("backMatter", "blank")
-
-	destFile := ReportFile
-	if destFile == "" {
-		destFile = util.ReplaceExt(log.LogFileName, ".html")
-	}
-
-	if p, err := filepath.Abs(destFile); err != nil {
-		return err
-	} else {
-		destFile = p
-	}
-
-	// Ensure the log file has its line counter set
-	logFile := global.GetFile(log.LogFileName)
-	logFile.SetLines(log.GetLineNo())
-	log.Stats().Set(logFileSize, logFile.Size())
-
-	// Tally the number of files written
-	log.Stats().Set(filesWritten, log.OutputFiles().Size())
-
-	var logFiles util.List[string]
-	logFiles.AddAll(state.Args, func(s string) string {
-		if filepath.Ext(s) == ".log" {
-			return s
+		// Allow tasks access to the report to feed in information
+		if err := a.Do(rep.withKey(ctx)); err != nil {
+			return err
 		}
-		return ""
-	})
 
-	cwd, _ := os.Getwd()
-	destPath := filepath.Dir(destFile)
-	if p, err := filepath.Rel(cwd, filepath.Dir(destFile)); err != nil {
-		return err
-	} else {
-		destPath = p
-	}
+		global := state2.GetGlobalState(ctx)
+		state := state2.GetState(ctx)
 
-	var reports util.StringMap[string]
-	if err := logFiles.ForEach(func(s string) error {
-		p, err := filepath.Rel(destPath, s)
-		if err == nil {
-			reports.Put(filepath.Base(p), util.ReplaceExt(p, ".html"))
+		rep.Put("title", "TeX Debug").
+			Put("frontMatter", "debugHeader").
+			Put("nav", "debugNav").
+			Put("body", "debugBody").
+			Put("backMatter", "blank")
+
+		destFile := rep.Get("logfile").(string)
+		if destFile == "" {
+			return errors.New("key logfile undefined")
 		}
-		return err
-	}); err != nil {
-		return err
+		destFile = util.ReplaceExt(destFile, ".html")
+		destFile = util.AbsPath(destFile)
+
+		rep.Put("state", state).
+			Put("auxFiles", global.GetFiles())
+
+		return global.CreateFile(destFile, rep.execute)
+		/*
+				Group("Errors/Warnings").
+				AlternateSection("Error breakdown", log.reportErrorBreakdown).
+				AlternateSection("Reported Errors", log.reportErrors).
+				AlternateSection("Reported Warnings", log.reportWarnings).
+				//
+				Group("Statistics").
+				// Stats now in nav bar
+				//CounterSection("Statistics", "Stat", log.stats, report.CounterNone).
+				CounterSection("LaTeX Counters", "Counter", log.counters, report.CounterCount|report.CounterTotal).
+				//
+				//
+				Group("Files").
+				CounterSection("File extensions", "Extension", log.fileExtensions, report.CounterCount|report.CounterTotal).
+				AlternateSection("Files read", log.reportFiles).
+				CounterSection("Files written", "File", log.outputFiles, report.CounterCount)
+
+			//AlternateSection("Package Use", log.reportPackages).
+
+			if util.IsVerbose() {
+				fmt.Printf("Generating %s\n", destFile)
+			}
+			return r.WriteToFile(destFile)
+		*/
 	}
-
-	rep.Put("log", log).
-		Put("state", state).
-		Put("aux", log.Aux).
-		Put("logfile", util.StripCWD(log.LogFileName)).
-		Put("stats", log.Stats()).
-		Put("logFiles", logFiles).
-		Put("reports", reports.Values()).
-		//
-		// References
-		Put("duplicatedLabels", util.NewDataSet(log.Aux.DuplicatedLabels(),
-			"stringMultiRow",
-			"Duplicated Labels",
-			auxfile.DuplicatedLabelsColumns...)).
-		Put("undefinedRefs", util.NewDataSet(log.UndefinedRefs(),
-			"seqMapList",
-			"Undefined References",
-			"Reference", "Location")).
-		Put("undefinedCites", util.NewDataSet(log.UndefinedCites(),
-			"seqMapList",
-			"Undefined Citations",
-			"Citation", "Location")).
-		// errors/warnings
-		Put("errors", util.NewDataSet(log.ReportErrorBreakdown(),
-			"stringMultiRow",
-			"Errors",
-			"Error", "Location")).
-		Put("warnings", util.NewDataSet(log.ReportWarnings(),
-			"stringMultiRow",
-			"Warnings",
-			"Warning", "Page", "Location")).
-		// Statistics
-		Put("counters", log.Counters().DataSet("Counters", "Counter", "Count"))
-
-	return global.CreateFile(destFile, rep.Execute)
-	/*
-			Group("Errors/Warnings").
-			AlternateSection("Error breakdown", log.reportErrorBreakdown).
-			AlternateSection("Reported Errors", log.reportErrors).
-			AlternateSection("Reported Warnings", log.reportWarnings).
-			//
-			Group("Statistics").
-			// Stats now in nav bar
-			//CounterSection("Statistics", "Stat", log.stats, report.CounterNone).
-			CounterSection("LaTeX Counters", "Counter", log.counters, report.CounterCount|report.CounterTotal).
-			//
-			//
-			Group("Files").
-			CounterSection("File extensions", "Extension", log.fileExtensions, report.CounterCount|report.CounterTotal).
-			AlternateSection("Files read", log.reportFiles).
-			CounterSection("Files written", "File", log.outputFiles, report.CounterCount)
-
-		//AlternateSection("Package Use", log.reportPackages).
-
-		if util.IsVerbose() {
-			fmt.Printf("Generating %s\n", destFile)
-		}
-		return r.WriteToFile(destFile)
-	*/
 }

@@ -36,6 +36,7 @@ var debugCommand = &cobra.Command{
 		Using(state.ForEachLineInFile).
 		Using(logfile2.NewLogFile).
 		Using(auxfile.ScanAuxFile).
+		Using(report.Manager).
 		Using(state.ForEachCommandArg).
 		Using(state.NewGlobalState).
 		//

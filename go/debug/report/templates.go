@@ -90,15 +90,17 @@ func init() {
 	report.NewTemplate("debugHeader", `
 <table>
 	<thead>
-		<tr><th>Log File</th><th>Lines</th><th>Bytes</th><th>Timestamp</th></tr>
+		<tr><th>Aux File</th><th>Lines</th><th>Bytes</th><th>Timestamp</th></tr>
 	</thead>
 	<tbody>
-		<tr>
-			<td>{{.logfile}}</td>
-			<td class="right">{{.log.GetLineNo}}</td>
-			<td class="right">{{.logfileInfo.Size}}</td>
-			<td>{{.logfileInfo.ModTime|timestamp}}</td>
-		</tr>
+		{{- range .auxFiles -}}
+			<tr>
+				<td>{{.FileName}}</td>
+				<td class="right">{{.Lines}}</td>
+				<td class="right">{{.Size}}</td>
+				<td>{{.ModTime|timestamp}}</td>
+			</tr>
+		{{- end -}}
 	</tbody>
 </table>
 `)
