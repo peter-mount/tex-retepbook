@@ -45,13 +45,21 @@ func (f *File) OpenedBy(b *File) {
 	}
 }
 
-/*
-func (log *LogFile) reportFiles() {
-	s.SetHeaders("File", "Opens", "Opened by")
+type FileList struct {
+	Sep    bool
+	File   string
+	Opens  string
+	Opened string
+}
+
+func (log *LogFile) reportFiles() []FileList {
+	//s.SetHeaders("File", "Opens", "Opened by")
 
 	if log.texFiles.IsEmpty() {
-		return
+		return nil
 	}
+
+	var r []FileList
 
 	first := true
 	_ = log.texFiles.ForEachSliceStable(
@@ -61,27 +69,31 @@ func (log *LogFile) reportFiles() {
 				return nil
 			}
 
-			if first {
-				first = false
-			} else {
-				s.Separator()
-			}
+			sep := !first
+			first = false
 
 			k = util.StripCWD(k)
 
 			imports := file.imports.Search(FileNoSkip)
 			importer := file.importer.Search(FileNoSkip)
 			for !(imports.IsEmpty() && importer.IsEmpty()) {
-				s.Append(k, imports.RemoveFirst().RelFileName(), importer.RemoveFirst().RelFileName())
+				r = append(r, FileList{
+					Sep:    sep,
+					File:   k,
+					Opens:  imports.RemoveFirst().RelFileName(),
+					Opened: importer.RemoveFirst().RelFileName(),
+				})
 				k = ""
+				sep = false
 			}
 
 			// Handle a file which imports no non-skipped file
 			if k != "" {
-				s.Append(k, "", "")
+				r = append(r, FileList{Sep: sep, File: k})
 			}
 
 			return nil
 		})
+
+	return r
 }
-*/

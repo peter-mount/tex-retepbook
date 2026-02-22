@@ -139,6 +139,7 @@ func (log *LogFile) Close(ctx context.Context) {
 			"warnings",
 			"Warnings",
 			"Warning", "Page", "Location")).
+		Put("logFileList", log.reportFiles()).
 		// Statistics
 		Put("counters", log.counters.DataSet("Counters", "Counter", "Count"))
 }

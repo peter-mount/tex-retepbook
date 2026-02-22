@@ -39,7 +39,7 @@ func init() {
 {{template "navAux" .}}
 {{template "navIdx" .}}
 
-<h2>Files</h2>
+{{template "navLogFileList" .}}
 
 <h3></h3>
 <table>
@@ -81,7 +81,7 @@ func init() {
 {{template "auxBody" $root}}
 {{template "idxBody" $root}}
 
-<h2>Files</h2>
+{{template "logFileList" $root}}
 
 `)
 
