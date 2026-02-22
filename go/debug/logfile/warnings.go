@@ -211,7 +211,7 @@ func reportRefWarnings(label string, m util.SequentialMap[string, util.List[stri
 	}
 }
 
-func (log *LogFile) reportWarnings() [][][]string {
+func (log *LogFile) ReportWarnings() [][][]string {
 	var results [][][]string
 	_ = log.warnings.ForEach(func(k string, warnings util.List[*Warning]) error {
 		var lineRefs util.SequentialMap[string, *Warning]

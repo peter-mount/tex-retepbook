@@ -1,23 +1,20 @@
 package debug
 
 import (
-	"github.com/peter-mount/retep/go/cmd"
 	"github.com/peter-mount/retep/go/debug/auxfile"
 	logfile2 "github.com/peter-mount/retep/go/debug/logfile"
+	"github.com/peter-mount/retep/go/debug/report"
 	"github.com/peter-mount/retep/go/state"
+	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/task"
 	"github.com/spf13/cobra"
 )
 
-func init() {
-	flags := debugCommand.Flags()
-	flags.StringVarP(&logfile2.ReportFile, "output", "o", "", "Output directory to write the report to")
-	err := cobra.MarkFlagDirname(flags, "output")
-
-	if err != nil {
-		panic(err)
-	}
-	cmd.AddCommand(debugCommand)
+func InitCommand(parentCmd *cobra.Command) error {
+	return util.InitCommands(debugCommand,
+		report.InitCommand,
+		util.AddCommand(parentCmd),
+	)
 }
 
 var debugCommand = &cobra.Command{

@@ -2,9 +2,11 @@ package state
 
 import (
 	"context"
+	"fmt"
 	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/task"
 	"github.com/spf13/cobra"
+	"io"
 	"os"
 	"time"
 )
@@ -96,6 +98,34 @@ func newFile(fileName string) *File {
 		}
 	}
 	return nil
+}
+
+func (s *GlobalState) CreateFile(fileName string, f func(io.Writer) error) error {
+	fileInf := s.GetFile(fileName)
+	if fileInf == nil {
+		return fmt.Errorf("no File for %s", fileName)
+	}
+
+	file, err := os.OpenFile(fileInf.FileName(), os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0666)
+	if err != nil {
+		return err
+	}
+	defer file.Close()
+	return f(file)
+}
+
+func (s *GlobalState) OpenFile(fileName string, f func(io.Reader) error) error {
+	fileInf := s.GetFile(fileName)
+	if fileInf == nil {
+		return fmt.Errorf("no File for %s", fileName)
+	}
+
+	file, err := os.Open(fileInf.FileName())
+	if err != nil {
+		return err
+	}
+	defer file.Close()
+	return f(file)
 }
 
 func (s *GlobalState) GetFiles() []*File {

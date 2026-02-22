@@ -12,10 +12,11 @@ import (
 	"github.com/spf13/cobra"
 )
 
-func InitCommand(cmd *cobra.Command) error {
-	return util.InitCommands(cmd,
+func InitCommand(parentCmd *cobra.Command) error {
+	return util.InitCommands(genDocCommand,
 		document.InitCommand,
 		distribution.InitCommand,
+		util.AddCommand(parentCmd),
 	)
 }
 

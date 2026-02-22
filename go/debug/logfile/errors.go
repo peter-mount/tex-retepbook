@@ -98,7 +98,7 @@ func Errors(ctx context.Context) error {
 	return task.StopTask
 }
 
-func (log *LogFile) reportErrorBreakdown() [][][]string {
+func (log *LogFile) ReportErrorBreakdown() [][][]string {
 	var results util.SequentialMap[string, *util.MultiKey]
 	_ = log.errors.ForEach(func(_ string, u util.List[*Error]) error {
 		return u.ForEach(func(e *Error) error {

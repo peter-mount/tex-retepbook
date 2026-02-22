@@ -1,6 +1,8 @@
 package util
 
-import "github.com/spf13/cobra"
+import (
+	"github.com/spf13/cobra"
+)
 
 type InitCommand func(*cobra.Command) error
 
@@ -11,6 +13,13 @@ func InitCommands(parentCmd *cobra.Command, cmds ...InitCommand) error {
 		}
 	}
 	return nil
+}
+
+func AddCommand(parentCmd *cobra.Command) InitCommand {
+	return func(cmd *cobra.Command) error {
+		parentCmd.AddCommand(cmd)
+		return nil
+	}
 }
 
 var (
