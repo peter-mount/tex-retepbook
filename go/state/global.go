@@ -141,7 +141,7 @@ func (s *GlobalState) CreateFile(fileName string, f func(io.Writer) error) error
 func (s *GlobalState) openFile(fileName string, f func(*File, io.Reader) error) error {
 	fileInf := s.GetFile(fileName)
 	if fileInf == nil {
-		return fmt.Errorf("no File for %s", fileName)
+		return os.ErrNotExist
 	}
 
 	if util.IsVerbose() {
