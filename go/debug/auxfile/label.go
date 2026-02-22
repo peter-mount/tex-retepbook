@@ -84,7 +84,7 @@ func newlabel(ctx context.Context) error {
 func (a *Aux) DuplicatedLabels() [][][]string {
 	var r [][][]string
 
-	_ = a.Labels.ForEach(func(_ string, u util.List[*Label]) error {
+	_ = a.Labels.ForEachSortedInsensitiveKey(func(_ string, u util.List[*Label]) error {
 		if u.Size() > 1 {
 			var block [][]string
 
@@ -118,3 +118,7 @@ func (a *Aux) DuplicatedLabels() [][][]string {
 
 	return r
 }
+
+var (
+	DuplicatedLabelsColumns = []string{"Label", "Section", "Page", "Text", "Location"}
+)

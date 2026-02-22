@@ -516,6 +516,14 @@ func (m *StringMap[V]) Keys() []string {
 	return l
 }
 
+func (m *StringMap[V]) OrderedKeys() []string {
+	l := m.Keys()
+	SortEntries(l, func(a, b string) bool {
+		return strings.ToLower(a) < strings.ToLower(b)
+	})
+	return l
+}
+
 // SortedKeys returns a slice of keys sorted by a function.
 // The function should return true if the first string precedes the second
 func (m *StringMap[V]) SortedKeys(f func(string, string) bool) []string {

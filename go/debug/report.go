@@ -1,6 +1,7 @@
 package debug
 
 import (
+	"github.com/peter-mount/retep/go/debug/auxfile"
 	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/report"
 	"os"
@@ -20,6 +21,9 @@ func init() {
 
 <h2>Statistics</h2>
 {{template "navDataset" .counters}}
+
+<h2>Table of Contents</h2>
+{{ range .aux.Toc.OrderedKeys }}<a href="#{{.|genid}}">{{.}}</a>{{end}}
 
 <h2>Files</h2>
 
@@ -43,6 +47,7 @@ func init() {
 `)
 
 	report.NewTemplate("debugBody", `
+{{ $root := . }}
 {{ template "debugHeader" . }}
 
 <h2>References</h2>
@@ -59,8 +64,33 @@ func init() {
 <h2>Statistics</h2>
 {{template "dataset" .counters}}
 
+<h2>Table of Contents</h2>
+{{ range $k := .aux.Toc.Keys -}}
+<a name="{{genid $k}}"></a>
+<h3>{{$k}}</h3>
+{{template "toc" ($root.aux.Toc.Get $k) -}}
+{{end}}
+
 <h2>Files</h2>
 
+`)
+
+	report.NewTemplate("toc", `
+<table>
+	<thead>
+		<tr><th>Type</th><th>Section</th><th>Page</th><th>Title</th></tr>
+	</thead>
+	<tbody>
+		{{- range $t := . }}
+			<tr>
+				<td>{{.Type}}</td>
+				<td>{{.Section}}</td>
+				<td>{{.Page}}</td>
+				<td>{{.Title}}</td>
+			</tr>
+		{{- end }}
+	</tbody>
+</table>
 `)
 
 	report.NewTemplate("debugHeader", `
@@ -154,7 +184,7 @@ func (log *LogFile) Report() error {
 		"duplicatedLabels": util.NewDataSet(log.Aux.DuplicatedLabels(),
 			"stringMultiRow",
 			"Duplicated Labels",
-			"Label", "Section", "Page", "Text", "Location"),
+			auxfile.DuplicatedLabelsColumns...),
 		"undefinedRefs": util.NewDataSet(log.undefinedRefs,
 			"seqMapList",
 			"Undefined References",

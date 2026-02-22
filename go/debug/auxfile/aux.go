@@ -22,6 +22,7 @@ type Aux struct {
 	lineNo   int
 	line     string
 	Labels   util.StringMap[util.List[*Label]]
+	Toc      util.StringMap[util.List[*TocEntry]]
 }
 
 func (a *Aux) FileName() string {
@@ -61,6 +62,7 @@ func ScanAuxFile(nextTask task.Task) task.Task {
 		return task.Of().
 			// Tasks to scan aux file
 			Then(newlabel).
+			Then(newToc).
 			Using(aux.scanAux).
 			// One all done then proceed to the original task
 			Then(nextTask).
