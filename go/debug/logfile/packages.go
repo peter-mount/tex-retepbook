@@ -4,10 +4,7 @@ import (
 	"context"
 	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/regex"
-	"github.com/peter-mount/retep/go/util/report"
 	"github.com/peter-mount/retep/go/util/task"
-	"path/filepath"
-	"strconv"
 )
 
 var (
@@ -49,6 +46,7 @@ func (log *LogFile) AddPackage(packageType, name string) {
 	}
 }
 
+/*
 func (log *LogFile) reportPackages(s report.Section) {
 	s.SetHeaders("Package", "Usage", "Package")
 
@@ -88,3 +86,4 @@ func (log *LogFile) reportPackages(s report.Section) {
 		return nil
 	})
 }
+*/

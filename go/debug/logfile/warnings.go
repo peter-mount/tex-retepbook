@@ -4,7 +4,6 @@ import (
 	"context"
 	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/regex"
-	"github.com/peter-mount/retep/go/util/report"
 	"github.com/peter-mount/retep/go/util/task"
 	"regexp/syntax"
 	"strings"
@@ -185,30 +184,6 @@ func Warnings(ctx context.Context) error {
 
 	log.LineBuffer.Clear()
 	return task.StopTask
-}
-
-const (
-	warningUndefined = "undefined"
-)
-
-func reportRefWarnings(label string, m util.SequentialMap[string, util.List[string]]) func(s report.Section) {
-	return func(s report.Section) {
-		s.SetHeaders(label, "Location")
-
-		first := true
-		_ = m.ForEach(func(k string, warnings util.List[string]) error {
-			if first {
-				first = false
-			} else {
-				s.Separator()
-			}
-			return warnings.ForEach(func(v string) error {
-				s.Append(k, v)
-				k = ""
-				return nil
-			})
-		})
-	}
 }
 
 func (log *LogFile) reportWarnings() [][][]string {

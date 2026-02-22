@@ -2,7 +2,6 @@ package logfile
 
 import (
 	"github.com/peter-mount/retep/go/util"
-	"github.com/peter-mount/retep/go/util/report"
 )
 
 type File struct {
@@ -46,7 +45,8 @@ func (f *File) OpenedBy(b *File) {
 	}
 }
 
-func (log *LogFile) reportFiles(s report.Section) {
+/*
+func (log *LogFile) reportFiles() {
 	s.SetHeaders("File", "Opens", "Opened by")
 
 	if log.texFiles.IsEmpty() {
@@ -84,3 +84,4 @@ func (log *LogFile) reportFiles(s report.Section) {
 			return nil
 		})
 }
+*/

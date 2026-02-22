@@ -136,11 +136,11 @@ func init() {
 	NewTemplate("counter", `
 {{$c:=.}}
 {{- range $k:= $c.Data.Keys}}
-<tr><td class="left">{{$k}}</td><td class="right">{{$c.Data.Get $k}}</td></tr>
+<tr><td>{{$k}}</td><td>{{$c.Data.Get $k}}</td></tr>
 {{- end}}`)
 
 	NewTemplate("toc", `
-<table>
+<table class="toc">
 	<thead>
 		<tr><th>Type</th><th>Section</th><th>Page</th><th>Title</th></tr>
 	</thead>
@@ -149,7 +149,7 @@ func init() {
 			<tr>
 				<td>{{.Type}}</td>
 				<td>{{.Section}}</td>
-				<td class="right">{{.Page}}</td>
+				<td>{{.Page}}</td>
 				<td>{{.Title}}</td>
 			</tr>
 		{{- end }}
@@ -158,7 +158,7 @@ func init() {
 `)
 
 	NewTemplate("auxFileTable", `
-<table>
+<table class="auxFileTable">
 	<thead>
 		<tr><th>Aux File</th><th>Lines</th><th>Bytes</th><th>Timestamp</th></tr>
 	</thead>
@@ -166,8 +166,8 @@ func init() {
 		{{- range .auxFiles -}}
 			<tr>
 				<td>{{.FileName}}</td>
-				<td class="right">{{if ne .Lines 0}}{{.Lines}}{{end}}</td>
-				<td class="right">{{.Size}}</td>
+				<td>{{if ne .Lines 0}}{{.Lines}}{{end}}</td>
+				<td>{{.Size}}</td>
 				<td>{{.ModTime|timestamp}}</td>
 			</tr>
 		{{- end -}}

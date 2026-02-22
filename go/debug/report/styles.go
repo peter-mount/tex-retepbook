@@ -3,42 +3,47 @@ package report
 func init() {
 	NewTemplate("styles", `
 <style>
+body {
+	margin: 0;
+	padding: 0;
+	overflow: hidden;
+}
+
+{{/* Global table styles */ -}}
 table {
 	border: 1pt solid black;
 	border-spacing: 0px;
 	font-size: 80%;
 }
 
+{{/* Headers have same background as h1, h2 etc. Last row has border on bottom */ -}}
 thead tr { background: #ddd; }
 thead tr:last-child th { border-bottom: 1pt solid black; }
 
+{{/* Highlight when hovering over table body rows */ -}}
 tbody tr:hover { background: #ccc; }
 
+{{/* Section separating border, but not if it's the first row of the body */ -}}
 tbody tr.sep:not(:first-child) td { border-top: 1pt solid black; }
 
+{{/* All td and th cells are aligned to the top with some side padding */ -}}
 td,th {
 	vertical-align: top;
 	padding-left: 0.25em;
 	padding-right: 0.25em;
 }
-td:not(:last-child) { border-right: 1px solid black; }
-td.left { text-align:left; }
-td.right {
-	text-align: right;
-}
 
-body {
-	margin: 0;
-	padding: 0;
-	overflow: hidden;
-}
-h1,
-h2 {
+{{/* No border on last cell in row */ -}}
+td:not(:last-child) { border-right: 1px solid black; }
+
+{{/* Headers on both navbar and body */ -}}
+h1, h2 {
 	background: #ddd;
 	border-top: 1px solid black;
 	border-bottom: 1px solid black;
 }
 
+{{/* Layout the two main containers, navInner for the nav bar and navBody for the main content */ -}}
 .navOuter {
 	position: absolute;
 	top: 0;
@@ -49,7 +54,7 @@ h2 {
 	padding: 0;
 	overflow: hidden;
 }
-
+{{/* Navbar is 10em based on default font */ -}}
 .navSide {
 	position: absolute;
 	top: 0;
@@ -59,7 +64,7 @@ h2 {
 	border-right: 1px solid black;
 	overflow: hidden;
 }
-
+{{/* Main body takes up remaining space, left based on default font */ -}}
 .navBody {
 	position: absolute;
 	top: 0;
@@ -71,13 +76,14 @@ h2 {
 	margin-bottom: 0.5em;
 	margin-left: 1px;
 }
-
+{{/* Nav bar content. This is inside navSide and separate as it's a smaller font-size, so 10em here is 8em (0.8*10) of default font size */ -}}
 .navInner {
 	width: 100%;
 	overflow-y: auto;
 	font-size: 80%;
 }
 
+{{/* Navbar specific styles for headers */ -}}
 .navInner h1,
 .navInner h2,
 .navInner h3 {
@@ -94,6 +100,7 @@ h2 {
 .navInner h2 { font-size: 100%; }
 .navInner h3 { font-size: 100%; }
 
+{{/* a are blocks, fill the bar and highlight when hovered over */ -}}
 .navInner a {
 	position: relative;
 	left:0;
@@ -106,6 +113,7 @@ h2 {
 .navInner a:visited { color: blue; }
 .navInner a:hover {	background: #ccc; }
 
+{{/* Tables fill the bar and have no side borders */ -}}
 .navInner table {
 	width: 100%;
 	border-left: 0;
@@ -114,16 +122,29 @@ h2 {
 .navInner table td:first-child { padding-left: 0.5em; }
 .navInner table td:last-child { padding-right: 0.5em; }
 
+{{/* Tables in main body are indented from side margins */ -}}
 .navBody table {
 	margin-left: 0.3em;
 	margin-right: 0.3em;
 }
 
-.navBody h1,
-.navBody h2,
-.navBody h3 {
-	padding-left: 0.3em;
-}
+{{/* Headers are indented slightly from left */ -}}
+.navBody h1,.navBody h2,.navBody h3 { padding-left: 0.3em; }
+
+{{/* Right align specific table columns
+
+Template specific fields
+*/ -}}
+.auxFileTable > tbody > tr > td:nth-child(2),
+.auxFileTable > tbody > tr > td:nth-child(3),
+.counter > tbody > tr > td:nth-child(2),
+.toc > tbody > tr > td:nth-child(3),
+
+{{- /* Dataset classes */ -}}
+
+.duplicatedLabels > tbody > tr > td:nth-child(3),
+.warnings > tbody > tr > td:nth-child(2)
+{ text-align:right }
 
 </style>
 `)
