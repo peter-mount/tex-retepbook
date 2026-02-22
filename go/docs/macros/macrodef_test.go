@@ -4,7 +4,6 @@ import (
 	"context"
 	"github.com/peter-mount/retep/go/distribution"
 	"github.com/peter-mount/retep/go/docs/document"
-	"github.com/peter-mount/retep/go/docs/index"
 	"github.com/peter-mount/retep/go/docs/synopsis"
 	state2 "github.com/peter-mount/retep/go/state"
 	task2 "github.com/peter-mount/retep/go/util/task"
@@ -59,7 +58,7 @@ func Test_macroDefinition(t *testing.T) {
 				Then(macroDefinition).
 				// Test the results
 				Then(func(ctx context.Context) error {
-					idx := index.GetIndex(ctx)
+					idx := state2.GetIndex(ctx)
 
 					// test matching result
 					match, _ := state.GetData("match").([]string)
@@ -88,7 +87,7 @@ func Test_macroDefinition(t *testing.T) {
 				//
 				Using(document.NewDocument).
 				Using(distribution.Compile).
-				Using(index.NewIndex("/tmp", "/tmp")).
+				Using(state2.NewGlobalState("/tmp", "/tmp")).
 				// Now run it
 				Do(ctx); err != nil {
 				t.Errorf("task returned %v", err)

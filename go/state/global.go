@@ -1,4 +1,4 @@
-package index
+package state
 
 import (
 	"context"
@@ -13,7 +13,7 @@ import (
 	"time"
 )
 
-type Index struct {
+type GlobalState struct {
 	DestName string                 // File name of index
 	BuildDir string                 // directory containing index and generated files
 	DistDir  string                 //Directory to contain compiled files
@@ -25,10 +25,10 @@ type Index struct {
 	macros   map[string]interface{} // map of macros defined by us in every project
 }
 
-func NewIndex(buildDir, distDir string) task.Factory {
+func NewGlobalState(buildDir, distDir string) task.Factory {
 	return func(task task.Task) task.Task {
 		return func(ctx context.Context) error {
-			i := &Index{
+			i := &GlobalState{
 				DestName: filepath.Join(buildDir, "content.tex"),
 				BuildDir: buildDir,
 				DistDir:  distDir,
@@ -54,15 +54,15 @@ func NewIndex(buildDir, distDir string) task.Factory {
 	}
 }
 
-func (i *Index) WithKey(ctx context.Context) context.Context {
-	return context.WithValue(ctx, "Index", i)
+func (i *GlobalState) WithKey(ctx context.Context) context.Context {
+	return context.WithValue(ctx, "GlobalState", i)
 }
 
-func GetIndex(ctx context.Context) *Index {
-	return ctx.Value("Index").(*Index)
+func GetIndex(ctx context.Context) *GlobalState {
+	return ctx.Value("GlobalState").(*GlobalState)
 }
 
-func (i *Index) Close() {
+func (i *GlobalState) Close() {
 	if i.w == nil {
 		return
 	}
@@ -85,7 +85,7 @@ func (i *Index) Close() {
 	}
 }
 
-func (i *Index) AddDef(f ...string) *Index {
+func (i *GlobalState) AddDef(f ...string) *GlobalState {
 	// Check we are unique
 	hash := base32.HexEncoding.EncodeToString(
 		md5.New().Sum(
@@ -98,12 +98,12 @@ func (i *Index) AddDef(f ...string) *Index {
 	return i
 }
 
-func (i *Index) AddFile(f string) {
+func (i *GlobalState) AddFile(f string) {
 	// Ensure we include the file only once.
 	// the filepath.Abs() ensures we are unique even if someone tries different paths to the same file
 	k, err := filepath.Abs(f)
 	if err != nil {
-		panic(fmt.Errorf("during Index.AddFile: %v", err))
+		panic(fmt.Errorf("during GlobalState.AddFile: %v", err))
 	}
 
 	if _, exist := i.fileMap[k]; !exist {
@@ -112,13 +112,13 @@ func (i *Index) AddFile(f string) {
 	}
 }
 
-func (i *Index) DefineMacro(k string) *Index {
+func (i *GlobalState) DefineMacro(k string) *GlobalState {
 	k = strings.TrimPrefix(k, `\`)
 	i.macros[k] = true
 	return i
 }
 
-func (i *Index) IsMacroDefined(k string) bool {
+func (i *GlobalState) IsMacroDefined(k string) bool {
 	k = strings.TrimPrefix(k, `\`)
 	_, exists := i.macros[k]
 	return exists

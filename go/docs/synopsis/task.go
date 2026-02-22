@@ -2,9 +2,8 @@ package synopsis
 
 import (
 	"context"
-	"github.com/peter-mount/retep/go/docs/index"
 	"github.com/peter-mount/retep/go/docs/syntax"
-	"github.com/peter-mount/retep/go/state"
+	state2 "github.com/peter-mount/retep/go/state"
 	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/builder"
 	"strings"
@@ -12,7 +11,7 @@ import (
 
 // MacroSynopsis task to look for synopsis definitions
 func MacroSynopsis(ctx context.Context) error {
-	state := state.GetState(ctx)
+	state := state2.GetState(ctx)
 	line := state.TrimmedLine
 
 	// We are inside a SYNOPSIS...END block
@@ -59,7 +58,7 @@ func MacroSynopsis(ctx context.Context) error {
 
 // macroSynopsisEntry handles a normal synopsis line which has just the text
 func (s *Synopsis) macroSynopsisEntry(ctx context.Context, match []string) error {
-	state := state.GetState(ctx)
+	state := state2.GetState(ctx)
 
 	name, text := match[pSynopsisEntryName], match[pSynopsisEntryText]
 
@@ -91,7 +90,7 @@ func (s *Synopsis) macroSynopsisEntry(ctx context.Context, match []string) error
 	// We also add a reference so if it's not on the same page then we include "on page 1234"
 	case See, SeeAlso:
 		for _, e := range strings.Split(text, " ") {
-			if util.HasPrefix(e, `\`) && index.GetIndex(ctx).IsMacroDefined(e) {
+			if util.HasPrefix(e, `\`) && state2.GetIndex(ctx).IsMacroDefined(e) {
 				label := util.LabelKey(macroPrefix, e)
 				b.
 					MacroIndex(e, "").
@@ -124,7 +123,7 @@ func (s *Synopsis) macroSynopsisEntry(ctx context.Context, match []string) error
 
 // macroSynopsisEntry2 handles synopsis lines which take a {label} parameter before the text
 func (s *Synopsis) macroSynopsisEntry2(ctx context.Context, match []string) error {
-	state := state.GetState(ctx)
+	state := state2.GetState(ctx)
 
 	name, label, text := match[pSynopsisEntry2Name], match[pSynopsisEntry2Label], match[pSynopsisEntry2Text]
 

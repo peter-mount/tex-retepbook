@@ -6,7 +6,6 @@ import (
 	"github.com/peter-mount/retep/go/cmd"
 	"github.com/peter-mount/retep/go/distribution"
 	"github.com/peter-mount/retep/go/docs/document/requirements"
-	"github.com/peter-mount/retep/go/docs/index"
 	"github.com/peter-mount/retep/go/state"
 	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/builder"
@@ -31,7 +30,7 @@ type Document struct {
 
 func NewDocument(task task.Task) task.Task {
 	return func(ctx context.Context) error {
-		index := index.GetIndex(ctx)
+		index := state.GetIndex(ctx)
 		state := state.GetState(ctx)
 
 		doc := &Document{

@@ -3,7 +3,6 @@ package macros
 import (
 	"context"
 	"github.com/peter-mount/retep/go/docs/document"
-	"github.com/peter-mount/retep/go/docs/index"
 	"github.com/peter-mount/retep/go/docs/synopsis"
 	state2 "github.com/peter-mount/retep/go/state"
 	"github.com/peter-mount/retep/go/util"
@@ -18,7 +17,7 @@ const (
 
 func macroReference(ctx context.Context) error {
 	state := state2.GetState(ctx)
-	idx := index.GetIndex(ctx)
+	idx := state2.GetIndex(ctx)
 
 	b := builder.TeX()
 

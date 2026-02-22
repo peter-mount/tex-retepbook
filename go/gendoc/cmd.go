@@ -6,8 +6,8 @@ import (
 	"github.com/peter-mount/retep/go/distribution"
 	document2 "github.com/peter-mount/retep/go/docs/document"
 	"github.com/peter-mount/retep/go/docs/document/requirements"
-	"github.com/peter-mount/retep/go/docs/index"
 	"github.com/peter-mount/retep/go/docs/macros"
+	"github.com/peter-mount/retep/go/state"
 	"github.com/peter-mount/retep/go/tex"
 	"github.com/peter-mount/retep/go/util/file"
 	"github.com/peter-mount/retep/go/util/task"
@@ -78,7 +78,7 @@ func runGenDocCommand(cmd *cobra.Command, args []string) error {
 		// Run the tasks twice to resolve forward references
 		Repeat(2).
 		//
-		Using(index.NewIndex(indexFile, distDir)).
+		Using(state.NewGlobalState(indexFile, distDir)).
 		//
 		Do(context.Background())
 }

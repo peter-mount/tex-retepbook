@@ -3,7 +3,6 @@ package synopsis
 import (
 	"context"
 	"fmt"
-	"github.com/peter-mount/retep/go/docs/index"
 	"github.com/peter-mount/retep/go/docs/syntax"
 	state2 "github.com/peter-mount/retep/go/state"
 	"github.com/peter-mount/retep/go/util/builder"
@@ -105,7 +104,7 @@ item={\color{programOption}number}{to convert},
 
 			if err := task2.Of().
 				Then(func(ctx context.Context) error {
-					index.GetIndex(ctx).DefineMacro(`\iftest`)
+					state2.GetIndex(ctx).DefineMacro(`\iftest`)
 					return nil
 				}).
 				Then(MacroSynopsis).
@@ -155,7 +154,7 @@ item={\color{programOption}number}{to convert},
 
 					return nil
 				}).
-				Using(index.NewIndex("/tmp", "/tmp")).
+				Using(state2.NewGlobalState("/tmp", "/tmp")).
 				// Now run it
 				Do(ctx); err != nil {
 				t.Errorf("task returned %v", err)

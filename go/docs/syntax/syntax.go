@@ -2,8 +2,8 @@ package syntax
 
 import (
 	"context"
-	"github.com/peter-mount/retep/go/docs/index"
 	regex2 "github.com/peter-mount/retep/go/regex"
+	"github.com/peter-mount/retep/go/state"
 	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/builder"
 	"github.com/peter-mount/retep/go/util/regex"
@@ -77,7 +77,7 @@ func getMapper(ctx context.Context) OptionMapper {
 // HighlightEscaper returns a builder.Escaper to highlight content in a builder.Builder
 func HighlightEscaper(ctx context.Context) builder.Escaper {
 	return func(s string, b builder.Builder) builder.Builder {
-		idx := index.GetIndex(ctx)
+		idx := state.GetIndex(ctx)
 		mapper := getMapper(ctx)
 
 		regex2.Replace(
@@ -138,7 +138,7 @@ func HighlightEscaper(ctx context.Context) builder.Escaper {
 }
 
 func EncodeSyntax(s string, b builder.Builder, ctx context.Context) builder.Builder {
-	idx := index.GetIndex(ctx)
+	idx := state.GetIndex(ctx)
 	mapper := getMapper(ctx)
 
 	regex2.Replace(

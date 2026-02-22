@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 	"github.com/peter-mount/retep/go/cmd"
-	"github.com/peter-mount/retep/go/docs/index"
 	state2 "github.com/peter-mount/retep/go/state"
 	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/task"
@@ -21,7 +20,7 @@ type Distribution struct {
 
 func Compile(task task.Task) task.Task {
 	return func(ctx context.Context) error {
-		index := index.GetIndex(ctx)
+		index := state2.GetIndex(ctx)
 		state := state2.GetState(ctx)
 
 		dist := &Distribution{

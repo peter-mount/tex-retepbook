@@ -3,8 +3,7 @@ package macros
 import (
 	"context"
 	"github.com/peter-mount/retep/go/docs/document"
-	"github.com/peter-mount/retep/go/docs/index"
-	"github.com/peter-mount/retep/go/state"
+	state2 "github.com/peter-mount/retep/go/state"
 	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/builder"
 	"github.com/peter-mount/retep/go/util/regex"
@@ -46,7 +45,7 @@ var (
 )
 
 func environmentReference(ctx context.Context) error {
-	state := state.GetState(ctx)
+	state := state2.GetState(ctx)
 	match := environmentReferenceDef.FindStringSubmatch(state.TrimmedLine)
 	if match == nil {
 		return nil
@@ -56,7 +55,7 @@ func environmentReference(ctx context.Context) error {
 
 	state.Set(envKey, macro)
 
-	idx := index.GetIndex(ctx)
+	idx := state2.GetIndex(ctx)
 
 	b := builder.TeX()
 
@@ -80,7 +79,7 @@ func environmentReference(ctx context.Context) error {
 }
 
 func environmentComponent(ctx context.Context) error {
-	state := state.GetState(ctx)
+	state := state2.GetState(ctx)
 	match := beginEnv.FindStringSubmatch(state.TrimmedLine)
 	if match == nil {
 		return nil

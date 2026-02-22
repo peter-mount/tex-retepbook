@@ -3,7 +3,6 @@ package macros
 import (
 	"context"
 	"github.com/peter-mount/retep/go/docs/document"
-	"github.com/peter-mount/retep/go/docs/index"
 	synopsis2 "github.com/peter-mount/retep/go/docs/synopsis"
 	"github.com/peter-mount/retep/go/docs/syntax"
 	state2 "github.com/peter-mount/retep/go/state"
@@ -83,7 +82,7 @@ func macroDefinition(ctx context.Context) error {
 
 	comment := match[macroDefComment]
 
-	idx := index.GetIndex(ctx)
+	idx := state2.GetIndex(ctx)
 	idx.DefineMacro(macroName)
 
 	macroLabel := util.LabelKey(MacroLabelPrefix, macroName)
