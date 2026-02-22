@@ -55,7 +55,7 @@ func environmentReference(ctx context.Context) error {
 
 	state.Set(envKey, macro)
 
-	idx := state2.GetIndex(ctx)
+	idx := document.GetContent(ctx)
 
 	b := builder.TeX()
 

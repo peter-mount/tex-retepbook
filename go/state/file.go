@@ -80,11 +80,19 @@ func Scanner(task task2.Task) task2.Task {
 	return func(ctx context.Context) error {
 		state := GetState(ctx)
 
+		if util.IsVerbose() {
+			fmt.Printf("Scanner: Open %s\n", state.FileName)
+		}
 		f, err := os.Open(state.FileName)
 		if err != nil {
 			return err
 		}
-		defer f.Close()
+		defer func() {
+			f.Close()
+			if util.IsVerbose() {
+				fmt.Printf("Scanner: Close %s\n", state.FileName)
+			}
+		}()
 
 		// reset the state
 		fileLineCount := 0

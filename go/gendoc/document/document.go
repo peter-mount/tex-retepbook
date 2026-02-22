@@ -30,7 +30,7 @@ type Document struct {
 
 func NewDocument(task task.Task) task.Task {
 	return func(ctx context.Context) error {
-		index := state.GetIndex(ctx)
+		content := GetContent(ctx)
 		state := state.GetState(ctx)
 
 		doc := &Document{
@@ -83,7 +83,7 @@ func NewDocument(task task.Task) task.Task {
 
 		doc.Write(b)
 
-		index.AddFile(doc.DocName)
+		content.AddFile(doc.DocName)
 
 		return task.Do(doc.WithKey(ctx))
 	}
@@ -225,7 +225,9 @@ func (w *Document) Write(b builder.Builder) {
 	//
 	// Why this bizarre bug occurs is unknown.
 	w.endListing()
-	w.Writer.Writef("%s", b.Build())
+	if w.Writer != nil {
+		w.Writer.Writef("%s", b.Build())
+	}
 }
 
 func (w *Document) Listing(s string) {

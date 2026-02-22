@@ -17,7 +17,7 @@ func RetepColor(a task.Task) task.Task {
 
 func RetepColorPhase1(a task.Task) task.Task {
 	return a.Then(func(ctx context.Context) error {
-		state2.GetIndex(ctx).
+		document.GetContent(ctx).
 			//AddDef(`\index{colours|see{retep-color}}`).
 			AddDef(builder.TeX().
 				Comment("retepcolor.go").

@@ -2,6 +2,7 @@ package synopsis
 
 import (
 	"context"
+	"github.com/peter-mount/retep/go/gendoc/document"
 	"github.com/peter-mount/retep/go/gendoc/syntax"
 	state2 "github.com/peter-mount/retep/go/state"
 	"github.com/peter-mount/retep/go/util"
@@ -90,7 +91,7 @@ func (s *Synopsis) macroSynopsisEntry(ctx context.Context, match []string) error
 	// We also add a reference so if it's not on the same page then we include "on page 1234"
 	case See, SeeAlso:
 		for _, e := range strings.Split(text, " ") {
-			if util.HasPrefix(e, `\`) && state2.GetIndex(ctx).IsMacroDefined(e) {
+			if util.HasPrefix(e, `\`) && document.GetContent(ctx).IsMacroDefined(e) {
 				label := util.LabelKey(macroPrefix, e)
 				b.
 					MacroIndex(e, "").

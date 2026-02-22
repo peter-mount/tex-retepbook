@@ -3,6 +3,7 @@ package synopsis
 import (
 	"context"
 	"fmt"
+	"github.com/peter-mount/retep/go/gendoc/document"
 	"github.com/peter-mount/retep/go/gendoc/syntax"
 	state2 "github.com/peter-mount/retep/go/state"
 	"github.com/peter-mount/retep/go/util/builder"
@@ -104,7 +105,7 @@ item={\color{programOption}number}{to convert},
 
 			if err := task2.Of().
 				Then(func(ctx context.Context) error {
-					state2.GetIndex(ctx).DefineMacro(`\iftest`)
+					document.GetContent(ctx).DefineMacro(`\iftest`)
 					return nil
 				}).
 				Then(MacroSynopsis).
@@ -154,6 +155,7 @@ item={\color{programOption}number}{to convert},
 
 					return nil
 				}).
+				Using(document.NewContent).
 				Using(state2.NewGlobalState).
 				// Now run it
 				Do(ctx); err != nil {

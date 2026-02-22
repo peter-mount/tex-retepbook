@@ -58,7 +58,7 @@ func Test_macroDefinition(t *testing.T) {
 				Then(macroDefinition).
 				// Test the results
 				Then(func(ctx context.Context) error {
-					idx := state2.GetIndex(ctx)
+					idx := document.GetContent(ctx)
 
 					// test matching result
 					match, _ := state.GetData("match").([]string)
@@ -87,6 +87,7 @@ func Test_macroDefinition(t *testing.T) {
 				//
 				Using(document.NewDocument).
 				Using(distribution.Compile).
+				Using(document.NewContent).
 				Using(state2.NewGlobalState).
 				// Now run it
 				Do(ctx); err != nil {

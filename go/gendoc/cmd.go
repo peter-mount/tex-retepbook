@@ -64,6 +64,7 @@ func runGenDocCommand(cmd *cobra.Command, args []string) error {
 		// Run the tasks twice to resolve forward references
 		Repeat(2).
 		//
+		Using(document.NewContent).
 		Using(state.NewGlobalState).
 		//
 		Do(context.Background())

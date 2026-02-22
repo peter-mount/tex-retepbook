@@ -17,7 +17,7 @@ const (
 
 func macroReference(ctx context.Context) error {
 	state := state2.GetState(ctx)
-	idx := state2.GetIndex(ctx)
+	idx := document.GetContent(ctx)
 
 	b := builder.TeX()
 

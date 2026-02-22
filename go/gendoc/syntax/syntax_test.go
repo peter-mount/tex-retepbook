@@ -3,6 +3,7 @@ package syntax
 import (
 	"context"
 	"fmt"
+	"github.com/peter-mount/retep/go/gendoc/document"
 	"github.com/peter-mount/retep/go/state"
 	"github.com/peter-mount/retep/go/util/builder"
 	task2 "github.com/peter-mount/retep/go/util/task"
@@ -54,14 +55,14 @@ func Test_highlightMacros(t *testing.T) {
 			if err := task2.Of().
 				// Configure the index
 				Then(func(ctx context.Context) error {
-					idx := state.GetIndex(ctx)
+					idx := document.GetContent(ctx)
 					idx.DefineMacro("mymacro")
 					idx.DefineMacro("endmymacro")
 					return nil
 				}).
 				// Test our test macros are present
 				Then(func(ctx context.Context) error {
-					idx := state.GetIndex(ctx)
+					idx := document.GetContent(ctx)
 					if !idx.IsMacroDefined("mymacro") {
 						t.Errorf("mymacro undefined")
 					}
@@ -88,6 +89,7 @@ func Test_highlightMacros(t *testing.T) {
 					return nil
 				}).
 				//
+				Using(document.NewContent).
 				Using(state.NewGlobalState).
 				Do(context.Background()); err != nil {
 				t.Errorf("task returned %v", err)
@@ -132,7 +134,7 @@ func TestEncodeSyntax(t *testing.T) {
 				Then(func(ctx context.Context) error {
 
 					for _, m := range tt.declare {
-						state.GetIndex(ctx).DefineMacro(m)
+						document.GetContent(ctx).DefineMacro(m)
 					}
 
 					b := builder.TeX()
@@ -144,6 +146,7 @@ func TestEncodeSyntax(t *testing.T) {
 					}
 					return nil
 				}).
+				Using(document.NewContent).
 				Using(state.NewGlobalState).
 				Do(context.Background()); err != nil {
 				t.Errorf("Failed with %v", err)

@@ -82,7 +82,7 @@ func macroDefinition(ctx context.Context) error {
 
 	comment := match[macroDefComment]
 
-	idx := state2.GetIndex(ctx)
+	idx := document.GetContent(ctx)
 	idx.DefineMacro(macroName)
 
 	macroLabel := util.LabelKey(MacroLabelPrefix, macroName)
