@@ -5,16 +5,17 @@ import (
 	"fmt"
 	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/regex"
+	"strings"
 )
 
 var (
-	pTocName    int
-	pTocType    int
-	pTocSection int
-	pTocPage    int
-	pTocTitle   int
-	pTocTitle2  int
-	tocRegex    = regex.New().
+
+	// Handles initial matching, leaving the section and title fields undetected
+	pTocName       int
+	pTocType       int
+	pTocTemp1      int
+	pTocPage       int
+	tocPrefixRegex = regex.New().
 		//
 		StartOfLine().
 		Append(`\\@writefile`).
@@ -24,29 +25,62 @@ var (
 		WhiteSpace().
 		// section type, part chapter etc
 		Append(`\{`).Group(&pTocType).Append(`[^\}]+`).End().Append(`\}`).
-		// ---------
-		// Title
-		Append(`\{`).
-		Group(nil).
-		Append(`\\nonumberline`).WhiteSpace().
-		Or().
-		Append(`\\numberline`).WhiteSpace().
-		Append(`\{`).Group(&pTocSection).Append(`[^\}]+`).End().Append(`\}`).
-		Or().
-		End().
-		// Where the title is in {}
-		OptionalGroup(nil).Append(`\{`).Group(&pTocTitle2).Append(`[^\}]+`).End().Append(`\}`).End().
-		// Normal case of plain title
-		Group(&pTocTitle).Append(`[^\}]+`).End().
-		Append(`\}`).
-		// ---------
-		//
+		Group(&pTocTemp1).Append(`.+`).End().
+		// Page number
 		Append(`\{`).Group(&pTocPage).Append(`[^\}]+`).End().Append(`\}`).
+		// Unused parameter
+		Append(`\{`).Group(nil).Append(`[^\}]+`).End().Append(`\}`).
+		// macros at end of line
+		Append(`[^\}]*\}`).
+		EndOfLine().
 		//
 		MustCompile()
 
-	TocColumns = []string{"Type", "Section", "Page", "Title"}
+	pTocSection       int
+	pTocSectionRemain int
+	tocSectionRegex   = regex.New().
+		//
+		OptionalGroup(nil).
+		Append(`\{`).Group(&pTocSection).Append(`[^\}]+`).End().Append(`\}`).
+		End().
+		Group(&pTocSectionRemain).Append(`.*`).End().
+		//
+		MustCompile()
 )
+
+func createToc(i int, s string) *TocEntry {
+	match := tocPrefixRegex.FindStringSubmatch(s)
+	if match == nil {
+		return nil
+	}
+
+	t := &TocEntry{
+		LineNo: i,
+		Name:   match[pTocName],
+		Type:   match[pTocType],
+		Page:   match[pTocPage],
+	}
+
+	s, _ = util.ExtractContent(match[pTocTemp1], "{", "}")
+	switch {
+	case strings.HasPrefix(s, `\nonumberline`):
+		s = strings.TrimPrefix(s, `\nonumberline`)
+
+	case strings.HasPrefix(s, `\numberline`):
+		s = strings.TrimPrefix(s, `\numberline`)
+	}
+	s = strings.TrimSpace(s)
+
+	match = tocSectionRegex.FindStringSubmatch(s)
+	if match == nil {
+		return nil
+	}
+
+	t.Section = match[pTocSection]
+	t.Title, _ = util.ExtractContent(match[pTocSectionRemain], "{", "}")
+
+	return t
+}
 
 type TocEntry struct {
 	LineNo  int    // line no in aux file
@@ -68,22 +102,6 @@ func (t *TocEntry) String() string {
 		)
 	}
 	return t.str
-}
-
-func createToc(i int, s string) *TocEntry {
-	match := tocRegex.FindStringSubmatch(s)
-	if match == nil {
-		return nil
-	}
-
-	return &TocEntry{
-		LineNo:  i,
-		Name:    match[pTocName],
-		Type:    match[pTocType],
-		Section: match[pTocSection],
-		Page:    match[pTocPage],
-		Title:   util.JoinNonBlank("", match[pTocTitle], match[pTocTitle2]),
-	}
 }
 
 func newToc(ctx context.Context) error {

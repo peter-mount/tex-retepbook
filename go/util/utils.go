@@ -12,6 +12,11 @@ func HasPrefix(a, b string) bool {
 	return strings.HasPrefix(a, b) && len(a) > len(b)
 }
 
+func ExtractContent(s, prefix, suffix string) (string, bool) {
+	n := strings.TrimPrefix(strings.TrimSuffix(s, suffix), prefix)
+	return n, s != n
+}
+
 func Equals(a, b string) bool {
 	return a == b
 }
