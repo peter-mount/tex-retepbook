@@ -8,9 +8,7 @@ import (
 	state2 "github.com/peter-mount/retep/go/state"
 	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/task"
-	"os"
 	"path/filepath"
-	"strings"
 )
 
 const (
@@ -21,9 +19,7 @@ const (
 	lineFormat = "%06d: "
 
 	logLineCount = "Log lines"
-	logFileSize  = "Log size"
 	filesOpened  = "Filed read"
-	filesWritten = "Files written"
 	fatalError   = "Fatal Errors"
 )
 
@@ -48,6 +44,38 @@ type LogFile struct {
 	undefinedRefs  util.SequentialMap[string, util.List[string]]   // Undefined references
 }
 
+func (log *LogFile) Errors() *util.SequentialMap[string, util.List[*Error]] {
+	return &log.errors
+}
+
+func (log *LogFile) Warnings() *util.SequentialMap[string, util.List[*Warning]] {
+	return &log.warnings
+}
+
+func (log *LogFile) UndefinedCites() *util.SequentialMap[string, util.List[string]] {
+	return &log.undefinedCites
+}
+
+func (log *LogFile) UndefinedRefs() *util.SequentialMap[string, util.List[string]] {
+	return &log.undefinedRefs
+}
+
+func (log *LogFile) Stats() *util.Counter {
+	return &log.stats
+}
+
+func (log *LogFile) Counters() *util.Counter {
+	return &log.counters
+}
+
+func (log *LogFile) TexFiles() util.StringMap[*File] {
+	return log.texFiles
+}
+
+func (log *LogFile) OutputFiles() *util.Counter {
+	return &log.outputFiles
+}
+
 func GetLogFile(ctx context.Context) *LogFile {
 	if log, ok := ctx.Value(logFileKey).(*LogFile); ok {
 		return log
@@ -67,34 +95,14 @@ func NewLogFile(a task.Task) task.Task {
 			Aux:         aux,
 		}
 
-		if absPath, err := filepath.Abs(log.LogFileName); err == nil {
-			log.LogFileName = absPath
-		}
-		log.BaseDir = filepath.Dir(log.LogFileName)
-
-		if pwd, err := os.Getwd(); err == nil {
-			if strings.HasPrefix(log.BaseDir, pwd) {
-				log.BaseDir = log.BaseDir[len(pwd):]
-				if strings.HasPrefix(log.BaseDir, string(filepath.Separator)) {
-					log.BaseDir = "." + log.BaseDir
-				}
-			}
-		}
+		log.LogFileName = util.AbsPath(log.LogFileName)
+		log.BaseDir = util.StripCWD(filepath.Dir(log.LogFileName))
 
 		if util.IsVerbose() {
 			log.enterFile(log.LogFileName)
 		}
 
-		defer log.Close()
-
 		return a.Do(context.WithValue(ctx, logFileKey, log))
-	}
-}
-
-func (log *LogFile) Close() {
-	err := log.Report()
-	if err != nil {
-		panic(err)
 	}
 }
 
