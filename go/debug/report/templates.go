@@ -140,9 +140,9 @@ func init() {
 {{- end}}`)
 
 	NewTemplate("toc", `
-<table class="toc">
+<table class="toc fullWidth">
 	<thead>
-		<tr><th>Type</th><th>Section</th><th>Page</th><th>Title</th></tr>
+		<tr><th class="tocType">Type</th><th class="sectionType">Section</th><th class="pageType">Page</th><th>Title</th></tr>
 	</thead>
 	<tbody>
 		{{- range $t := . }}
@@ -158,9 +158,9 @@ func init() {
 `)
 
 	NewTemplate("auxFileTable", `
-<table class="auxFileTable">
+<table class="auxFileTable fullWidth">
 	<thead>
-		<tr><th>Aux File</th><th>Lines</th><th>Bytes</th><th>Timestamp</th></tr>
+		<tr><th>Aux File</th><th class="sizeType">Lines</th><th class="sizeType">Bytes</th><th class="timestampType">Timestamp</th></tr>
 	</thead>
 	<tbody>
 		{{- range .auxFiles -}}

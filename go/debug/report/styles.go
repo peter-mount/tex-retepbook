@@ -138,25 +138,37 @@ Template specific fields
 .auxFileTable > tbody > tr > td:nth-child(2),
 .auxFileTable > tbody > tr > td:nth-child(3),
 .counter > tbody > tr > td:nth-child(2),
-.toc > tbody > tr > td:nth-child(3),
 
 {{- /* Dataset classes */ -}}
 
 .duplicatedLabels > tbody > tr > td:nth-child(3),
 .warnings > tbody > tr > td:nth-child(2)
-{ text-align:right }
+{ text-align:right; }
 
 {{/* These tables fill the entire width of the page */ -}}
 .duplicatedLabels,
 .errors,
-.toc,
+.undefinedRefs,
 .warnings { width: calc(100% - 0.6em); }
 
-.errors  tr > td:nth-child(1){
-	font-type: mono;
-    width: 80em;
-	max-width: 80em;
+.fullWidth { width: calc(100% - 0.6em); }
+
+{{/* Location fields */ -}}
+.errors tr td:nth-child(2),
+.duplicatedLabels tr td:nth-child(5),
+.undefinedRefs tr td:nth-child(2),
+.warnings tr td:nth-child(3) {
+	max-width: 25em;
+	width: 20em;
 }
+
+{{- /* Common field type widths, do not put formatting in here */ -}}
+.locType		{ max-width: 25em; width: 20em; }
+.pageType		{ width:3em; max-width:3em; }
+.sectionType	{ width:5em; max-width:5em; }
+.sizeType		{ width:5em; max-width:5em; }
+.timestampType 	{ width:16em; max-width:11em; }
+.tocType 		{ width:8em; max-width:8em; }
 
 </style>
 `)
