@@ -46,7 +46,6 @@ td:not(:last-child) { border-right: 1px solid black; }
 td.left { text-align:left; }
 td.right {
 	text-align: right;
-	font-family: mono;
 }
 
 body {
