@@ -5,7 +5,6 @@ import (
 	"crypto/md5"
 	"encoding/base32"
 	"fmt"
-	"github.com/peter-mount/retep/go/cmd"
 	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/task"
 	"path/filepath"
@@ -15,8 +14,6 @@ import (
 
 type GlobalState struct {
 	DestName string                 // File name of index
-	BuildDir string                 // directory containing index and generated files
-	DistDir  string                 //Directory to contain compiled files
 	w        *util.Writer           // Writer for index file
 	defs     []string               // definitions to place in index file
 	defMap   map[string]bool        // map used to ensure defs is unique
@@ -25,32 +22,28 @@ type GlobalState struct {
 	macros   map[string]interface{} // map of macros defined by us in every project
 }
 
-func NewGlobalState(buildDir, distDir string) task.Factory {
-	return func(task task.Task) task.Task {
-		return func(ctx context.Context) error {
-			i := &GlobalState{
-				DestName: filepath.Join(buildDir, "content.tex"),
-				BuildDir: buildDir,
-				DistDir:  distDir,
-				defMap:   make(map[string]bool),
-				fileMap:  make(map[string]string),
-				macros:   make(map[string]interface{}),
-			}
-
-			if cmd.IsVerbose() {
-				fmt.Printf("Creating %s\n", i.DestName)
-			}
-			w, err := util.NewWriter(i.DestName)
-			if err != nil {
-				return err
-			}
-			i.w = w
-			defer i.Close()
-
-			i.w.Comment("Created at %s", time.Now().Format(time.RFC1123))
-
-			return task.Do(i.WithKey(ctx))
+func NewGlobalState(task task.Task) task.Task {
+	return func(ctx context.Context) error {
+		i := &GlobalState{
+			//DestName: filepath.Join(buildDir, "content.tex"),
+			defMap:  make(map[string]bool),
+			fileMap: make(map[string]string),
+			macros:  make(map[string]interface{}),
 		}
+
+		if util.IsVerbose() {
+			fmt.Printf("Creating %s\n", i.DestName)
+		}
+		w, err := util.NewWriter(i.DestName)
+		if err != nil {
+			return err
+		}
+		i.w = w
+		defer i.Close()
+
+		i.w.Comment("Created at %s", time.Now().Format(time.RFC1123))
+
+		return task.Do(i.WithKey(ctx))
 	}
 }
 
@@ -80,7 +73,7 @@ func (i *GlobalState) Close() {
 	i.w.Close()
 	i.w = nil
 
-	if cmd.IsVerbose() {
+	if util.IsVerbose() {
 		fmt.Printf("Closed %s\n", i.DestName)
 	}
 }

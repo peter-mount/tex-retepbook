@@ -2,14 +2,13 @@ package gendoc
 
 import (
 	"context"
-	"github.com/peter-mount/retep/go/cmd"
-	"github.com/peter-mount/retep/go/distribution"
-	document2 "github.com/peter-mount/retep/go/docs/document"
-	"github.com/peter-mount/retep/go/docs/document/requirements"
-	"github.com/peter-mount/retep/go/docs/macros"
+	"github.com/peter-mount/retep/go/gendoc/distribution"
+	"github.com/peter-mount/retep/go/gendoc/document"
+	"github.com/peter-mount/retep/go/gendoc/macros"
+	"github.com/peter-mount/retep/go/gendoc/requirements"
 	"github.com/peter-mount/retep/go/state"
 	"github.com/peter-mount/retep/go/tex"
-	"github.com/peter-mount/retep/go/util/file"
+	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/task"
 	"github.com/spf13/cobra"
 )
@@ -24,26 +23,13 @@ var (
 	}
 
 	indexFile string
-	distDir   string
 )
 
-func init() {
-	flags := genDocCommand.Flags()
-	flags.StringVarP(&indexFile, "output", "o", "", "Directory to write documentation to.")
-	err := cobra.MarkFlagRequired(flags, "output")
-	if err == nil {
-		err = cobra.MarkFlagDirname(flags, "output")
-	}
-
-	if err == nil {
-		flags.StringVarP(&indexFile, "dist", "d", "", "Distribution directory to write stripped packages to.")
-		err = cobra.MarkFlagDirname(flags, "dist")
-	}
-
-	if err != nil {
-		panic(err)
-	}
-	cmd.AddCommand(genDocCommand)
+func InitCommand(cmd *cobra.Command) error {
+	return util.InitCommands(cmd,
+		document.InitCommand,
+		distribution.InitCommand,
+	)
 }
 
 func runGenDocCommand(cmd *cobra.Command, args []string) error {
@@ -59,26 +45,26 @@ func runGenDocCommand(cmd *cobra.Command, args []string) error {
 		// Start of matching %% style commands
 		// These match in this specific order, so changing the order can break things
 		Using(macros.MatchMacros).
-		Using(document2.MatchDocument).
+		Using(document.MatchDocument).
 		// Finally anything else is source code.
 		// Do not put anything between this and EndMatch()
-		Then(document2.DocumentSourceLine).
+		Then(document.DocumentSourceLine).
 		EndMatch().
 		// ===================================
 		// Scan each line
-		Using(file.Scanner).
+		Using(state.Scanner).
 		// Create document
-		Using(document2.NewDocument).
+		Using(document.NewDocument).
 		// Create distribution version
 		Using(distribution.Compile).
 		//Run this util against each source file
-		Using(file.ScanArgs(args)).
+		Using(state.ScanArgs(args)).
 		Using(tex.RetepColorPhase1).
 		Using(task.WithMatchContext).
 		// Run the tasks twice to resolve forward references
 		Repeat(2).
 		//
-		Using(state.NewGlobalState(indexFile, distDir)).
+		Using(state.NewGlobalState).
 		//
 		Do(context.Background())
 }

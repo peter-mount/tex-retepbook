@@ -1,25 +1,26 @@
 package cmd
 
 import (
+	"github.com/peter-mount/retep/go/gendoc"
+	"github.com/peter-mount/retep/go/util"
 	"github.com/spf13/cobra"
 )
 
 var (
 	rootCmd = &cobra.Command{}
-	verbose bool
 )
 
 func init() {
-	flags := rootCmd.PersistentFlags()
-	flags.BoolVarP(&verbose, "verbose", "v", false, "Show verbose debug output")
+	if err := util.InitCommands(rootCmd,
+		util.InitVerbose,
+		gendoc.InitCommand,
+	); err != nil {
+		panic(err)
+	}
 }
 
 func Execute() error {
 	return rootCmd.Execute()
-}
-
-func IsVerbose() bool {
-	return verbose
 }
 
 func AddCommand(cmds ...*cobra.Command) {

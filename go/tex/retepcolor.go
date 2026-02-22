@@ -2,7 +2,7 @@ package tex
 
 import (
 	"context"
-	"github.com/peter-mount/retep/go/docs/document"
+	"github.com/peter-mount/retep/go/gendoc/document"
 	state2 "github.com/peter-mount/retep/go/state"
 	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/builder"
