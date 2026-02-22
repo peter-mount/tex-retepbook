@@ -173,7 +173,7 @@ h2 {
 	NewTemplate("dataset", `
 <a name="{{$.Id}}"></a>
 <h3>{{$.Title}}</h3>
-<table>
+<table{{ if ne $.Class ""}} class="{{$.Class}}"{{end}}>
 	<thead>
 		<tr>{{range $.Headers}}<th>{{.}}</th>{{end}}</tr>
 	</thead>
