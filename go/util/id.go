@@ -45,7 +45,9 @@ func GenID(s string) string {
 
 // GenRef similar to GenID except when we need the ref to be identical for the string every time
 func GenRef(s string) string {
-	return string(encode(md5.New().Sum([]byte(s))))
+	b := md5.New().Sum([]byte(s))
+	b = compress(b)
+	return string(encode(b))
 }
 
 func compress(b []byte) []byte {
