@@ -100,7 +100,7 @@ h1, h2 {
 	margin-left: 0;
 	margin-right: 0;
 }
-.navInner h1 { font-size: 130%; }
+.navInner h1 { font-size: 130%; margin-top: 0.2em; }
 .navInner h2 { font-size: 100%; }
 .navInner h3 { font-size: 100%; }
 
@@ -123,8 +123,10 @@ h1, h2 {
 	border-left: 0;
 	border-right: 0;
 }
-.navInner table td:first-child { padding-left: 0.5em; }
-.navInner table td:last-child { padding-right: 0.5em; }
+.navInner table th:first-child,
+.navInner table td:first-child { padding-left: 0.5em; border-left: 0; }
+.navInner table th:last-child,
+.navInner table td:last-child{ padding-right: 0.5em; border-right: 0; }
 
 {{/* Tables in main body are indented from side margins */ -}}
 .navBody table {
@@ -184,10 +186,10 @@ table.index tr.indexGroup { background: transparent; }
 table.index tr.indexGroup:hover { background: transparent; }
 table.index tr.indexGroup th { font-size: 120%; text-align: left; }
 table.index tr.indexGroupNotFirst th { border-top: 1px solid black; }
-
 table.index tr.indexHead { background: #ddd; border-top: 1px solid black; border-bottom: 1px solid black; }
 table.index tr.indexHead:hover { background: #ddd; }
 table.index tr.indexHead th { border-top: 1px solid black; border-bottom: 1px solid black; }
+table.index tr td:nth-child(4) { text-align: right }
 
 </style>
 `)
