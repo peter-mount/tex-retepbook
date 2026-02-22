@@ -519,11 +519,11 @@ func (m *StringMap[V]) Keys() []string {
 }
 
 func (m *StringMap[V]) OrderedKeys() []string {
-	l := m.Keys()
-	SortEntries(l, func(a, b string) bool {
-		return strings.ToLower(a) < strings.ToLower(b)
-	})
-	return l
+	return SortEntries(
+		m.Keys(),
+		func(a, b string) bool {
+			return strings.ToLower(a) < strings.ToLower(b)
+		})
 }
 
 // SortedKeys returns a slice of keys sorted by a function.
