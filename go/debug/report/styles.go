@@ -146,6 +146,18 @@ Template specific fields
 .warnings > tbody > tr > td:nth-child(2)
 { text-align:right }
 
+{{/* These tables fill the entire width of the page */ -}}
+.duplicatedLabels,
+.errors,
+.toc,
+.warnings { width: calc(100% - 0.6em); }
+
+.errors  tr > td:nth-child(1){
+	font-type: mono;
+    width: 80em;
+	max-width: 80em;
+}
+
 </style>
 `)
 
