@@ -1,7 +1,7 @@
-package debug
+package logfile
 
 import (
-	"github.com/peter-mount/retep/go/debug/auxfile"
+	"github.com/peter-mount/retep/go/auxfile"
 	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/report"
 	"os"
@@ -111,8 +111,12 @@ func init() {
 
 }
 
+var (
+	ReportFile string
+)
+
 func (log *LogFile) Report() error {
-	destFile := reportFile
+	destFile := ReportFile
 	if destFile == "" {
 		destFile = util.ReplaceExt(log.LogFileName, ".html")
 	}

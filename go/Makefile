@@ -16,6 +16,8 @@ $(GENDOC): bin/main.go $(wildcard **/*.go)
 test:
 	@$(call LOG,"GO TEST")
 	@go test \
+		github.com/peter-mount/retep/go/auxfile \
+		github.com/peter-mount/retep/go/logfile \
 		github.com/peter-mount/retep/go/macros \
 		github.com/peter-mount/retep/go/synopsis \
 		github.com/peter-mount/retep/go/syntax \

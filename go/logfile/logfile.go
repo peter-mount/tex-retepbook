@@ -1,11 +1,11 @@
-package debug
+package logfile
 
 import (
 	"context"
 	"errors"
 	"fmt"
+	"github.com/peter-mount/retep/go/auxfile"
 	"github.com/peter-mount/retep/go/cmd"
-	"github.com/peter-mount/retep/go/debug/auxfile"
 	state2 "github.com/peter-mount/retep/go/state"
 	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/task"

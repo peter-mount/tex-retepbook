@@ -2,15 +2,12 @@ package debug
 
 import (
 	"context"
+	"github.com/peter-mount/retep/go/auxfile"
 	"github.com/peter-mount/retep/go/cmd"
-	"github.com/peter-mount/retep/go/debug/auxfile"
+	"github.com/peter-mount/retep/go/logfile"
 	"github.com/peter-mount/retep/go/util/file"
 	"github.com/peter-mount/retep/go/util/task"
 	"github.com/spf13/cobra"
-)
-
-var (
-	reportFile string
 )
 
 var debugCommand = &cobra.Command{
@@ -23,7 +20,7 @@ var debugCommand = &cobra.Command{
 
 func init() {
 	flags := debugCommand.Flags()
-	flags.StringVarP(&reportFile, "output", "o", "", "Output directory to write the report to")
+	flags.StringVarP(&logfile.ReportFile, "output", "o", "", "Output directory to write the report to")
 	err := cobra.MarkFlagDirname(flags, "output")
 
 	if err != nil {
@@ -35,17 +32,17 @@ func init() {
 func runDebugCommand(cmd *cobra.Command, args []string) error {
 	return task.Of().
 		// Tasks on every line
-		Then(Counters).
-		Then(OutputFiles).
-		Then(Packages).
-		Then(FatalError).
-		Then(Errors).
-		Then(Warnings).
+		Then(logfile.Counters).
+		Then(logfile.OutputFiles).
+		Then(logfile.Packages).
+		Then(logfile.FatalError).
+		Then(logfile.Errors).
+		Then(logfile.Warnings).
 		//
-		Using(LogContext).
-		Using(AddLogLine).
+		Using(logfile.LogContext).
+		Using(logfile.AddLogLine).
 		Using(file.Scanner).
-		Using(NewLogFile).
+		Using(logfile.NewLogFile).
 		Using(auxfile.ScanAuxFile).
 		Using(auxfile.ScanAuxFile).
 		Using(file.ScanArgs(args)).

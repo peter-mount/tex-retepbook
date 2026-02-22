@@ -1,4 +1,4 @@
-package debug
+package logfile
 
 import (
 	"github.com/peter-mount/retep/go/util"
