@@ -84,12 +84,11 @@ func (f *File) SetLines(lines int) {
 
 // GetFile returns a *File, creating it if necessary
 func (s *GlobalState) GetFile(fileName string) *File {
-	return s.files.PutIfAbsent(util.StripCWD(fileName), newFile)
+	fileName = util.StripCWD(fileName)
+	return s.files.PutIfAbsent(fileName, newFile)
 }
 
 func newFile(fileName string) *File {
-	fileName = util.StripCWD(fileName)
-
 	if fi, err := os.Stat(fileName); err == nil {
 		return &File{
 			fileName: fileName,
@@ -99,6 +98,22 @@ func newFile(fileName string) *File {
 		}
 	}
 	return nil
+}
+
+func (s *GlobalState) RefreshFile(fileName string) {
+	fileName = util.StripCWD(fileName)
+	s.files.Replace(fileName, func(_ string, file *File) *File {
+		if file == nil {
+			return newFile(fileName)
+		} else {
+			if fi, err := os.Stat(fileName); err == nil {
+				file.size = int(fi.Size())
+				file.modTime = fi.ModTime()
+				file.dir = fi.IsDir()
+			}
+			return file
+		}
+	})
 }
 
 func (s *GlobalState) CreateFile(fileName string, f func(io.Writer) error) error {
@@ -123,7 +138,7 @@ func (s *GlobalState) CreateFile(fileName string, f func(io.Writer) error) error
 	return f(file)
 }
 
-func (s *GlobalState) OpenFile(fileName string, f func(io.Reader) error) error {
+func (s *GlobalState) openFile(fileName string, f func(*File, io.Reader) error) error {
 	fileInf := s.GetFile(fileName)
 	if fileInf == nil {
 		return fmt.Errorf("no File for %s", fileName)
@@ -142,15 +157,22 @@ func (s *GlobalState) OpenFile(fileName string, f func(io.Reader) error) error {
 			fmt.Printf("Closed %s\n", fileName)
 		}
 	}()
-	return f(file)
+	return f(fileInf, file)
+}
+
+func (s *GlobalState) OpenFile(fileName string, f func(io.Reader) error) error {
+	return s.openFile(fileName, func(_ *File, r io.Reader) error {
+		return f(r)
+	})
 }
 
 func (s *GlobalState) OpenFileLines(fileName string, f func(int, string) error) error {
-	return s.OpenFile(fileName, func(r io.Reader) error {
+	return s.openFile(fileName, func(file *File, r io.Reader) error {
 		lineNo := 0
 		scanner := bufio.NewScanner(r)
 		for scanner.Scan() {
 			lineNo++
+			file.SetLines(lineNo)
 			if err := f(lineNo, scanner.Text()); err != nil {
 				return err
 			}

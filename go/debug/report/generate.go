@@ -6,6 +6,7 @@ import (
 	state2 "github.com/peter-mount/retep/go/state"
 	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/task"
+	"io"
 )
 
 func Manager(a task.Task) task.Task {
@@ -20,8 +21,8 @@ func Manager(a task.Task) task.Task {
 		global := state2.GetGlobalState(ctx)
 		state := state2.GetState(ctx)
 
-		rep.Put("title", "TeX Debug").
-			Put("frontMatter", "debugHeader").
+		rep.Put("state", state).
+			Put("title", "TeX Debug").
 			Put("nav", "debugNav").
 			Put("body", "debugBody").
 			Put("backMatter", "blank")
@@ -33,10 +34,17 @@ func Manager(a task.Task) task.Task {
 		destFile = util.ReplaceExt(destFile, ".html")
 		destFile = util.AbsPath(destFile)
 
-		rep.Put("state", state).
-			Put("auxFiles", global.GetFiles())
-
-		return global.CreateFile(destFile, rep.execute)
+		// Generate the report twice so the .html file appears in the list with the file size hopefully correct
+		var err error
+		for pass := 0; err == nil && pass < 2; pass++ {
+			global.RefreshFile(destFile)
+			err = global.CreateFile(destFile, func(w io.Writer) error {
+				return rep.
+					Put("auxFiles", global.GetFiles()).
+					execute(w)
+			})
+		}
+		return err
 		/*
 				Group("Errors/Warnings").
 				AlternateSection("Error breakdown", log.reportErrorBreakdown).

@@ -42,7 +42,7 @@ func init() {
 
 	report.NewTemplate("debugBody", `
 {{ $root := . }}
-{{ template "debugHeader" . }}
+{{ template "auxFileTable" . }}
 
 <h2>References</h2>
 {{template "dataset" .duplicatedLabels}}
@@ -87,7 +87,7 @@ func init() {
 </table>
 `)
 
-	report.NewTemplate("debugHeader", `
+	report.NewTemplate("auxFileTable", `
 <table>
 	<thead>
 		<tr><th>Aux File</th><th>Lines</th><th>Bytes</th><th>Timestamp</th></tr>
@@ -96,7 +96,7 @@ func init() {
 		{{- range .auxFiles -}}
 			<tr>
 				<td>{{.FileName}}</td>
-				<td class="right">{{.Lines}}</td>
+				<td class="right">{{if ne .Lines 0}}{{.Lines}}{{end}}</td>
 				<td class="right">{{.Size}}</td>
 				<td>{{.ModTime|timestamp}}</td>
 			</tr>

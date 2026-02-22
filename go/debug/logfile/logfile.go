@@ -111,10 +111,6 @@ func (log *LogFile) Errorf(f string, a ...any) error {
 }
 
 func (log *LogFile) Close(ctx context.Context) {
-	global := state2.GetGlobalState(ctx)
-	// Update with line count
-	global.GetFile(log.LogFileName).SetLines(log.GetLineNo())
-
 	// Tally the number of files written
 	log.stats.Set(filesWritten, log.outputFiles.Size())
 
