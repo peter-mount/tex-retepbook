@@ -2,6 +2,7 @@ package task
 
 import (
 	"context"
+	"github.com/peter-mount/retep/go/util"
 	"github.com/spf13/cobra"
 )
 
@@ -28,9 +29,10 @@ func GetCommand(ctx context.Context) *cobra.Command {
 	return nil
 }
 
-func GetCommandArgs(ctx context.Context) []string {
+func GetCommandArgs(ctx context.Context) util.List[string] {
+	var l util.List[string]
 	if c, ok := ctx.Value(commandArgsKey).([]string); ok {
-		return c
+		l.AddAll(c, nil)
 	}
-	return nil
+	return l
 }

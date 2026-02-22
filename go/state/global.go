@@ -2,29 +2,109 @@ package state
 
 import (
 	"context"
+	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/task"
+	"github.com/spf13/cobra"
+	"os"
+	"time"
 )
 
 type GlobalState struct {
+	files util.StringMap[*File]
+	cmd   *cobra.Command
+	args  util.List[string]
 }
 
-func NewGlobalState(task task.Task) task.Task {
+func NewGlobalState(a task.Task) task.Task {
 	return func(ctx context.Context) error {
-		global := &GlobalState{}
+		global := &GlobalState{
+			cmd:  task.GetCommand(ctx),
+			args: task.GetCommandArgs(ctx),
+		}
 
 		defer global.Close()
 
-		return task.Do(global.WithKey(ctx))
+		return a.Do(global.WithKey(ctx))
 	}
 }
 
-func (i *GlobalState) WithKey(ctx context.Context) context.Context {
-	return context.WithValue(ctx, "GlobalState", i)
+func (s *GlobalState) WithKey(ctx context.Context) context.Context {
+	return context.WithValue(ctx, "GlobalState", s)
 }
 
 func GetGlobalState(ctx context.Context) *GlobalState {
 	return ctx.Value("GlobalState").(*GlobalState)
 }
 
-func (i *GlobalState) Close() {
+func (s *GlobalState) Close() {
+}
+
+func (s *GlobalState) GetCommand() *cobra.Command {
+	return s.cmd
+}
+
+func (s *GlobalState) ForEachArg(f func(string) error) error {
+	return s.args.ForEach(f)
+}
+
+type File struct {
+	fileName string
+	size     int
+	modTime  time.Time
+	lines    int
+	dir      bool
+}
+
+func (f *File) Size() int {
+	return f.size
+}
+
+func (f *File) ModTime() time.Time {
+	return f.modTime
+}
+
+func (f *File) IsDir() bool {
+	return f.dir
+}
+
+func (f *File) FileName() string {
+	return f.fileName
+}
+
+func (f *File) Lines() int {
+	return f.lines
+}
+
+func (f *File) SetLines(lines int) {
+	f.lines = lines
+}
+
+// GetFile returns a *File, creating it if necessary
+func (s *GlobalState) GetFile(fileName string) *File {
+	return s.files.PutIfAbsent(util.StripCWD(fileName), newFile)
+}
+
+func newFile(fileName string) *File {
+	fileName = util.StripCWD(fileName)
+
+	if fi, err := os.Stat(fileName); err == nil {
+		return &File{
+			fileName: fileName,
+			size:     int(fi.Size()),
+			modTime:  fi.ModTime(),
+			dir:      fi.IsDir(),
+		}
+	}
+	return nil
+}
+
+func (s *GlobalState) GetFiles() []*File {
+	var r []*File
+	_ = s.files.ForEachSortedInsensitiveKey(func(_ string, file *File) error {
+		if !file.IsDir() {
+			r = append(r, file)
+		}
+		return nil
+	})
+	return r
 }

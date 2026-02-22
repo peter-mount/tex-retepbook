@@ -6,9 +6,18 @@ import (
 	"strings"
 )
 
+// AbsPath returns filepath.Abs(fileName) or the original fileName if Abs returned an error
+func AbsPath(fileName string) string {
+	if p, err := filepath.Abs(fileName); err == nil {
+		return p
+	}
+	return fileName
+}
+
+// StripCWD returns fileName as either an absolute path or relative to the current working directory.
 func StripCWD(fileName string) string {
 	if fileName != "" {
-		fileName, _ = filepath.Abs(fileName)
+		fileName = AbsPath(fileName)
 
 		if pwd, err := os.Getwd(); err == nil {
 			if strings.HasPrefix(fileName, pwd) {

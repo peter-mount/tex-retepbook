@@ -13,29 +13,18 @@ import (
 // ForEachCommandArg factory which will run util against each file with a State object present
 func ForEachCommandArg(task task2.Task) task2.Task {
 	return func(ctx context.Context) error {
-		args := task2.GetCommandArgs(ctx)
-		for _, fileName := range args {
-			var fi os.FileInfo
-			fi, err := os.Stat(fileName)
-			if err != nil {
-				return err
-			}
+		global := GetGlobalState(ctx)
+		return global.ForEachArg(func(fileName string) error {
+			file := global.GetFile(fileName)
 
-			if fi.IsDir() {
+			if file.IsDir() {
 				return fmt.Errorf("%q is a directory", fileName)
 			}
 
 			state := NewState(fileName)
-			state.Args = make([]string, len(args))
-			copy(state.Args, args)
 
-			err = task.Do(state.WithKey(ctx))
-			if err != nil {
-				return err
-			}
-		}
-
-		return nil
+			return task.Do(state.WithKey(ctx))
+		})
 	}
 }
 
