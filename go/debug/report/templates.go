@@ -36,8 +36,8 @@ func init() {
 <h2>Statistics</h2>
 {{template "navDataset" .counters}}
 
-<h2>Table of Contents</h2>
-{{ range .aux.Toc.OrderedKeys }}<a href="#{{.|genid}}">{{.}}</a>{{end}}
+{{template "navAux" .}}
+{{template "navIdx" .}}
 
 <h2>Files</h2>
 
@@ -78,12 +78,8 @@ func init() {
 <h2>Statistics</h2>
 {{template "dataset" .counters}}
 
-<h2>Table of Contents</h2>
-{{ range $k := .aux.Toc.Keys -}}
-<a name="{{genid $k}}"></a>
-<h3>{{$k}}</h3>
-{{template "toc" ($root.aux.Toc.Get $k) -}}
-{{end}}
+{{template "auxBody" $root}}
+{{template "idxBody" $root}}
 
 <h2>Files</h2>
 

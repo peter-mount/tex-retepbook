@@ -165,6 +165,7 @@ Template specific fields
 {{- /* Common field type widths, do not put formatting in here */ -}}
 .locType		{ max-width: 25em; width: 20em; }
 .pageType		{ width:3em; max-width:3em; }
+.referenceType 	{ width:16em; max-width:20em; }
 .sectionType	{ width:5em; max-width:5em; }
 .sizeType		{ width:5em; max-width:5em; }
 .timestampType 	{ width:16em; max-width:11em; }

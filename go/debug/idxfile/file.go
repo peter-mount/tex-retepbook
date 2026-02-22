@@ -1,0 +1,131 @@
+package idxfile
+
+import (
+	"github.com/peter-mount/retep/go/state"
+	"github.com/peter-mount/retep/go/util"
+	"sort"
+	"strconv"
+	"strings"
+)
+
+// File Index file
+type File struct {
+	file    *state.File // File containing index
+	name    string      // Name of index
+	id      string
+	entries util.List[*Entry]
+}
+
+func (f *File) Name() string {
+	return f.name
+}
+
+func (f *File) Id() string {
+	return f.id
+}
+
+func (i *Index) NewFile(indexName string) *File {
+	fileName := i.fileName
+	if !strings.Contains(fileName, "-") {
+		fileName = util.ReplaceExt(fileName, "-"+indexName+".idx")
+	}
+
+	file := i.global.GetFile(fileName)
+
+	return &File{
+		name: indexName,
+		file: file,
+		id:   util.GenRef(file.FileName()),
+	}
+}
+
+type IndexRow struct {
+	Seq   int
+	Group string
+	Row   []string
+}
+
+func (i *Index) genIndex(name string) []*IndexRow {
+	var r []*IndexRow
+	_ = i.Indices.Get(name).entries.ForEach(func(e *Entry) error {
+		r = append(r, e.Encode())
+		return nil
+	})
+
+	// Sort so each cell by seq, index, subindex, subsubindex then page. Text is case-insensitively sorted
+	// whilst seq and page are numeric.
+	sort.SliceStable(r, func(i, j int) bool {
+		ri, rj := r[i], r[j]
+		switch {
+		case ri.Seq < rj.Seq:
+			return true
+
+		case ri.Seq > rj.Seq:
+			return false
+
+		default:
+			// Same seq so sort by index, subindex, subsubindex then page
+			for b, c := range ri.Row {
+				d, e := strings.ToLower(sortKey(c)), strings.ToLower(sortKey(rj.Row[b]))
+				switch {
+				case b == 3:
+					dn, de := strconv.Atoi(d)
+					en, ee := strconv.Atoi(e)
+					switch {
+					// no errors so sort by page number
+					case de == nil && ee == nil:
+						return dn < en
+						// de ok,  d before e regardless of ee status
+					case de == nil:
+						return true
+						// de not ok, so put e first
+					default:
+						return false
+					}
+				case b > 3,
+					d < e:
+					return true
+				case d > e:
+					return false
+					// default go to next iteration
+				}
+			}
+		}
+		// At this point both rows are identical
+		return true
+	})
+
+	// Now remove the sort keys
+	for _, row := range r {
+		for c, a := range row.Row {
+			row.Row[c] = indexText(a)
+		}
+	}
+
+	return r
+}
+
+func sortKey(s string) string {
+	i := strings.Index(s, "@")
+	switch {
+	// No @ so the entire string
+	case i == -1:
+		return s
+
+	// special case, starts with @ so use everything after it
+	case i == 0:
+		return s[1:]
+
+	// the sort keys is that before @
+	default:
+		return s[:i]
+	}
+}
+
+func indexText(s string) string {
+	if i := strings.Index(s, "@"); i > -1 {
+		s = s[i+1:]
+	}
+	s = strings.ReplaceAll(s, "&64;", "@")
+	return s
+}

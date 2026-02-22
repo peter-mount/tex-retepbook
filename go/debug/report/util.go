@@ -14,9 +14,10 @@ func NewTemplate(name, text string) {
 		rootTemplate = template.
 			New("").
 			Funcs(map[string]any{
-				"includeTemplate": includeTemplate,
-				"timestamp":       timestamp,
 				"genid":           util.GenRef,
+				"includeTemplate": includeTemplate,
+				"join":            util.Join,
+				"timestamp":       timestamp,
 			})
 	}
 	_, err := rootTemplate.New(name).Parse(text)

@@ -17,6 +17,7 @@ test:
 	@$(call LOG,"GO TEST")
 	@go test \
 		github.com/peter-mount/retep/go/debug/auxfile \
+		github.com/peter-mount/retep/go/debug/idxfile \
 		github.com/peter-mount/retep/go/debug/logfile \
 		github.com/peter-mount/retep/go/gendoc/macros \
 		github.com/peter-mount/retep/go/gendoc/synopsis \
