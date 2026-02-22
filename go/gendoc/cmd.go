@@ -44,13 +44,13 @@ var (
 			EndMatch().
 			// ===================================
 			// Scan each line
-			Using(state.Scanner).
+			Using(state.ForEachLineInFile).
 			// Create document
 			Using(document.NewDocument).
 			// Create distribution version
 			Using(distribution.Compile).
 			//Run this util against each source file
-			Using(state.ScanArgs).
+			Using(state.ForEachCommandArg).
 			Using(tex.RetepColorPhase1).
 			Using(task.WithMatchContext).
 			// Run the tasks twice to resolve forward references

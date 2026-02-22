@@ -10,9 +10,8 @@ import (
 	"strings"
 )
 
-// ScanArgs factory which will run util against each file with a State
-// object present
-func ScanArgs(task task2.Task) task2.Task {
+// ForEachCommandArg factory which will run util against each file with a State object present
+func ForEachCommandArg(task task2.Task) task2.Task {
 	return func(ctx context.Context) error {
 		args := task2.GetCommandArgs(ctx)
 		for _, fileName := range args {
@@ -74,13 +73,13 @@ func excludePath(m func(string, string) bool, p string) task2.Factory {
 	}
 }
 
-// Scanner generates a Task that will be passed each line in a file
-func Scanner(task task2.Task) task2.Task {
+// ForEachLineInFile generates a Task that will be passed each line in a file
+func ForEachLineInFile(task task2.Task) task2.Task {
 	return func(ctx context.Context) error {
 		state := GetState(ctx)
 
 		if util.IsVerbose() {
-			fmt.Printf("Scanner: Open %s\n", state.FileName)
+			fmt.Printf("ForEachLineInFile: Open %s\n", state.FileName)
 		}
 		f, err := os.Open(state.FileName)
 		if err != nil {
@@ -89,7 +88,7 @@ func Scanner(task task2.Task) task2.Task {
 		defer func() {
 			f.Close()
 			if util.IsVerbose() {
-				fmt.Printf("Scanner: Close %s\n", state.FileName)
+				fmt.Printf("ForEachLineInFile: Close %s\n", state.FileName)
 			}
 		}()
 
