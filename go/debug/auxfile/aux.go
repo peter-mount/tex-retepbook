@@ -1,13 +1,11 @@
 package auxfile
 
 import (
-	"bufio"
 	"context"
 	"fmt"
 	state2 "github.com/peter-mount/retep/go/state"
 	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/task"
-	"os"
 	"strconv"
 )
 
@@ -38,11 +36,6 @@ func (a *Aux) LineNo() int {
 
 func (a *Aux) Line() string {
 	return a.line
-}
-
-func (a *Aux) setLine(s string) {
-	a.lineNo++
-	a.line = s
 }
 
 func GetAux(ctx context.Context) *Aux {
@@ -77,30 +70,12 @@ func (a *Aux) Printf(f string, args ...any) {
 
 func (a *Aux) scanAux(task2 task.Task) task.Task {
 	return func(ctx context.Context) error {
-		if util.IsVerbose() {
-			a.Printf("Opening %s", a.fileName)
-		}
-		f, err := os.Open(a.fileName)
-		if err != nil {
-			return err
-		}
-		defer func() {
-			if util.IsVerbose() {
-				a.Printf("Closed %s", a.fileName)
-			}
-			f.Close()
-		}()
-
-		a.lineNo = 0
-
-		scanner := bufio.NewScanner(f)
-		for scanner.Scan() {
-			a.setLine(scanner.Text())
-			err = task2.Do(ctx)
-			if err != nil {
-				return err
-			}
-		}
-		return scanner.Err()
+		return state2.GetGlobalState(ctx).
+			OpenFileLines(a.fileName,
+				func(lineNo int, line string) error {
+					a.lineNo = lineNo
+					a.line = line
+					return task2.Do(ctx)
+				})
 	}
 }

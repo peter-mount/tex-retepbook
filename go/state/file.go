@@ -1,12 +1,10 @@
 package state
 
 import (
-	"bufio"
 	"context"
 	"fmt"
 	"github.com/peter-mount/retep/go/util"
 	task2 "github.com/peter-mount/retep/go/util/task"
-	"os"
 	"strings"
 )
 
@@ -66,41 +64,19 @@ func excludePath(m func(string, string) bool, p string) task2.Factory {
 func ForEachLineInFile(task task2.Task) task2.Task {
 	return func(ctx context.Context) error {
 		state := GetState(ctx)
+		return GetGlobalState(ctx).
+			OpenFileLines(state.FileName,
+				func(lineNo int, line string) error {
+					// reset the state
+					state.LineNo = lineNo
+					state.SetLine(line)
+					task2.SetMatchContext(state.TrimmedLine, ctx)
 
-		if util.IsVerbose() {
-			fmt.Printf("ForEachLineInFile: Open %s\n", state.FileName)
-		}
-		f, err := os.Open(state.FileName)
-		if err != nil {
-			return err
-		}
-		defer func() {
-			f.Close()
-			if util.IsVerbose() {
-				fmt.Printf("ForEachLineInFile: Close %s\n", state.FileName)
-			}
-		}()
-
-		// reset the state
-		fileLineCount := 0
-
-		scanner := bufio.NewScanner(f)
-		for scanner.Scan() {
-			fileLineCount++
-
-			// This ensures state has this number initially
-			state.LineNo = fileLineCount
-			state.SetLine(scanner.Text())
-			task2.SetMatchContext(state.TrimmedLine, ctx)
-
-			err = task.Do(ctx)
-			if err != nil {
-				if task2.IsAbort(err) {
-					return nil
-				}
-				return err
-			}
-		}
-		return scanner.Err()
+					err := task.Do(ctx)
+					if task2.IsAbort(err) {
+						return nil
+					}
+					return err
+				})
 	}
 }

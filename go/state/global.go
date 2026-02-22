@@ -1,6 +1,7 @@
 package state
 
 import (
+	"bufio"
 	"context"
 	"fmt"
 	"github.com/peter-mount/retep/go/util"
@@ -106,11 +107,19 @@ func (s *GlobalState) CreateFile(fileName string, f func(io.Writer) error) error
 		return fmt.Errorf("no File for %s", fileName)
 	}
 
+	if util.IsVerbose() {
+		fmt.Printf("Creating %s\n", fileName)
+	}
 	file, err := os.OpenFile(fileInf.FileName(), os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0666)
 	if err != nil {
 		return err
 	}
-	defer file.Close()
+	defer func() {
+		file.Close()
+		if util.IsVerbose() {
+			fmt.Printf("Closed %s\n", fileName)
+		}
+	}()
 	return f(file)
 }
 
@@ -120,12 +129,34 @@ func (s *GlobalState) OpenFile(fileName string, f func(io.Reader) error) error {
 		return fmt.Errorf("no File for %s", fileName)
 	}
 
+	if util.IsVerbose() {
+		fmt.Printf("Opening %s\n", fileName)
+	}
 	file, err := os.Open(fileInf.FileName())
 	if err != nil {
 		return err
 	}
-	defer file.Close()
+	defer func() {
+		file.Close()
+		if util.IsVerbose() {
+			fmt.Printf("Closed %s\n", fileName)
+		}
+	}()
 	return f(file)
+}
+
+func (s *GlobalState) OpenFileLines(fileName string, f func(int, string) error) error {
+	return s.OpenFile(fileName, func(r io.Reader) error {
+		lineNo := 0
+		scanner := bufio.NewScanner(r)
+		for scanner.Scan() {
+			lineNo++
+			if err := f(lineNo, scanner.Text()); err != nil {
+				return err
+			}
+		}
+		return scanner.Err()
+	})
 }
 
 func (s *GlobalState) GetFiles() []*File {
