@@ -2,7 +2,7 @@ package macros
 
 import (
 	"context"
-	"github.com/peter-mount/retep/go/document"
+	"github.com/peter-mount/retep/go/docs/document"
 	"github.com/peter-mount/retep/go/state"
 	"github.com/peter-mount/retep/go/util/builder"
 	"github.com/peter-mount/retep/go/util/regex"

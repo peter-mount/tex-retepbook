@@ -2,8 +2,8 @@ package tex
 
 import (
 	"context"
-	"github.com/peter-mount/retep/go/document"
-	"github.com/peter-mount/retep/go/index"
+	"github.com/peter-mount/retep/go/docs/document"
+	"github.com/peter-mount/retep/go/docs/index"
 	state2 "github.com/peter-mount/retep/go/state"
 	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/builder"

@@ -3,10 +3,10 @@ package macros
 import (
 	"context"
 	"github.com/peter-mount/retep/go/distribution"
-	"github.com/peter-mount/retep/go/document"
-	"github.com/peter-mount/retep/go/index"
+	"github.com/peter-mount/retep/go/docs/document"
+	"github.com/peter-mount/retep/go/docs/index"
+	"github.com/peter-mount/retep/go/docs/synopsis"
 	state2 "github.com/peter-mount/retep/go/state"
-	"github.com/peter-mount/retep/go/synopsis"
 	task2 "github.com/peter-mount/retep/go/util/task"
 	"testing"
 )

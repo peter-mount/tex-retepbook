@@ -2,7 +2,7 @@ package syntax
 
 import (
 	"context"
-	"github.com/peter-mount/retep/go/index"
+	"github.com/peter-mount/retep/go/docs/index"
 	regex2 "github.com/peter-mount/retep/go/regex"
 	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/builder"

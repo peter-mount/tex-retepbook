@@ -2,11 +2,11 @@ package macros
 
 import (
 	"context"
-	"github.com/peter-mount/retep/go/document"
-	"github.com/peter-mount/retep/go/index"
+	"github.com/peter-mount/retep/go/docs/document"
+	"github.com/peter-mount/retep/go/docs/index"
+	synopsis2 "github.com/peter-mount/retep/go/docs/synopsis"
+	"github.com/peter-mount/retep/go/docs/syntax"
 	state2 "github.com/peter-mount/retep/go/state"
-	"github.com/peter-mount/retep/go/synopsis"
-	"github.com/peter-mount/retep/go/syntax"
 	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/builder"
 	"github.com/peter-mount/retep/go/util/regex"
@@ -87,7 +87,7 @@ func macroDefinition(ctx context.Context) error {
 	idx.DefineMacro(macroName)
 
 	macroLabel := util.LabelKey(MacroLabelPrefix, macroName)
-	state.Set(synopsis.MacroNameKey, macroName)
+	state.Set(synopsis2.MacroNameKey, macroName)
 
 	b := builder.TeX()
 	if err := b.WithEscape(
@@ -147,12 +147,12 @@ func macroDefinition(ctx context.Context) error {
 				// When I mean blows up, pdflatex complains that it isn't luatex... that type of weird
 				if comment != "" {
 					// Name is automatically added
-					s := synopsis.NewSynopsis(macroName, state).
-						Add(synopsis.Description, comment)
+					s := synopsis2.NewSynopsis(macroName, state).
+						Add(synopsis2.Description, comment)
 
 					s.
-						Add(synopsis.Syntax, macroName+` true \fi`).
-						Add(synopsis.Syntax, macroName+` true \else false \fi`)
+						Add(synopsis2.Syntax, macroName+` true \fi`).
+						Add(synopsis2.Syntax, macroName+` true \else false \fi`)
 
 					// If we use macroTrue or macroFalse on the same line, then document the initial state.
 					// Remember to use the latter of the two if both are on there for some reason.
@@ -167,9 +167,9 @@ func macroDefinition(ctx context.Context) error {
 					}
 
 					s.
-						Add(synopsis.Option, `{true} code to execute when true`).
-						Add(synopsis.Option, `{false} code to execute when false`).
-						Add(synopsis.SeeAlso, util.Join(" ", macroTrue, macroFalse))
+						Add(synopsis2.Option, `{true} code to execute when true`).
+						Add(synopsis2.Option, `{false} code to execute when false`).
+						Add(synopsis2.SeeAlso, util.Join(" ", macroTrue, macroFalse))
 
 					for _, e := range []struct {
 						macro   string
@@ -179,7 +179,7 @@ func macroDefinition(ctx context.Context) error {
 						{macro: macroTrue, comment: "to true.", other: macroFalse},
 						{macro: macroFalse, comment: "to false.", other: macroTrue},
 					} {
-						s2 := synopsis.NewSynopsis(e.macro, state).
+						s2 := synopsis2.NewSynopsis(e.macro, state).
 							Prefix(func(ctx context.Context) error {
 								// Ensure we get the correct builder
 								b2 := builder.GetBuilder(ctx)
@@ -195,8 +195,8 @@ func macroDefinition(ctx context.Context) error {
 
 								return nil
 							}).
-							Add(synopsis.Description, util.Join(" ", "Set", macroName, e.comment)).
-							Add(synopsis.SeeAlso, util.Join(" ", macroName, e.other))
+							Add(synopsis2.Description, util.Join(" ", "Set", macroName, e.comment)).
+							Add(synopsis2.SeeAlso, util.Join(" ", macroName, e.other))
 
 						s.Append(s2)
 					}

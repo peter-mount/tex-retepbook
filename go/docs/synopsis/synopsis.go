@@ -2,9 +2,9 @@ package synopsis
 
 import (
 	"context"
-	"github.com/peter-mount/retep/go/document"
+	"github.com/peter-mount/retep/go/docs/document"
+	"github.com/peter-mount/retep/go/docs/syntax"
 	"github.com/peter-mount/retep/go/state"
-	"github.com/peter-mount/retep/go/syntax"
 	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/builder"
 	"github.com/peter-mount/retep/go/util/task"

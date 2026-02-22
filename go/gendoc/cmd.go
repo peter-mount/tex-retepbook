@@ -4,10 +4,10 @@ import (
 	"context"
 	"github.com/peter-mount/retep/go/cmd"
 	"github.com/peter-mount/retep/go/distribution"
-	"github.com/peter-mount/retep/go/document"
-	"github.com/peter-mount/retep/go/document/requirements"
-	"github.com/peter-mount/retep/go/index"
-	"github.com/peter-mount/retep/go/macros"
+	document2 "github.com/peter-mount/retep/go/docs/document"
+	"github.com/peter-mount/retep/go/docs/document/requirements"
+	"github.com/peter-mount/retep/go/docs/index"
+	"github.com/peter-mount/retep/go/docs/macros"
 	"github.com/peter-mount/retep/go/regex"
 	"github.com/peter-mount/retep/go/tex"
 	"github.com/peter-mount/retep/go/util"
@@ -63,16 +63,16 @@ func runGenDocCommand(cmd *cobra.Command, args []string) error {
 		Match(index.DefineMacroTask, util.HasPrefix, util.DefineMacro).
 		// These match in this specific order, so changing the order can break things
 		Using(macros.MatchMacros).
-		Using(document.MatchDocument).
+		Using(document2.MatchDocument).
 		// Finally anything else is source code.
 		// Do not put anything between this and EndMatch()
-		Then(document.DocumentSourceLine).
+		Then(document2.DocumentSourceLine).
 		EndMatch().
 		// ===================================
 		// Scan each line
 		Using(file.Scanner).
 		// Create document
-		Using(document.NewDocument).
+		Using(document2.NewDocument).
 		// Create distribution version
 		Using(distribution.Compile).
 		//Run this util against each source file

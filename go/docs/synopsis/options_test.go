@@ -3,9 +3,9 @@ package synopsis
 import (
 	"context"
 	"fmt"
-	"github.com/peter-mount/retep/go/index"
+	"github.com/peter-mount/retep/go/docs/index"
+	"github.com/peter-mount/retep/go/docs/syntax"
 	state2 "github.com/peter-mount/retep/go/state"
-	"github.com/peter-mount/retep/go/syntax"
 	"github.com/peter-mount/retep/go/util/builder"
 	task2 "github.com/peter-mount/retep/go/util/task"
 	"testing"
