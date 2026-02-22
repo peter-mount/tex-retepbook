@@ -32,22 +32,24 @@ func NewContent(task task.Task) task.Task {
 			macros:   make(map[string]interface{}),
 		}
 
-		if util.IsVerbose() {
-			fmt.Printf("Creating %s\n", i.DestName)
-		}
-		w, err := util.NewWriter(i.DestName)
-		if err != nil {
-			return err
-		}
-		i.w = w
-		defer func() {
-			i.Close()
+		if buildDir != "" {
 			if util.IsVerbose() {
-				fmt.Printf("Closed %s\n", i.DestName)
+				fmt.Printf("Creating %s\n", i.DestName)
 			}
-		}()
+			w, err := util.NewWriter(i.DestName)
+			if err != nil {
+				return err
+			}
+			i.w = w
+			defer func() {
+				i.Close()
+				if util.IsVerbose() {
+					fmt.Printf("Closed %s\n", i.DestName)
+				}
+			}()
 
-		i.w.Comment("Created at %s", time.Now().Format(time.RFC1123))
+			i.w.Comment("Created at %s", time.Now().Format(time.RFC1123))
+		}
 
 		return task.Do(i.WithKey(ctx))
 	}
