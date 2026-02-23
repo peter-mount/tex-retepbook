@@ -23,7 +23,7 @@ type Aux struct {
 	file     *state2.File                         // the .aux *File
 	lineNo   int                                  // current line number in .aux
 	line     string                               // current line in .aux
-	Labels   util.StringMap[util.List[*Label]]    // map of label definitions
+	labels   util.StringMap[util.List[*Label]]    // map of label definitions
 	toc      util.StringMap[util.List[*TocEntry]] // map of toc's
 }
 
@@ -87,10 +87,15 @@ func (a *Aux) Close() {
 		Put("aux", a).
 		// References
 		Group("references").
-		Add(util.NewDataSet(a.DuplicatedLabels(),
+		Add(util.NewDataSet(a.duplicatedLabels(),
 			"duplicatedLabels",
 			"duplicatedLabels",
 			"Duplicated Labels",
+			duplicatedLabelsColumns...)).
+		Add(util.NewDataSet(a.labelList(),
+			"duplicatedLabels",
+			"duplicatedLabels",
+			"~Declared Labels",
 			duplicatedLabelsColumns...)).
 		End()
 }

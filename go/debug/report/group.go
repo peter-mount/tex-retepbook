@@ -52,7 +52,20 @@ func (g *group) entries() []any {
 	}
 	var r []any
 	for _, k := range g.m.SortedKeys(g.sorter) {
-		r = append(r, g.m.Get(k))
+		v := g.m.Get(k)
+
+		// If title has spaces or ~ at the start then remove them.
+		// ~ used to force an entry at the end, space at the beginning.
+		origTitle := getTitle(v)
+		title := strings.TrimSpace(origTitle)
+		if util.HasPrefix(title, "~") {
+			title = title[1:]
+		}
+		if title != origTitle {
+			setTitle(v, title)
+		}
+
+		r = append(r, v)
 	}
 	return r
 }
@@ -69,12 +82,11 @@ func PrefixedSorter(p string) Sorter {
 	}
 }
 
-type titledStruct interface {
-	Title() string
-}
-
 func getTitle(a any) string {
 	// Look for Title() method
+	type titledStruct interface {
+		Title() string
+	}
 	if t, ok := a.(titledStruct); ok {
 		return t.Title()
 	}
@@ -96,4 +108,34 @@ func getTitle(a any) string {
 	}
 
 	panic(fmt.Errorf("type %T has no method Title() or field Title", a))
+}
+
+func setTitle(a any, s string) {
+	// Look for Title() method
+	type titledStruct interface {
+		SetTitle(string)
+	}
+	if t, ok := a.(titledStruct); ok {
+		t.SetTitle(s)
+		return
+	}
+
+	// None so look for a Field in a struct
+	v := reflect.ValueOf(a)
+	k := v.Kind()
+
+	if k == reflect.Pointer {
+		v = v.Elem()
+		k = v.Kind()
+	}
+
+	if k == reflect.Struct {
+		f := v.FieldByName("Title")
+		if f.IsValid() && !f.IsZero() {
+			f.Set(reflect.ValueOf(s))
+			return
+		}
+	}
+
+	panic(fmt.Errorf("type %T has no method SetTitle() or field Title", a))
 }

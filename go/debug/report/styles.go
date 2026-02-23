@@ -195,7 +195,7 @@ Template specific fields
 
 {{- /* Dataset classes */ -}}
 
-.duplicatedLabels > tbody > tr > td:nth-child(3),
+.duplicatedLabels > tbody > tr > td:nth-child(4),
 .warnings > tbody > tr > td:nth-child(2)
 { text-align:right; }
 
@@ -210,7 +210,6 @@ Template specific fields
 
 {{/* Location fields */ -}}
 .errors tr td:nth-child(2),
-.duplicatedLabels tr td:nth-child(5),
 .undefinedRefs tr td:nth-child(2),
 .undefinedCites tr td:nth-child(2),
 .warnings tr td:nth-child(3) {
