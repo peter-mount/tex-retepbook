@@ -49,7 +49,7 @@ type IndexRow struct {
 func (i *Index) closeIndex() {
 	g := i.report.Group(indicesGroup)
 	_ = i.indices.ForEach(func(name string, file *File) error {
-		r := genIndex(name, file)
+		r := genIndex(file)
 
 		// Rename the job name index as the main one
 		title := name
@@ -62,7 +62,7 @@ func (i *Index) closeIndex() {
 	})
 }
 
-func genIndex(name string, file *File) [][]*IndexRow {
+func genIndex(file *File) [][]*IndexRow {
 	var r []*IndexRow
 	_ = file.entries.ForEach(func(e *Entry) error {
 		r = append(r, e.Encode())
