@@ -4,8 +4,11 @@ include ../Makefile.common
 all: test $(GENDOC)
 
 clean:
+	@$(call LOGPWD,"GO CACHE","CLEAN")
+	@#go cache clean
 	@$(call LOGPWD,"CLEAN")
 	@$(call EXEC,$(RM) $(GENDOC))
+
 
 #%% \section{Source documentation generation}
 #%% Our custom tool to generate documentation from \teX source files
@@ -19,6 +22,7 @@ test:
 		github.com/peter-mount/retep/go/debug/auxfile \
 		github.com/peter-mount/retep/go/debug/idxfile \
 		github.com/peter-mount/retep/go/debug/logfile \
+		github.com/peter-mount/retep/go/debug/report \
 		github.com/peter-mount/retep/go/gendoc/macros \
 		github.com/peter-mount/retep/go/gendoc/synopsis \
 		github.com/peter-mount/retep/go/gendoc/syntax \

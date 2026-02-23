@@ -116,6 +116,21 @@ func init() {
 	{{- end}}
 {{- end}}`)
 
+	// based on seqMapList, value column is a file reference so linked
+	NewTemplate("seqMapListLoc", `
+{{$c:=.}}
+{{- range $k:= $c.Data.Keys}}
+	{{- $l := $c.Data.Get $k }}
+	{{- if eq 0 (len $l) }}
+		<tr><td class="left">{{$k}}</td><td>Empty</td></tr>
+	{{- else -}}
+		{{ range $e := $l }}
+			<tr><td>{{$k}}</td><td>{{.|linkFile}}</td></tr>
+			{{- $k = "" }}
+		{{- end }}
+	{{- end}}
+{{- end}}`)
+
 	// Shows a [][][]string where we have outer slice blocks, then inner slice of rows and columns
 	NewTemplate("stringMultiRow", `
 {{$c:=.}}
@@ -124,6 +139,17 @@ func init() {
 	{{- range $row := $block }}
 		<tr class="{{$class}}">
 		{{- range $row }}<td>{{.}}</td>{{end -}}
+		</tr>{{ $class = "" -}}
+	{{- end}}
+{{- end}}`)
+	// like stringMultiRow but value column is file reference so linked
+	NewTemplate("stringMultiRowLoc", `
+{{$c:=.}}
+{{- range $block:= $c.Data}}
+	{{- $class := "sep" }}
+	{{- range $row := $block }}
+		<tr class="{{$class}}">
+		{{- range $row }}<td>{{.|linkFileLine}}</td>{{end -}}
 		</tr>{{ $class = "" -}}
 	{{- end}}
 {{- end}}`)

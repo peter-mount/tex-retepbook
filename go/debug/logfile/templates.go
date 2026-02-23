@@ -3,6 +3,7 @@ package logfile
 import "github.com/peter-mount/retep/go/debug/report"
 
 func init() {
+
 	report.NewTemplate("navLogFileList", `
 <h2>Files</h2>
 <a href="#{{genid "filesOpened"}}">Files Opened</a>

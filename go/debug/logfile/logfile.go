@@ -119,23 +119,23 @@ func (log *LogFile) Close(ctx context.Context) {
 		Put("logfile", util.StripCWD(log.LogFileName)).
 		Put("stats", log.stats).
 		Put("undefinedRefs", util.NewDataSet(log.undefinedRefs,
-			"seqMapList",
+			"seqMapListLoc",
 			"undefinedRefs",
 			"Undefined References",
 			"Reference", "Location")).
 		Put("undefinedCites", util.NewDataSet(log.undefinedCites,
-			"seqMapList",
+			"seqMapListLoc",
 			"undefinedCites",
 			"Undefined Citations",
 			"Citation", "Location")).
 		// errors/warnings
 		Put("errors", util.NewDataSet(log.reportErrorBreakdown(),
-			"stringMultiRow",
+			"stringMultiRowLoc",
 			"errors",
 			"Errors",
 			"Error", "Location")).
 		Put("warnings", util.NewDataSet(log.reportWarnings(),
-			"stringMultiRow",
+			"stringMultiRowLoc",
 			"warnings",
 			"Warnings",
 			"Warning", "Page", "Location")).

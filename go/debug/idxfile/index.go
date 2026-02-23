@@ -54,13 +54,15 @@ func (e *Entry) Encode() *IndexRow {
 	a := strings.SplitN(e.Spec, "|", 2)
 	if len(a) == 2 {
 		ref = a[1]
+
 		// remove hyperxindexformat{...} wrapper
 		ref, _ = util.ExtractContent(ref, "hyperxindexformat{", "}")
+
 		// remove hyperpage
 		if ref == "hyperpage" {
 			ref = ""
 		}
-		ref = strings.ReplaceAll(ref, `\textbackslash `, `\`)
+
 		// Strip leading \
 		if util.HasPrefix(ref, `\`) {
 			ref = ref[1:]
@@ -69,7 +71,6 @@ func (e *Entry) Encode() *IndexRow {
 
 	s := a[0]
 	s = strings.ReplaceAll(s, `"@`, "&64;")
-	s = strings.ReplaceAll(s, `\textbackslash `, `\`)
 
 	// FIXME this doesn't handle "! escaping
 	r.Row = strings.SplitN(s, "!", 3)

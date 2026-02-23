@@ -137,6 +137,9 @@ h1, h2 {
 {{/* Headers are indented slightly from left */ -}}
 .navBody h1,.navBody h2,.navBody h3 { padding-left: 0.3em; }
 
+.navBody a, .navBody a:visited { color: blue; }
+.navBody a:hover {	color: #88f; }
+
 {{/* Right align specific table columns
 
 Template specific fields

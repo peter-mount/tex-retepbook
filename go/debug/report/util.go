@@ -14,9 +14,13 @@ func NewTemplate(name, text string) {
 		rootTemplate = template.
 			New("").
 			Funcs(map[string]any{
+				"anchorFile":      anchorFile,
+				"expandTex":       expandTex,
 				"genid":           util.GenRef,
 				"includeTemplate": includeTemplate,
 				"join":            util.Join,
+				"linkFile":        linkFile,
+				"linkFileLine":    linkFileLine,
 				"timestamp":       timestamp,
 			})
 	}
