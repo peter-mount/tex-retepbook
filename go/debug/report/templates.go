@@ -39,6 +39,8 @@ func init() {
 {{template "navAux" .}}
 {{template "navIdx" .}}
 
+<h2>Files</h2>
+<a href="#{{genid "filesAux"}}">Aux Files</a>
 {{template "navLogFileList" .}}
 
 <h2>Reports</h2>
@@ -62,7 +64,6 @@ func init() {
 
 	NewTemplate("body", `
 {{ $root := . }}
-{{ template "auxFileTable" . }}
 
 <h2>References</h2>
 {{template "dataset" .duplicatedLabels}}
@@ -81,6 +82,9 @@ func init() {
 {{template "auxBody" $root}}
 {{template "idxBody" $root}}
 
+<h2>Files</h2>
+
+{{ template "auxFileTable" . }}
 {{template "logFileList" $root}}
 
 `)
@@ -162,6 +166,9 @@ func init() {
 {{- end}}`)
 
 	NewTemplate("auxFileTable", `
+
+<a name="{{genid "filesAux"}}"></a>
+<h3>Aux Files</h3>
 <table class="auxFileTable fullWidth">
 	<thead>
 		<tr>

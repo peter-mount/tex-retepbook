@@ -5,14 +5,13 @@ import "github.com/peter-mount/retep/go/debug/report"
 func init() {
 
 	report.NewTemplate("navLogFileList", `
-<h2>Files</h2>
 <a href="#{{genid "filesOpened"}}">Files Opened</a>
 `)
 
 	report.NewTemplate("logFileList", `
 {{ $root := . }}
 <a name="{{genid "filesOpened"}}"></a>
-<h2>Files</h2>
+<h3>Files Opened</h3>
 <table class="fullWidth">
 	<thead>
 		<tr><th>File</th><th>Opens</th><th>Opened by</th></tr>
