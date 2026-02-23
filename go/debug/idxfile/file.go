@@ -43,6 +43,7 @@ type IndexRow struct {
 	Seq   int
 	Group string
 	Row   []string
+	Class []string
 }
 
 func (i *Index) genIndex(name string) [][]*IndexRow {
@@ -102,7 +103,7 @@ func (i *Index) genIndex(name string) [][]*IndexRow {
 		}
 	}
 
-	// Finally group into seq
+	// Group into seq
 	lastSeq := -99
 	var result [][]*IndexRow
 	var group []*IndexRow
@@ -119,6 +120,40 @@ func (i *Index) genIndex(name string) [][]*IndexRow {
 	if group != nil {
 		result = append(result, group)
 	}
+
+	// Now mark duplicated columns, e.g. so we group entries together
+	for _, group = range result {
+		// Work out blank entries
+		for i := len(group) - 1; i > 0; i-- {
+			a, b := group[i-1], group[i]
+			ar, br := a.Row, b.Row
+			ac, bc := a.Class, b.Class
+			for c := 0; c < 3; c++ {
+				if ar[c] == br[c] {
+					br[c] = ""
+					bc[c] = ""
+					ac[c] = "sep"
+				}
+			}
+		}
+
+		// Cascade classes towards the right, so if index is set then all to the right are set
+		for i := 1; i < len(group); i++ {
+			a := group[i]
+			ac := a.Class
+			for c := 1; c < len(ac); c++ {
+				if ac[c-1] != "" {
+					ac[c] = ac[c-1]
+				}
+			}
+		}
+
+		// Clear class on first entry
+		for i := 0; i < len(group[0].Class); i++ {
+			group[0].Class[i] = ""
+		}
+	}
+
 	return result
 }
 

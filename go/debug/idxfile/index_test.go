@@ -65,6 +65,7 @@ func TestEntry_Encode(t *testing.T) {
 				Seq:   15,
 				Group: "P",
 				Row:   []string{"postit", "", "", "34", ""},
+				Class: []string{"", "", "", "", ""},
 			},
 		},
 		{
@@ -74,6 +75,7 @@ func TestEntry_Encode(t *testing.T) {
 				Seq:   22,
 				Group: "W",
 				Row:   []string{"wide layout", "", "", "27", "indexdefinition"},
+				Class: []string{"", "", "", "", ""},
 			},
 		},
 	}

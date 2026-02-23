@@ -182,7 +182,6 @@ Template specific fields
 .timestampType 	{ width:16em; max-width:11em; }
 .tocType 		{ width:8em; max-width:8em; }
 
-
 table.index { border-top: 0 }
 table.index thead {display:none;}
 table.index tr.indexGroup td:first-child, table.index tr.indexGroup th:first-child { border-left: 1px solid transparent; }
@@ -195,6 +194,8 @@ table.index tr.indexHead { background: #ddd; border-top: 1px solid black; border
 table.index tr.indexHead:hover { background: #ddd; }
 table.index tr.indexHead th { border-top: 1px solid black; border-bottom: 1px solid black; }
 table.index tr td:nth-child(4) { text-align: right }
+
+table.index tr td.sep { border-top: 1px solid black; }
 
 </style>
 `)
