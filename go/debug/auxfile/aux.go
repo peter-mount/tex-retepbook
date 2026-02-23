@@ -86,11 +86,13 @@ func (a *Aux) Close() {
 	a.report.
 		Put("aux", a).
 		// References
-		Put("duplicatedLabels", util.NewDataSet(a.DuplicatedLabels(),
+		Group("references").
+		Add(util.NewDataSet(a.DuplicatedLabels(),
 			"duplicatedLabels",
 			"duplicatedLabels",
 			"Duplicated Labels",
-			duplicatedLabelsColumns...))
+			duplicatedLabelsColumns...)).
+		End()
 }
 
 func (a *Aux) Printf(f string, args ...any) {

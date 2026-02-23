@@ -117,27 +117,32 @@ func (log *LogFile) Close(ctx context.Context) {
 		Put("log", log).
 		Put("logfile", util.StripCWD(log.LogFileName)).
 		//Put("stats", log.stats).
-		Put("undefinedRefs", util.NewDataSet(log.undefinedRefs,
+		Group("references").
+		Add(util.NewDataSet(log.undefinedRefs,
 			"seqMapListLoc",
 			"undefinedRefs",
 			"Undefined References",
 			"Reference", "Location")).
-		Put("undefinedCites", util.NewDataSet(log.undefinedCites,
+		Add(util.NewDataSet(log.undefinedCites,
 			"seqMapListLoc",
 			"undefinedCites",
 			"Undefined Citations",
 			"Citation", "Location")).
+		End().
 		// errors/warnings
-		Put("errors", util.NewDataSet(log.reportErrorBreakdown(),
+		Group("errors").
+		Add(util.NewDataSet(log.reportErrorBreakdown(),
 			"stringMultiRowLoc",
 			"errors",
 			"Errors",
 			"Error", "Location")).
-		Put("warnings", util.NewDataSet(log.reportWarnings(),
+		Add(util.NewDataSet(log.reportWarnings(),
 			"stringMultiRowLoc",
 			"warnings",
 			"Warnings",
 			"Warning", "Page", "Location")).
+		End().
+		//
 		Put("logFileList", log.reportFiles()).
 		// Statistics
 		Group("statistics").

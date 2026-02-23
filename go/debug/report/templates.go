@@ -27,14 +27,11 @@ func init() {
 `)
 
 	NewTemplate("nav", `
-<h2>Undefined References</h2>
-{{template "navDataset" .duplicatedLabels}}
-{{template "navDataset" .undefinedRefs}}
-{{template "navDataset" .undefinedCites}}
+<h2>References</h2>
+{{range .references}}{{template "navDataset" .}}{{end}}
 
 <h2>Errors/Warnings</h2>
-{{template "navDataset" .errors}}
-{{template "navDataset" .warnings}}
+{{range .errors}}{{template "navDataset" .}}{{end}}
 
 <h2>Statistics</h2>
 {{range .statistics}}{{template "navDataset" .}}{{end}}
@@ -52,13 +49,10 @@ func init() {
 {{ $root := . }}
 
 <h2>References</h2>
-{{template "dataset" .duplicatedLabels}}
-{{template "dataset" .undefinedRefs}}
-{{template "dataset" .undefinedCites}}
+{{range .references}}{{template "dataset" .}}{{end}}
 
 <h2>Errors/Warnings</h2>
-{{template "dataset" .errors}}
-{{template "dataset" .warnings}}
+{{range .errors}}{{template "dataset" .}}{{end}}
 
 <h2>Statistics</h2>
 {{- range .statistics -}}
