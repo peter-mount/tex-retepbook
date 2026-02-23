@@ -60,14 +60,14 @@ func ScanAuxFile(nextTask task.Task) task.Task {
 			fileName: fileName,
 			file:     global.GetFile(fileName),
 			global:   global,
-			// Ensure the toc group is present with "toc" always being first
+			// Ensure the toc group is present with tocTitle always being first
 			report: report.GetReport(ctx).
 				Group(tocGroup).
-				SortWith(report.PrefixedSorter("toc")).
+				SortWith(report.PrefixedSorter(tocTitle)).
 				End(),
 		}
 
-		defer aux.Close(ctx)
+		defer aux.Close()
 
 		return task.Of().
 			// Tasks to scan aux file
@@ -80,12 +80,8 @@ func ScanAuxFile(nextTask task.Task) task.Task {
 	}
 }
 
-func (a *Aux) Close(ctx context.Context) {
-	g := a.report.Group(tocGroup)
-	_ = a.toc.ForEach(func(k string, v util.List[*TocEntry]) error {
-		g.Add(util.NewDataSet(v, "toc", "toc", k))
-		return nil
-	})
+func (a *Aux) Close() {
+	a.closeToc()
 
 	a.report.
 		Put("aux", a).

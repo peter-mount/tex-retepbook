@@ -46,9 +46,25 @@ type IndexRow struct {
 	Class []string
 }
 
-func (i *Index) genIndex(name string) [][]*IndexRow {
+func (i *Index) closeIndex() {
+	g := i.report.Group(indicesGroup)
+	_ = i.indices.ForEach(func(name string, file *File) error {
+		r := genIndex(name, file)
+
+		// Rename the job name index as the main one
+		title := name
+		if name == i.state.PackageName {
+			title = mainIndexTitle
+		}
+		g.Add(util.NewDataSet(r, "index", "index", title))
+
+		return nil
+	})
+}
+
+func genIndex(name string, file *File) [][]*IndexRow {
 	var r []*IndexRow
-	_ = i.Indices.Get(name).entries.ForEach(func(e *Entry) error {
+	_ = file.entries.ForEach(func(e *Entry) error {
 		r = append(r, e.Encode())
 		return nil
 	})

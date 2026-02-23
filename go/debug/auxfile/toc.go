@@ -47,6 +47,17 @@ var (
 		Group(&pTocSectionRemain).Append(`.*`).End().
 		//
 		MustCompile()
+
+	tocCommonTitles = map[string]string{
+		"toc": tocTitle,
+		"lof": "List of Figures",
+		"lol": "List of Listings",
+		"lot": "List of Tables",
+	}
+)
+
+const (
+	tocTitle = "Table of Contents"
 )
 
 func createToc(i int, s string) *TocEntry {
@@ -138,4 +149,16 @@ func (a *Aux) addToc(toc *TocEntry) {
 		return u
 	})
 
+}
+
+func (a *Aux) closeToc() {
+	g := a.report.Group(tocGroup)
+	_ = a.toc.ForEach(func(k string, v util.List[*TocEntry]) error {
+		title := tocCommonTitles[k]
+		if title == "" {
+			title = k
+		}
+		g.Add(util.NewDataSet(v, "toc", "toc", title))
+		return nil
+	})
 }

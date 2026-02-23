@@ -10,19 +10,24 @@ import (
 )
 
 const (
-	idxKey = "IndexAux"
+	idxKey         = "IndexAux"
+	indicesGroup   = "indices"
+	mainIndexTitle = "Main Index"
 )
 
 type Index struct {
-	fileName  string                // Primary jobname.idx file
-	global    *state2.GlobalState   // Global state
-	Indices   util.StringMap[*File] // Map if index files
-	curLineNo int                   // current line number
-	curLine   string                // current line being processed
+	fileName       string                // Primary jobname.idx file
+	state          *state2.State         // State
+	global         *state2.GlobalState   // Global state
+	report         report.Report         // Report
+	indices        util.StringMap[*File] // Map if index files
+	curLineNo      int                   // current line number
+	curLine        string                // current line being processed
+	mainIndexTitle string                // Title of main index
 }
 
 func (i *Index) AddEntry(e *Entry) {
-	f := i.Indices.PutIfAbsent(e.Name, i.NewFile)
+	f := i.indices.PutIfAbsent(e.Name, i.NewFile)
 	f.entries.Add(e)
 }
 
@@ -39,7 +44,13 @@ func ScanIdxFiles(nextTask task.Task) task.Task {
 
 		idx := &Index{
 			fileName: util.ReplaceExt(state.FileName, ".idx"),
+			state:    state,
 			global:   state2.GetGlobalState(ctx),
+			// Ensure we have the job name as the main index
+			report: report.GetReport(ctx).
+				Group(indicesGroup).
+				SortWith(report.PrefixedSorter(mainIndexTitle)).
+				End(),
 		}
 		defer idx.Close(ctx)
 
@@ -72,13 +83,8 @@ func scanIndex(task2 task.Task) task.Task {
 }
 
 func (i *Index) Close(ctx context.Context) {
-	indices := make(map[string][][]*IndexRow)
-	_ = i.Indices.ForEach(func(name string, file *File) error {
-		indices[name] = i.genIndex(name)
-		return nil
-	})
+	i.closeIndex()
 
 	report.GetReport(ctx).
-		Put("idx", i).
-		Put("indices", indices)
+		Put("idx", i)
 }
