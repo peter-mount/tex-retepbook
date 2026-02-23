@@ -65,8 +65,9 @@ func (i *Index) genIndex(name string) [][]*IndexRow {
 			return false
 
 		default:
-			// Same seq so sort by index, subindex, subsubindex then page
-			for b, c := range ri.Row {
+			// Same seq so sort by index, subindex, subsubindex, ref then page
+			for _, b := range []int{0, 1, 2, 4, 3} {
+				c := ri.Row[b]
 				d, e := strings.ToLower(sortKey(c)), strings.ToLower(sortKey(rj.Row[b]))
 				switch {
 				case b == 3:
@@ -83,8 +84,7 @@ func (i *Index) genIndex(name string) [][]*IndexRow {
 					default:
 						return false
 					}
-				case b > 3,
-					d < e:
+				case d < e:
 					return true
 				case d > e:
 					return false
