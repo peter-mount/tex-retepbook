@@ -41,8 +41,13 @@ func init() {
 
 {{template "navLogFileList" .}}
 
+<h2>Reports</h2>
+{{ range $v := .reports -}}
+<a href="{{$v.Value}}">{{$v.Key}}</a>
+{{- end }}
+
 <h3></h3>
-<table>
+<table class="counter">
 	<thead>
 		<tr><th>Statistic</th><th>Count</th></th>
 	</thead>
@@ -52,11 +57,6 @@ func init() {
 		{{- end }}
 	</tbody>
 </table>
-
-<h2>Reports</h2>
-{{ range $v := .reports -}}
-<a href="{{$v.Value}}">{{$v.Key}}</a>
-{{- end }}
 
 `)
 
