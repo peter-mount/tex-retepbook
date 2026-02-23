@@ -6,7 +6,7 @@ DIST=../dist
 SRC=../src
 
 # Our own tool to build the documentation
-GENDOC=../gendoc
+TEXDEBUG=../texdebug
 
 # Script to generate -print.tex
 PRINTPDF=../print.sh

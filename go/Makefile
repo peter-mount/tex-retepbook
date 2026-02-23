@@ -1,18 +1,18 @@
 include ../Makefile.inc
 include ../Makefile.common
 
-all: test $(GENDOC)
+all: test $(TEXDEBUG)
 
 clean:
 	@$(call LOGPWD,"GO CACHE","CLEAN")
 	@#go cache clean
 	@$(call LOGPWD,"CLEAN")
-	@$(call EXEC,$(RM) $(GENDOC))
+	@$(call EXEC,$(RM) $(TEXDEBUG))
 
 
 #%% \section{Source documentation generation}
 #%% Our custom tool to generate documentation from \teX source files
-$(GENDOC): bin/main.go $(wildcard **/*.go)
+$(TEXDEBUG): bin/main.go $(wildcard **/*.go)
 	@$(call LOG,"GO BUILD", "$@")
 	@go build -o $@ $<
 

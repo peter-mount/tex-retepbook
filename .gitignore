@@ -37,4 +37,4 @@ notes/*
 /go/docs/synopsis/testoutput.tex
 /go/docs/syntax/test
 /debugger
-/gendoc
+/texdebug
