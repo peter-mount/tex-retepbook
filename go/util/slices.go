@@ -921,7 +921,7 @@ func (l *List[E]) Search(f func(E) bool) List[E] {
 
 // Sort sorts the list. The function should return true if the first element precedes the second.
 func (l *List[E]) Sort(f func(E, E) bool) {
-	SortEntries(*l, f)
+	*l = SortEntries(*l, f)
 }
 
 // Find will return the first element in the List that a predicate returns true for

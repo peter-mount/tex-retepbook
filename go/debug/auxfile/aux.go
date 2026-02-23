@@ -11,18 +11,20 @@ import (
 )
 
 const (
-	auxKey = "AuxFile"
+	auxKey   = "AuxFile"
+	tocGroup = "toc"
 )
 
 // Aux represents the .auxfile file
 type Aux struct {
 	global   *state2.GlobalState                  // Global state
+	report   report.Report                        // Report
 	fileName string                               // Primary jobname.aux file
 	file     *state2.File                         // the .aux *File
 	lineNo   int                                  // current line number in .aux
 	line     string                               // current line in .aux
 	Labels   util.StringMap[util.List[*Label]]    // map of label definitions
-	Toc      util.StringMap[util.List[*TocEntry]] // map of toc's
+	toc      util.StringMap[util.List[*TocEntry]] // map of toc's
 }
 
 func (a *Aux) FileName() string {
@@ -58,6 +60,11 @@ func ScanAuxFile(nextTask task.Task) task.Task {
 			fileName: fileName,
 			file:     global.GetFile(fileName),
 			global:   global,
+			// Ensure the toc group is present with "toc" always being first
+			report: report.GetReport(ctx).
+				Group(tocGroup).
+				SortWith(report.PrefixedSorter("toc")).
+				End(),
 		}
 
 		defer aux.Close(ctx)
@@ -74,7 +81,13 @@ func ScanAuxFile(nextTask task.Task) task.Task {
 }
 
 func (a *Aux) Close(ctx context.Context) {
-	report.GetReport(ctx).
+	g := a.report.Group(tocGroup)
+	_ = a.toc.ForEach(func(k string, v util.List[*TocEntry]) error {
+		g.Add(util.NewDataSet(v, "toc", "toc", k))
+		return nil
+	})
+
+	a.report.
 		Put("aux", a).
 		// References
 		Put("duplicatedLabels", util.NewDataSet(a.DuplicatedLabels(),

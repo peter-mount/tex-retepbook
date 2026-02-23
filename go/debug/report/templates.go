@@ -9,7 +9,7 @@ func init() {
 </head><body>
 <div class="navOuter">
 	<div class="navSide">
-		<h1>{{.title}}</h1>
+		<h1>TeX Debug</h1>
 		<div class="navInner">
 			<a href="#top">Top</a>
 			{{ template "nav" . }}
@@ -37,7 +37,7 @@ func init() {
 {{template "navDataset" .warnings}}
 
 <h2>Statistics</h2>
-{{template "navDataset" .counters}}
+{{range .statistics}}{{template "navDataset" .}}{{end}}
 
 {{template "navAux" .}}
 {{template "navIdx" .}}
@@ -45,23 +45,6 @@ func init() {
 <h2>Files</h2>
 <a href="#{{genid "filesAux"}}">Aux Files</a>
 {{template "navLogFileList" .}}
-
-<h2>Reports</h2>
-{{ range $v := .reports -}}
-<a href="{{$v.Value}}">{{$v.Key}}</a>
-{{- end }}
-
-<h3></h3>
-<table class="counter">
-	<thead>
-		<tr><th>Statistic</th><th>Count</th></th>
-	</thead>
-	<tbody>
-		{{ range $k, $v := .stats -}}
-			<tr><td>{{$k}}</td><td class="right">{{$v}}</td></tr>
-		{{- end }}
-	</tbody>
-</table>
 
 `)
 
@@ -78,9 +61,9 @@ func init() {
 {{template "dataset" .warnings}}
 
 <h2>Statistics</h2>
-
-<h2>Statistics</h2>
-{{template "dataset" .counters}}
+{{- range .statistics -}}
+	<div class="float">{{template "dataset" .}}</div>
+{{- end -}}
 
 {{template "auxBody" $root}}
 {{template "idxBody" $root}}

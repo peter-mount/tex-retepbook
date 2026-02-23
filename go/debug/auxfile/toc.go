@@ -120,9 +120,7 @@ func (a *Aux) addToc(toc *TocEntry) {
 		a.Printf("NewToc %v", toc)
 	}
 
-	a.Toc.Replace(toc.Name, func(key string, u util.List[*TocEntry]) util.List[*TocEntry] {
-		u.Add(toc)
-
+	a.toc.PutIfAbsent(toc.Name, func(_ string) util.List[*TocEntry] {
 		fileName := a.fileName
 		if !strings.Contains(fileName, "-") {
 			fileName = util.ReplaceExt(fileName, "."+toc.Name)
@@ -132,6 +130,11 @@ func (a *Aux) addToc(toc *TocEntry) {
 		a.global.GetFile(fileName).
 			SetFileType(state.TocFileType)
 
+		return make(util.List[*TocEntry], 0)
+	})
+
+	a.toc.Replace(toc.Name, func(key string, u util.List[*TocEntry]) util.List[*TocEntry] {
+		u.Add(toc)
 		return u
 	})
 

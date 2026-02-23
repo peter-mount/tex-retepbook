@@ -26,4 +26,4 @@ deploy:
 
 debug:
 	make -C go clean all
-	./gendoc debug documentation/*.log
+	cd documentation;../gendoc debug *.log

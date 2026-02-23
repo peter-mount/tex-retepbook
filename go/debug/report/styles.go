@@ -107,6 +107,7 @@ h1, h2 {
 	width: 100%;
 	font-size: 80%;
 	overflow-y: auto;
+	padding-top: 0.2em;
 }
 
 {{/* Navbar specific styles for headers */ -}}
@@ -169,6 +170,10 @@ h1, h2 {
 
 .navBody a, .navBody a:visited { color: blue; }
 .navBody a:hover {	color: #88f; }
+
+.navBody div.float {
+	display: inline-block;
+}
 
 {{/* Right align specific table columns
 

@@ -22,7 +22,7 @@ func Manager(a task.Task) task.Task {
 		state := state2.GetState(ctx)
 
 		rep.Put("state", state).
-			Put("title", "TeX Debug")
+			Put("title", "Job "+state.PackageName)
 
 		destFile := rep.Get("logfile").(string)
 		if destFile == "" {

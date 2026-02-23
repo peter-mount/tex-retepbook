@@ -116,7 +116,7 @@ func (log *LogFile) Close(ctx context.Context) {
 	report2.GetReport(ctx).
 		Put("log", log).
 		Put("logfile", util.StripCWD(log.LogFileName)).
-		Put("stats", log.stats).
+		//Put("stats", log.stats).
 		Put("undefinedRefs", util.NewDataSet(log.undefinedRefs,
 			"seqMapListLoc",
 			"undefinedRefs",
@@ -140,5 +140,8 @@ func (log *LogFile) Close(ctx context.Context) {
 			"Warning", "Page", "Location")).
 		Put("logFileList", log.reportFiles()).
 		// Statistics
-		Put("counters", log.counters.DataSet("Counters", "Counter", "Count"))
+		Group("statistics").
+		Add(log.stats.DataSet("Stats", "Statistic", "Count")).
+		Add(log.counters.DataSet("Counters", "Counter", "Count")).
+		End()
 }

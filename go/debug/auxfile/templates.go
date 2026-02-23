@@ -5,16 +5,16 @@ import "github.com/peter-mount/retep/go/debug/report"
 func init() {
 	report.NewTemplate("navAux", `
 <h2>Table of Contents</h2>
-{{ range .aux.Toc.OrderedKeys }}<a href="#{{.|genid}}">{{.}}</a>{{end}}
+{{ range .toc }}<a href="#{{.Id}}">{{.Title}}</a>{{end}}
 `)
 
 	report.NewTemplate("auxBody", `
 {{ $root := . }}
 <h2>Table of Contents</h2>
-{{ range $k := .aux.Toc.OrderedKeys -}}
-<a name="{{genid $k}}"></a>
-<h3>{{$k}}</h3>
-{{template "toc" ($root.aux.Toc.Get $k) -}}
+{{ range .toc -}}
+<a name="{{.Id}}"></a>
+<h3>{{.Title}}</h3>
+{{template "toc" .Data -}}
 {{end}}
 `)
 
