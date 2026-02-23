@@ -40,8 +40,7 @@ func init() {
 {{template "navIdx" .}}
 
 <h2>Files</h2>
-<a href="#{{genid "filesAux"}}">Aux Files</a>
-{{template "navLogFileList" .}}
+{{range .files}}{{template "navDataset" .}}{{end}}
 
 `)
 
@@ -63,8 +62,8 @@ func init() {
 {{template "idxBody" $root}}
 
 <h2>Files</h2>
+{{range .files}}{{includeTemplate .Template .}}{{end}}
 
-{{ template "auxFileTable" . }}
 {{template "logFileList" $root}}
 
 `)
@@ -159,8 +158,8 @@ func init() {
 
 	NewTemplate("auxFileTable", `
 
-<a name="{{genid "filesAux"}}"></a>
-<h3>Aux Files</h3>
+<a name="{{.Id}}"></a>
+<h3>{{.Title}}</h3>
 <table class="auxFileTable fullWidth">
 	<thead>
 		<tr>
@@ -172,7 +171,7 @@ func init() {
 		</tr>
 	</thead>
 	<tbody>
-		{{- range .auxFiles -}}
+		{{- range .Data -}}
 			<tr>
 				<td>{{.FileName}}</td>
 				<td>{{if ne .Lines 0}}{{.Lines}}{{end}}</td>

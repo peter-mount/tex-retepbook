@@ -143,7 +143,9 @@ func (log *LogFile) Close(ctx context.Context) {
 			"Warning", "Page", "Location")).
 		End().
 		//
-		Put("logFileList", log.reportFiles()).
+		Group("files").
+		Add(util.NewDataSet(log.reportFiles(), "logFileList", "logFileList", "Files Opened")).
+		End().
 		// Statistics
 		Group("statistics").
 		Add(log.stats.DataSet("Stats", "Statistic", "Count")).

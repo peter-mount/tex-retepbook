@@ -10,14 +10,14 @@ func init() {
 
 	report.NewTemplate("logFileList", `
 {{ $root := . }}
-<a name="{{genid "filesOpened"}}"></a>
-<h3>Files Opened</h3>
-<table class="fullWidth">
+<a name="{{.Id}}"></a>
+<h3>{{.Title}}</h3>
+<table class="{{.Class}} fullWidth">
 	<thead>
 		<tr><th>File</th><th>Opens</th><th>Opened by</th></tr>
 	</thead>
 	<tbody>
-		{{ range $f := $root.logFileList -}}
+		{{ range $f := .Data -}}
 			<tr{{if $f.Sep}} class="sep"{{end}}>
 				<td>{{if ne $f.File ""}}<a name="{{genid $f.File}}"></a>{{$f.File}}{{end}}</td>
 				<td>{{if ne $f.Opens ""}}<a href="#{{genid $f.Opens}}">{{$f.Opens}}</a>{{end}}</td>

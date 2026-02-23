@@ -30,10 +30,6 @@ func (r *reporter) newGroup(name string) Group {
 
 func (g *group) Add(v any) Group {
 	k := getTitle(v)
-
-	if g.m.ContainsKey(k) {
-		panic(fmt.Errorf("group %s already has %q defined", g.name, k))
-	}
 	g.m.Put(k, v)
 	return g
 }

@@ -37,34 +37,12 @@ func Manager(a task.Task) task.Task {
 			global.RefreshFile(destFile)
 			err = global.CreateFile(destFile, func(w io.Writer) error {
 				return rep.
-					Put("auxFiles", global.GetFiles()).
+					Group("files").
+					Add(util.NewDataSet(global.GetFiles(), "auxFileTable", "auxFileTable", "Aux Files")).
+					End().
 					execute(w)
 			})
 		}
 		return err
-		/*
-				Group("Errors/Warnings").
-				AlternateSection("Error breakdown", log.reportErrorBreakdown).
-				AlternateSection("Reported Errors", log.reportErrors).
-				AlternateSection("Reported Warnings", log.reportWarnings).
-				//
-				Group("Statistics").
-				// Stats now in nav bar
-				//CounterSection("Statistics", "Stat", log.stats, report.CounterNone).
-				CounterSection("LaTeX Counters", "Counter", log.counters, report.CounterCount|report.CounterTotal).
-				//
-				//
-				Group("Files").
-				CounterSection("File extensions", "Extension", log.fileExtensions, report.CounterCount|report.CounterTotal).
-				AlternateSection("Files read", log.reportFiles).
-				CounterSection("Files written", "File", log.outputFiles, report.CounterCount)
-
-			//AlternateSection("Package Use", log.reportPackages).
-
-			if util.IsVerbose() {
-				fmt.Printf("Generating %s\n", destFile)
-			}
-			return r.WriteToFile(destFile)
-		*/
 	}
 }
