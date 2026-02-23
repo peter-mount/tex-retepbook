@@ -9,11 +9,14 @@ func init() {
 </head><body>
 <div class="navOuter">
 	<div class="navSide">
+		<h1>{{.title}}</h1>
 		<div class="navInner">
-			<h1>{{.title}}</h1>
 			<a href="#top">Top</a>
 			{{ template "nav" . }}
 		</div>
+	</div>
+	<div class="navTop">
+		<h1>{{.title}}</h1>
 	</div>
 	<div class="navBody">
 		<a name="top"></a>

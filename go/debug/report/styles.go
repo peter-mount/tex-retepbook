@@ -67,24 +67,46 @@ h1, h2 {
 	width: 10em;
 	border-right: 1px solid black;
 	overflow: hidden;
-	overflow-y: auto;
 }
-{{/* Main body takes up remaining space, left based on default font */ -}}
-.navBody {
+.navTop {
 	position: absolute;
 	top: 0;
 	left: 10em;
 	right: 0;
+	z-index: 100;
+}
+
+.navSide h1, .navTop h1 { 
+	font-size: 130%;
+	margin-top: 0;
+	border-top: 0;
+	z-index: 100;
+}
+.navSide h1 { text-align: center; }
+.navTop h1 {
+	text-align: left;
+	padding-left: 0.25em;
+}
+
+{{/* Main body takes up remaining space, left based on default font */ -}}
+.navBody {
+	position: absolute;
+	top: 1.8em;
+	left: 10em;
+	right: 0;
 	bottom: 0;
 	overflow-y: scroll;
-	margin-top: 0.2em;
 	margin-bottom: 0.2em;
 	margin-left: 1px;
 }
 {{/* Nav bar content. This is inside navSide and separate as it's a smaller font-size, so 10em here is 8em (0.8*10) of default font size */ -}}
 .navInner {
+	position: absolute;
+	top: 2.25em;
+	bottom: 0;
 	width: 100%;
 	font-size: 80%;
+	overflow-y: auto;
 }
 
 {{/* Navbar specific styles for headers */ -}}
@@ -100,7 +122,7 @@ h1, h2 {
 	margin-left: 0;
 	margin-right: 0;
 }
-.navInner h1 { font-size: 130%; margin-top: 0.2em; }
+.navInner h1 { font-size: 130%; }
 .navInner h2 { font-size: 100%; }
 .navInner h3 { font-size: 100%; margin-bottom: 0.2em; }
 
@@ -135,7 +157,15 @@ h1, h2 {
 }
 
 {{/* Headers are indented slightly from left */ -}}
-.navBody h1,.navBody h2,.navBody h3 { padding-left: 0.3em; }
+.navBody h1,.navBody h2,.navBody h3 {
+	padding-left: 0.3em;
+	margin-left: 0.2em;
+	margin-right: 0.2em;
+}
+.navBody h1, .navBody h2 {
+	border-left: 1px solid black;
+	border-right: 1px solid black;
+}
 
 .navBody a, .navBody a:visited { color: blue; }
 .navBody a:hover {	color: #88f; }
