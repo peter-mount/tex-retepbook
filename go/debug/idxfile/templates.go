@@ -32,7 +32,7 @@ func init() {
 				<tr class="indexHead"><th>Item</th><th>SubItem</th><th>SubSubItem</th><th class="pageType">Page</th><th class="referenceType">Reference</th></tr>
 			{{ end -}}
 			{{ range $r := $g -}}
-				<tr>{{range $r.Row}}<td>{{.}}</td>{{end}}</tr>
+				<tr>{{range $r.Row}}<td>{{expandTex .}}</td>{{end}}</tr>
 			{{end -}}
 		{{end -}}
 	</tbody>

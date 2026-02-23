@@ -30,9 +30,13 @@ func expandTex(s string) string {
 }
 
 var expandTexStates = [][]string{
-	{`\{`, `{`},
-	{`\}`, `}`},
-	{`\textbackslash`, `\`},
+	{`\textbackslash `, `\`},  // Unescape \
+	{`\textbackslash{}`, `\`}, // Unescape \
+	{`\ignorespaces `, ``},    // Internal to tocs
+	{`\ `, ` `},               // Forced space
+	{`~`, ` `},                // Hard space
+	{`\{`, `{`},               // {
+	{`\}`, `}`},               // }
 }
 
 func idFile(s string) (string, string, string) {

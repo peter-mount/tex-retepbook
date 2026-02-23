@@ -17,4 +17,28 @@ func init() {
 {{template "toc" ($root.aux.Toc.Get $k) -}}
 {{end}}
 `)
+
+	report.NewTemplate("toc", `
+<table class="toc fullWidth">
+	<thead>
+		<tr>
+			<th class="tocType">Type</th>
+			<th class="sectionType">Section</th>
+			<th class="pageType">Page</th>
+			<th>Title</th>
+		</tr>
+	</thead>
+	<tbody>
+		{{- range $t := . }}
+			<tr>
+				<td>{{.Type}}</td>
+				<td>{{.Section}}</td>
+				<td>{{.Page}}</td>
+				<td>{{expandTex .Title}}</td>
+			</tr>
+		{{- end }}
+	</tbody>
+</table>
+`)
+
 }

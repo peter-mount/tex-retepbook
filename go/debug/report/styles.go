@@ -147,6 +147,7 @@ Template specific fields
 .auxFileTable > tbody > tr > td:nth-child(2),
 .auxFileTable > tbody > tr > td:nth-child(3),
 .counter > tbody > tr > td:nth-child(2),
+.toc > tbody > tr > td:nth-child(3),
 
 {{- /* Dataset classes */ -}}
 

@@ -161,24 +161,6 @@ func init() {
 <tr><td>{{$k}}</td><td>{{$c.Data.Get $k}}</td></tr>
 {{- end}}`)
 
-	NewTemplate("toc", `
-<table class="toc fullWidth">
-	<thead>
-		<tr><th class="tocType">Type</th><th class="sectionType">Section</th><th class="pageType">Page</th><th>Title</th></tr>
-	</thead>
-	<tbody>
-		{{- range $t := . }}
-			<tr>
-				<td>{{.Type}}</td>
-				<td>{{.Section}}</td>
-				<td>{{.Page}}</td>
-				<td>{{.Title}}</td>
-			</tr>
-		{{- end }}
-	</tbody>
-</table>
-`)
-
 	NewTemplate("auxFileTable", `
 <table class="auxFileTable fullWidth">
 	<thead>
