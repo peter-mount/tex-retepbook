@@ -69,7 +69,7 @@ func CaseInsensitiveSort(a, b string) bool {
 // PrefixedSorter will ensure p is always first, then case insensitively
 func PrefixedSorter(p string) Sorter {
 	return func(a string, b string) bool {
-		return a == p || CaseInsensitiveSort(a, b)
+		return a == p || (b != p && CaseInsensitiveSort(a, b))
 	}
 }
 
