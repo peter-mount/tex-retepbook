@@ -38,3 +38,5 @@ notes/*
 /go/docs/syntax/test
 /debugger
 /texdebug
+/documentation/retep-print.html
+/documentation/retep.html

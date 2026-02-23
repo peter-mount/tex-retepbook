@@ -126,15 +126,12 @@ func (s *GlobalState) RefreshFile(fileName string) {
 }
 
 func (s *GlobalState) CreateFile(fileName string, f func(io.Writer) error) error {
-	fileInf := s.GetFile(fileName)
-	if fileInf == nil {
-		return fmt.Errorf("no File for %s", fileName)
-	}
+	fileName = util.AbsPath(fileName)
 
 	if util.IsVerbose() {
 		fmt.Printf("Creating %s\n", fileName)
 	}
-	file, err := os.OpenFile(fileInf.FileName(), os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0666)
+	file, err := os.OpenFile(fileName, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0666)
 	if err != nil {
 		return err
 	}
@@ -143,7 +140,13 @@ func (s *GlobalState) CreateFile(fileName string, f func(io.Writer) error) error
 		if util.IsVerbose() {
 			fmt.Printf("Closed %s\n", fileName)
 		}
+		// Refresh the file details
+		s.RefreshFile(fileName)
 	}()
+
+	// Ensure we have the file details cached
+	s.RefreshFile(fileName)
+
 	return f(file)
 }
 
@@ -158,6 +161,7 @@ func (s *GlobalState) openFile(fileName string, f func(*File, io.Reader) error) 
 	}
 	file, err := os.Open(fileInf.FileName())
 	if err != nil {
+		fmt.Printf("Open failed: %s\n", fileInf.FileName())
 		return err
 	}
 	defer func() {
