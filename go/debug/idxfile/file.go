@@ -40,7 +40,7 @@ func (i *Index) NewFile(indexName string) *File {
 }
 
 type IndexRow struct {
-	Seq   int
+	Seq   string
 	Group string
 	Row   []string
 	Class []string
@@ -104,7 +104,7 @@ func (i *Index) genIndex(name string) [][]*IndexRow {
 	}
 
 	// Group into seq
-	lastSeq := -99
+	lastSeq := ""
 	var result [][]*IndexRow
 	var group []*IndexRow
 	for _, e := range r {

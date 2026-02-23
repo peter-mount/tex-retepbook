@@ -62,7 +62,7 @@ func TestEntry_Encode(t *testing.T) {
 			name:  "Plain item with page number",
 			entry: &Entry{Page: "34", Spec: `postit|hyperpage`},
 			want: &IndexRow{
-				Seq:   15,
+				Seq:   "P",
 				Group: "P",
 				Row:   []string{"postit", "", "", "34", ""},
 				Class: []string{"", "", "", "", ""},
@@ -72,7 +72,7 @@ func TestEntry_Encode(t *testing.T) {
 			name:  "item with reference",
 			entry: &Entry{Page: "27", Spec: `wide layout|hyperxindexformat{\indexdefinition}`},
 			want: &IndexRow{
-				Seq:   22,
+				Seq:   "W",
 				Group: "W",
 				Row:   []string{"wide layout", "", "", "27", "indexdefinition"},
 				Class: []string{"", "", "", "", ""},
@@ -88,7 +88,7 @@ func TestEntry_Encode(t *testing.T) {
 				t.Error("No Entry returned")
 
 			case !reflect.DeepEqual(got, tt.want):
-				t.Errorf("Encode() = %d:%q \"%s\" want %d:%q \"%s\"",
+				t.Errorf("Encode() = %s:%q \"%s\" want %s:%q \"%s\"",
 					got.Seq, got.Group, strings.Join(got.Row, `","`),
 					tt.want.Seq, tt.want.Group, strings.Join(tt.want.Row, `","`))
 			}

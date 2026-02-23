@@ -90,13 +90,15 @@ func (e *Entry) Encode() *IndexRow {
 		case g >= 'a' && g <= 'z',
 			g >= 'A' && g <= 'Z':
 			r.Group = strings.ToUpper(string(g))
-			r.Seq = int(r.Group[0] - 'A')
+			r.Seq = r.Group[0:1]
+
 		case g >= '0' && g <= '9':
 			r.Group = "Numbers"
-			r.Seq = -1
+			r.Seq = "1"
+
 		default:
 			r.Group = "Symbols"
-			r.Seq = -2
+			r.Seq = "#"
 		}
 	}
 

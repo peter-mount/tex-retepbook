@@ -9,7 +9,11 @@ func init() {
 {{ $indices := .idx.Indices }}
 {{ range $k := $indices.OrderedKeys -}}
 {{ $f := ($indices.Get $k) -}}
-<a href="#{{$f.Id}}">{{$f.Name}}</a>
+	<h3>{{$f.Name}}</h3>
+	{{- range $g := (index $root "indices" $f.Name) -}}
+		{{- $h := (index $g 0).Seq -}}
+		<a class="index" href="#{{join "-" $f.Id $h}}">{{$h}}</a>
+	{{- end -}}
 {{end}}
 `)
 
@@ -28,7 +32,10 @@ func init() {
 	<tbody>
 		{{ range $gi, $g := (index $root "indices" $f.Name) -}}
 			{{ if ge $gi 0 -}}
-				<tr class="indexGroup{{ if ge $gi 1}} indexGroupNotFirst{{end}}"><th>{{(index $g 0).Group}}</th><th colspan="4"></th></tr>
+				<tr class="indexGroup{{ if ge $gi 1}} indexGroupNotFirst{{end}}">
+					<th><a name="{{ join "-" $f.Id (index $g 0).Seq }}"></a>{{(index $g 0).Group}}</th>
+					<th colspan="4"></th>
+				</tr>
 				<tr class="indexHead"><th>Item</th><th class="pageType">Page</th><th class="referenceType">Reference</th></tr>
 			{{ end -}}
 			{{ range $r := $g -}}

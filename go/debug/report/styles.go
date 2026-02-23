@@ -67,6 +67,7 @@ h1, h2 {
 	width: 10em;
 	border-right: 1px solid black;
 	overflow: hidden;
+	overflow-y: auto;
 }
 {{/* Main body takes up remaining space, left based on default font */ -}}
 .navBody {
@@ -76,14 +77,13 @@ h1, h2 {
 	right: 0;
 	bottom: 0;
 	overflow-y: scroll;
-	margin-top: 0.5em;
-	margin-bottom: 0.5em;
+	margin-top: 0.2em;
+	margin-bottom: 0.2em;
 	margin-left: 1px;
 }
 {{/* Nav bar content. This is inside navSide and separate as it's a smaller font-size, so 10em here is 8em (0.8*10) of default font size */ -}}
 .navInner {
 	width: 100%;
-	overflow-y: auto;
 	font-size: 80%;
 }
 
@@ -102,7 +102,7 @@ h1, h2 {
 }
 .navInner h1 { font-size: 130%; margin-top: 0.2em; }
 .navInner h2 { font-size: 100%; }
-.navInner h3 { font-size: 100%; }
+.navInner h3 { font-size: 100%; margin-bottom: 0.2em; }
 
 {{/* a are blocks, fill the bar and highlight when hovered over */ -}}
 .navInner a {
@@ -207,6 +207,12 @@ table.index tr td:first-child { {{- /* This ensures the div's inside the first c
 }
 table.index div{ padding-left: 0.25em } {{- /* 0.25em was originally in td but as we removed it we need it here */ -}}
 
+a.index {
+	display: inline-block;
+	width: 11.5%;
+	font-size: 80%;
+	text-align: center;
+}
 </style>
 `)
 
