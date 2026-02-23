@@ -3,19 +3,20 @@ package auxfile
 import (
 	"context"
 	"fmt"
-	"github.com/peter-mount/retep/go/cmd"
+	"github.com/peter-mount/retep/go/state"
 	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/regex"
+	"strings"
 )
 
 var (
-	pTocName    int
-	pTocType    int
-	pTocSection int
-	pTocPage    int
-	pTocTitle   int
-	pTocTitle2  int
-	tocRegex    = regex.New().
+
+	// Handles initial matching, leaving the section and title fields undetected
+	pTocName       int
+	pTocType       int
+	pTocTemp1      int
+	pTocPage       int
+	tocPrefixRegex = regex.New().
 		//
 		StartOfLine().
 		Append(`\\@writefile`).
@@ -25,29 +26,73 @@ var (
 		WhiteSpace().
 		// section type, part chapter etc
 		Append(`\{`).Group(&pTocType).Append(`[^\}]+`).End().Append(`\}`).
-		// ---------
-		// Title
-		Append(`\{`).
-		Group(nil).
-		Append(`\\nonumberline`).WhiteSpace().
-		Or().
-		Append(`\\numberline`).WhiteSpace().
-		Append(`\{`).Group(&pTocSection).Append(`[^\}]+`).End().Append(`\}`).
-		Or().
-		End().
-		// Where the title is in {}
-		OptionalGroup(nil).Append(`\{`).Group(&pTocTitle2).Append(`[^\}]+`).End().Append(`\}`).End().
-		// Normal case of plain title
-		Group(&pTocTitle).Append(`[^\}]+`).End().
-		Append(`\}`).
-		// ---------
-		//
+		Group(&pTocTemp1).Append(`.+`).End().
+		// Page number
 		Append(`\{`).Group(&pTocPage).Append(`[^\}]+`).End().Append(`\}`).
+		// Unused parameter
+		Append(`\{`).Group(nil).Append(`[^\}]+`).End().Append(`\}`).
+		// macros at end of line
+		Append(`[^\}]*\}`).
+		EndOfLine().
 		//
 		MustCompile()
 
-	TocColumns = []string{"Type", "Section", "Page", "Title"}
+	pTocSection       int
+	pTocSectionRemain int
+	tocSectionRegex   = regex.New().
+		//
+		OptionalGroup(nil).
+		Append(`\{`).Group(&pTocSection).Append(`[^\}]+`).End().Append(`\}`).
+		End().
+		Group(&pTocSectionRemain).Append(`.*`).End().
+		//
+		MustCompile()
+
+	tocCommonTitles = map[string]string{
+		"toc": tocTitle,
+		"lof": "List of Figures",
+		"lol": "List of Listings",
+		"lot": "List of Tables",
+	}
 )
+
+const (
+	tocTitle = "Table of Contents"
+)
+
+func createToc(i int, s string) *TocEntry {
+	match := tocPrefixRegex.FindStringSubmatch(s)
+	if match == nil {
+		return nil
+	}
+
+	t := &TocEntry{
+		LineNo: i,
+		Name:   match[pTocName],
+		Type:   match[pTocType],
+		Page:   match[pTocPage],
+	}
+
+	s, _ = util.ExtractContent(match[pTocTemp1], "{", "}")
+	switch {
+	case strings.HasPrefix(s, `\nonumberline`):
+		s = strings.TrimPrefix(s, `\nonumberline`)
+
+	case strings.HasPrefix(s, `\numberline`):
+		s = strings.TrimPrefix(s, `\numberline`)
+	}
+	s = strings.TrimSpace(s)
+
+	match = tocSectionRegex.FindStringSubmatch(s)
+	if match == nil {
+		return nil
+	}
+
+	t.Section = match[pTocSection]
+	t.Title, _ = util.ExtractContent(match[pTocSectionRemain], "{", "}")
+
+	return t
+}
 
 type TocEntry struct {
 	LineNo  int    // line no in aux file
@@ -71,35 +116,49 @@ func (t *TocEntry) String() string {
 	return t.str
 }
 
-func createToc(i int, s string) *TocEntry {
-	match := tocRegex.FindStringSubmatch(s)
-	if match == nil {
-		return nil
-	}
-
-	return &TocEntry{
-		LineNo:  i,
-		Name:    match[pTocName],
-		Type:    match[pTocType],
-		Section: match[pTocSection],
-		Page:    match[pTocPage],
-		Title:   util.JoinNonBlank("", match[pTocTitle], match[pTocTitle2]),
-	}
-}
-
 func newToc(ctx context.Context) error {
 	aux := GetAux(ctx)
 
 	if toc := createToc(aux.LineNo(), aux.Line()); toc != nil {
-		if cmd.IsVerbose() {
-			aux.Printf("NewToc %v", toc)
-		}
-
-		aux.Toc.Replace(toc.Name, func(key string, u util.List[*TocEntry]) util.List[*TocEntry] {
-			u.Add(toc)
-			return u
-		})
+		aux.addToc(toc)
 	}
 
 	return nil
+}
+
+func (a *Aux) addToc(toc *TocEntry) {
+	if util.IsVerbose() {
+		a.Printf("NewToc %v", toc)
+	}
+
+	a.toc.PutIfAbsent(toc.Name, func(_ string) util.List[*TocEntry] {
+		fileName := a.fileName
+		if !strings.Contains(fileName, "-") {
+			fileName = util.ReplaceExt(fileName, "."+toc.Name)
+		}
+
+		// Ensure we have it
+		a.global.GetFile(fileName).
+			SetFileType(state.TocFileType)
+
+		return make(util.List[*TocEntry], 0)
+	})
+
+	a.toc.Replace(toc.Name, func(key string, u util.List[*TocEntry]) util.List[*TocEntry] {
+		u.Add(toc)
+		return u
+	})
+
+}
+
+func (a *Aux) closeToc() {
+	g := a.report.Group(tocGroup)
+	_ = a.toc.ForEach(func(k string, v util.List[*TocEntry]) error {
+		title := tocCommonTitles[k]
+		if title == "" {
+			title = k
+		}
+		g.Add(util.NewDataSet(v, "toc", "toc", title))
+		return nil
+	})
 }

@@ -155,16 +155,18 @@ func (e *MultiKey) Values() [][]string {
 }
 
 type Dataset[V any] struct {
-	Id       string   // Generated id
+	Id       string // Generated id
+	Class    string
 	Title    string   // Title
 	Headers  []string // Column headers
 	Template string   // Template name for content
 	Data     V        // Underlying data, template specific
 }
 
-func NewDataSet[V any](data V, template, title string, headers ...string) *Dataset[V] {
+func NewDataSet[V any](data V, template, class, title string, headers ...string) *Dataset[V] {
 	return &Dataset[V]{
 		Id:       GenID(title),
+		Class:    class,
 		Title:    title,
 		Headers:  headers,
 		Template: template,
@@ -517,11 +519,11 @@ func (m *StringMap[V]) Keys() []string {
 }
 
 func (m *StringMap[V]) OrderedKeys() []string {
-	l := m.Keys()
-	SortEntries(l, func(a, b string) bool {
-		return strings.ToLower(a) < strings.ToLower(b)
-	})
-	return l
+	return SortEntries(
+		m.Keys(),
+		func(a, b string) bool {
+			return strings.ToLower(a) < strings.ToLower(b)
+		})
 }
 
 // SortedKeys returns a slice of keys sorted by a function.
@@ -919,7 +921,7 @@ func (l *List[E]) Search(f func(E) bool) List[E] {
 
 // Sort sorts the list. The function should return true if the first element precedes the second.
 func (l *List[E]) Sort(f func(E, E) bool) {
-	SortEntries(*l, f)
+	*l = SortEntries(*l, f)
 }
 
 // Find will return the first element in the List that a predicate returns true for

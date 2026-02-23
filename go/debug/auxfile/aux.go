@@ -1,28 +1,30 @@
 package auxfile
 
 import (
-	"bufio"
 	"context"
 	"fmt"
-	"github.com/peter-mount/retep/go/cmd"
+	"github.com/peter-mount/retep/go/debug/report"
 	state2 "github.com/peter-mount/retep/go/state"
 	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/task"
-	"os"
 	"strconv"
 )
 
 const (
-	auxKey = "AuxFile"
+	auxKey   = "AuxFile"
+	tocGroup = "toc"
 )
 
 // Aux represents the .auxfile file
 type Aux struct {
-	fileName string
-	lineNo   int
-	line     string
-	Labels   util.StringMap[util.List[*Label]]
-	Toc      util.StringMap[util.List[*TocEntry]]
+	global   *state2.GlobalState                  // Global state
+	report   report.Report                        // Report
+	fileName string                               // Primary jobname.aux file
+	file     *state2.File                         // the .aux *File
+	lineNo   int                                  // current line number in .aux
+	line     string                               // current line in .aux
+	labels   util.StringMap[util.List[*Label]]    // map of label definitions
+	toc      util.StringMap[util.List[*TocEntry]] // map of toc's
 }
 
 func (a *Aux) FileName() string {
@@ -41,11 +43,6 @@ func (a *Aux) Line() string {
 	return a.line
 }
 
-func (a *Aux) setLine(s string) {
-	a.lineNo++
-	a.line = s
-}
-
 func GetAux(ctx context.Context) *Aux {
 	if a, ok := ctx.Value(auxKey).(*Aux); ok {
 		return a
@@ -56,8 +53,21 @@ func GetAux(ctx context.Context) *Aux {
 func ScanAuxFile(nextTask task.Task) task.Task {
 	return func(ctx context.Context) error {
 		state := state2.GetState(ctx)
+		global := state2.GetGlobalState(ctx)
 
-		aux := &Aux{fileName: util.ReplaceExt(state.FileName, ".aux")}
+		fileName := util.ReplaceExt(state.FileName, ".aux")
+		aux := &Aux{
+			fileName: fileName,
+			file:     global.GetFile(fileName),
+			global:   global,
+			// Ensure the toc group is present with tocTitle always being first
+			report: report.GetReport(ctx).
+				Group(tocGroup).
+				SortWith(report.PrefixedSorter(tocTitle)).
+				End(),
+		}
+
+		defer aux.Close()
 
 		return task.Of().
 			// Tasks to scan aux file
@@ -70,6 +80,26 @@ func ScanAuxFile(nextTask task.Task) task.Task {
 	}
 }
 
+func (a *Aux) Close() {
+	a.closeToc()
+
+	a.report.
+		Put("aux", a).
+		// References
+		Group("references").
+		Add(util.NewDataSet(a.duplicatedLabels(),
+			"duplicatedLabels",
+			"duplicatedLabels",
+			"Duplicated Labels",
+			duplicatedLabelsColumns...)).
+		Add(util.NewDataSet(a.labelList(),
+			"duplicatedLabels",
+			"duplicatedLabels",
+			"~Declared Labels",
+			duplicatedLabelsColumns...)).
+		End()
+}
+
 func (a *Aux) Printf(f string, args ...any) {
 	fmt.Printf("%05d ", a.lineNo)
 	fmt.Printf(f, args...)
@@ -78,30 +108,12 @@ func (a *Aux) Printf(f string, args ...any) {
 
 func (a *Aux) scanAux(task2 task.Task) task.Task {
 	return func(ctx context.Context) error {
-		if cmd.IsVerbose() {
-			a.Printf("Opening %s", a.fileName)
-		}
-		f, err := os.Open(a.fileName)
-		if err != nil {
-			return err
-		}
-		defer func() {
-			if cmd.IsVerbose() {
-				a.Printf("Closed %s", a.fileName)
-			}
-			f.Close()
-		}()
-
-		a.lineNo = 0
-
-		scanner := bufio.NewScanner(f)
-		for scanner.Scan() {
-			a.setLine(scanner.Text())
-			err = task2.Do(ctx)
-			if err != nil {
-				return err
-			}
-		}
-		return scanner.Err()
+		return state2.GetGlobalState(ctx).
+			OpenFileLines(a.fileName,
+				func(lineNo int, line string) error {
+					a.lineNo = lineNo
+					a.line = line
+					return task2.Do(ctx)
+				})
 	}
 }

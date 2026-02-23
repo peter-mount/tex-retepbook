@@ -31,9 +31,12 @@ notes/*
 *.xdy
 /parsedoc
 /work/
-/go/macros/testoutput.tex
-/go/macros/test.tex
-/go/syntax/testoutput.tex
-/go/synopsis/testoutput.tex
-/go/syntax/test
+/go/docs/macros/testoutput.tex
+/go/docs/macros/test.tex
+/go/docs/syntax/testoutput.tex
+/go/docs/synopsis/testoutput.tex
+/go/docs/syntax/test
 /debugger
+/texdebug
+/documentation/retep-print.html
+/documentation/retep.html

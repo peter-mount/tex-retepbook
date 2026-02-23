@@ -1,54 +1,48 @@
 package debug
 
 import (
-	"context"
-	"github.com/peter-mount/retep/go/cmd"
 	"github.com/peter-mount/retep/go/debug/auxfile"
-	"github.com/peter-mount/retep/go/util/file"
+	"github.com/peter-mount/retep/go/debug/idxfile"
+	logfile2 "github.com/peter-mount/retep/go/debug/logfile"
+	"github.com/peter-mount/retep/go/debug/nomencl"
+	"github.com/peter-mount/retep/go/debug/report"
+	"github.com/peter-mount/retep/go/state"
+	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/task"
 	"github.com/spf13/cobra"
 )
 
-var (
-	reportFile string
-)
+func InitCommand(parentCmd *cobra.Command) error {
+	return util.InitCommands(debugCommand,
+		report.InitCommand,
+		util.AddCommand(parentCmd),
+	)
+}
 
 var debugCommand = &cobra.Command{
 	Use:   "debug [TeX .log files...]",
 	Short: "Debug a TeX log file",
 	Long:  "Parses a TeX log file and generates a HTML page describing it's contents, highlighting the important issues found within it.",
 	Args:  cobra.MinimumNArgs(1),
-	RunE:  runDebugCommand,
-}
-
-func init() {
-	flags := debugCommand.Flags()
-	flags.StringVarP(&reportFile, "output", "o", "", "Output directory to write the report to")
-	err := cobra.MarkFlagDirname(flags, "output")
-
-	if err != nil {
-		panic(err)
-	}
-	cmd.AddCommand(debugCommand)
-}
-
-func runDebugCommand(cmd *cobra.Command, args []string) error {
-	return task.Of().
+	RunE: task.Of().
 		// Tasks on every line
-		Then(Counters).
-		Then(OutputFiles).
-		Then(Packages).
-		Then(FatalError).
-		Then(Errors).
-		Then(Warnings).
+		Then(logfile2.Counters).
+		Then(logfile2.OutputFiles).
+		Then(logfile2.Packages).
+		Then(logfile2.FatalError).
+		Then(logfile2.Errors).
+		Then(logfile2.Warnings).
 		//
-		Using(LogContext).
-		Using(AddLogLine).
-		Using(file.Scanner).
-		Using(NewLogFile).
+		Using(logfile2.LogContext).
+		Using(logfile2.AddLogLine).
+		Using(state.ForEachLineInFile).
+		Using(logfile2.NewLogFile).
+		Using(nomencl.ScanNomenclFile).
+		Using(idxfile.ScanIdxFiles).
 		Using(auxfile.ScanAuxFile).
-		Using(auxfile.ScanAuxFile).
-		Using(file.ScanArgs(args)).
+		Using(report.Manager).
+		Using(state.ForEachCommandArg).
+		Using(state.NewGlobalState).
 		//
-		Do(context.Background())
+		RunCommand(),
 }

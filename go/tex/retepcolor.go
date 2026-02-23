@@ -2,8 +2,7 @@ package tex
 
 import (
 	"context"
-	"github.com/peter-mount/retep/go/document"
-	"github.com/peter-mount/retep/go/index"
+	"github.com/peter-mount/retep/go/gendoc/document"
 	state2 "github.com/peter-mount/retep/go/state"
 	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/builder"
@@ -18,7 +17,7 @@ func RetepColor(a task.Task) task.Task {
 
 func RetepColorPhase1(a task.Task) task.Task {
 	return a.Then(func(ctx context.Context) error {
-		index.GetIndex(ctx).
+		document.GetContent(ctx).
 			//AddDef(`\index{colours|see{retep-color}}`).
 			AddDef(builder.TeX().
 				Comment("retepcolor.go").

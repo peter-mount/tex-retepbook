@@ -3,7 +3,7 @@ package tex
 import (
 	"context"
 	"fmt"
-	"github.com/peter-mount/retep/go/document"
+	"github.com/peter-mount/retep/go/gendoc/document"
 	"github.com/peter-mount/retep/go/state"
 	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/builder"

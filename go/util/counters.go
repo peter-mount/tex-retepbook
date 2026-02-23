@@ -55,5 +55,5 @@ func (c *Counter) ForEach(f func(string, int) error) error {
 }
 
 func (c *Counter) DataSet(title string, label ...string) *Dataset[*Counter] {
-	return NewDataSet(c, "counter", title, label...)
+	return NewDataSet(c, "counter", "counter", title, label...)
 }
