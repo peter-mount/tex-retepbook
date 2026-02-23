@@ -3,6 +3,7 @@ package auxfile
 import (
 	"context"
 	"fmt"
+	"github.com/peter-mount/retep/go/state"
 	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/regex"
 	"strings"
@@ -121,10 +122,15 @@ func (a *Aux) addToc(toc *TocEntry) {
 
 	a.Toc.Replace(toc.Name, func(key string, u util.List[*TocEntry]) util.List[*TocEntry] {
 		u.Add(toc)
+
 		fileName := a.fileName
 		if !strings.Contains(fileName, "-") {
 			fileName = util.ReplaceExt(fileName, "."+toc.Name)
 		}
+
+		// Ensure we have it
+		a.global.GetFile(fileName).
+			SetFileType(state.TocFileType)
 
 		return u
 	})

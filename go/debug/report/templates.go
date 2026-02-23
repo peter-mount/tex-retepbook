@@ -156,7 +156,13 @@ func init() {
 	NewTemplate("auxFileTable", `
 <table class="auxFileTable fullWidth">
 	<thead>
-		<tr><th>Aux File</th><th class="sizeType">Lines</th><th class="sizeType">Bytes</th><th class="timestampType">Timestamp</th></tr>
+		<tr>
+			<th>Aux File</th>
+			<th class="sizeType">Lines</th>
+			<th class="sizeType">Bytes</th>
+			<th class="timestampType">Timestamp</th>
+			<th class="fileTypeType">File Type</th>
+		</tr>
 	</thead>
 	<tbody>
 		{{- range .auxFiles -}}
@@ -165,6 +171,7 @@ func init() {
 				<td>{{if ne .Lines 0}}{{.Lines}}{{end}}</td>
 				<td>{{.Size}}</td>
 				<td>{{.ModTime|timestamp}}</td>
+				<td>{{.FileType}}</td>
 			</tr>
 		{{- end -}}
 	</tbody>

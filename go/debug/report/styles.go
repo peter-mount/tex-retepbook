@@ -169,6 +169,7 @@ Template specific fields
 }
 
 {{- /* Common field type widths, do not put formatting in here */ -}}
+.fileTypeType	{ max-width: 5em; width: 5em; }
 .locType		{ max-width: 25em; width: 20em; }
 .pageType		{ width:3em; max-width:3em; }
 .referenceType 	{ width:16em; max-width:20em; }

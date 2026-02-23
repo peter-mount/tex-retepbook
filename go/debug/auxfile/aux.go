@@ -18,6 +18,7 @@ const (
 type Aux struct {
 	global   *state2.GlobalState                  // Global state
 	fileName string                               // Primary jobname.aux file
+	file     *state2.File                         // the .aux *File
 	lineNo   int                                  // current line number in .aux
 	line     string                               // current line in .aux
 	Labels   util.StringMap[util.List[*Label]]    // map of label definitions
@@ -50,10 +51,13 @@ func GetAux(ctx context.Context) *Aux {
 func ScanAuxFile(nextTask task.Task) task.Task {
 	return func(ctx context.Context) error {
 		state := state2.GetState(ctx)
+		global := state2.GetGlobalState(ctx)
 
+		fileName := util.ReplaceExt(state.FileName, ".aux")
 		aux := &Aux{
-			fileName: util.ReplaceExt(state.FileName, ".aux"),
-			global:   state2.GetGlobalState(ctx),
+			fileName: fileName,
+			file:     global.GetFile(fileName),
+			global:   global,
 		}
 
 		defer aux.Close(ctx)
