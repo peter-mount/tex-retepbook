@@ -124,7 +124,8 @@ func (i *Index) genIndex(name string) [][]*IndexRow {
 	// Now mark duplicated columns, e.g. so we group entries together
 	for _, group = range result {
 		// Work out blank entries
-		for i := len(group) - 1; i > 0; i-- {
+		gl := len(group) - 1
+		for i := gl; i > 0; i-- {
 			a, b := group[i-1], group[i]
 			ar, br := a.Row, b.Row
 			ac, bc := a.Class, b.Class
@@ -133,7 +134,14 @@ func (i *Index) genIndex(name string) [][]*IndexRow {
 					br[c] = ""
 					bc[c] = ""
 					ac[c] = "sep"
+
+					// If next rows entry is not "" then sep it as well
+					// Ensures we end the current entry
+					if (i+1) < gl && group[i+1].Row[c] != "" {
+						group[i+1].Class[c] = "sep"
+					}
 				}
+
 			}
 		}
 
@@ -141,9 +149,16 @@ func (i *Index) genIndex(name string) [][]*IndexRow {
 		for i := 1; i < len(group); i++ {
 			a := group[i]
 			ac := a.Class
+			// Set class if preceding cell is set
 			for c := 1; c < len(ac); c++ {
 				if ac[c-1] != "" {
 					ac[c] = ac[c-1]
+				}
+			}
+			// for 0, 1 & 2 only set the left most one as the others are div's so show indented on same row
+			for c := 2; c > 0; c-- {
+				if ac[c-1] != "" {
+					ac[c] = ""
 				}
 			}
 		}
