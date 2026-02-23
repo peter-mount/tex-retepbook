@@ -19,7 +19,6 @@ const (
 
 	lineFormat = "%06d: "
 
-	logFileSize  = "Log size"
 	logLineCount = "Log lines"
 	filesOpened  = "Filed read"
 	fatalError   = "Fatal Errors"

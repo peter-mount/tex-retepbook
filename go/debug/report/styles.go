@@ -159,6 +159,7 @@ Template specific fields
 .duplicatedLabels,
 .errors,
 .undefinedRefs,
+.undefinedCites,
 .warnings { width: calc(100% - 0.6em); }
 
 .fullWidth { width: calc(100% - 0.6em); }
@@ -167,6 +168,7 @@ Template specific fields
 .errors tr td:nth-child(2),
 .duplicatedLabels tr td:nth-child(5),
 .undefinedRefs tr td:nth-child(2),
+.undefinedCites tr td:nth-child(2),
 .warnings tr td:nth-child(3) {
 	max-width: 25em;
 	width: 20em;

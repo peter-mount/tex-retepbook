@@ -107,55 +107,67 @@ func init() {
 
 	// Shows a Dataset[SequentialMap[string,List[string]]]
 	NewTemplate("seqMapList", `
-{{$c:=.}}
+{{ $c := . }}
+{{ $f := 0 -}}
 {{- range $k:= $c.Data.Keys}}
 	{{- $l := $c.Data.Get $k }}
-	{{- if eq 0 (len $l) }}
-		<tr><td class="left">{{$k}}</td><td>Empty</td></tr>
-	{{- else -}}
-		{{ range $e := $l }}
-			<tr><td>{{$k}}</td><td>{{.}}</td></tr>
-			{{- $k = "" }}
-		{{- end }}
-	{{- end}}
+	{{ range $e := $l }}
+		{{- $f = 1 }}
+		<tr><td>{{$k}}</td><td>{{.}}</td></tr>
+		{{- $k = "" }}
+	{{- end }}
+{{- end}}
+{{- if eq 0 $f -}}
+	<tr><td>No results</td><td></td></tr>
 {{- end}}`)
 
 	// based on seqMapList, value column is a file reference so linked
 	NewTemplate("seqMapListLoc", `
-{{$c:=.}}
+{{ $c := . }}
+{{ $f := 0 -}}
 {{- range $k:= $c.Data.Keys}}
 	{{- $l := $c.Data.Get $k }}
-	{{- if eq 0 (len $l) }}
-		<tr><td class="left">{{$k}}</td><td>Empty</td></tr>
-	{{- else -}}
-		{{ range $e := $l }}
-			<tr><td>{{$k}}</td><td>{{.|linkFile}}</td></tr>
-			{{- $k = "" }}
-		{{- end }}
-	{{- end}}
+	{{ range $e := $l }}
+		{{- $f = 1 }}
+		<tr><td>{{$k}}</td><td>{{.|linkFile}}</td></tr>
+		{{- $k = "" }}
+	{{- end }}
+{{- end}}
+{{- if eq 0 $f -}}
+	<tr><td>No results</td><td></td></tr>
 {{- end}}`)
 
 	// Shows a [][][]string where we have outer slice blocks, then inner slice of rows and columns
 	NewTemplate("stringMultiRow", `
-{{$c:=.}}
+{{ $c := . -}}
+{{ $f := 0 -}}
 {{- range $block:= $c.Data}}
 	{{- $class := "sep" }}
 	{{- range $row := $block }}
+		{{- $f = 1 }}
 		<tr class="{{$class}}">
 		{{- range $row }}<td>{{.}}</td>{{end -}}
 		</tr>{{ $class = "" -}}
 	{{- end}}
+{{- end}}
+{{- if eq 0 $f -}}
+	<tr><td colspan="{{len $c.Headers}}">No results</td></tr>
 {{- end}}`)
 	// like stringMultiRow but value column is file reference so linked
 	NewTemplate("stringMultiRowLoc", `
-{{$c:=.}}
+{{ $c := . -}}
+{{ $f := 0 -}}
 {{- range $block:= $c.Data}}
 	{{- $class := "sep" }}
 	{{- range $row := $block }}
+		{{- $f = 1 }}
 		<tr class="{{$class}}">
 		{{- range $row }}<td>{{.|linkFileLine}}</td>{{end -}}
 		</tr>{{ $class = "" -}}
 	{{- end}}
+{{- end}}
+{{- if eq 0 $f -}}
+	<tr><td colspan="{{len $c.Headers}}">No results</td></tr>
 {{- end}}`)
 
 	// Shows a Dataset[Counter]
