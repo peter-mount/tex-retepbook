@@ -175,6 +175,15 @@ h1, h2 {
 	display: inline-block;
 }
 
+.navBody div.note {
+	padding-left: 0.3em;
+	margin-left: 0.2em;
+	margin-right: 0.2em;
+}
+.navBody div.note div {
+	font-size:80%;
+}
+
 {{/* Right align specific table columns
 
 Template specific fields

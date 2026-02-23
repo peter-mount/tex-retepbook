@@ -14,7 +14,7 @@ func init() {
 {{ range .toc -}}
 <a name="{{.Id}}"></a>
 <h3>{{.Title}}</h3>
-{{template "toc" .Data -}}
+{{includeTemplate .Template .Data -}}
 {{end}}
 `)
 

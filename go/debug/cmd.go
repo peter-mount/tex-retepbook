@@ -4,6 +4,7 @@ import (
 	"github.com/peter-mount/retep/go/debug/auxfile"
 	"github.com/peter-mount/retep/go/debug/idxfile"
 	logfile2 "github.com/peter-mount/retep/go/debug/logfile"
+	"github.com/peter-mount/retep/go/debug/nomencl"
 	"github.com/peter-mount/retep/go/debug/report"
 	"github.com/peter-mount/retep/go/state"
 	"github.com/peter-mount/retep/go/util"
@@ -36,6 +37,7 @@ var debugCommand = &cobra.Command{
 		Using(logfile2.AddLogLine).
 		Using(state.ForEachLineInFile).
 		Using(logfile2.NewLogFile).
+		Using(nomencl.ScanNomenclFile).
 		Using(idxfile.ScanIdxFiles).
 		Using(auxfile.ScanAuxFile).
 		Using(report.Manager).

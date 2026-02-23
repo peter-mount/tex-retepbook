@@ -22,14 +22,15 @@ func timestamp(t time.Time) string {
 	return t.Format("2006-01-02 15:04:05 Z07:00")
 }
 
-func expandTex(s string) string {
+func expandTex(s string) template.HTML {
 	for _, e := range expandTexStates {
 		s = strings.ReplaceAll(s, e[0], e[1])
 	}
-	return s
+	return template.HTML(s)
 }
 
 var expandTexStates = [][]string{
+	{`\\`, `<br/>`},           // \\ to line break, It's o.k. as we don't use tables here
 	{`\textbackslash `, `\`},  // Unescape \
 	{`\textbackslash{}`, `\`}, // Unescape \
 	{`\ignorespaces `, ``},    // Internal to tocs

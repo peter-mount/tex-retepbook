@@ -22,6 +22,7 @@ test:
 		github.com/peter-mount/retep/go/debug/auxfile \
 		github.com/peter-mount/retep/go/debug/idxfile \
 		github.com/peter-mount/retep/go/debug/logfile \
+		github.com/peter-mount/retep/go/debug/nomencl \
 		github.com/peter-mount/retep/go/debug/report \
 		github.com/peter-mount/retep/go/gendoc/macros \
 		github.com/peter-mount/retep/go/gendoc/synopsis \
