@@ -27,7 +27,7 @@ func init() {
 <h3>{{$f.Name}}</h3>
 <table class="index fullWidth">
 	<thead>
-		<tr><th>Item</th><th>SubItem</th><th>SubSubItem</th><th class="pageType">Page</th><th class="referenceType">Reference</th></tr>
+		<tr><th>Item</th><th class="indexPageType">Page</th><th class="referenceType">Reference</th></tr>
 	</thead>
 	<tbody>
 		{{ range $gi, $g := (index $root "indices" $f.Name) -}}
@@ -36,7 +36,7 @@ func init() {
 					<th><a name="{{ join "-" $f.Id (index $g 0).Seq }}"></a>{{(index $g 0).Group}}</th>
 					<th colspan="4"></th>
 				</tr>
-				<tr class="indexHead"><th>Item</th><th class="pageType">Page</th><th class="referenceType">Reference</th></tr>
+				<tr class="indexHead"><th>Item</th><th class="indexPageType">Page</th><th class="referenceType">Reference</th></tr>
 			{{ end -}}
 			{{ range $r := $g -}}
 				<tr>

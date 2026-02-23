@@ -53,6 +53,16 @@ func (i *Index) genIndex(name string) [][]*IndexRow {
 		return nil
 	})
 
+	r = sortIndex(r)
+	r = mergePagesByRef(r)
+
+	result := groupIndexBySeq(r)
+	result = markDuplicatedColumns(result)
+
+	return result
+}
+
+func sortIndex(r []*IndexRow) []*IndexRow {
 	// Sort so each cell by seq, index, subindex, subsubindex then page. Text is case-insensitively sorted
 	// whilst seq and page are numeric.
 	sort.SliceStable(r, func(i, j int) bool {
@@ -103,9 +113,38 @@ func (i *Index) genIndex(name string) [][]*IndexRow {
 		}
 	}
 
+	return r
+}
+
+func mergePagesByRef(r []*IndexRow) []*IndexRow {
+	var nr []*IndexRow
+	var lastRow *IndexRow
+
+	// Merge pages by ref
+	for _, e := range r {
+		if lastRow == nil {
+			lastRow = e
+		} else {
+			if e.Row[0] == lastRow.Row[0] &&
+				e.Row[1] == lastRow.Row[1] &&
+				e.Row[2] == lastRow.Row[2] &&
+				e.Row[4] == lastRow.Row[4] {
+				lastRow.Row[3] = util.Join(", ", lastRow.Row[3], e.Row[3])
+			} else {
+				nr = append(nr, e)
+				lastRow = e
+			}
+		}
+	}
+
+	return nr
+}
+
+func groupIndexBySeq(r []*IndexRow) [][]*IndexRow {
+	var result [][]*IndexRow
+
 	// Group into seq
 	lastSeq := ""
-	var result [][]*IndexRow
 	var group []*IndexRow
 	for _, e := range r {
 		if lastSeq != e.Seq {
@@ -121,8 +160,12 @@ func (i *Index) genIndex(name string) [][]*IndexRow {
 		result = append(result, group)
 	}
 
+	return result
+}
+
+func markDuplicatedColumns(result [][]*IndexRow) [][]*IndexRow {
 	// Now mark duplicated columns, e.g. so we group entries together
-	for _, group = range result {
+	for _, group := range result {
 		// Work out blank entries
 		gl := len(group) - 1
 		for i := gl; i > 0; i-- {

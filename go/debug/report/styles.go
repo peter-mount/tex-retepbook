@@ -178,6 +178,7 @@ Template specific fields
 .fileTypeType	{ max-width: 5em; width: 5em; }
 .locType		{ max-width: 25em; width: 20em; }
 .pageType		{ width:3em; max-width:3em; }
+.indexPageType	{ width:10em; max-width:10em; }
 .referenceType 	{ width:16em; max-width:20em; }
 .sectionType	{ width:5em; max-width:5em; }
 .sizeType		{ width:5em; max-width:5em; }
