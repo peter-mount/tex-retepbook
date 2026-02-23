@@ -41,4 +41,23 @@ func init() {
 </table>
 `)
 
+	report.NewTemplate("duplicatedLabels", `
+{{$c:=.}}
+{{- range $block:= $c.Data}}
+	{{- $class := "sep" }}
+	{{- range $row := $block }}
+		<tr class="{{$class}}">
+			{{- range $i, $c := $row -}}
+				{{- if eq $i 3 -}}
+					<td>{{.|expandTex}}</td>
+				{{- else if eq $i 4 -}}
+					<td>{{.|linkFileLine}}</td>
+				{{- else -}}
+					<td>{{.}}</td>
+				{{- end -}}
+			{{- end -}}
+		</tr>{{ $class = "" -}}
+	{{- end}}
+{{- end}}`)
+
 }

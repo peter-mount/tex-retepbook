@@ -78,7 +78,7 @@ func (a *Aux) Close(ctx context.Context) {
 		Put("aux", a).
 		// References
 		Put("duplicatedLabels", util.NewDataSet(a.DuplicatedLabels(),
-			"stringMultiRow",
+			"duplicatedLabels",
 			"duplicatedLabels",
 			"Duplicated Labels",
 			duplicatedLabelsColumns...))
