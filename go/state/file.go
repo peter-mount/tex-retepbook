@@ -35,8 +35,8 @@ func init() {
 		".ilg": "makeindex",
 		".log": "Log",
 		// Nomencl
-		".nlo": "Nomencl Def",
-		".nls": "Nomencl TeX",
+		".nlo": "Nomencl",
+		".nls": "Nomencl",
 		//
 		".pdf": "PDF",
 		".tex": "TeX",
