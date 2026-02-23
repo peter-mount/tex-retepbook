@@ -108,15 +108,25 @@ func newToc(ctx context.Context) error {
 	aux := GetAux(ctx)
 
 	if toc := createToc(aux.LineNo(), aux.Line()); toc != nil {
-		if util.IsVerbose() {
-			aux.Printf("NewToc %v", toc)
-		}
-
-		aux.Toc.Replace(toc.Name, func(key string, u util.List[*TocEntry]) util.List[*TocEntry] {
-			u.Add(toc)
-			return u
-		})
+		aux.addToc(toc)
 	}
 
 	return nil
+}
+
+func (a *Aux) addToc(toc *TocEntry) {
+	if util.IsVerbose() {
+		a.Printf("NewToc %v", toc)
+	}
+
+	a.Toc.Replace(toc.Name, func(key string, u util.List[*TocEntry]) util.List[*TocEntry] {
+		u.Add(toc)
+		fileName := a.fileName
+		if !strings.Contains(fileName, "-") {
+			fileName = util.ReplaceExt(fileName, "."+toc.Name)
+		}
+
+		return u
+	})
+
 }

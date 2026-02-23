@@ -16,11 +16,12 @@ const (
 
 // Aux represents the .auxfile file
 type Aux struct {
-	fileName string
-	lineNo   int
-	line     string
-	Labels   util.StringMap[util.List[*Label]]
-	Toc      util.StringMap[util.List[*TocEntry]]
+	global   *state2.GlobalState                  // Global state
+	fileName string                               // Primary jobname.aux file
+	lineNo   int                                  // current line number in .aux
+	line     string                               // current line in .aux
+	Labels   util.StringMap[util.List[*Label]]    // map of label definitions
+	Toc      util.StringMap[util.List[*TocEntry]] // map of toc's
 }
 
 func (a *Aux) FileName() string {
@@ -50,7 +51,10 @@ func ScanAuxFile(nextTask task.Task) task.Task {
 	return func(ctx context.Context) error {
 		state := state2.GetState(ctx)
 
-		aux := &Aux{fileName: util.ReplaceExt(state.FileName, ".aux")}
+		aux := &Aux{
+			fileName: util.ReplaceExt(state.FileName, ".aux"),
+			global:   state2.GetGlobalState(ctx),
+		}
 
 		defer aux.Close(ctx)
 

@@ -51,11 +51,12 @@ func (s *GlobalState) ForEachArg(f func(string) error) error {
 }
 
 type File struct {
-	fileName string
-	size     int
-	modTime  time.Time
-	lines    int
-	dir      bool
+	fileName string    // fileName
+	size     int       // Size on disk
+	modTime  time.Time // last modified time
+	dir      bool      // true if directory
+	lines    int       // number of lines if we have read from it, 0 = unread
+	fileType string    // type of file, "" if unknown
 }
 
 func (f *File) Size() int {
@@ -80,6 +81,10 @@ func (f *File) Lines() int {
 
 func (f *File) SetLines(lines int) {
 	f.lines = lines
+}
+
+func (f *File) FileType() string {
+	return f.fileType
 }
 
 // GetFile returns a *File, creating it if necessary
