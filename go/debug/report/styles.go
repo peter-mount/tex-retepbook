@@ -193,9 +193,19 @@ table.index tr.indexGroupNotFirst th { border-top: 1px solid black; }
 table.index tr.indexHead { background: #ddd; border-top: 1px solid black; border-bottom: 1px solid black; }
 table.index tr.indexHead:hover { background: #ddd; }
 table.index tr.indexHead th { border-top: 1px solid black; border-bottom: 1px solid black; }
-table.index tr td:nth-child(4) { text-align: right }
+table.index tr td:nth-child(2) { text-align: right; vertical-align: bottom; } 
+table.index tr td:nth-child(3) { vertical-align: bottom; }
 
-table.index tr td.sep { border-top: 1px solid black; }
+table.index tr td.sep, table.index tr div.sep { border-top: 1px solid black; }
+table.index div.indent0 { margin-left:  0em; }
+table.index div.indent1 { margin-left:  5em; }
+table.index div.indent2 { margin-left: 10em; }
+table.index tr td:first-child { {{- /* This ensures the div's inside the first cell align up when sep used */ -}}
+	padding-top: 0;
+	padding-right: 0;
+	padding-left: 0;
+}
+table.index div{ padding-left: 0.25em } {{- /* 0.25em was originally in td but as we removed it we need it here */ -}}
 
 </style>
 `)
