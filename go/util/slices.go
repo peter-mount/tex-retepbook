@@ -10,7 +10,18 @@ import (
 // IsNil returns true if the argument is nil.
 func IsNil(v any) bool {
 	vt := reflect.ValueOf(v)
-	return !vt.IsValid() || vt.IsZero()
+	switch vt.Kind() {
+	// For these always return false otherwise we cannot insert 0 etc
+	case reflect.Int, reflect.Int8, reflect.Int16, reflect.Int32, reflect.Int64,
+		reflect.Uint, reflect.Uint8, reflect.Uint16, reflect.Uint32, reflect.Uint64,
+		reflect.Float32, reflect.Float64,
+		reflect.Complex64, reflect.Complex128,
+		reflect.Bool:
+		return false
+
+	default:
+		return !vt.IsValid() || vt.IsZero()
+	}
 }
 
 // AppendIfNotPresent appends v to s if s does not contain v
@@ -549,7 +560,19 @@ func (m *SequentialMap[K, V]) getMap() map[K]V {
 
 // Get returns the named value or nil of not present
 func (m *SequentialMap[K, V]) Get(k K) V {
-	return m.getMap()[k]
+	v, _ := m.get(k)
+	return v
+}
+
+// ContainsKey returns true if the key exists
+func (m *SequentialMap[K, V]) ContainsKey(k K) bool {
+	_, exists := m.get(k)
+	return exists
+}
+
+func (m *SequentialMap[K, V]) get(k K) (V, bool) {
+	v, e := m.getMap()[k]
+	return v, e
 }
 
 // IsEmpty returns true if the map is empty
@@ -564,12 +587,6 @@ func (m *SequentialMap[K, V]) Size() int {
 	return len(m.m)
 }
 
-// ContainsKey returns true if the key exists
-func (m *SequentialMap[K, V]) ContainsKey(k K) bool {
-	_, exists := m.getMap()[k]
-	return exists
-}
-
 // Keys returns a slice of the keys in the map.
 func (m *SequentialMap[K, V]) Keys() []K {
 	return m.s.Slice()
@@ -582,10 +599,8 @@ func (m *SequentialMap[K, V]) Put(k K, v V) V {
 	var old V
 
 	if !IsNil(k) && !IsNil(v) {
-		m.getMap()
-
 		var exists bool
-		old, exists = m.m[k]
+		old, exists = m.get(k)
 		if !exists {
 			m.s.AddIfNotPresent(k)
 		}
@@ -606,7 +621,7 @@ func (m *SequentialMap[K, V]) Put(k K, v V) V {
 //
 // If nil is returned then the key did not exist and the factory returned nil.
 func (m *SequentialMap[K, V]) PutIfAbsent(k K, f Factory[K, V]) V {
-	v, exists := m.getMap()[k]
+	v, exists := m.get(k)
 	if !exists {
 		v = f(k)
 		m.Put(k, v)

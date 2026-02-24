@@ -17,6 +17,20 @@ func (g DataGroup) Get(i int) DataRow {
 	return g[i]
 }
 
+func (g DataGroup) GetFirst() DataRow {
+	if len(g) > 0 {
+		return g[0]
+	}
+	return nil
+}
+
+func (g DataGroup) GetLast() DataRow {
+	if l := len(g) - 1; l >= 0 {
+		return g[l]
+	}
+	return nil
+}
+
 // AddRow adds DataRow to the table.
 func (b *builder) AddRow(r DataRow) Builder {
 	// Start a new group if groupOn field differs
@@ -24,7 +38,15 @@ func (b *builder) AddRow(r DataRow) Builder {
 		b.addDataGroup()
 	}
 
-	b.group = append(b.group, r)
+	ignoreRow := false
+
+	if !b.group.IsEmpty() {
+		ignoreRow = b.task.Do(b.group, r)
+	}
+
+	if !ignoreRow {
+		b.group = append(b.group, r)
+	}
 
 	return b
 }

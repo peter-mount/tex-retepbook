@@ -11,8 +11,25 @@ func (r DataRow) IsEmpty() bool {
 }
 
 func (r DataRow) Get(i int) string {
-	if i < 0 || i > len(r) {
-		return ""
+	if r.Contains(i) {
+		return r[i]
 	}
-	return r[i]
+	return ""
+}
+
+func (r DataRow) Contains(i int) bool {
+	return i >= 0 && i < len(r)
+}
+
+// DataRowConsumer consumes data from a provider.
+type DataRowConsumer func(s ...string)
+
+// DataRowProvider will pass rows to DataRowConsumer
+type DataRowProvider func(consumer DataRowConsumer)
+
+func (b *builder) Consume(p DataRowProvider) Builder {
+	p(func(s ...string) {
+		b.AddRow(s)
+	})
+	return b
 }

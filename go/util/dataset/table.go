@@ -32,5 +32,5 @@ func (b *builder) Build() *DataSet[DataTable] {
 	t := b.table
 	b.table = nil
 
-	return newDataSet[DataTable](t, b.template, b.class, b.title, b.headers)
+	return newDataSet[DataTable](t, b.template, b.class, b.title, b.headers.Keys())
 }
