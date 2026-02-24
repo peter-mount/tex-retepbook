@@ -2,6 +2,7 @@ package report
 
 import (
 	"github.com/peter-mount/retep/go/util"
+	"github.com/peter-mount/retep/go/util/dataset"
 	"slices"
 	"testing"
 )
@@ -19,12 +20,12 @@ func Test_getTitle(t *testing.T) {
 	}{
 		{
 			name: "DataSet",
-			args: util.NewDataSet([]string{}, "template", "class", "title", "header"),
+			args: dataset.NewDataSet([]string{}, "template", "class", "title", "header"),
 			want: "title",
 		},
 		{
 			name: "DataSet",
-			args: util.NewDataSet([]int{}, "template", "class", "list of integers", "header"),
+			args: dataset.NewDataSet([]int{}, "template", "class", "list of integers", "header"),
 			want: "list of integers",
 		},
 		{

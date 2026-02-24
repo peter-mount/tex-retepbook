@@ -1,4 +1,6 @@
-package util
+package dataset
+
+import "github.com/peter-mount/retep/go/util"
 
 type Counter map[string]int
 
@@ -29,7 +31,7 @@ func (c *Counter) Size() int {
 }
 
 func (c *Counter) Keys() []string {
-	return SortMapKeysInsensitive(*c)
+	return util.SortMapKeysInsensitive(*c)
 }
 
 func (c *Counter) Set(k string, v int) {
@@ -51,7 +53,7 @@ func (c *Counter) ForEach(f func(string, int) error) error {
 	if *c == nil {
 		return nil
 	}
-	return ForEachMapSortedInsensitiveKey(*c, f)
+	return util.ForEachMapSortedInsensitiveKey(*c, f)
 }
 
 func (c *Counter) DataSet(title string, label ...string) *DataSet[*Counter] {

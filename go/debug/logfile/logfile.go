@@ -8,6 +8,7 @@ import (
 	report2 "github.com/peter-mount/retep/go/debug/report"
 	state2 "github.com/peter-mount/retep/go/state"
 	"github.com/peter-mount/retep/go/util"
+	"github.com/peter-mount/retep/go/util/dataset"
 	"github.com/peter-mount/retep/go/util/task"
 	"path/filepath"
 )
@@ -32,14 +33,14 @@ type LogFile struct {
 	Aux            *auxfile.Aux                                    // Aux file
 	LineBuffer     util.LineBuffer                                 // Buffer of lines being processed
 	concatNext     bool                                            // if true then we wait for the next line before passing to consumers
-	stats          util.Counter                                    // Statistics
-	counters       util.Counter                                    // map of our counters and their values
+	stats          dataset.Counter                                 // Statistics
+	counters       dataset.Counter                                 // map of our counters and their values
 	packages       util.StringMap[[]*File]                         //Map of packages and the line numbers in log file they were referenced
 	texFiles       util.StringMap[*File]                           // Map of tex files processed and the line numbers in log file they were referenced
-	outputFiles    util.Counter                                    // map of files written to
+	outputFiles    dataset.Counter                                 // map of files written to
 	CurrentFile    *File                                           // Name of current tex file
 	fileStack      util.Stack[*File]                               // stack of files
-	fileExtensions util.Counter                                    // Counter of file extensions
+	fileExtensions dataset.Counter                                 // Counter of file extensions
 	errors         util.SequentialMap[string, util.List[*Error]]   // Errors
 	warnings       util.SequentialMap[string, util.List[*Warning]] // Warnings
 	undefinedCites util.SequentialMap[string, util.List[string]]   // Undefined citations
@@ -58,7 +59,7 @@ func (log *LogFile) TexFiles() util.StringMap[*File] {
 	return log.texFiles
 }
 
-func (log *LogFile) OutputFiles() *util.Counter {
+func (log *LogFile) OutputFiles() *dataset.Counter {
 	return &log.outputFiles
 }
 
@@ -113,19 +114,17 @@ func (log *LogFile) Close(ctx context.Context) {
 	// Tally the number of files written
 	log.stats.Set(filesWritten, log.outputFiles.Size())
 
-	log.undefinedControlSequence()
-
 	report2.GetReport(ctx).
 		Put("log", log).
 		Put("logfile", util.StripCWD(log.LogFileName)).
 		//Put("stats", log.stats).
 		Group("references").
-		Add(util.NewDataSet(&log.undefinedRefs, // Must pass address else Size() is inaccessible
+		Add(dataset.NewDataSet(&log.undefinedRefs, // Must pass address else Size() is inaccessible
 								"seqMapListLoc",
 								"undefinedRefs",
 								"Undefined References",
 								"Reference", "Location")).
-		Add(util.NewDataSet(&log.undefinedCites, // Must pass address else Size() is inaccessible
+		Add(dataset.NewDataSet(&log.undefinedCites, // Must pass address else Size() is inaccessible
 			"seqMapListLoc",
 			"undefinedCites",
 			"Undefined Citations",
@@ -133,12 +132,17 @@ func (log *LogFile) Close(ctx context.Context) {
 		End().
 		// errors/warnings
 		Group("errors").
-		Add(util.NewDataSet(log.reportErrorBreakdown(),
+		Add(dataset.NewDataSet(log.undefinedControlSequence(),
+			"stringMultiRowLoc",
+			"controlSequence",
+			" Control Sequence",
+			"Control Sequence", "File", "Line")).
+		Add(dataset.NewDataSet(log.reportErrorBreakdown(),
 			"stringMultiRowLoc",
 			"errors",
 			"Errors",
 			"Error", "Location")).
-		Add(util.NewDataSet(log.reportWarnings(),
+		Add(dataset.NewDataSet(log.reportWarnings(),
 			"stringMultiRowLoc",
 			"warnings",
 			"Warnings",
@@ -146,7 +150,7 @@ func (log *LogFile) Close(ctx context.Context) {
 		End().
 		//
 		Group("files").
-		Add(util.NewDataSet(log.reportFiles(), "logFileList", "logFileList", "Files Opened")).
+		Add(dataset.NewDataSet(log.reportFiles(), "logFileList", "logFileList", "Files Opened")).
 		End().
 		// Statistics
 		Group("statistics").

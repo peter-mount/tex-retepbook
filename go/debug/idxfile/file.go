@@ -3,6 +3,7 @@ package idxfile
 import (
 	"github.com/peter-mount/retep/go/state"
 	"github.com/peter-mount/retep/go/util"
+	"github.com/peter-mount/retep/go/util/dataset"
 	"sort"
 	"strconv"
 	"strings"
@@ -56,7 +57,7 @@ func (i *Index) closeIndex() {
 		if name == i.state.PackageName {
 			title = mainIndexTitle
 		}
-		g.Add(util.NewDataSet(r, "index", "index", title))
+		g.Add(dataset.NewDataSet(r, "index", "index", title))
 
 		return nil
 	})

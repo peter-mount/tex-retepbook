@@ -206,6 +206,7 @@ Template specific fields
 { text-align:right; }
 
 {{/* These tables fill the entire width of the page */ -}}
+.controlSequence,
 .duplicatedLabels,
 .errors,
 .undefinedRefs,
@@ -215,6 +216,7 @@ Template specific fields
 .fullWidth { width: calc(100% - 0.6em); }
 
 {{/* Location fields */ -}}
+.controlSequence tr td:nth-child(2),
 .errors tr td:nth-child(2),
 .undefinedRefs tr td:nth-child(2),
 .undefinedCites tr td:nth-child(2),
@@ -227,12 +229,17 @@ Template specific fields
 .fileTypeType	{ max-width: 5em; width: 5em; }
 .locType		{ max-width: 25em; width: 20em; }
 .pageType		{ width:3em; max-width:3em; }
+
+table.controlSequence tr td:nth-child(3),
 .indexPageType	{ width:10em; max-width:10em; }
+
 .referenceType 	{ width:16em; max-width:20em; }
 .sectionType	{ width:5em; max-width:5em; }
 .sizeType		{ width:5em; max-width:5em; }
 .timestampType 	{ width:16em; max-width:11em; }
 .tocType 		{ width:8em; max-width:8em; }
+
+table.controlSequence tr td:nth-child(3) { text-align: right; }
 
 table.index { border-top: 0 }
 table.index thead {display:none;}

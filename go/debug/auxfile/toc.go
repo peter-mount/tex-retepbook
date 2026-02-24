@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"github.com/peter-mount/retep/go/state"
 	"github.com/peter-mount/retep/go/util"
+	"github.com/peter-mount/retep/go/util/dataset"
 	"github.com/peter-mount/retep/go/util/regex"
 	"strings"
 )
@@ -158,7 +159,7 @@ func (a *Aux) closeToc() {
 		if title == "" {
 			title = k
 		}
-		g.Add(util.NewDataSet(v, "toc", "toc", title))
+		g.Add(dataset.NewDataSet(v, "toc", "toc", title))
 		return nil
 	})
 }

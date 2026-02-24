@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"github.com/peter-mount/retep/go/util"
+	"github.com/peter-mount/retep/go/util/dataset"
 	"io"
 	"strings"
 )
@@ -28,7 +29,7 @@ func GetReport(ctx context.Context) Report {
 // cannot call this report as that causes package imports to break
 type reporter struct {
 	properties map[string]any
-	stats      util.List[*util.DataSet[*util.Counter]]
+	stats      util.List[*dataset.DataSet[*dataset.Counter]]
 	groups     util.StringMap[Group]
 }
 
@@ -51,9 +52,9 @@ func (r *reporter) Group(n string) Group {
 	return r.groups.PutIfAbsent(n, r.newGroup)
 }
 
-func (r *reporter) statistics() []*util.DataSet[*util.Counter] {
+func (r *reporter) statistics() []*dataset.DataSet[*dataset.Counter] {
 	fmt.Println("statistics", r.stats.Size())
-	r.stats.Sort(func(a *util.DataSet[*util.Counter], b *util.DataSet[*util.Counter]) bool {
+	r.stats.Sort(func(a *dataset.DataSet[*dataset.Counter], b *dataset.DataSet[*dataset.Counter]) bool {
 		return strings.ToLower(a.Title) < strings.ToLower(b.Title)
 	})
 

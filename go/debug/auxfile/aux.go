@@ -6,6 +6,7 @@ import (
 	"github.com/peter-mount/retep/go/debug/report"
 	state2 "github.com/peter-mount/retep/go/state"
 	"github.com/peter-mount/retep/go/util"
+	"github.com/peter-mount/retep/go/util/dataset"
 	"github.com/peter-mount/retep/go/util/task"
 	"strconv"
 )
@@ -87,12 +88,12 @@ func (a *Aux) Close() {
 		Put("aux", a).
 		// References
 		Group("references").
-		Add(util.NewDataSet(a.duplicatedLabels(),
+		Add(dataset.NewDataSet(a.duplicatedLabels(),
 			"duplicatedLabels",
 			"duplicatedLabels",
 			"Duplicated Labels",
 			duplicatedLabelsColumns...)).
-		Add(util.NewDataSet(a.labelList(),
+		Add(dataset.NewDataSet(a.labelList(),
 			"duplicatedLabels",
 			"duplicatedLabels",
 			"~Declared Labels",

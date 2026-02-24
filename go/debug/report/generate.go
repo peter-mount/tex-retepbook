@@ -5,6 +5,7 @@ import (
 	"errors"
 	state2 "github.com/peter-mount/retep/go/state"
 	"github.com/peter-mount/retep/go/util"
+	"github.com/peter-mount/retep/go/util/dataset"
 	"github.com/peter-mount/retep/go/util/task"
 	"io"
 )
@@ -38,7 +39,7 @@ func Manager(a task.Task) task.Task {
 			err = global.CreateFile(destFile, func(w io.Writer) error {
 				return rep.
 					Group("files").
-					Add(util.NewDataSet(global.GetFiles(), "auxFileTable", "auxFileTable", "Aux Files")).
+					Add(dataset.NewDataSet(global.GetFiles(), "auxFileTable", "auxFileTable", "Aux Files")).
 					End().
 					execute(w)
 			})
