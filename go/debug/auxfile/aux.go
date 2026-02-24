@@ -95,10 +95,12 @@ func (a *Aux) Close() {
 		Title("Duplicated Labels").
 		GroupBy("Label").
 		Blank("Label").
-		Header("Section").
-		Style("Page").AlignRight().End().
+		Style("Section").CellWidth(6).End().
+		Style("Page").AlignRight().CellWidth(6).End().
+		ExcludeDuplicate("Section", "Page").
+		Merge("Section", "Page", ", ").
 		Blank("Text").
-		Blank("Type").
+		Style("Type").CellWidth(5).End().
 		Consume(a.duplicatedLabels).
 		Build().
 		//
@@ -109,10 +111,11 @@ func (a *Aux) Close() {
 		Title("~Declared Labels").
 		GroupBy("Label").
 		Blank("Label").
-		Header("Section").
-		Style("Page").AlignRight().End().
+		Style("Section").CellWidth(6).End().
+		Style("Page").AlignRight().CellWidth(4).End().
 		Blank("Text").
 		Blank("Type").
+		Style("Type").CellWidth(5).End().
 		Consume(a.labelList).
 		Build().
 		End()
