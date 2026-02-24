@@ -2,6 +2,7 @@ package logfile
 
 import (
 	"github.com/peter-mount/retep/go/util"
+	"github.com/peter-mount/retep/go/util/dataset"
 )
 
 type File struct {
@@ -52,6 +53,36 @@ type FileList struct {
 	Opened string
 }
 
+func (log *LogFile) filesOpened(p dataset.DataRowConsumer) {
+	if log.texFiles.IsEmpty() {
+		return
+	}
+
+	_ = log.texFiles.ForEachSliceStable(
+		util.StripCWDSlicer,
+		func(k string, file *File) error {
+			if SkipFile(k) {
+				return nil
+			}
+
+			k = util.StripCWD(k)
+
+			found := false
+			imports := file.imports.Search(FileNoSkip)
+			importer := file.importer.Search(FileNoSkip)
+			for !(imports.IsEmpty() && importer.IsEmpty()) {
+				found = true
+				p(k, imports.RemoveFirst().RelFileName(), importer.RemoveFirst().RelFileName())
+			}
+
+			// Handle a file which imports no non-skipped file
+			if !found {
+				p(k, "", "")
+			}
+
+			return nil
+		})
+}
 func (log *LogFile) reportFiles() []FileList {
 	//s.SetHeaders("File", "Opens", "Opened by")
 

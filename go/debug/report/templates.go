@@ -62,7 +62,7 @@ func init() {
 {{template "idxBody" $root}}
 
 <h2>Files</h2>
-{{range .files}}{{includeTemplate .Template .}}{{end}}
+{{range .files}}{{template "dataset" .}}{{end}}
 
 {{template "logFileList" $root}}
 

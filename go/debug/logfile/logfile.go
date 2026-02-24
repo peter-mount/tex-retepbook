@@ -159,7 +159,18 @@ func (log *LogFile) Close(ctx context.Context) {
 		End().
 		//
 		Group("files").
-		Add(dataset.NewDataSet(log.reportFiles(), "logFileList", "logFileList", "Files Opened")).
+		AddDataSet().
+		Template("stringMultiRow").
+		Class("logFileList").
+		Title("Files Opened").
+		GroupBy("File").
+		Blank("File").
+		Header("Opens").
+		Header("Opened by").
+		Consume(log.filesOpened).
+		Build().
+		//
+		//Add(dataset.NewDataSet(log.reportFiles(), "logFileList", "logFileList", "Files Opened")).
 		End().
 		// Statistics
 		Group("statistics").

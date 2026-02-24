@@ -4,9 +4,11 @@ import (
 	"bufio"
 	"fmt"
 	"github.com/peter-mount/retep/go/util"
+	"github.com/peter-mount/retep/go/util/dataset"
 	"io"
 	"os"
 	"path/filepath"
+	"strconv"
 	"time"
 )
 
@@ -194,13 +196,15 @@ func (s *GlobalState) OpenFileLines(fileName string, f func(int, string) error) 
 	})
 }
 
-func (s *GlobalState) GetFiles() []*File {
-	var r []*File
+func (s *GlobalState) GetFiles(p dataset.DataRowConsumer) {
 	_ = s.files.ForEachSortedInsensitiveKey(func(_ string, file *File) error {
 		if !file.IsDir() {
-			r = append(r, file)
+			p(file.FileName(),
+				strconv.Itoa(file.Lines()),
+				strconv.Itoa(file.Size()),
+				file.ModTime().Format("2006-01-02 15:04:05 Z07:00"),
+				file.FileType())
 		}
 		return nil
 	})
-	return r
 }
