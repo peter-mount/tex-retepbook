@@ -11,6 +11,7 @@ import (
 	"github.com/peter-mount/retep/go/util/dataset"
 	"github.com/peter-mount/retep/go/util/task"
 	"path/filepath"
+	"strings"
 )
 
 const (
@@ -119,16 +120,33 @@ func (log *LogFile) Close(ctx context.Context) {
 		Put("logfile", util.StripCWD(log.LogFileName)).
 		//Put("stats", log.stats).
 		Group("references").
-		Add(dataset.NewDataSet(&log.undefinedRefs, // Must pass address else Size() is inaccessible
-								"seqMapListLoc",
-								"undefinedRefs",
-								"Undefined References",
-								"Reference", "Location")).
-		Add(dataset.NewDataSet(&log.undefinedCites, // Must pass address else Size() is inaccessible
-			"seqMapListLoc",
-			"undefinedCites",
-			"Undefined Citations",
-			"Citation", "Location")).
+		//
+		AddDataSet().
+		FullWidth().
+		Template("stringMultiRow").
+		Class("undefinedRefs").
+		Title("Undefined References").
+		GroupBy("Reference").
+		Blank("Reference").
+		//Merge("File", "Line", ", ").
+		Style("File").CellWidth(25).End().
+		Style("Line").CellWidth(8).AlignRight().End().
+		Consume(log.getUndefinedRefs).
+		Build().
+		//
+		AddDataSet().
+		FullWidth().
+		Template("stringMultiRow").
+		Class("undefinedCites").
+		Title("Undefined Citations").
+		GroupBy("Citation").
+		Blank("Citation").
+		Style("File").CellWidth(25).End().
+		Style("Line").CellWidth(8).AlignRight().End().
+		Merge("File", "Line", ", ").
+		Consume(log.getUndefinedCites).
+		Build().
+		//
 		End().
 		// errors/warnings
 		Group("errors").
@@ -177,4 +195,32 @@ func (log *LogFile) Close(ctx context.Context) {
 		Add(log.stats.DataSet("Stats", "Statistic", "Count")).
 		Add(log.counters.DataSet("Counters", "Counter", "Count")).
 		End()
+}
+
+func (log *LogFile) getUndefinedRefs(consumer dataset.DataRowConsumer) {
+	_ = log.undefinedRefs.ForEach(func(key string, l util.List[string]) error {
+		for _, e := range l {
+			s := strings.SplitN(e, ":", 2)
+			lineNo := ""
+			if len(s) == 2 {
+				lineNo = s[1]
+			}
+			consumer(key, s[0], lineNo)
+		}
+		return nil
+	})
+}
+
+func (log *LogFile) getUndefinedCites(consumer dataset.DataRowConsumer) {
+	_ = log.undefinedCites.ForEach(func(key string, l util.List[string]) error {
+		for _, e := range l {
+			s := strings.SplitN(e, ":", 2)
+			lineNo := ""
+			if len(s) == 2 {
+				lineNo = s[1]
+			}
+			consumer(key, s[0], lineNo)
+		}
+		return nil
+	})
 }
