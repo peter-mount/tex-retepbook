@@ -4,43 +4,51 @@ import (
 	"github.com/peter-mount/retep/go/util"
 )
 
-type Builder interface {
-	Template(s string) Builder
-	Class(s string) Builder
-	Title(s string) Builder
+type Builder[A any] interface {
+	Template(s string) Builder[A]
+	Class(s string) Builder[A]
+	Title(s string) Builder[A]
+
+	FullWidth() Builder[A]
 
 	// Header adds the specified header, if it doesn't already exist
-	Header(s string) Builder
+	Header(s string) Builder[A]
+
+	Style(s string) Style[A]
 
 	// GroupBy will group by the specified columns
-	GroupBy(col string, cols ...string) Builder
+	GroupBy(col string, cols ...string) Builder[A]
 
 	// Blank column if it's the same as the preceding one
-	Blank(col string) Builder
+	Blank(col string) Builder[A]
 
 	// Merge column with if column col is identical. sep is the separator to use
-	Merge(col, with, sep string) Builder
+	Merge(col, with, sep string) Builder[A]
 
 	// ExcludeDuplicate will exclude the row if all the supplied columns are identical
-	ExcludeDuplicate(col string, cols ...string) Builder
+	ExcludeDuplicate(col string, cols ...string) Builder[A]
 
 	// Consume requests rows from a DataRowProvider
-	Consume(p DataRowProvider) Builder
+	Consume(p DataRowProvider) Builder[A]
 
 	// AddRow adds a DataRow
-	AddRow(r DataRow) Builder
+	AddRow(r DataRow) Builder[A]
 
 	// Build builds the final DataSet
-	Build() *DataSet[DataTable]
+	Build() A
 }
 
-type builder struct {
-	template string
-	class    string
-	title    string
-	headers  util.SequentialMap[string, int]
+type builder[A any] struct {
+	handler    Handler[A]
+	template   string
+	class      string
+	title      string
+	id         string
+	tableClass string
+	headers    util.SequentialMap[string, int]
+	classes    []*style[A]
 
-	groupOn int
+	fullWidth bool
 
 	task task
 
@@ -49,37 +57,53 @@ type builder struct {
 	table DataTable
 }
 
-func New() Builder {
-	return &builder{}
+func New[A any](handler Handler[A]) Builder[A] {
+	return &builder[A]{
+		handler: handler,
+	}
 }
 
-func (b *builder) Template(s string) Builder {
+type Handler[A interface{}] interface {
+	PutDataSet(any) A
+	SetStyle(string, string)
+}
+
+func (b *builder[A]) Template(s string) Builder[A] {
 	b.template = s
 	return b
 }
 
-func (b *builder) Class(s string) Builder {
+func (b *builder[A]) Class(s string) Builder[A] {
 	b.class = s
 	return b
 }
 
-func (b *builder) Title(s string) Builder {
+func (b *builder[A]) Title(s string) Builder[A] {
 	b.title = s
+	b.id = util.GenID(b.title)
+	b.tableClass = "ds" + b.id
 	return b
 }
 
-func (b *builder) Header(s string) Builder {
+func (b *builder[A]) Header(s string) Builder[A] {
 	b.header(s)
 	return b
 }
 
-func (b *builder) header(s string) int {
+func (b *builder[A]) header(s string) int {
 	return b.headers.PutIfAbsent(s, func(s string) int {
-		return b.headers.Size()
+		i := b.headers.Size()
+
+		// Ensure b.classes has the same size
+		for len(b.classes) <= i {
+			b.classes = append(b.classes, nil)
+		}
+
+		return i
 	})
 }
 
-func (b *builder) headerIds(s string, a []string) []int {
+func (b *builder[A]) headerIds(s string, a []string) []int {
 	var r []int
 	r = append(r, b.header(s))
 	for _, e := range a {

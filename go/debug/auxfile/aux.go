@@ -6,7 +6,6 @@ import (
 	"github.com/peter-mount/retep/go/debug/report"
 	state2 "github.com/peter-mount/retep/go/state"
 	"github.com/peter-mount/retep/go/util"
-	"github.com/peter-mount/retep/go/util/dataset"
 	"github.com/peter-mount/retep/go/util/task"
 	"strconv"
 )
@@ -88,30 +87,34 @@ func (a *Aux) Close() {
 		Put("aux", a).
 		// References
 		Group("references").
-		Add(dataset.New().
-			Template("duplicatedLabels").
-			Class("duplicatedLabels").
-			Title("Duplicated Labels").
-			GroupBy("Label").
-			Blank("Label").
-			Header("Section").
-			Header("Page").
-			Blank("Text").
-			Blank("Type").
-			Consume(a.duplicatedLabels).
-			Build()).
-		Add(dataset.New().
-			Template("duplicatedLabels").
-			Class("duplicatedLabels").
-			Title("~Declared Labels").
-			GroupBy("Label").
-			Blank("Label").
-			Header("Section").
-			Header("Page").
-			Blank("Text").
-			Blank("Type").
-			Consume(a.labelList).
-			Build()).
+		//
+		AddDataSet().
+		FullWidth().
+		Template("duplicatedLabels").
+		Class("duplicatedLabels").
+		Title("Duplicated Labels").
+		GroupBy("Label").
+		Blank("Label").
+		Header("Section").
+		Style("Page").AlignRight().End().
+		Blank("Text").
+		Blank("Type").
+		Consume(a.duplicatedLabels).
+		Build().
+		//
+		AddDataSet().
+		FullWidth().
+		Template("duplicatedLabels").
+		Class("duplicatedLabels").
+		Title("~Declared Labels").
+		GroupBy("Label").
+		Blank("Label").
+		Header("Section").
+		Style("Page").AlignRight().End().
+		Blank("Text").
+		Blank("Type").
+		Consume(a.labelList).
+		Build().
 		End()
 }
 

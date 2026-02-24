@@ -1,5 +1,9 @@
 package dataset
 
+import (
+	"github.com/peter-mount/retep/go/util"
+)
+
 type DataTable []DataGroup
 
 func (t DataTable) Size() int {
@@ -18,19 +22,32 @@ func (t DataTable) Get(i int) DataGroup {
 }
 
 // appends a DataGroup into the DataTable handling groupings
-func (b *builder) addDataGroup() {
+func (b *builder[A]) addDataGroup() {
 	if !b.group.IsEmpty() {
 		b.table = append(b.table, b.group)
 	}
 	b.group = nil
 }
 
-func (b *builder) Build() *DataSet[DataTable] {
+func (b *builder[A]) Build() A {
 	// Close off any open group
 	b.addDataGroup()
 
 	t := b.table
 	b.table = nil
 
-	return newDataSet[DataTable](t, b.template, b.class, b.title, b.headers.Keys())
+	if b.fullWidth {
+		b.handler.SetStyle("table."+b.tableClass, width+":calc(100% - 0.6em);")
+	}
+
+	for _, c := range b.classes {
+		c.build(b.handler.SetStyle)
+	}
+
+	return b.handler.PutDataSet(newDataSet[DataTable](
+		t,
+		b.template, util.JoinNonBlank(" ", b.class, b.tableClass),
+		b.id,
+		b.title,
+		b.headers.Keys()))
 }

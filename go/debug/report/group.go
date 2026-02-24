@@ -3,6 +3,7 @@ package report
 import (
 	"fmt"
 	"github.com/peter-mount/retep/go/util"
+	"github.com/peter-mount/retep/go/util/dataset"
 	"reflect"
 	"strings"
 )
@@ -10,6 +11,8 @@ import (
 type Group interface {
 	Add(any) Group
 	End() Report
+
+	AddDataSet() dataset.Builder[Group]
 
 	SortWith(Sorter) Group
 	entries() []any
@@ -20,6 +23,22 @@ type group struct {
 	name   string
 	sorter Sorter
 	m      util.StringMap[any]
+}
+
+type groupHandler struct {
+	g *group
+}
+
+func (r *groupHandler) PutDataSet(v any) Group {
+	return r.g.Add(v)
+}
+
+func (r *groupHandler) SetStyle(k string, v string) {
+	r.g.r.SetStyle(k, v)
+}
+
+func (g *group) AddDataSet() dataset.Builder[Group] {
+	return dataset.New[Group](&groupHandler{g: g})
 }
 
 type Sorter func(string, string) bool

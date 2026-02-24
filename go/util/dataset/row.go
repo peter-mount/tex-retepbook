@@ -27,7 +27,7 @@ type DataRowConsumer func(s ...string)
 // DataRowProvider will pass rows to DataRowConsumer
 type DataRowProvider func(consumer DataRowConsumer)
 
-func (b *builder) Consume(p DataRowProvider) Builder {
+func (b *builder[A]) Consume(p DataRowProvider) Builder[A] {
 	p(func(s ...string) {
 		b.AddRow(s)
 	})

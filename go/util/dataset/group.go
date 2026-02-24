@@ -32,7 +32,7 @@ func (g DataGroup) GetLast() DataRow {
 }
 
 // AddRow adds DataRow to the table.
-func (b *builder) AddRow(r DataRow) Builder {
+func (b *builder[A]) AddRow(r DataRow) Builder[A] {
 	ignoreRow := false
 
 	if !b.group.IsEmpty() {

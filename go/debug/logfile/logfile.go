@@ -132,21 +132,20 @@ func (log *LogFile) Close(ctx context.Context) {
 		End().
 		// errors/warnings
 		Group("errors").
-		Add(dataset.New().
-			Template("stringMultiRowLoc").
-			Class("controlSequence").
-			Title(" Control Sequence").
-			GroupBy("Control Sequence").
-			Blank("Control Sequence").
-			ExcludeDuplicate("File", "Line").
-			Merge("File", "Line", ", ").
-			Consume(log.provideUndefinedControlSequence).
-			Build()).
-		//Add(dataset.NewDataSet(log.undefinedControlSequence(),
-		//	"stringMultiRowLoc",
-		//	"controlSequence",
-		//	" Control Sequence",
-		//	"Control Sequence", "File", "Line")).
+		AddDataSet().
+		//
+		FullWidth().
+		Template("stringMultiRowLoc").
+		Class("controlSequence").
+		Title(" Control Sequence").
+		GroupBy("Control Sequence").
+		Blank("Control Sequence").
+		Style("Control Sequence").CellWidth(25).End().
+		ExcludeDuplicate("File", "Line").
+		Merge("File", "Line", ", ").
+		Consume(log.provideUndefinedControlSequence).
+		Build().
+		//
 		Add(dataset.NewDataSet(log.reportErrorBreakdown(),
 			"stringMultiRowLoc",
 			"errors",

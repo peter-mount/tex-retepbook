@@ -198,16 +198,10 @@ Template specific fields
 .auxFileTable > tbody > tr > td:nth-child(3),
 .counter > tbody > tr > td:nth-child(2),
 .toc > tbody > tr > td:nth-child(3),
-
-{{- /* Dataset classes */ -}}
-
-.duplicatedLabels > tbody > tr > td:nth-child(3),
 .warnings > tbody > tr > td:nth-child(2)
 { text-align:right; }
 
 {{/* These tables fill the entire width of the page */ -}}
-.controlSequence,
-.duplicatedLabels,
 .errors,
 .undefinedRefs,
 .undefinedCites,
@@ -216,7 +210,6 @@ Template specific fields
 .fullWidth { width: calc(100% - 0.6em); }
 
 {{/* Location fields */ -}}
-.controlSequence tr td:nth-child(2),
 .errors tr td:nth-child(2),
 .undefinedRefs tr td:nth-child(2),
 .undefinedCites tr td:nth-child(2),
@@ -272,6 +265,11 @@ a.index {
 	font-size: 80%;
 	text-align: center;
 }
+
+{{range .styles}}{{css .Key}} {
+{{range .Value}}{{css .}};{{end}}
+}{{end}}
+
 </style>
 `)
 

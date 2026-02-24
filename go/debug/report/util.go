@@ -22,6 +22,7 @@ func NewTemplate(name, text string) {
 				"linkFile":        linkFile,
 				"linkFileLine":    linkFileLine,
 				"timestamp":       timestamp,
+				"css":             func(s string) template.CSS { return template.CSS(s) },
 			})
 	}
 	_, err := rootTemplate.New(name).Parse(text)

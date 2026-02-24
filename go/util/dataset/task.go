@@ -27,7 +27,7 @@ func (a task) Do(r DataRow) bool {
 	return a(r)
 }
 
-func (b *builder) GroupBy(col string, cols ...string) Builder {
+func (b *builder[A]) GroupBy(col string, cols ...string) Builder[A] {
 	colIds := b.headerIds(col, cols)
 	b.task = b.task.Then(func(r DataRow) bool {
 		if !colsMatch(colIds, b.group.GetLast(), r) {
@@ -39,7 +39,7 @@ func (b *builder) GroupBy(col string, cols ...string) Builder {
 	return b
 }
 
-func (b *builder) Blank(col string) Builder {
+func (b *builder[A]) Blank(col string) Builder[A] {
 	blankId := b.header(col)
 	b.task = b.task.Then(func(r DataRow) bool {
 		if r.Contains(blankId) {
@@ -64,7 +64,7 @@ func (b *builder) Blank(col string) Builder {
 	return b
 }
 
-func (b *builder) ExcludeDuplicate(col string, cols ...string) Builder {
+func (b *builder[A]) ExcludeDuplicate(col string, cols ...string) Builder[A] {
 	colIds := b.headerIds(col, cols)
 	b.task = b.task.Then(func(r DataRow) bool {
 		return colsMatch(colIds, b.group.GetLast(), r)
@@ -87,7 +87,7 @@ func colsMatch(colIds []int, r1, r2 DataRow) bool {
 	return true
 }
 
-func (b *builder) Merge(col, with, sep string) Builder {
+func (b *builder[A]) Merge(col, with, sep string) Builder[A] {
 	group := b.header(col)
 	merge := b.header(with)
 	b.task = b.task.Then(func(r DataRow) bool {

@@ -14,6 +14,8 @@ type Report interface {
 	Get(string) any
 	Group(string) Group
 
+	AddDataSet(k string) dataset.Builder[Report]
+
 	execute(w io.Writer) error
 	withKey(ctx context.Context) context.Context
 }
@@ -31,6 +33,7 @@ type reporter struct {
 	properties map[string]any
 	stats      util.List[*dataset.DataSet[*dataset.Counter]]
 	groups     util.StringMap[Group]
+	styles     util.SequentialMap[string, []string]
 }
 
 func newReport() Report {
@@ -41,6 +44,36 @@ func newReport() Report {
 
 func (r *reporter) Put(k string, v any) Report {
 	r.properties[k] = v
+	return r
+}
+
+func (r *reporter) AddDataSet(k string) dataset.Builder[Report] {
+	return dataset.New[Report](&reportHandler{
+		r: r,
+		k: k,
+	})
+}
+
+type reportHandler struct {
+	r *reporter
+	k string
+}
+
+func (r *reportHandler) PutDataSet(v any) Report {
+	return r.r.Put(r.k, v)
+}
+
+func (r *reportHandler) SetStyle(k string, v string) {
+	fmt.Printf("RHD SetStyle %q\n%v\n", k, v)
+	r.r.SetStyle(k, v)
+}
+
+func (r *reporter) SetStyle(k string, v string) Report {
+	if len(v) > 0 {
+		r.styles.Replace(k, func(k string, i []string) []string {
+			return append(i, v)
+		})
+	}
 	return r
 }
 
@@ -69,6 +102,8 @@ func (r *reporter) execute(w io.Writer) error {
 		r.Put(k, g.entries())
 		return nil
 	})
+
+	r.Put("styles", r.styles.Values())
 
 	return rootTemplate.ExecuteTemplate(w,
 		"report",

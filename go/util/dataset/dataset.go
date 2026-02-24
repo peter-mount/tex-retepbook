@@ -13,12 +13,12 @@ type DataSet[V any] struct {
 }
 
 func NewDataSet[V any](data V, template, class, title string, headers ...string) *DataSet[V] {
-	return newDataSet(data, template, class, title, headers)
+	return newDataSet(data, template, class, util.GenID(title), title, headers)
 }
 
-func newDataSet[V any](data V, template, class, title string, headers []string) *DataSet[V] {
+func newDataSet[V any](data V, template, class, id, title string, headers []string) *DataSet[V] {
 	return &DataSet[V]{
-		Id:       util.GenID(title),
+		Id:       id,
 		Class:    class,
 		Title:    title,
 		Headers:  headers,
