@@ -33,15 +33,10 @@ func (g DataGroup) GetLast() DataRow {
 
 // AddRow adds DataRow to the table.
 func (b *builder) AddRow(r DataRow) Builder {
-	// Start a new group if groupOn field differs
-	if !b.group.IsEmpty() && b.group.Get(0).Get(b.groupOn) != r.Get(b.groupOn) {
-		b.addDataGroup()
-	}
-
 	ignoreRow := false
 
 	if !b.group.IsEmpty() {
-		ignoreRow = b.task.Do(b.group, r)
+		ignoreRow = b.task.Do(r)
 	}
 
 	if !ignoreRow {

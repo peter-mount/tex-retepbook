@@ -136,6 +136,7 @@ func (log *LogFile) Close(ctx context.Context) {
 			Template("stringMultiRowLoc").
 			Class("controlSequence").
 			Title(" Control Sequence").
+			GroupBy("Control Sequence").
 			Blank("Control Sequence").
 			ExcludeDuplicate("File", "Line").
 			Merge("File", "Line", ", ").

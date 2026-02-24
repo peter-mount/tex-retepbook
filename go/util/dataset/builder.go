@@ -12,6 +12,9 @@ type Builder interface {
 	// Header adds the specified header, if it doesn't already exist
 	Header(s string) Builder
 
+	// GroupBy will group by the specified columns
+	GroupBy(col string, cols ...string) Builder
+
 	// Blank column if it's the same as the preceding one
 	Blank(col string) Builder
 

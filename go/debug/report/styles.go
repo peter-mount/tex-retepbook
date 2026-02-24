@@ -201,7 +201,7 @@ Template specific fields
 
 {{- /* Dataset classes */ -}}
 
-.duplicatedLabels > tbody > tr > td:nth-child(4),
+.duplicatedLabels > tbody > tr > td:nth-child(3),
 .warnings > tbody > tr > td:nth-child(2)
 { text-align:right; }
 

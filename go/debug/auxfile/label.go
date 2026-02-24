@@ -3,8 +3,8 @@ package auxfile
 import (
 	"context"
 	"github.com/peter-mount/retep/go/util"
+	"github.com/peter-mount/retep/go/util/dataset"
 	"github.com/peter-mount/retep/go/util/regex"
-	"sort"
 	"strconv"
 	"strings"
 )
@@ -106,102 +106,42 @@ var (
 	}
 )
 
-func (a *Aux) labelList() [][][]string {
-	e := a.extractLabels(1,
-		func(l *Label) bool {
-			ref := l.Ref
-			for _, s := range skipLabelSuffixes {
-				if strings.HasSuffix(ref, s) {
-					return false
-				}
-			}
+func labelSuffixesFilter(l *Label) bool {
+	ref := l.Ref
+	for _, s := range skipLabelSuffixes {
+		if strings.HasSuffix(ref, s) {
+			return false
+		}
+	}
 
-			return true
-		})
-	e = sortLabels(e)
-	return generateLabels(e)
+	return true
 }
 
-func (a *Aux) duplicatedLabels() [][][]string {
-	e := a.extractLabels(2, nil)
-	e = sortLabels(e)
-	ret := generateLabels(e)
-	return ret
+func (a *Aux) labelList(p dataset.DataRowConsumer) {
+	a.extractLabels(1, labelSuffixesFilter, p)
 }
 
-func (a *Aux) extractLabels(minSize int, filter func(*Label) bool) [][]*Label {
-	var r [][]*Label
+func (a *Aux) duplicatedLabels(p dataset.DataRowConsumer) {
+	a.extractLabels(2, nil, p)
+}
 
+func (a *Aux) extractLabels(minSize int, filter func(*Label) bool, p dataset.DataRowConsumer) {
 	_ = a.labels.ForEachSortedInsensitiveKey(func(_ string, u util.List[*Label]) error {
 		if u.Size() < minSize {
 			return nil
 		}
 
-		var b []*Label
-		_ = u.ForEach(func(l *Label) error {
+		return u.ForEach(func(l *Label) error {
 			if filter == nil || filter(l) {
-				b = append(b, l)
+				p(
+					l.Ref,
+					l.Section,
+					l.Page,
+					l.Text,
+					l.Type,
+				)
 			}
 			return nil
 		})
-		if len(b) > 0 {
-			r = append(r, b)
-		}
-		return nil
 	})
-
-	return r
 }
-
-func sortLabels(labels [][]*Label) [][]*Label {
-	sort.SliceStable(labels, func(i, j int) bool {
-		a, b := labels[i][0], labels[j][0]
-		switch {
-		case a.Type < b.Type,
-			a.Type == b.Type:
-			return true
-		default:
-			return false
-		}
-	})
-	return labels
-}
-func generateLabels(labels [][]*Label) [][][]string {
-	var r [][][]string
-
-	for _, u := range labels {
-		var block [][]string
-
-		for _, l := range u {
-			row := []string{
-				l.Type,
-				l.Ref,
-				l.Section,
-				l.Page,
-				l.Text,
-			}
-
-			if lr := len(block) - 1; lr > -1 {
-				last := block[lr]
-
-				for _, i := range []int{0, 1, 4} {
-					if row[i] == last[i] {
-						row[i] = ""
-					}
-				}
-			}
-
-			block = append(block, row)
-		}
-
-		if len(block) > 0 {
-			r = append(r, block)
-		}
-	}
-
-	return r
-}
-
-var (
-	duplicatedLabelsColumns = []string{"Type", "Label", "Section", "Page", "Text"}
-)

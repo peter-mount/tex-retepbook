@@ -88,16 +88,30 @@ func (a *Aux) Close() {
 		Put("aux", a).
 		// References
 		Group("references").
-		Add(dataset.NewDataSet(a.duplicatedLabels(),
-			"duplicatedLabels",
-			"duplicatedLabels",
-			"Duplicated Labels",
-			duplicatedLabelsColumns...)).
-		Add(dataset.NewDataSet(a.labelList(),
-			"duplicatedLabels",
-			"duplicatedLabels",
-			"~Declared Labels",
-			duplicatedLabelsColumns...)).
+		Add(dataset.New().
+			Template("duplicatedLabels").
+			Class("duplicatedLabels").
+			Title("Duplicated Labels").
+			GroupBy("Label").
+			Blank("Label").
+			Header("Section").
+			Header("Page").
+			Blank("Text").
+			Blank("Type").
+			Consume(a.duplicatedLabels).
+			Build()).
+		Add(dataset.New().
+			Template("duplicatedLabels").
+			Class("duplicatedLabels").
+			Title("~Declared Labels").
+			GroupBy("Label").
+			Blank("Label").
+			Header("Section").
+			Header("Page").
+			Blank("Text").
+			Blank("Type").
+			Consume(a.labelList).
+			Build()).
 		End()
 }
 
