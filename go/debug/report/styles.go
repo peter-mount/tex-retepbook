@@ -139,6 +139,12 @@ h1, h2 {
 }
 .navInner a:visited { color: blue; }
 .navInner a:hover {	background: #ccc; }
+.navInner a div { {{- /* The DataSet size */ -}}
+	display: inline-block;
+	position: absolute;
+	right: 0.3em; {{- /* a.padding-right is 0.2 so with this makes right 0.5 matching a.padding-left */ -}}
+	color: black;
+}
 
 {{/* Tables fill the bar and have no side borders */ -}}
 .navInner table {

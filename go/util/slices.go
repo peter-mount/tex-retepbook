@@ -154,26 +154,6 @@ func (e *MultiKey) Values() [][]string {
 	return r
 }
 
-type Dataset[V any] struct {
-	Id       string // Generated id
-	Class    string
-	Title    string   // Title
-	Headers  []string // Column headers
-	Template string   // Template name for content
-	Data     V        // Underlying data, template specific
-}
-
-func NewDataSet[V any](data V, template, class, title string, headers ...string) *Dataset[V] {
-	return &Dataset[V]{
-		Id:       GenID(title),
-		Class:    class,
-		Title:    title,
-		Headers:  headers,
-		Template: template,
-		Data:     data,
-	}
-}
-
 // Map of key value pairs.
 type Map[K comparable, V any] map[K]V
 

@@ -69,7 +69,7 @@ func init() {
 `)
 
 	// Shows the nav bar to link to a Dataset
-	NewTemplate("navDataset", `<a href="#{{.Id}}">{{.Title}}</a>`)
+	NewTemplate("navDataset", `<a href="#{{.Id}}">{{.Title}}{{if ge .Size 0}}<div>{{.Size}}</div>{{end}}</a>`)
 
 	NewTemplate("dataset", `
 <a name="{{$.Id}}"></a>

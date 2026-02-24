@@ -28,7 +28,7 @@ func GetReport(ctx context.Context) Report {
 // cannot call this report as that causes package imports to break
 type reporter struct {
 	properties map[string]any
-	stats      util.List[*util.Dataset[*util.Counter]]
+	stats      util.List[*util.DataSet[*util.Counter]]
 	groups     util.StringMap[Group]
 }
 
@@ -51,9 +51,9 @@ func (r *reporter) Group(n string) Group {
 	return r.groups.PutIfAbsent(n, r.newGroup)
 }
 
-func (r *reporter) statistics() []*util.Dataset[*util.Counter] {
+func (r *reporter) statistics() []*util.DataSet[*util.Counter] {
 	fmt.Println("statistics", r.stats.Size())
-	r.stats.Sort(func(a *util.Dataset[*util.Counter], b *util.Dataset[*util.Counter]) bool {
+	r.stats.Sort(func(a *util.DataSet[*util.Counter], b *util.DataSet[*util.Counter]) bool {
 		return strings.ToLower(a.Title) < strings.ToLower(b.Title)
 	})
 

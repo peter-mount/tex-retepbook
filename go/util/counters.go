@@ -54,6 +54,6 @@ func (c *Counter) ForEach(f func(string, int) error) error {
 	return ForEachMapSortedInsensitiveKey(*c, f)
 }
 
-func (c *Counter) DataSet(title string, label ...string) *Dataset[*Counter] {
+func (c *Counter) DataSet(title string, label ...string) *DataSet[*Counter] {
 	return NewDataSet(c, "counter", "counter", title, label...)
 }

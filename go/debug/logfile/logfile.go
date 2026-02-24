@@ -113,17 +113,19 @@ func (log *LogFile) Close(ctx context.Context) {
 	// Tally the number of files written
 	log.stats.Set(filesWritten, log.outputFiles.Size())
 
+	log.undefinedControlSequence()
+
 	report2.GetReport(ctx).
 		Put("log", log).
 		Put("logfile", util.StripCWD(log.LogFileName)).
 		//Put("stats", log.stats).
 		Group("references").
-		Add(util.NewDataSet(log.undefinedRefs,
-			"seqMapListLoc",
-			"undefinedRefs",
-			"Undefined References",
-			"Reference", "Location")).
-		Add(util.NewDataSet(log.undefinedCites,
+		Add(util.NewDataSet(&log.undefinedRefs, // Must pass address else Size() is inaccessible
+								"seqMapListLoc",
+								"undefinedRefs",
+								"Undefined References",
+								"Reference", "Location")).
+		Add(util.NewDataSet(&log.undefinedCites, // Must pass address else Size() is inaccessible
 			"seqMapListLoc",
 			"undefinedCites",
 			"Undefined Citations",

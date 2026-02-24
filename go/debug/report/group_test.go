@@ -18,12 +18,12 @@ func Test_getTitle(t *testing.T) {
 		want string
 	}{
 		{
-			name: "Dataset",
+			name: "DataSet",
 			args: util.NewDataSet([]string{}, "template", "class", "title", "header"),
 			want: "title",
 		},
 		{
-			name: "Dataset",
+			name: "DataSet",
 			args: util.NewDataSet([]int{}, "template", "class", "list of integers", "header"),
 			want: "list of integers",
 		},
