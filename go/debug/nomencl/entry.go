@@ -2,6 +2,7 @@ package nomencl
 
 import (
 	"context"
+	"github.com/peter-mount/retep/go/util/dataset"
 	"strings"
 )
 
@@ -82,11 +83,9 @@ func newToc(ctx context.Context) error {
 	return nil
 }
 
-func (a *Nomencl) generateNomencl() []*NomenclEntry {
-	var r []*NomenclEntry
+func (a *Nomencl) generateNomencl(p dataset.DataRowConsumer) {
 	_ = a.nomencl.ForEachSortedKey(func(_ string, v *NomenclEntry) error {
-		r = append(r, v)
+		p(v.Group, v.Sort, v.Key, v.Desc)
 		return nil
 	})
-	return r
 }

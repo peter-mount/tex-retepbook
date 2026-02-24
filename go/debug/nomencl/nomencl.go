@@ -5,7 +5,6 @@ import (
 	"github.com/peter-mount/retep/go/debug/report"
 	state2 "github.com/peter-mount/retep/go/state"
 	"github.com/peter-mount/retep/go/util"
-	"github.com/peter-mount/retep/go/util/dataset"
 	"github.com/peter-mount/retep/go/util/task"
 	"os"
 )
@@ -58,7 +57,17 @@ func (a *Nomencl) Close(ctx context.Context) {
 		Put("aux", a).
 		// References
 		Group("toc").
-		Add(dataset.NewDataSet(a.generateNomencl(), "nomenclature", "nomenclature", "Nomenclature")).
+		AddDataSet().
+		FullWidth().
+		Template("stringMultiRow").
+		Class("nomenclature").
+		Title("Nomenclature").
+		Header("G").
+		Header("Sort Key").
+		Header("Legend").
+		Header("Description").
+		Consume(a.generateNomencl).
+		Build().
 		End()
 }
 

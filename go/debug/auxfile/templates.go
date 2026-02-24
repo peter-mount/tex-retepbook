@@ -12,9 +12,12 @@ func init() {
 {{ $root := . }}
 <h2>Table of Contents</h2>
 {{ range .toc -}}
+{{template "dataset" .}}
+{{/*
 <a name="{{.Id}}"></a>
 <h3>{{.Title}}</h3>
-{{includeTemplate .Template .Data -}}
+{{ includeTemplate .Template .Data -}}
+*/}}
 {{end}}
 `)
 

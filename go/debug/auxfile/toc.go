@@ -159,7 +159,25 @@ func (a *Aux) closeToc() {
 		if title == "" {
 			title = k
 		}
-		g.Add(dataset.NewDataSet(v, "toc", "toc", title))
+		fmt.Println("toc", k, title, len(v))
+		if len(v) > 0 {
+			g.AddDataSet().
+				FullWidth().
+				Template("stringMultiRow").
+				Class("toc").
+				Title(title).
+				Style("Type").CellWidth(8).End().
+				Style("Section").CellWidth(5).End().
+				Style("Page").CellWidth(3).AlignRight().End().
+				Header("Title").
+				Consume(func(consumer dataset.DataRowConsumer) {
+					for _, e := range v {
+						consumer(e.Type, e.Section, e.Page, e.Title)
+					}
+				}).
+				Build()
+		}
+		//g.Add(dataset.NewDataSet(v, "toc", "toc", title))
 		return nil
 	})
 }

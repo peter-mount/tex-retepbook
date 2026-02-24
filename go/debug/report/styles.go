@@ -197,7 +197,6 @@ Template specific fields
 .auxFileTable > tbody > tr > td:nth-child(2),
 .auxFileTable > tbody > tr > td:nth-child(3),
 .counter > tbody > tr > td:nth-child(2),
-.toc > tbody > tr > td:nth-child(3),
 .warnings > tbody > tr > td:nth-child(2)
 { text-align:right; }
 
@@ -230,7 +229,6 @@ table.controlSequence tr td:nth-child(3),
 .sectionType	{ width:5em; max-width:5em; }
 .sizeType		{ width:5em; max-width:5em; }
 .timestampType 	{ width:16em; max-width:11em; }
-.tocType 		{ width:8em; max-width:8em; }
 
 table.controlSequence tr td:nth-child(3) { text-align: right; }
 
