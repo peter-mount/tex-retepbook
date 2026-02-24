@@ -159,7 +159,7 @@ func (a *Aux) closeToc() {
 		if title == "" {
 			title = k
 		}
-		fmt.Println("toc", k, title, len(v))
+
 		if len(v) > 0 {
 			g.AddDataSet().
 				FullWidth().
