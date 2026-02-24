@@ -118,7 +118,6 @@ func (log *LogFile) Close(ctx context.Context) {
 	report2.GetReport(ctx).
 		Put("log", log).
 		Put("logfile", util.StripCWD(log.LogFileName)).
-		//Put("stats", log.stats).
 		Group("referenceIssues").
 		//
 		AddDataSet().
@@ -128,7 +127,7 @@ func (log *LogFile) Close(ctx context.Context) {
 		Title("Undefined References").
 		GroupBy("Reference").
 		Blank("Reference").
-		//Merge("File", "Line", ", ").
+		Merge("Line", ", ", "File").
 		Style("File").CellWidth(25).End().
 		Style("Line").CellWidth(8).AlignRight().End().
 		Consume(log.getUndefinedRefs).
