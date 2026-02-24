@@ -7,6 +7,7 @@ import (
 )
 
 const (
+	display   = "display"
 	em        = "em"
 	textAlign = "text-align"
 	width     = "width"
@@ -16,6 +17,7 @@ const (
 type Style[A any] interface {
 	CellWidth(f float64) Style[A]
 	AlignRight() Style[A]
+	Hidden() Style[A]
 
 	End() Builder[A]
 
@@ -94,4 +96,9 @@ func (s *style[A]) AlignRight() Style[A] {
 func (b *builder[A]) FullWidth() Builder[A] {
 	b.fullWidth = true
 	return b
+}
+
+func (s *style[A]) Hidden() Style[A] {
+	return s.appendH(display, "none", "").
+		appendB(display, "none", "")
 }

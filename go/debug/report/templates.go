@@ -27,8 +27,8 @@ func init() {
 `)
 
 	NewTemplate("nav", `
-<h2>References</h2>
-{{range .references}}{{template "navDataset" .}}{{end}}
+<h2>Reference Issues</h2>
+{{range .referenceIssues}}{{template "navDataset" .}}{{end}}
 
 <h2>Errors/Warnings</h2>
 {{range .errors}}{{template "navDataset" .}}{{end}}
@@ -39,6 +39,9 @@ func init() {
 {{template "navAux" .}}
 {{template "navIdx" .}}
 
+<h2>References</h2>
+{{range .references}}{{template "navDataset" .}}{{end}}
+
 <h2>Files</h2>
 {{range .files}}{{template "navDataset" .}}{{end}}
 
@@ -47,8 +50,8 @@ func init() {
 	NewTemplate("body", `
 {{ $root := . }}
 
-<h2>References</h2>
-{{range .references}}{{template "dataset" .}}{{end}}
+<h2>Reference Issues</h2>
+{{range .referenceIssues}}{{template "dataset" .}}{{end}}
 
 <h2>Errors/Warnings</h2>
 {{range .errors}}{{template "dataset" .}}{{end}}
@@ -61,6 +64,9 @@ func init() {
 {{template "auxBody" $root}}
 {{template "idxBody" $root}}
 
+<h2>References</h2>
+{{range .references}}{{template "dataset" .}}{{end}}
+
 <h2>Files</h2>
 {{range .files}}{{template "dataset" .}}{{end}}
 
@@ -69,7 +75,7 @@ func init() {
 `)
 
 	// Shows the nav bar to link to a Dataset
-	NewTemplate("navDataset", `<a href="#{{.Id}}">{{.Title}}{{if ge .Size 0}}<div>{{.Size}}</div>{{end}}</a>`)
+	NewTemplate("navDataset", `<a href="#{{.Id}}">{{.NavTitle}}{{if ge .Size 0}}<div>{{.Size}}</div>{{end}}</a>`)
 
 	NewTemplate("dataset", `
 <a name="{{$.Id}}"></a>

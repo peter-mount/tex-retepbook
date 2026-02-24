@@ -2,7 +2,9 @@ package logfile
 
 import (
 	"context"
+	"fmt"
 	"github.com/peter-mount/retep/go/util"
+	"github.com/peter-mount/retep/go/util/dataset"
 	"github.com/peter-mount/retep/go/util/regex"
 	"github.com/peter-mount/retep/go/util/task"
 	"strings"
@@ -96,6 +98,63 @@ func Errors(ctx context.Context) error {
 	log.stats.Increment("Errors")
 	log.LineBuffer.Clear()
 	return task.StopTask
+}
+
+func (log *LogFile) errorBreakdown(consumer dataset.DataRowConsumer) {
+	var results util.SequentialMap[string, [][]string]
+	_ = log.errors.ForEach(func(_ string, u util.List[*Error]) error {
+		for _, e := range u {
+			// Default with message then use the first non "" line in explanation
+			ka := util.WordWrap(75, e.explanation...)
+			if len(ka) > 0 {
+				// Strip the leading ! on some errors
+				key := ka[0]
+				key = strings.TrimSpace(key)
+				key = strings.TrimPrefix(key, "!")
+				key = strings.TrimSpace(key)
+				ka[0] = key
+			}
+
+			// Long key but it ensures we group related errors together
+			key := strings.Join(ka, "\n")
+
+			// Get the first file containing the error
+			f := e.stack.GetFirst()
+			if f == nil {
+				f = e.file
+			}
+
+			results.Replace(key, func(_ string, k [][]string) [][]string {
+				if FileNoSkip(f) {
+					k = append(k, []string{f.RelFileName(), e.lineNo})
+				}
+				return k
+			})
+		}
+		return nil
+	})
+
+	id := 0
+	_ = results.ForEach(func(key string, e [][]string) error {
+		id = id + 1
+		idS := fmt.Sprintf("%04d", id)
+
+		ka := strings.Split(key, "\n")
+
+		for !(len(ka) == 0 && len(e) == 0) {
+			k, f, l := "", "", ""
+			if len(ka) > 0 {
+				k = ka[0]
+				ka = ka[1:]
+			}
+			if len(e) > 0 {
+				f, l = e[0][0], e[0][1]
+				e = e[1:]
+			}
+			consumer(idS, k, f, l)
+		}
+		return nil
+	})
 }
 
 func (log *LogFile) reportErrorBreakdown() [][][]string {

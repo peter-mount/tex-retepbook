@@ -6,6 +6,7 @@ type DataSet[V any] struct {
 	Id       string // Generated id
 	Class    string
 	Title    string   // Title
+	NavTitle string   // NavTitle
 	Headers  []string // Column headers
 	Template string   // Template name for content
 	Data     V        // Underlying data, template specific
@@ -13,14 +14,15 @@ type DataSet[V any] struct {
 }
 
 func NewDataSet[V any](data V, template, class, title string, headers ...string) *DataSet[V] {
-	return newDataSet(data, template, class, util.GenID(title), title, headers)
+	return newDataSet(data, template, class, util.GenID(title), title, title, headers)
 }
 
-func newDataSet[V any](data V, template, class, id, title string, headers []string) *DataSet[V] {
+func newDataSet[V any](data V, template, class, id, title, navTitle string, headers []string) *DataSet[V] {
 	return &DataSet[V]{
 		Id:       id,
 		Class:    class,
 		Title:    title,
+		NavTitle: navTitle,
 		Headers:  headers,
 		Template: template,
 		Data:     data,

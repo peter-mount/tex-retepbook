@@ -48,6 +48,6 @@ func (b *builder[A]) Build() A {
 		t,
 		b.template, util.JoinNonBlank(" ", b.class, b.tableClass),
 		b.id,
-		b.title,
+		b.title, b.navTitle,
 		b.headers.Keys()))
 }

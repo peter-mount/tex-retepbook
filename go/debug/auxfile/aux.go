@@ -86,7 +86,7 @@ func (a *Aux) Close() {
 	a.report.
 		Put("aux", a).
 		// References
-		Group("references").
+		Group("referenceIssues").
 		//
 		AddDataSet().
 		FullWidth().
@@ -103,12 +103,14 @@ func (a *Aux) Close() {
 		Style("Type").CellWidth(5).End().
 		Consume(a.duplicatedLabels).
 		Build().
+		End().
 		//
+		Group("references").
 		AddDataSet().
 		FullWidth().
 		Template("duplicatedLabels").
 		Class("duplicatedLabels").
-		Title("~Declared Labels").
+		Title("Declared Labels").
 		GroupBy("Label").
 		Blank("Label").
 		Style("Section").CellWidth(6).End().

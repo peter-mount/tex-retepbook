@@ -119,7 +119,7 @@ func (log *LogFile) Close(ctx context.Context) {
 		Put("log", log).
 		Put("logfile", util.StripCWD(log.LogFileName)).
 		//Put("stats", log.stats).
-		Group("references").
+		Group("referenceIssues").
 		//
 		AddDataSet().
 		FullWidth().
@@ -150,25 +150,41 @@ func (log *LogFile) Close(ctx context.Context) {
 		End().
 		// errors/warnings
 		Group("errors").
-		AddDataSet().
 		//
+		AddDataSet().
 		FullWidth().
 		Template("stringMultiRowLoc").
 		Class("controlSequence").
-		Title(" Control Sequence").
-		GroupBy("Control Sequence").
-		Blank("Control Sequence").
-		Style("Control Sequence").CellWidth(25).End().
+		Title(" Undefined Command Sequences").
+		NavTitle(" Undefined CS").
+		GroupBy("Undefined Control Sequence").
+		Blank("Undefined Control Sequence").
+		Style("Undefined Control Sequence").CellWidth(25).End().
+		Style("File").CellWidth(25).End().
+		Style("Line").CellWidth(8).AlignRight().End().
 		ExcludeDuplicate("File", "Line").
 		Merge("File", "Line", ", ").
 		Consume(log.provideUndefinedControlSequence).
 		Build().
 		//
-		Add(dataset.NewDataSet(log.reportErrorBreakdown(),
-			"stringMultiRowLoc",
-			"errors",
-			"Errors",
-			"Error", "Location")).
+		AddDataSet().
+		Template("stringMultiRowLoc").
+		Class("errors").
+		Title("Errors").
+		Style("Id").Hidden().End().
+		GroupBy("Id").
+		Header("Error").
+		Style("File").CellWidth(20).End().
+		Style("Line").CellWidth(3).AlignRight().End().
+		//Merge("File", "Line", ", ").
+		Consume(log.errorBreakdown).
+		Build().
+		//
+		//Add(dataset.NewDataSet(log.reportErrorBreakdown(),
+		//	"stringMultiRowLoc",
+		//	"errors",
+		//	"Errors",
+		//	"Error", "Location")).
 		Add(dataset.NewDataSet(log.reportWarnings(),
 			"stringMultiRowLoc",
 			"warnings",

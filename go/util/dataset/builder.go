@@ -7,7 +7,9 @@ import (
 type Builder[A any] interface {
 	Template(s string) Builder[A]
 	Class(s string) Builder[A]
+
 	Title(s string) Builder[A]
+	NavTitle(s string) Builder[A]
 
 	FullWidth() Builder[A]
 
@@ -43,6 +45,7 @@ type builder[A any] struct {
 	template   string
 	class      string
 	title      string
+	navTitle   string
 	id         string
 	tableClass string
 	headers    util.SequentialMap[string, int]
@@ -82,6 +85,11 @@ func (b *builder[A]) Title(s string) Builder[A] {
 	b.title = s
 	b.id = util.GenID(b.title)
 	b.tableClass = "ds" + b.id
+	return b.NavTitle(s)
+}
+
+func (b *builder[A]) NavTitle(s string) Builder[A] {
+	b.navTitle = s
 	return b
 }
 
