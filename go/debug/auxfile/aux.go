@@ -98,7 +98,7 @@ func (a *Aux) Close() {
 		Style("Section").CellWidth(6).End().
 		Style("Page").AlignRight().CellWidth(6).End().
 		ExcludeDuplicate("Section", "Page").
-		Merge("Section", "Page", ", ").
+		Merge("Page", ", ", "Section").
 		Blank("Text").
 		Style("Type").CellWidth(5).End().
 		Consume(a.duplicatedLabels).

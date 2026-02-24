@@ -2,7 +2,9 @@ package logfile
 
 import (
 	"context"
+	"fmt"
 	"github.com/peter-mount/retep/go/util"
+	"github.com/peter-mount/retep/go/util/dataset"
 	"github.com/peter-mount/retep/go/util/regex"
 	"github.com/peter-mount/retep/go/util/task"
 	"regexp/syntax"
@@ -186,36 +188,27 @@ func Warnings(ctx context.Context) error {
 	return task.StopTask
 }
 
-func (log *LogFile) reportWarnings() [][][]string {
-	var results [][][]string
+func (log *LogFile) warningBreakdown(consumer dataset.DataRowConsumer) {
+	id := 0
 	_ = log.warnings.ForEach(func(k string, warnings util.List[*Warning]) error {
-		var lineRefs util.SequentialMap[string, *Warning]
-		_ = warnings.ForEach(func(w *Warning) error {
-			lineRefs.PutIfAbsent(w.LineRef(), func(_ string) *Warning {
-				return w
-			})
-			return nil
-		})
+		id = id + 1
+		idS := fmt.Sprintf("%04d", id)
 
 		var msg util.List[string]
 		msg = util.WordWrap(75, strings.Split(k, "\n")...)
 
-		var lineRefSeq util.List[string]
-		lineRefSeq = lineRefs.Keys()
+		var warn util.List[*Warning]
+		warn.AddAll(warnings, nil)
 
-		var block [][]string
-		for !(msg.IsEmpty() && lineRefSeq.IsEmpty()) {
-			lRef := lineRefSeq.RemoveFirst()
-			page := ""
-			if w := lineRefs.Get(lRef); w != nil {
-				page = w.PageNo()
+		for !(msg.IsEmpty() && warn.IsEmpty()) {
+			page, file, line := "", "", ""
+			if w := warn.RemoveFirst(); w != nil {
+				page, file, line = w.PageNo(), w.File().RelFileName(), w.LineNo()
 			}
-			block = append(block, []string{msg.RemoveFirst(), page, lRef})
+
+			consumer(idS, msg.RemoveFirst(), page, file, line)
 		}
 
-		results = append(results, block)
 		return nil
 	})
-
-	return results
 }

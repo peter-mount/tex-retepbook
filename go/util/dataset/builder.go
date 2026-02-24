@@ -24,8 +24,8 @@ type Builder[A any] interface {
 	// Blank column if it's the same as the preceding one
 	Blank(col string) Builder[A]
 
-	// Merge column with if column col is identical. sep is the separator to use
-	Merge(col, with, sep string) Builder[A]
+	// Merge column with if column col/cols is identical. sep is the separator to use
+	Merge(with, sep, col string, cols ...string) Builder[A]
 
 	// ExcludeDuplicate will exclude the row if all the supplied columns are identical
 	ExcludeDuplicate(col string, cols ...string) Builder[A]

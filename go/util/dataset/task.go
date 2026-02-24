@@ -87,8 +87,8 @@ func colsMatch(colIds []int, r1, r2 DataRow) bool {
 	return true
 }
 
-func (b *builder[A]) Merge(col, with, sep string) Builder[A] {
-	group := b.header(col)
+func (b *builder[A]) Merge(with, sep, col string, cols ...string) Builder[A] {
+	group := b.headerIds(col, cols)
 	merge := b.header(with)
 	b.task = b.task.Then(func(r DataRow) bool {
 		last := b.group.GetLast()
@@ -96,11 +96,10 @@ func (b *builder[A]) Merge(col, with, sep string) Builder[A] {
 			return false
 		}
 
-		as, bs := last.Get(group), r.Get(group)
-		ret := as == bs && last.Contains(merge)
+		ret := colsMatch(group, last, r) && last.Contains(merge)
 
 		if ret {
-			last[merge] = util.Join(sep, last.Get(merge), r.Get(merge))
+			last[merge] = util.JoinNonBlank(sep, last.Get(merge), r.Get(merge))
 		}
 
 		return ret

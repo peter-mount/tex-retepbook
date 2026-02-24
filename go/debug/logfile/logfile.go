@@ -143,7 +143,7 @@ func (log *LogFile) Close(ctx context.Context) {
 		Blank("Citation").
 		Style("File").CellWidth(25).End().
 		Style("Line").CellWidth(8).AlignRight().End().
-		Merge("File", "Line", ", ").
+		Merge("Line", ", ", "File").
 		Consume(log.getUndefinedCites).
 		Build().
 		//
@@ -163,7 +163,7 @@ func (log *LogFile) Close(ctx context.Context) {
 		Style("File").CellWidth(25).End().
 		Style("Line").CellWidth(8).AlignRight().End().
 		ExcludeDuplicate("File", "Line").
-		Merge("File", "Line", ", ").
+		Merge("Line", ", ", "File").
 		Consume(log.provideUndefinedControlSequence).
 		Build().
 		//
@@ -172,24 +172,27 @@ func (log *LogFile) Close(ctx context.Context) {
 		Class("errors").
 		Title("Errors").
 		Style("Id").Hidden().End().
-		GroupBy("Id").
-		Header("Error").
+		Style("Error").LeftBar().End().
 		Style("File").CellWidth(20).End().
 		Style("Line").CellWidth(3).AlignRight().End().
-		//Merge("File", "Line", ", ").
+		GroupBy("Id").
 		Consume(log.errorBreakdown).
 		Build().
 		//
-		//Add(dataset.NewDataSet(log.reportErrorBreakdown(),
-		//	"stringMultiRowLoc",
-		//	"errors",
-		//	"Errors",
-		//	"Error", "Location")).
-		Add(dataset.NewDataSet(log.reportWarnings(),
-			"stringMultiRowLoc",
-			"warnings",
-			"Warnings",
-			"Warning", "Page", "Location")).
+		AddDataSet().
+		Template("stringMultiRowLoc").
+		Class("errors").
+		Title("Warnings").
+		Style("Id").Hidden().End().
+		Style("Warning").LeftBar().End().
+		Style("Page").CellWidth(3).AlignRight().End().
+		Style("File").CellWidth(20).End().
+		Style("Line").CellWidth(3).AlignRight().End().
+		GroupBy("Id").
+		ExcludeDuplicate("Page", "File", "Line").
+		Merge("Line", ", ", "Page", "File").
+		Consume(log.warningBreakdown).
+		Build().
 		End().
 		//
 		Group("files").

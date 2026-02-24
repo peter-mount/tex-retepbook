@@ -7,17 +7,22 @@ import (
 )
 
 const (
-	display   = "display"
-	em        = "em"
-	textAlign = "text-align"
-	width     = "width"
-	maxWidth  = "max-width"
+	borderLeft  = "border-left"
+	borderRight = "border-right"
+	display     = "display"
+	em          = "em"
+	textAlign   = "text-align"
+	width       = "width"
+	maxWidth    = "max-width"
 )
 
 type Style[A any] interface {
 	CellWidth(f float64) Style[A]
 	AlignRight() Style[A]
+
 	Hidden() Style[A]
+	LeftBar() Style[A]
+	RightBar() Style[A]
 
 	End() Builder[A]
 
@@ -101,4 +106,14 @@ func (b *builder[A]) FullWidth() Builder[A] {
 func (s *style[A]) Hidden() Style[A] {
 	return s.appendH(display, "none", "").
 		appendB(display, "none", "")
+}
+
+func (s *style[A]) LeftBar() Style[A] {
+	return s.appendH(borderLeft, "1px solid black", "").
+		appendB(borderLeft, "1px solid black", "")
+}
+
+func (s *style[A]) RightBar() Style[A] {
+	return s.appendH(borderRight, "1px solid black", "").
+		appendB(borderRight, "1px solid black", "")
 }
