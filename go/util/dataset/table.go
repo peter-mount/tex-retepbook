@@ -33,6 +33,10 @@ func (b *builder[A]) Build() A {
 	// Close off any open group
 	b.addDataGroup()
 
+	// Run Blanking if needed. Must be done at the very end otherwise the other tasks
+	// will fail, e.g. grouping will break horribly
+	b.runBlank()
+
 	t := b.table
 	b.table = nil
 

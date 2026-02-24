@@ -29,7 +29,7 @@ func (a task) Do(r DataRow) bool {
 
 func (b *builder[A]) GroupBy(col string, cols ...string) Builder[A] {
 	colIds := b.headerIds(col, cols)
-	b.task = b.task.Then(func(r DataRow) bool {
+	b.groupBy = b.groupBy.Then(func(r DataRow) bool {
 		if !colsMatch(colIds, b.group.GetLast(), r) {
 			b.addDataGroup()
 		}
@@ -41,7 +41,7 @@ func (b *builder[A]) GroupBy(col string, cols ...string) Builder[A] {
 
 func (b *builder[A]) Blank(col string) Builder[A] {
 	blankId := b.header(col)
-	b.task = b.task.Then(func(r DataRow) bool {
+	b.blank = b.blank.Then(func(r DataRow) bool {
 		if r.Contains(blankId) {
 			// Find the last non-blank column
 			var last DataRow
@@ -64,9 +64,25 @@ func (b *builder[A]) Blank(col string) Builder[A] {
 	return b
 }
 
+func (b *builder[A]) runBlank() {
+	if b.blank == nil {
+		return
+	}
+
+	// Run through each group and reform passing any blanking on it
+	for gi, g := range b.table {
+		b.group = nil
+		for _, r := range g {
+			b.blank.Do(r)
+			b.group = append(b.group, r)
+		}
+		b.table[gi] = b.group
+	}
+}
+
 func (b *builder[A]) ExcludeDuplicate(col string, cols ...string) Builder[A] {
 	colIds := b.headerIds(col, cols)
-	b.task = b.task.Then(func(r DataRow) bool {
+	b.groupBy = b.groupBy.Then(func(r DataRow) bool {
 		return colsMatch(colIds, b.group.GetLast(), r)
 	})
 	return b
@@ -90,7 +106,7 @@ func colsMatch(colIds []int, r1, r2 DataRow) bool {
 func (b *builder[A]) Merge(with, sep, col string, cols ...string) Builder[A] {
 	group := b.headerIds(col, cols)
 	merge := b.header(with)
-	b.task = b.task.Then(func(r DataRow) bool {
+	b.groupBy = b.groupBy.Then(func(r DataRow) bool {
 		last := b.group.GetLast()
 		if last == nil {
 			return false

@@ -155,15 +155,15 @@ func (log *LogFile) Close(ctx context.Context) {
 		FullWidth().
 		Template("stringMultiRowLoc").
 		Class("controlSequence").
-		Title(" Undefined Command Sequences").
+		Title(" Undefined Control Sequences").
 		NavTitle(" Undefined CS").
 		GroupBy("Undefined Control Sequence").
-		Blank("Undefined Control Sequence").
-		Style("Undefined Control Sequence").CellWidth(25).End().
-		Style("File").CellWidth(25).End().
-		Style("Line").CellWidth(8).AlignRight().End().
 		ExcludeDuplicate("File", "Line").
 		Merge("Line", ", ", "File").
+		Blank("Undefined Control Sequence").
+		//Style("Undefined Control Sequence").CellWidth(25).End().
+		Style("File").CellWidth(25).End().
+		Style("Line").CellWidth(8).AlignRight().End().
 		Consume(log.provideUndefinedControlSequence).
 		Build().
 		//

@@ -36,7 +36,7 @@ func (b *builder[A]) AddRow(r DataRow) Builder[A] {
 	ignoreRow := false
 
 	if !b.group.IsEmpty() {
-		ignoreRow = b.task.Do(r)
+		ignoreRow = b.groupBy.Do(r)
 	}
 
 	if !ignoreRow {

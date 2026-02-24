@@ -53,7 +53,9 @@ type builder[A any] struct {
 
 	fullWidth bool
 
-	task task
+	groupBy task
+	blank   task
+	//task task
 
 	// DataTable being built
 	group DataGroup
