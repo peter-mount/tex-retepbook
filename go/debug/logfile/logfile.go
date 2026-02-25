@@ -167,6 +167,21 @@ func (log *LogFile) Close(ctx context.Context) {
 		Build().
 		//
 		AddDataSet().
+		FullWidth().
+		Template("stringMultiRowLoc").
+		Class("controlSequence").
+		Title(" Undefined PgfKeys Key").
+		NavTitle(" Undefined pgfkeys").
+		GroupBy("Undefined Key").
+		ExcludeDuplicate("File", "Line").
+		Merge("Line", ", ", "File").
+		Blank("Undefined Key").
+		Style("File").CellWidth(25).End().
+		Style("Line").CellWidth(8).AlignRight().End().
+		Consume(log.provideUnknownKey).
+		Build().
+		//
+		AddDataSet().
 		Template("stringMultiRowLoc").
 		Class("errors").
 		Title("Errors").
