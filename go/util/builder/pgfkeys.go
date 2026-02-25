@@ -17,5 +17,5 @@ func (t *tex) PgfKeyEnd() Builder {
 }
 
 func (t *tex) PgfKeySet(name string) Builder {
-	return t.Append(name).Append(`=`)
+	return t.AppendPlain(name).Append(`=`)
 }
