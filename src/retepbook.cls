@@ -25,6 +25,7 @@
 %%MINISEC Load the code common to all classes
 \RequirePackage{pgfkeys}
 \RequirePackage{pgffor}
+\RequirePackage{retep-common}
 \RequirePackage{retep}
 
 %% tikz and default libraries
@@ -32,7 +33,6 @@
 \usetikzlibrary{math,graphs,shapes.misc,positioning,arrows.meta}
 
 %%SUBSECTION Default modules
-\RequirePackage{retep-common}
 \RequirePackage{retep-color}
 \RequirePackage{retep-part}
 \RequirePackage{retep-appendix}
