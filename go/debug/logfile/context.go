@@ -11,7 +11,6 @@ import (
 )
 
 var (
-	pNestType int
 	pFileName int
 	nestRegex = regex.New().
 		//
@@ -39,8 +38,8 @@ func IsContextVerbose() bool {
 
 type fileContext struct {
 	fileStack util.Stack[*File] // stack of files
-	entered   int
-	exited    int
+	entered   int               // Count of files entered
+	exited    int               // Count of files exited
 }
 
 // LogContext Handle ( ) nesting and detecting which file the log is referencing to.
@@ -59,6 +58,7 @@ func LogContext(a task.Task) task.Task {
 			case i == -1:
 				return nil
 
+			// ( so look to see if it's followed by a filename
 			case line[i] == '(':
 				match := nestRegex.FindStringSubmatch(line[i+1:])
 				if match == nil {
@@ -79,15 +79,6 @@ func LogContext(a task.Task) task.Task {
 				// Skip token
 			default:
 				line = line[i+1:]
-			}
-		}
-		for _, match := range nestRegex.FindAllStringSubmatch(log.LineBuffer.CurrentLine(), -1) {
-			switch match[pNestType] {
-			case "(":
-				log.enterFile(match[pFileName])
-
-			case ")":
-				log.exitFile()
 			}
 		}
 
