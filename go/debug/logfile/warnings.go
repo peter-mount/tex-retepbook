@@ -149,7 +149,10 @@ func Warnings(ctx context.Context) error {
 	warning := NewWarning(log, match)
 
 	if util.IsVerbose() {
-		log.Printf("Warning %s:%s", warning.message, warning.lineNo)
+		log.Printf("Warning %s:%s\n%s\n%s",
+			warning.message, warning.lineNo,
+			log.CurrentFile.FileName(),
+			log.FileStack())
 	}
 
 	key := warning.Key()
