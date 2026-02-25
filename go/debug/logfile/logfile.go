@@ -10,6 +10,7 @@ import (
 	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/dataset"
 	"github.com/peter-mount/retep/go/util/task"
+	"os"
 	"path/filepath"
 	"strings"
 )
@@ -127,9 +128,15 @@ func (log *LogFile) Close(ctx context.Context) {
 	// Tally the number of files written
 	log.stats.Set(filesWritten, log.outputFiles.Size())
 
+	logFileTimestamp := ""
+	if fi, err := os.Stat(log.LogFileName); err == nil {
+		logFileTimestamp = fi.ModTime().Format("2006-01-02 15:04:05 Z07:00")
+	}
+
 	report2.GetReport(ctx).
 		Put("log", log).
 		Put("logfile", util.StripCWD(log.LogFileName)).
+		Put("logFileTimestamp", logFileTimestamp).
 		Group("referenceIssues").
 		//
 		AddDataSet().

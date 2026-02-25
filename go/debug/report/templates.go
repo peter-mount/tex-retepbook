@@ -16,7 +16,7 @@ func init() {
 		</div>
 	</div>
 	<div class="navTop">
-		<h1>{{.title}}</h1>
+		<h1>{{.title}}<span>{{.logFileTimestamp}}</span></h1>
 	</div>
 	<div class="navBody">
 		<a name="top"></a>

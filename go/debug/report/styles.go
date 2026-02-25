@@ -85,7 +85,15 @@ h1, h2 {
 .navSide h1 { text-align: center; }
 .navTop h1 {
 	text-align: left;
-	padding-left: 0.25em;
+	padding-left: 0.8em;
+}
+.navTop h1 span {
+	display: inline-block;
+	position: absolute;
+	right: 0.5em;
+	top: 0.2em;
+	font-size: 80%;
+	color: black;
 }
 
 {{/* Main body takes up remaining space, left based on default font */ -}}
