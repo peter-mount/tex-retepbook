@@ -93,66 +93,54 @@ func init() {
 	// Shows a Dataset[SequentialMap[string,List[string]]]
 	NewTemplate("seqMapList", `
 {{ $c := . }}
-{{ $f := 0 -}}
 {{- range $k:= $c.Data.Keys}}
 	{{- $l := $c.Data.Get $k }}
 	{{ range $e := $l }}
-		{{- $f = 1 }}
 		<tr><td>{{$k}}</td><td>{{.}}</td></tr>
 		{{- $k = "" }}
 	{{- end }}
-{{- end}}
-{{- if eq 0 $f -}}
+{{- else}}
 	<tr><td>No results</td><td></td></tr>
 {{- end}}`)
 
 	// based on seqMapList, value column is a file reference so linked
 	NewTemplate("seqMapListLoc", `
 {{ $c := . }}
-{{ $f := 0 -}}
 {{- range $k:= $c.Data.Keys}}
 	{{- $l := $c.Data.Get $k }}
 	{{ range $e := $l }}
-		{{- $f = 1 }}
 		<tr><td>{{$k}}</td><td>{{.|linkFile}}</td></tr>
 		{{- $k = "" }}
 	{{- end }}
-{{- end}}
-{{- if eq 0 $f -}}
+{{- else}}
 	<tr><td>No results</td><td></td></tr>
 {{- end}}`)
 
 	// Shows a [][][]string where we have outer slice blocks, then inner slice of rows and columns
 	NewTemplate("stringMultiRow", `
 {{ $c := . -}}
-{{ $f := 0 -}}
 {{- range $block:= $c.Data}}
 	{{- $class := "sep" }}
 	{{- range $row := $block }}
-		{{- $f = 1 }}
 		<tr class="{{$class}}">
 		{{- range $row }}<td>{{.}}</td>{{end -}}
 		</tr>{{ $class = "" -}}
 	{{- end}}
-{{- end}}
-{{- if eq 0 $f -}}
-	<tr><td colspan="{{len $c.Headers}}">No results</td></tr>
+{{- else}}
+	<tr><td>No results</td>{{range sequence 1 (len $c.Headers)}}<td></td>{{end}}</tr>
 {{- end}}`)
 	// like stringMultiRow but value column is file reference so linked
 	NewTemplate("stringMultiRowLoc", `
 {{ $c := . -}}
-{{ $f := 0 -}}
 {{- range $block:= $c.Data}}
 	{{- $class := "sep" }}
 	{{- range $row := $block }}
-		{{- $f = 1 }}
 		<tr class="{{$class}}">
 		{{- range $row }}<td>{{.|linkFileLine}}</td>{{end -}}
 		</tr>{{ $class = "" -}}
 	{{- end}}
-{{- end}}
-{{- if eq 0 $f -}}
-	<tr><td colspan="{{len $c.Headers}}">No results</td></tr>
+{{- else}}
+	<tr><td>No results</td>{{range sequence 1 (len $c.Headers)}}<td></td>{{end}}</tr>
 {{- end}}`)
 
 	// Shows a Dataset[Counter]

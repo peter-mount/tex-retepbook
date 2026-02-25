@@ -4,6 +4,7 @@ import (
 	"context"
 	"github.com/peter-mount/retep/go/util/regex"
 	"github.com/peter-mount/retep/go/util/task"
+	"maps"
 )
 
 var (
@@ -25,6 +26,9 @@ func OutputFiles(ctx context.Context) error {
 		log.outputFiles.Increment(match[pOutputFileName])
 		return task.StopTask
 	}
+	var m map[string]string
+
+	maps.Keys(m)
 
 	return nil
 }

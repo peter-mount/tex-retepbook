@@ -2,10 +2,12 @@ package report
 
 import (
 	"bytes"
+	"errors"
 	"fmt"
 	"github.com/peter-mount/retep/go/util"
 	"html"
 	"html/template"
+	"iter"
 	"strings"
 	"time"
 )
@@ -95,4 +97,57 @@ func anchorFile(s string) template.HTML {
 	id, _, _ := idFile(s)
 	return template.HTML(
 		fmt.Sprintf("<a name=\"%s\"></a>", id))
+}
+
+var (
+	sequenceError = errors.New("sequence start [end [step]]")
+)
+
+// sequence returns a sequence counting between a range of numbers.
+// start is required.
+// end if not defined is set to start+1 so this returns a single digit.
+// step if provided defines the step size between iterations. Defaults to 1
+//
+// This will return an error if:
+// start is not provided,
+// more than 3 integers provided,
+// step is invalid, e.g. negative when start<end or positive when start>end
+func sequence(pos ...int) (iter.Seq[int], error) {
+	var start, end, step int
+	switch len(pos) {
+	case 1:
+		start, end, step = pos[0], pos[0]+1, 1
+
+	case 2:
+		start, end, step = pos[0], pos[1], 1
+
+	case 3:
+		start, end, step = pos[0], pos[1], pos[2]
+
+	default:
+		return nil, sequenceError
+	}
+
+	switch {
+	case start < end && step > 0:
+		return func(yield func(int) bool) {
+			for i := start; i < end; i = i + step {
+				if !yield(i) {
+					return
+				}
+			}
+		}, nil
+
+	case start > end && step < 0:
+		return func(yield func(int) bool) {
+			for i := start; i > end; i = i + step {
+				if !yield(i) {
+					return
+				}
+			}
+		}, nil
+
+	default:
+		return nil, sequenceError
+	}
 }

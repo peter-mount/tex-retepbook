@@ -15,14 +15,15 @@ func NewTemplate(name, text string) {
 			New("").
 			Funcs(map[string]any{
 				"anchorFile":      anchorFile,
+				"css":             func(s string) template.CSS { return template.CSS(s) },
 				"expandTex":       expandTex,
 				"genid":           util.GenRef,
 				"includeTemplate": includeTemplate,
 				"join":            util.Join,
 				"linkFile":        linkFile,
 				"linkFileLine":    linkFileLine,
+				"sequence":        sequence,
 				"timestamp":       timestamp,
-				"css":             func(s string) template.CSS { return template.CSS(s) },
 			})
 	}
 	_, err := rootTemplate.New(name).Parse(text)
