@@ -5,6 +5,7 @@ import (
 	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/regex"
 	"github.com/peter-mount/retep/go/util/task"
+	"github.com/spf13/cobra"
 	"path/filepath"
 	"strings"
 )
@@ -21,7 +22,26 @@ var (
 		Append(`[-0-9a-z/_\.]+`). // Do not use A-Z, all files in TeXlive are lowercase and this can break package detection
 		End().                    // filename group
 		MustCompile()
+
+	contextVerbose bool
 )
+
+func InitVerbose(cmd *cobra.Command) error {
+	flags := cmd.PersistentFlags()
+	flags.BoolVarP(&contextVerbose, "showFiles", "", false, "Show filenames as being processed")
+
+	return nil
+}
+
+func IsContextVerbose() bool {
+	return contextVerbose || util.IsVerbose()
+}
+
+type fileContext struct {
+	fileStack util.Stack[*File] // stack of files
+	entered   int
+	exited    int
+}
 
 // LogContext Handle ( ) nesting and detecting which file the log is referencing to.
 // The latter is done where the block starts with a file name.
@@ -77,6 +97,7 @@ func LogContext(a task.Task) task.Task {
 
 // enterFile called when the log starts reading from fileName
 func (log *LogFile) enterFile(fileName string) {
+	log.entered++
 
 	// No filename or it does not exist (probably not actually a file)
 	// then record nil so ")" doesn't change anything
@@ -116,7 +137,7 @@ func (log *LogFile) enterFile(fileName string) {
 		// Include the new file in old's import list
 		old.Imports(log.CurrentFile)
 
-		if util.IsVerbose() {
+		if IsContextVerbose() {
 			log.Printf("Entering %s", util.StripCWD(log.CurrentFile.FileName()))
 		}
 	} else {
@@ -130,13 +151,15 @@ func (log *LogFile) exitFile() {
 	old := log.CurrentFile
 
 	nextFile := log.fileStack.Pop()
-	if nextFile != nil || log.fileStack.IsEmpty() {
+	if nextFile != nil { //|| log.fileStack.IsEmpty() {
 		log.CurrentFile = nextFile
 	}
 
-	if util.IsVerbose() && old != nil && old != log.CurrentFile {
+	if IsContextVerbose() && old != nil && old != log.CurrentFile {
 		log.Printf("Exiting %s", util.StripCWD(old.FileName()))
 	}
+
+	log.exited++
 }
 
 func (log *LogFile) GetCurrentFile() *File {
@@ -148,4 +171,18 @@ func (log *LogFile) GetCurrentFile() *File {
 	return log.fileStack.Find(func(file *File) bool {
 		return file != nil
 	})
+}
+
+func (log *LogFile) exitAllFiles() {
+	if IsContextVerbose() {
+		log.Printf("Context: entered %d, exited %d files\n", log.entered, log.exited)
+
+		if !log.fileStack.IsEmpty() {
+			var s []string
+			for f := range log.fileStack.Drain() {
+				s = append(s, f.RelFileName())
+			}
+			log.Printf("FileStack not empty, draining:\n    %s", strings.Join(s, "\n    "))
+		}
+	}
 }

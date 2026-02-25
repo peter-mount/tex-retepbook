@@ -1,6 +1,7 @@
 package util
 
 import (
+	"iter"
 	"reflect"
 	"slices"
 	"sort"
@@ -743,6 +744,20 @@ func (s *Stack[V]) Peek() V {
 		panic("Stack Empty")
 	}
 	return (*s)[l]
+}
+
+// Drain returns an iterator which will drain every entry
+func (s *Stack[V]) Drain() iter.Seq[V] {
+	return func(yield func(V) bool) {
+		for !s.IsEmpty() {
+			v := s.Pop()
+			if !IsNil(v) && !yield(v) {
+				break
+			}
+		}
+		// Ensure we are drained, in case the seq didn't yield
+		*s = nil
+	}
 }
 
 // Size of the stack

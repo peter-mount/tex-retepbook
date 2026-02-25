@@ -41,7 +41,7 @@ type LogFile struct {
 	texFiles       util.StringMap[*File]                           // Map of tex files processed and the line numbers in log file they were referenced
 	outputFiles    dataset.Counter                                 // map of files written to
 	CurrentFile    *File                                           // Name of current tex file
-	fileStack      util.Stack[*File]                               // stack of files
+	fileContext                                                    // Tracking context in the log
 	fileExtensions dataset.Counter                                 // Counter of file extensions
 	errors         util.SequentialMap[string, util.List[*Error]]   // Errors
 	warnings       util.SequentialMap[string, util.List[*Warning]] // Warnings
@@ -132,6 +132,9 @@ func (log *LogFile) Close(ctx context.Context) {
 	if fi, err := os.Stat(log.LogFileName); err == nil {
 		logFileTimestamp = fi.ModTime().Format("2006-01-02 15:04:05 Z07:00")
 	}
+
+	// Drain the file stack
+	log.exitAllFiles()
 
 	report2.GetReport(ctx).
 		Put("log", log).

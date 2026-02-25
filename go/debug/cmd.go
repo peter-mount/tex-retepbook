@@ -15,6 +15,7 @@ import (
 func InitCommand(parentCmd *cobra.Command) error {
 	return util.InitCommands(debugCommand,
 		report.InitCommand,
+		logfile2.InitVerbose,
 		util.AddCommand(parentCmd),
 	)
 }
