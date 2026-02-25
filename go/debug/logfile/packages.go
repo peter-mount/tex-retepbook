@@ -23,7 +23,6 @@ func Packages(ctx context.Context) error {
 
 	if startNo, match := buf.FindLast(packageRegex); startNo != util.LineNotFound {
 		log.AddPackage(match[pPackageType], match[pPackageName])
-		buf.Clear()
 		return task.StopTask
 	}
 

@@ -11,12 +11,14 @@ import (
 var (
 	pUnknownKeyName int
 	unknownKeyRegex = regex.New().
-			Append("pgfkeys Error: I do not know the key '").
-			Group(&pUnknownKeyName).
-			Append(`[a-zA-Z0-9/@ ]+`).
-			End().
-			Append("'").
-			MustCompile()
+		//
+		Append("pgfkeys Error: I do not know the key '").
+		Group(&pUnknownKeyName).
+		//Append(`[a-zA-Z0-9/@ ]+`).
+		Append(`[^']+`).
+		End().
+		//Append("'").
+		MustCompile()
 )
 
 func (log *LogFile) provideUnknownKey(p dataset.DataRowConsumer) {

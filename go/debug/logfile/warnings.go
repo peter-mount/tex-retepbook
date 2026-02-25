@@ -187,7 +187,6 @@ func Warnings(ctx context.Context) error {
 		}
 	}
 
-	log.LineBuffer.Clear()
 	return task.StopTask
 }
 

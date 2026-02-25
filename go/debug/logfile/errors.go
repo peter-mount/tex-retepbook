@@ -104,7 +104,6 @@ func Errors(ctx context.Context) error {
 		})
 
 	log.stats.Increment("Errors")
-	log.LineBuffer.Clear()
 	return task.StopTask
 }
 

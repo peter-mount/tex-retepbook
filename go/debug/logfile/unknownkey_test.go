@@ -35,6 +35,15 @@ func TestLogFile_unknownKeyRegex(t *testing.T) {
 			},
 			want: `/retep/synopsis`,
 		},
+		{
+			name: `syntax error`,
+			line: []string{
+				`! Package pgfkeys Error: I do not know the key '/retep/synopsis/syntax{\T1\text`,
+				`backslash retepCommonTable\{key\}\{before\}\{code\}}' and I am going to ignore`,
+				`it. Perhaps you misspelled it.`,
+			},
+			want: `/retep/synopsis/syntax{\T1\textbackslash retepCommonTable\{key\}\{before\}\{code\}}`,
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

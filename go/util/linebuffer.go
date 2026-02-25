@@ -21,9 +21,6 @@ type LineBuffer interface {
 	// This will ensure that s and e are within bounds but will panic if s>e
 	GetLines(s, e int) []string
 
-	// Clear the buffer
-	Clear()
-
 	// Size of the buffer. This is between 0 and MaxSize()
 	Size() int
 
@@ -80,10 +77,6 @@ func (l *lineBuffer) GetLines(s, e int) []string {
 		r = append(r, l.lines[i])
 	}
 	return r
-}
-
-func (l *lineBuffer) Clear() {
-	l.lines = nil
 }
 
 func (l *lineBuffer) MaxSize() int {

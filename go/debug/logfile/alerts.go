@@ -160,12 +160,12 @@ func Alerts(a task.Task) task.Task {
 
 func (log *LogFile) handleAlerts(ctx context.Context) {
 	report.GetReport(ctx).
-		Group("top").
+		Group("errors").
 		AddDataSet().
 		FullWidth().
 		Template("stringMultiRow").
 		Class("alerts").
-		Title(" Alerts").
+		Title("Alerts").
 		Header("Type").
 		Header("Message").
 		Header("File").
