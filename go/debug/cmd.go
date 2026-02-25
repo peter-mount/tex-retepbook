@@ -36,6 +36,7 @@ var debugCommand = &cobra.Command{
 		//
 		Using(logfile2.LogContext).
 		Using(logfile2.AddLogLine).
+		Using(logfile2.Alerts).
 		Using(state.ForEachLineInFile).
 		Using(logfile2.NewLogFile).
 		Using(nomencl.ScanNomenclFile).

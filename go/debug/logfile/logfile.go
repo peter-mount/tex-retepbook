@@ -47,6 +47,7 @@ type LogFile struct {
 	warnings       util.SequentialMap[string, util.List[*Warning]] // Warnings
 	undefinedCites util.SequentialMap[string, util.List[string]]   // Undefined citations
 	undefinedRefs  util.SequentialMap[string, util.List[string]]   // Undefined references
+	alerts         util.List[*Alert]                               // Alerts
 }
 
 // FileStack returns the current stack as a comma separated list of file names
@@ -135,6 +136,8 @@ func (log *LogFile) Close(ctx context.Context) {
 
 	// Drain the file stack
 	log.exitAllFiles()
+
+	log.handleAlerts(ctx)
 
 	report2.GetReport(ctx).
 		Put("log", log).

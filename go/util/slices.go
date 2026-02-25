@@ -25,6 +25,33 @@ func IsNil(v any) bool {
 	}
 }
 
+func SortSliceInsensitive(l [][]string, s, e int) func(i, j int) bool {
+	return func(i, j int) bool {
+		a, b := l[i], l[j]
+		al, bl := len(a), len(b)
+		for ei := s; ei < e; ei++ {
+			if al < ei {
+				return false
+			}
+			if bl < ei {
+				return true
+			}
+
+			as, bs := strings.ToLower(a[ei]), strings.ToLower(b[ei])
+			switch {
+			case as < bs:
+				return true
+			case as > bs:
+				return false
+			}
+			// move to next element
+		}
+
+		// To get here all must be >=
+		return false
+	}
+}
+
 // AppendIfNotPresent appends v to s if s does not contain v
 func AppendIfNotPresent[S ~[]E, E comparable](s S, v E) S {
 	if !Contains(s, v) {

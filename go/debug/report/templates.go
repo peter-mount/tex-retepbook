@@ -27,6 +27,8 @@ func init() {
 `)
 
 	NewTemplate("nav", `
+{{range .top}}{{template "navDataset" .}}{{end}}
+
 <h2>Reference Issues</h2>
 {{range .referenceIssues}}{{template "navDataset" .}}{{end}}
 
@@ -49,6 +51,7 @@ func init() {
 
 	NewTemplate("body", `
 {{ $root := . }}
+{{range .top}}{{template "dataset" .}}{{end}}
 
 <h2>Reference Issues</h2>
 {{range .referenceIssues}}{{template "dataset" .}}{{end}}
