@@ -64,7 +64,6 @@ func (r *reportHandler) PutDataSet(v any) Report {
 }
 
 func (r *reportHandler) SetStyle(k string, v string) {
-	fmt.Printf("RHD SetStyle %q\n%v\n", k, v)
 	r.r.SetStyle(k, v)
 }
 
