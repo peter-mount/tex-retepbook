@@ -48,6 +48,18 @@ type LogFile struct {
 	undefinedRefs  util.SequentialMap[string, util.List[string]]   // Undefined references
 }
 
+// FileStack returns the current stack as a comma separated list of file names
+func (log *LogFile) FileStack() string {
+	var s []string
+	_ = log.fileStack.ForEach(func(i int, file *File) error {
+		if file != nil {
+			s = append(s, file.RelFileName())
+		}
+		return nil
+	})
+	return strings.Join(s, ", ")
+}
+
 func (log *LogFile) Errors() *util.SequentialMap[string, util.List[*Error]] {
 	return &log.errors
 }

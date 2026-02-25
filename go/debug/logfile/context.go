@@ -6,6 +6,7 @@ import (
 	"github.com/peter-mount/retep/go/util/regex"
 	"github.com/peter-mount/retep/go/util/task"
 	"path/filepath"
+	"strings"
 )
 
 var (
@@ -13,8 +14,9 @@ var (
 	pFileName int
 	nestRegex = regex.New().
 		//
-		OneOf(&pNestType, "(", ")").
-		OptionalGroup(&pFileName).
+		//OneOf(&pNestType, "(", ")").
+		//OptionalGroup(&pFileName).
+		Group(&pFileName).
 		Append(`\.?/`).
 		Append(`[-0-9a-z/_\.]+`). // Do not use A-Z, all files in TeXlive are lowercase and this can break package detection
 		End().                    // filename group
@@ -28,6 +30,37 @@ var (
 func LogContext(a task.Task) task.Task {
 	return func(ctx context.Context) error {
 		log := GetLogFile(ctx)
+		line := log.LineBuffer.CurrentLine()
+
+		for len(line) > 0 {
+			i := strings.IndexAny(line, "()")
+			switch {
+			// Not found so stop
+			case i == -1:
+				return nil
+
+			case line[i] == '(':
+				match := nestRegex.FindStringSubmatch(line[i+1:])
+				if match == nil {
+					log.enterFile("")
+					// No filename so skip the (
+					line = line[i+1:]
+				} else {
+					fileName := match[pFileName]
+					log.enterFile(fileName)
+					// Got filename so skip it
+					line = line[i+len(fileName)+1:]
+				}
+
+			case line[i] == ')':
+				log.exitFile()
+				line = line[i+1:]
+
+				// Skip token
+			default:
+				line = line[i+1:]
+			}
+		}
 		for _, match := range nestRegex.FindAllStringSubmatch(log.LineBuffer.CurrentLine(), -1) {
 			switch match[pNestType] {
 			case "(":
@@ -45,8 +78,9 @@ func LogContext(a task.Task) task.Task {
 // enterFile called when the log starts reading from fileName
 func (log *LogFile) enterFile(fileName string) {
 
-	// No match so record nil so ")" doesn't change anything
-	if fileName == "" {
+	// No filename or it does not exist (probably not actually a file)
+	// then record nil so ")" doesn't change anything
+	if fileName == "" || !util.FileExist(fileName) {
 		log.fileStack = append(log.fileStack, nil)
 		return
 	}

@@ -49,3 +49,38 @@ func ReplaceExt(p, ext string) string {
 		filepath.Dir(p),
 		strings.TrimSuffix(filepath.Base(p), filepath.Ext(p))+ext)
 }
+
+var (
+	fileExistCache        map[string]bool // Cache if file exists or not
+	fileExistCacheHistory []string        // Keys in sequence, used to prune entries over time
+)
+
+const (
+	fileExistCacheHistorySize = 100
+)
+
+func init() {
+	fileExistCache = make(map[string]bool)
+}
+
+// FileExist returns true if the file exists.
+// This utilizes a cache to improve performance but for this application this is fine as files in this cache
+// were created by either TeX or the author previously and not during the applications run.
+func FileExist(s string) bool {
+	s = AbsPath(s)
+	// Check cache
+	ret, exists := fileExistCache[s]
+	if !exists {
+		_, err := os.Stat(s)
+		ret = err == nil
+		fileExistCache[s] = ret
+		fileExistCacheHistory = append(fileExistCacheHistory, s)
+	}
+
+	// Expire old entries
+	for len(fileExistCacheHistory) > fileExistCacheHistorySize {
+		delete(fileExistCache, fileExistCacheHistory[0])
+		fileExistCacheHistory = fileExistCacheHistory[1:]
+	}
+	return ret
+}

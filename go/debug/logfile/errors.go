@@ -68,6 +68,14 @@ func NewError(log *LogFile, lineNo, message string, explanation []string) *Error
 	err.stack.Add(log.CurrentFile)
 	log.fileStack.AddToList(&err.stack)
 
+	if util.IsVerbose() {
+		log.Printf("NewError %q %q\n%q %s\n%v\n",
+			err.message,
+			err.explanation[0],
+			err.file.RelFileName(),
+			err.lineNo,
+			log.FileStack())
+	}
 	return err
 }
 
