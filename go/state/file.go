@@ -59,35 +59,55 @@ type File struct {
 }
 
 func (f *File) Size() int {
+	if f == nil {
+		return 0
+	}
 	return f.size
 }
 
 func (f *File) ModTime() time.Time {
+	if f == nil {
+		return time.Time{}
+	}
 	return f.modTime
 }
 
 func (f *File) IsDir() bool {
+	if f == nil {
+		return false
+	}
 	return f.dir
 }
 
 func (f *File) FileName() string {
+	if f == nil {
+		return ""
+	}
 	return f.fileName
 }
 
 func (f *File) Lines() int {
+	if f == nil {
+		return 0
+	}
 	return f.lines
 }
 
 func (f *File) SetLines(lines int) {
-	f.lines = lines
+	if f != nil {
+		f.lines = lines
+	}
 }
 
 func (f *File) FileType() string {
+	if f == nil {
+		return ""
+	}
 	return f.fileType
 }
 
 func (f *File) SetFileType(fileType string) {
-	if f.fileType == "" {
+	if f != nil && f.fileType == "" {
 		f.fileType = fileType
 	}
 }
