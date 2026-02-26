@@ -81,77 +81,40 @@
 %% Set the levels in table of contents
 \setcounter{tocdepth}{\subsectiontocdepth}
 
-%%SECTION Page Layouts
-
-%%SUBSECTION @retep@book@content environment
-%%DEFENVIRONMENT @retep@book@content
-%%SYNOPSIS
-%%      syntax \begin{@retep@book@content}[pagelayout] ... \end{@retep@book@content}
-%% description temporatily switch to an alternate pagelayout
-%%      option {pagelayout} the layout to use within the environment
-%%		   see margincontent and widecontent
-%%        note This differs to the layout's as here we clear the page AFTER the content whilst the layouts clear the page before the content.
-%%END
+%%STOP
 %%STOPMACRO
+% These are deprecated
 \newenvironment{@retep@book@content}[1]{%
-	%% group to save existing layout
+	% group to save existing layout
 	\begingroup%
-	%% save current textbackslash clearpage then disable it so newgeometry doesn't start new page
+	% save current clearpage then disable it so newgeometry doesn't start new page
 	\let\@retep@book@origCP=\clearpage%
 	\def\clearpage{}%
-	%%set the geometry
+	%set the geometry
 	#1%
-	%% restore textbackslash clearpage for content
+	% restore textbackslash clearpage for content
 	\def\clearpage{\@retep@book@origCP}%
 }{%
-	%% Clear the current page - needed else left pages with longtable do not align
+	% Clear the current page - needed else left pages with longtable do not align
 	\clearpage%
-	%% restore to original layout and settings
+	% restore to original layout and settings
 	\endgroup%
 }
 
-%%SUBSECTION margincontent environment
-%%DEFENVIRONMENT margincontent
-%%STOPMACRO
 \newenvironment{margincontent}{%
 	\begin{@retep@book@content}{\marginlayout}%
 }{%
 	\end{@retep@book@content}% End margincontent environment
 }
 
-%%SUBSECTION margincontent environment
-%%DEFENVIRONMENT widelayout
-%%STOPMACRO
 \newenvironment{widecontent}{%
 	\begin{@retep@book@content}{\widelayout}%
 }{%
 	\end{@retep@book@content}%
 }
+%%START
 
-%%CLEARPAGE
 %%SECTION Chapter style
-%% Our chapter style based on The Kao style.
-%%
-%% This has minor changes so that the chapter titles are in the same place if the
-%% page uses either of our updated marginlayout or widelayout.
-%%
-%% Note:
-%% The \textbackslash if@mainmatter\textbackslash else\textbackslash fi
-%% in here is so that the vertical rule that usually
-%% separates the Chapter title from the Chapter Number is only shown if
-%% the Chapter is in the mainmatter.
-%%
-%% As Chapter's have no numbers in the frontmatter or backmatter there's no
-%% point in having that bit of styling and also, for some lists/indices it can
-%% cover other content in the header.
-%%
-%% However, in either case, the Chapter's title is still rendered in the same
-%% position so they are consistent across all three matter's.
-%%
-%% That said, in general, this chapterstyle should probably only be used in the mainmatter
-%% and perhaps either we change stiles within the matter or get this style to handle
-%% a different rendering on non-mainmatter pages?
-%%
 %%STOPMACRO
 %%DEFMACRO \chapterstyleretep
 %% Declare new document command for our chapter style
@@ -165,8 +128,13 @@
 	%% Finally redeclare the section command
 	\RedeclareSectionCommand[beforeskip=0cm,afterskip=10\vscale]{chapter}%
 %	\setlength{\mtocshift}{-3.5\vscale}%
+%%
 }
 
+%%CLEARPAGE
+%%STOPMACRO
+%%DEFMACRO \chapterstyleretepformat
+%% This ensures we show the correct page headers and footers
 \newcommand\chapterstyleretepformat[3]{%
 %% Move down the page to make room for the chapter header
 	\vspace{3.5\vscale}%
@@ -190,9 +158,14 @@
 %%
 }
 
+%%CLEARPAGE
 %%STOPMACRO
 %%DEFMACRO \setchapterstyle
-%% Command to easily switch between chapter styles
+%%SYNOPSIS
+%% description Command to easily switch between chapter styles
+%% syntax \setchapterstyle{style}
+%% option {style} to select, one of ``plain'' or ``retep''
+%%END
 \DeclareDocumentCommand{\setchapterstyle}{m}{%
 	\ifthenelse{\equal{plain}{#1}}{\chapterstyleplain}{}
 	\ifthenelse{\equal{retep}{#1}}{\chapterstyleretep}{}
@@ -207,8 +180,7 @@
 	\renewcommand*{\chapterformat}{%
 		\mbox{\chapappifchapterprefix{\nobreakspace}\thechapter%
 		\autodot\IfUsePrefixLine{}{\enskip}}}
-	\RedeclareSectionCommand[beforeskip=0cm,afterskip=10\vscale]{chapter}
-%	\setlength{\mtocshift}{-1\vscale}
+	\RedeclareSectionCommand[beforeskip=0cm,afterskip=10\vscale]{chapter}%	\setlength{\mtocshift}{-1\vscale}
 }
 
 %% By default start with the plain style
@@ -219,12 +191,13 @@
 \PassOptionsToClass{toc=index}{\@baseclass}
 \PassOptionsToClass{toc=bibliography}{\@baseclass}
 
-%% SECTION Numbering
+%%CLEARPAGE
+%%SECTION Numbering
 %% Reset the sidenote counter at each chapter
 \counterwithin*{sidenote}{chapter}
 
 %%STOP
-%% TODO is this used anymore? It's defined here and overridden in retep-paper
+% TODO is this used anymore? It's defined here and overridden in retep-paper
 \def\defaultpagefooter{
 	\if@twoside%
 	\Ifthispageodd{Odd \@subtitle%
@@ -245,11 +218,11 @@
 \makeglossaries
 %\input{glossary.tex} % Include the glossary definitions
 
-% Make LaTeX produce the files required to compile the nomenclature
+%% Make LaTeX produce the files required to compile the nomenclature
 %%REFMACRO \makenomenclature
 \makenomenclature
 
-%% Reset sidenote counter at chapters
+% Reset sidenote counter at chapters
 %\counterwithin*{sidenote}{chapter}
 
 %%CLEARPAGE
@@ -264,12 +237,35 @@
 %%%    makeindex main.nlo -s nomencl.ist -o main.nls
 %%END
 
-\def\@retep@fm@dedi#1{% Handles defining the dedication from pgfkeys, including it in the TOC
+%%STOPMACRO
+%%DEFMACRO \frontmatter
+%%SYNOPSIS
+%% description Configure and insert the books frontmatter
+%%      syntax \frontmatter[config keys]
+%%    optional {config keys} configuration of the frontmatter
+%%END
+\renewcommand{\frontmatter}[1][]{%
+	%% Configure the front matter keys
+	\pgfqkeys{/retep/book/front}{#1}%
+	%% Ensure that frontmatter and maketitle run if they havent yet
+	\@retep@fm@frontmatter%
+	\@retep@fm@maketitle%
+	%% Output the table of contents if not yet done
+	\@retep@fm@toc%
+	%% End the group created by toc or any other toc entries
+	\@retep@fm@endIndex%
+}
+
+%% Handles defining the dedication from pgfkeys, including it in the TOC
+\def\@retep@fm@dedi#1{%
 	\dedication{\addcontentsline{toc}{chapter}{Dedication}{#1}}%
 }
 
-\let\retep@fm@oldfrontmatter\frontmatter% Save the original \textbackslash frontmatter command
-\gdef\@retep@fm@frontmatter{% Called from various locations to invoke the original frontmatter command but ensuring we only do this once.
+%% Save the original \textbackslash frontmatter command
+\let\retep@fm@oldfrontmatter\frontmatter%
+
+%% Called from various locations to invoke the original frontmatter command but ensuring we only do this once.
+\gdef\@retep@fm@frontmatter{%
 	%% ensure we run only once
 	\gdef\@retep@fm@frontmatter{}
 	%% Invoke the original frontmatter command
@@ -280,7 +276,8 @@
 	\setchapterstyle{plain}
 }
 
-\gdef\@retep@fm@maketitle{% make titles and configure chapters but only once
+%% make titles and configure chapters but only once
+\gdef\@retep@fm@maketitle{%
 	%% ensure we run only once
 	\gdef\@retep@fm@maketitle{}%
 	%% Ensure frontmatter has started
@@ -295,8 +292,10 @@
 	\renewcommand{\chapterpagestyle}{pagenum.scrheadings}%
 }
 
-\gdef\@retep@fm@endIndex{}% Default do nothing until startIndex is called
-\gdef\@retep@fm@startIndex{% Handle the toc's.
+%% Default do nothing until startIndex is called
+\gdef\@retep@fm@endIndex{}%
+%% Handle the toc's.
+\gdef\@retep@fm@startIndex{%
 	%% get endIndex to close this group but only once
 	\gdef\@retep@fm@endIndex{
 		%% ensure we run only once
@@ -326,7 +325,8 @@
 	\let\cleardoublepage\clearpage%
 }
 
-\gdef\@retep@fm@toc{% TOC run only once
+%% TOC run only once
+\gdef\@retep@fm@toc{%
 	%% ensure we run only once
 	\gdef\@retep@fm@toc{}
 	%% Ensure startIndex has run
@@ -334,7 +334,8 @@
 	\tableofcontents
 }
 
-\gdef\@retep@fm@nom{% Nomenclature runs just once
+%% Nomenclature runs just once
+\gdef\@retep@fm@nom{%
 	%% ensure we run only once
 	\gdef\@retep@fm@nom{}
 	%% Ensure startIndex has run but also ensure pages follow with no blanks
@@ -347,7 +348,7 @@
 %%START
 	/retep/book/front/.cd,
 	%%
-	%%SUBSECTION Document settings
+	%%SUBSUBSECTION Document settings
 	%%
 	subject/.code={\subject{#1}},
 	titlehead/.code={\titlehead{#1}},
@@ -359,7 +360,7 @@
 	edition/.code={\edition{#1}},
 	volume/.code={\volume{#1}},
 	%%
-	%%SUBSECTION Front matter handlers
+	%%SUBSUBSECTION Front matter handlers
 	%%
 	extratitle/.code={\@retep@fm@frontmatter\extratitle{#1}},
 	frontispiece/.code={\@retep@fm@frontmatter\frontispiece{#1}},
@@ -369,13 +370,13 @@
 	preface/.code={\@retep@fm@maketitle\addPreface{Preface}{#1}},
 	titled preface/.code 2 args={\@retep@fm@maketitle\addPreface{#1}{#2}},
 	%%
-	%%SUBSECTION Front matter toc entries
+	%%SUBSUBSECTION Front matter toc entries
 	%%
 	toc/.code={\@retep@fm@toc},% Include the toc at this point
 	%%
 	nomenclature/.code={\@retep@fm@nom},% Include the nomenclature at this point
 	%%
-	%%SUBSECTION Miscelaneous
+	%%SUBSUBSECTION Miscelaneous
 	%%
 	blank pages/.code={\pgfqkeys{/retep/paper}{#1}},% Select a paper for the blank pages
 	%%
@@ -383,20 +384,6 @@
 %STOP
 }
 %%START
-
-%%MINISEC Frontmatter
-%% renew \textbackslash frontmatter to run our version
-\renewcommand{\frontmatter}[1][]{%
-	%% Configure the front matter keys
-	\pgfqkeys{/retep/book/front}{#1}%
-	%% Ensure that frontmatter and maketitle run if they havent yet
-	\@retep@fm@frontmatter%
-	\@retep@fm@maketitle%
-	%% Output the table of contents if not yet done
-	\@retep@fm@toc%
-	%% End the group created by toc or any other toc entries
-	\@retep@fm@endIndex%
-}
 
 %%SECTION Mainmatter
 %% This ensures we have our specific styles configured before the content
