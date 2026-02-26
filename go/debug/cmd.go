@@ -37,14 +37,17 @@ var debugCommand = &cobra.Command{
 		Using(logfile2.LogContext).
 		Using(logfile2.AddLogLine).
 		Using(logfile2.Alerts).
+		//
+		EndMatch().
 		Using(state.ForEachLineInFile).
+		//
 		Using(logfile2.NewLogFile).
 		Using(nomencl.ScanNomenclFile).
 		Using(idxfile.ScanIdxFiles).
 		Using(auxfile.ScanAuxFile).
 		Using(report.Manager).
 		Using(state.ForEachCommandArg).
-		Using(state.NewGlobalState).
 		//
+		Using(state.NewGlobalState).
 		RunCommand(),
 }
