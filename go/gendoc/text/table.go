@@ -1,4 +1,4 @@
-package macros
+package text
 
 import (
 	"context"
@@ -36,7 +36,9 @@ var (
 		MustCompile()
 )
 
-func MacroTable(ctx context.Context) error {
+// environments handles environments like table, figure or itemize, where we want to restrict the parser
+// to a specific set of contents which ends on the %%END line.
+func environments(ctx context.Context) error {
 	state := state.GetState(ctx)
 
 	if table, ok := state.GetData(tableKey).(*Table); ok {

@@ -5,6 +5,7 @@ import (
 	"github.com/peter-mount/retep/go/gendoc/document"
 	"github.com/peter-mount/retep/go/gendoc/macros"
 	"github.com/peter-mount/retep/go/gendoc/requirements"
+	"github.com/peter-mount/retep/go/gendoc/text"
 	"github.com/peter-mount/retep/go/state"
 	"github.com/peter-mount/retep/go/tex"
 	"github.com/peter-mount/retep/go/util"
@@ -36,6 +37,7 @@ var (
 			Using(tex.PgfKeys).
 			// ===================================
 			// Start of matching %% style commands
+			Using(text.Commands).
 			// These match in this specific order, so changing the order can break things
 			Using(macros.MatchMacros).
 			Using(document.MatchDocument).
