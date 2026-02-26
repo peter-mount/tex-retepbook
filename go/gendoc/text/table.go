@@ -15,11 +15,20 @@ const (
 )
 
 var (
-	pTableEnv  int
-	tableRegex = regex.New().
+	pTableEnv     int
+	pTableLabel   int
+	pTableCaption int
+	tableRegex    = regex.New().
 		//
 		StartOfLine().WhiteSpace().OneOf(nil, `%%%`, `%%`).WhiteSpace().
 		OneOf(&pTableEnv, `TABLE`, `FIGURE`, `ITEMIZE`, `LINES`).
+		OptionalGroup(nil).
+		WhiteSpace().
+		Group(&pTableLabel).Append(`[a-zA-Z0-9@:]+`).End().
+		WhiteSpace().
+		Group(&pTableCaption).Append(`.+`).End().
+		WhiteSpace().
+		End().
 		MustCompile()
 
 	tableEndRegex = regex.New().
@@ -78,7 +87,9 @@ func environments(ctx context.Context) error {
 
 	if match := tableRegex.FindStringSubmatch(state.TrimmedLine); match != nil {
 		state.SetData(tableKey, &Table{
-			env: strings.ToLower(match[pTableEnv]),
+			env:     strings.ToLower(match[pTableEnv]),
+			caption: match[pTableCaption],
+			label:   match[pTableLabel],
 		})
 		return state.Consume(ctx)
 	}
@@ -87,8 +98,10 @@ func environments(ctx context.Context) error {
 }
 
 type Table struct {
-	env   string
-	lines []string
+	env     string
+	caption string
+	label   string
+	lines   []string
 }
 
 func (l *Table) Add(ctx context.Context, line string) error {
@@ -132,7 +145,8 @@ func (l *Table) End(ctx context.Context) error {
 				builder.FloatPos().
 					Here().
 					Top(),
-				"", "").
+				l.caption,
+				l.label).
 			NL().
 			Using(l.Lines).
 			End()
@@ -143,7 +157,8 @@ func (l *Table) End(ctx context.Context) error {
 				builder.FloatPos().
 					Here().
 					Top(),
-				"", "").
+				l.caption,
+				l.label).
 			NL().
 			Using(l.Lines).
 			End()
@@ -163,7 +178,8 @@ func (l *Table) End(ctx context.Context) error {
 				builder.FloatPos().
 					Here().
 					Top(),
-				"", "").
+				l.caption,
+				l.label).
 			Tabular(builder.TabularPosDefault,
 				builder.ColDef().
 					P("1cm").
