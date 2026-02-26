@@ -32,8 +32,11 @@
 \RequirePackage{retep-keys}
 \RequirePackage{retep-identifiers}
 %%%\RequirePackage{keycommand}%	For keys - deprecated
+%% Cabin font used in page headers, footers and in a log of figures
 \RequirePackage{cabin}
+%% Post-It notes
 \RequirePackage{postit}
+\RequirePackage{wrapstuff}
 
 %% For footnotes, marginnotes and sidenotes
 \RequirePackage[section]{placeins} % Prevent floats to cross sections
@@ -288,9 +291,9 @@
 %%CLEARPAGE
 %%SECTION Page formatting
 
-%%DEFMACRO \@body@par
 %%STOPMACRO
-%% Settings for a normal paragraph
+%%DEFMACRO \@body@par
+%% Settings for a normal paragraph within the page body.
 \newcommand{\@body@par}{%
 	%% Justify text
 	\justifying%
@@ -303,28 +306,34 @@
 	\normalsize%
 }
 
-%%DEFMACRO \@margin@par
+%%CLEARPAGE
 %%STOPMACRO
-%% Settings for paragraphs in the margins
+%%DEFMACRO \@margin@par
+%% Settings for paragraphs in the margin.
+%%
+%% Here we:
+%%ITEMIZE
+%% \item align the text to the left
+%% \item suppress any indentation
+%% \item use french spacing (no spaces after periods)
+%% \item use the default font
+%% \item text at the footnote size.
+%%END
 \newcommand{\@margin@par}{%
-	%% justify text
-	\justifying%
-	%% Suppress indentation
+	\raggedright%
 	\setlength{\RaggedRightParindent}{0em}%
 	\setlength{\parindent}{0em}%
-	%% Set the space between paragraphs to 0.5pc
 	\setlength{\parskip}{0.5pc}%
-%\singlespacing% Set the space between lines
-	%%  No additional space after periods
 	\frenchspacing
-	%% Use the default font but footnotesize
-	\normalfont%
-	\footnotesize% Use a smaller size
+	\normalfont\footnotesize%
 }
+%%POSTIT {AlignV=bottom} We use raggedright to align margin text to the left as, to me, it looks better with the narrower margins than the original Kao which used justifying here.
 
+%%SUBSUBSECTION Default paragraph settings
 %% By default, use @body@par settings
 \@body@par
 
+%%CLEARPAGE
 %%SUBSECTION Wide Paragraphs
 %%STOPMACRO
 %%DEFENVIRONMENT widepar
@@ -466,11 +475,13 @@
 %% Change the position of the captions
 \DeclareFloatSeparators{marginparsep}{\hskip\marginparsep}%
 
-%% Detect whether there is a caption in the current environment by switching the kaocaption toggle when \textbackslash caption is called.
+%% Detect whether there is a caption in the current environment by switching the retepcaption toggle when \textbackslash caption is called.
 %% If there is no caption, reset the floatsetup.
 %% Without this fix, the floatrow package will align the environment to the main text if there is a caption, but to the margin if there is no caption.
+\newtoggle{retepcaption}
+%%MINISEC Fix figure environment
 %%REFMACRO \AtBeginEnvironment
-\newtoggle{kaocaption}
+%%REFENVIRONMENT figure
 \AtBeginEnvironment{figure}{%
 	\let\oldcaption\caption%
 	\RenewDocumentCommand{\caption}{s o m}{%
@@ -483,19 +494,22 @@
 				\oldcaption{#3}%
 			}%
 		}%
-		\toggletrue{kaocaption}%
+		\toggletrue{retepcaption}%
 	}%
 }
 %%REFMACRO \AtEndEnvironment
+%%REFENVIRONMENT figure
 \AtEndEnvironment{figure}{%
-	\iftoggle{kaocaption}{%
+	\iftoggle{retepcaption}{%
 	}{%
 		\RawFloats%
 		\centering%
 	}%
-	\togglefalse{kaocaption}%
+	\togglefalse{retepcaption}%
 }
+%%MINISEC Fix table environment
 %%REFMACRO \AtBeginEnvironment
+%%REFENVIRONMENT table
 \AtBeginEnvironment{table}{%
 	\let\oldcaption\caption%
 	\RenewDocumentCommand{\caption}{s o m}{%
@@ -508,17 +522,18 @@
 				\oldcaption{#3}%
 			}%
 		}%
-		\toggletrue{kaocaption}%
+		\toggletrue{retepcaption}%
 	}%
 }
 %%REFMACRO \AtEndEnvironment
+%%REFENVIRONMENT table
 \AtEndEnvironment{table}{%
-	\iftoggle{kaocaption}{%
+	\iftoggle{retepcaption}{%
 	}{%
 		\RawFloats%
 		\centering%
 	}%
-	\togglefalse{kaocaption}%
+	\togglefalse{retepcaption}%
 }
 
 %% Change the formatting of the captions
@@ -537,6 +552,8 @@
 	\end{lrbox}%
 	\marginnote[0.2cm]{\usebox\mycap}%
 }
+
+\DeclareObjectSet{retep}{\raggedright}
 %% Set the global caption style
 \captionsetup{
 	format=margin, % Use the style previously declared
@@ -549,13 +566,14 @@
 	parindent=0pt, % Suppress space between paragraphs
 	aboveskip=6pt, % Increase the space between the figure and the caption
 	belowskip=6pt, % Increase the space between the caption and the table
+	justification=retep,
 }
 
 %% Needed to have continued figures and tables
 \DeclareCaptionLabelFormat{cont}{#1~#2\alph{ContinuedFloat}}
 \captionsetup[ContinuedFloat]{labelformat=cont}
 
-\DeclareFloatStyle{kaofloat}{
+\DeclareFloatStyle{retepfloat}{
 	capposition=beside,%
 	capbesideframe=yes,%
 	capbesidewidth=\marginparwidth,% Width of the caption equal to the width of the margin
@@ -569,7 +587,7 @@
 \NewDocumentCommand{\marginfloatsetup}{}{%
 	\if@twoside%
 	\floatsetup[figure]{% Captions for figures
-		style=kaofloat,%
+		style=retepfloat,%
 		margins=hangoutside,%
 		facing=yes,%
 		capbesideposition={bottom,outside},% Put captions in the margin
@@ -580,7 +598,7 @@
 		capposition=bottom,% Put captions below the figure
 	}%
 	\floatsetup[table]{% Captions for tables
-		style=kaofloat,%
+		style=retepfloat,%
 		margins=hangoutside,%
 		facing=yes,%
 		capbesideposition={top,outside},% Put captions in the margin
@@ -595,13 +613,13 @@
 	%LTcapwidth=table,% Set the width of the caption equal to the table's
 	}%
 	\floatsetup[lstlisting]{% Captions for lstlistings
-		style=kaofloat,%
+		style=retepfloat,%
 		margins=hangoutside,%
 		facing=yes,%
 		capbesideposition={top,outside},% Put captions in the margin
 	}%
 	\floatsetup[listing]{% Captions for listings (minted package)
-		style=kaofloat,%
+		style=retepfloat,%
 		margins=hangoutside,%
 		facing=yes,%
 		capbesideposition={top,outside},% Put captions in the margin
@@ -613,7 +631,7 @@
 	}%
 	\else%
 	\floatsetup[figure]{% Captions for figures
-		style=kaofloat,%
+		style=retepfloat,%
 		margins=hangright,%
 		facing=yes,%
 		capbesideposition={bottom,right},% Put captions in the margins
@@ -624,7 +642,7 @@
 		capposition=bottom,% Put captions below the figure
 	}%
 	\floatsetup[table]{% Captions for tables
-		style=kaofloat,%
+		style=retepfloat,%
 		margins=hangright,%
 		facing=yes,%
 		capbesideposition={top,right},% Put captions in the margin
@@ -639,13 +657,13 @@
 	%LTcapwidth=table,% Set the width of the caption equal to the table's
 	}%
 	\floatsetup[lstlisting]{% Captions for lstlisting
-		style=kaofloat,%
+		style=retepfloat,%
 		margins=hangright,%
 		facing=yes,%
 		capbesideposition={top,right},% Put captions in the margin
 	}%
 	\floatsetup[listing]{% Captions for listing (minted package)
-		style=kaofloat,%
+		style=retepfloat,%
 		margins=hangright,%
 		facing=yes,%
 		capbesideposition={top,right},% Put captions in the margin
@@ -709,6 +727,7 @@
 	}
 }
 
+%%CLEARPAGE
 %%SECTION Table of Contents, List of Figures and Tables
 %% Required to customise the TOC
 \RequirePackage[disablepatch=caption]{tocbasic}
@@ -1080,9 +1099,33 @@ November\or December\fi\space\number\year}
 %% The margin is 3.5cm in width.
 \def\margintikzwidth{3.5cm}
 
+%%DEFMACRO \postit
+%%STOPMACRO
+%%SYNOPSIS
+%% description Inserts a PostIt note into the main body.
+%% description This postit will be centered on the page.
+%%      syntax \postit[options]{content}
+%%      option {options} Optional options to configure the postit
+%%      option {content} of the note
+%%         see \marginpostit \wrappedpostit
+%%END
+\newcommand\postit[2][]{%
+\hfill%
+\begin{PostItNote}[Render=tikz,Color=yellow,FontTitle={\normalfont\normalsize\bfseries},#1]%
+\normalfont\normalsize#2%
+\end{PostItNote}%
+\hfill%
+}
+
 %%DEFMACRO \marginpostit
 %%STOPMACRO
-%% Inserts a PostIt note into the margin
+%%SYNOPSIS
+%% description Inserts a PostIt note into the margin
+%%      syntax \postit[options]{content}
+%%      option {options} Optional options to configure the postit
+%%      option {content} of the note
+%%         see \postit
+%%END
 \newcommand\marginpostit[2][]{%
 \begin{marginfigure}%
 \begin{PostItNote}[Render=tikz,Color=yellow,Width=\margintikzwidth,FontTitle={\normalfont\footnotesize\bfseries},#1]%
@@ -1090,6 +1133,25 @@ November\or December\fi\space\number\year}
 #2%
 \end{PostItNote}%
 \end{marginfigure}%
+}
+
+%%DEFMACRO
+%%STOPMACRO
+%%SYNOPSIS
+%% description Inserts a PostIt note into the page body.
+%%        note This only works with plain text. Environments like itemize will break.
+%%      syntax \wrappedpostit[options]{content}
+%%      option {options} Optional options to configure the postit
+%%      option {content} of the note
+%%         see \postit
+%%END
+%% Inserts a PostIt note into the content, floating on the right but with text wrapping around it.
+%%
+%% Note:
+\newcommand\textp\wrappedpostit[2][]{%
+\begin{wrapit}[r]
+\postit[#1]{#2}%
+\end{wrapit}
 }
 
 %%STOP
