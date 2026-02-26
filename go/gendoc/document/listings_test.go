@@ -1,63 +1,92 @@
 package document
 
 import (
+	"fmt"
 	"testing"
 )
 
-func Test_stripCommentRegex(t *testing.T) {
+func Test_stripComment(t *testing.T) {
 	tests := []struct {
+		name          string
 		line          string
-		wantedNoMatch bool
+		wantedContent string
 		wantedLabel   string
 		wantedEmbed   string
 	}{
 		{
-			line:        `	\raggedright%%LABEL alignment`,
-			wantedLabel: `alignment`,
+			name:          "alignment",
+			line:          `\raggedright%%LABEL alignment`,
+			wantedContent: `\raggedright`,
+			wantedLabel:   `alignment`,
 		},
 		{
-			line:        `\setlength{\RaggedRightParindent}{0em}%%LABEL indent`,
-			wantedLabel: `indent`,
+			name:          `indent`,
+			line:          `\setlength{\RaggedRightParindent}{0em}%%LABEL indent`,
+			wantedContent: `\setlength{\RaggedRightParindent}{0em}`,
+			wantedLabel:   `indent`,
 		},
 		{
+			name:          `empty comment`,
 			line:          `\setlength{\parindent}{0em}%`,
-			wantedNoMatch: true,
+			wantedContent: `\setlength{\parindent}{0em}`,
 		},
 		{
-			line:        `\setlength{\parskip}{0.5pc}% (**\relax*)`,
-			wantedEmbed: `(**\relax*)`,
+			name:          "Embed",
+			line:          `\setlength{\parskip}{0.5pc}% (**\relax*)`,
+			wantedContent: `\setlength{\parskip}{0.5pc}`,
+			wantedEmbed:   `(**\relax*)`,
 		},
 		{
-			line:        `\frenchspacing%%LABEL spacing`,
-			wantedLabel: `spacing`,
+			name:          "spacing",
+			line:          `\frenchspacing%%LABEL spacing`,
+			wantedContent: `\frenchspacing`,
+			wantedLabel:   `spacing`,
 		},
 		{
-			line:        `\normalfont%%LABEL font`,
-			wantedLabel: `font`,
+			name:          "font",
+			line:          `\normalfont%%LABEL font`,
+			wantedContent: `\normalfont`,
+			wantedLabel:   `font`,
 		},
 		{
-			line:        `\footnotesize%%LABEL size`,
-			wantedLabel: `size`,
+			name:          "size",
+			line:          `\footnotesize%%LABEL size`,
+			wantedContent: `\footnotesize`,
+			wantedLabel:   `size`,
+		},
+		{
+			name:          "with comment",
+			line:          `\newlength{\kaomarginskipabove}% Specify the space above a marginfigure, margintable or marginlisting`,
+			wantedContent: `\newlength{\kaomarginskipabove}`,
+		},
+		{
+			name:          "no comment",
+			line:          `\setlength{\kaomarginskipabove}{3mm plus 2pt minus 2pt}`,
+			wantedContent: `\setlength{\kaomarginskipabove}{3mm plus 2pt minus 2pt}`,
 		},
 	}
 	for _, tt := range tests {
-		t.Run(tt.wantedLabel, func(t *testing.T) {
+		t.Run(tt.name, func(t *testing.T) {
 
-			got := stripCommentRegex.FindStringSubmatch(tt.line)
+			content, label, embed := stripComment(tt.line)
 
-			switch {
-			case got == nil && tt.wantedNoMatch:
-				// We passed
+			if content != tt.wantedContent {
+				t.Errorf("stripComment() content got %q, want %q", content, tt.wantedContent)
+			}
 
-			case got == nil:
-				t.Fatalf("No match, expected %q", tt.wantedLabel)
+			if label != tt.wantedLabel {
+				t.Errorf("stripComment() label got %q, want %q", label, tt.wantedLabel)
+			}
 
-			case tt.wantedLabel != "" && got[pStripCommentLabel] != tt.wantedLabel:
-				t.Errorf("stripCommentRegex got %q, want %q", got[pStripCommentLabel], tt.wantedLabel)
+			if embed != tt.wantedEmbed {
+				t.Errorf("stripComment() embed got %q, want %q", embed, tt.wantedEmbed)
+			}
 
-			case tt.wantedEmbed != "" && got[pStripCommentEmbed] != tt.wantedEmbed:
-				t.Errorf("stripCommentRegex got %q, want %q", got[pStripCommentEmbed], tt.wantedEmbed)
+			if t.Failed() {
+				fmt.Println(tt.line)
 			}
 		})
 	}
+	fmt.Println(stripCommentRegex)
+	fmt.Println(stripCommentRegex2)
 }

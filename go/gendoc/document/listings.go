@@ -49,29 +49,54 @@ var (
 		Append(`.+`).
 		Append(`\*\)`).
 		End().
-		//Append(`.*`).
 		WhiteSpace().
+		EndOfLine().
+		MustCompile()
+
+	pStripCommentContent2 int
+	stripCommentRegex2    = regex.New().
+		//
+		StartOfLine().
+		Group(&pStripCommentContent2).Append(`.+`).End().
+		Append(`%`).
+		OptionalGroup(nil).Append(`.*`).End().
 		EndOfLine().
 		MustCompile()
 )
 
-func StripComment(s string, ctx context.Context) string {
+func stripComment(s string) (string, string, string) {
 	// Now if it's just whitespace or a comment then blank it.
 	if tl := strings.TrimSpace(s); tl == "" || tl[0] == '%' {
-		s = ""
-	} else if match := stripCommentRegex.FindStringSubmatch(s); match != nil {
-		s = match[pStripCommentContent]
-		embed, label := match[pStripCommentEmbed], match[pStripCommentLabel]
-		if label != "" {
-			if prefix := state2.GetState(ctx).Get(util.MacroLabelKey); prefix != "" {
-				label = prefix + ":" + label
-			}
-			embed = `(**\label{` + label + `}*)`
-		}
-		if embed != "" {
-			s = s + embed
-		}
+		return "", "", ""
 	}
 
-	return s
+	// Handle %%LABEL or % (** macro *)
+	if match := stripCommentRegex.FindStringSubmatch(s); match != nil {
+		return match[pStripCommentContent], match[pStripCommentLabel], match[pStripCommentEmbed]
+	}
+
+	// Strip any remaining comments
+	if match := stripCommentRegex2.FindStringSubmatch(s); match != nil {
+		return match[pStripCommentContent2], "", ""
+	}
+
+	// No match so use as-is
+	return s, "", ""
+}
+
+func StripComment(s string, ctx context.Context) string {
+	content, label, embed := stripComment(s)
+
+	if label != "" {
+		if prefix := state2.GetState(ctx).Get(util.MacroLabelKey); prefix != "" {
+			label = prefix + ":" + label
+		}
+		content = content + `(**\label{` + label + `}*)`
+	}
+
+	if embed != "" {
+		content = content + embed
+	}
+
+	return content
 }
