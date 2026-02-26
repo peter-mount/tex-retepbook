@@ -342,7 +342,9 @@
 %%STOPMACRO
 %%DEFENVIRONMENT widepar
 %% Environment for a wide paragraph
-\NewDocumentEnvironment{widepar}{}{%
+\NewDocumentEnvironment{widepar}{}%
+%%BEGINENV
+{%
 	\if@twoside%
 	\Ifthispageodd{%
 		\begin{addmargin}[0cm]{-\marginparwidth-\marginparsep}%
@@ -350,17 +352,22 @@
 		\begin{addmargin}[-\marginparwidth-\marginparsep]{0cm}%
 	}%
 	\else%
-	\begin{addmargin}[0cm]{-\marginparwidth-\marginparsep}%
-		\fi%
-		}{%
+		\begin{addmargin}[0cm]{-\marginparwidth-\marginparsep}%
+	\fi%
+}%
+%%ENDENV
+{%
 	\end{addmargin}%
 }
 
+%%CLEARPAGE
 %%SUBSECTION Full width paragraphs
 %%STOPMACRO
 %%DEFENVIRONMENT fullwidthpar
 %% Environment for a full width paragraph
-\NewDocumentEnvironment{fullwidthpar}{}{%
+\NewDocumentEnvironment{fullwidthpar}{}%
+%%BEGINENV
+{%
 	\if@twoside%
 	\Ifthispageodd{%
 		\begin{addmargin}[-1in-\hoffset-\oddsidemargin]{-\paperwidth+1in+\hoffset+\oddsidemargin+\textwidth}%
@@ -368,14 +375,16 @@
 		\begin{addmargin}[-\paperwidth+1in+\hoffset+\oddsidemargin+\textwidth]{-\paperwidth+1in+\hoffset+\oddsidemargin+\marginparsep+\marginparwidth+\textwidth}%
 	}%
 	\else%
-	\begin{addmargin}[-1in-\hoffset-\oddsidemargin]{-\paperwidth+1in+\hoffset+\oddsidemargin+\textwidth}%
-		\fi%
-		}{%
+		\begin{addmargin}[-1in-\hoffset-\oddsidemargin]{-\paperwidth+1in+\hoffset+\oddsidemargin+\textwidth}%
+	\fi%
+}%
+%%ENDENV
+{%
 	\end{addmargin}%
 }
 
 %%CLEARPAGE
-%%SECTION Figures, Tables, Listings and Captions
+%%SECTION Figures, Tables and Listings
 
 \DeclareStringOption[listings]{listing}
 \ProcessKeyvalOptions{retep}
@@ -402,7 +411,7 @@
 \renewcommand\FBaskip{.4\topskip}%
 \renewcommand\FBbskip{\FBaskip}%
 
-%% Tighten up space between displays (e.g., equations) and make symmetric (from tufte-latex)
+%% Tighten up space between displays, \eg equations, and make symmetric (from tufte-latex)
 \setlength\abovedisplayskip{6pt plus 2pt minus 4pt}%
 \setlength\belowdisplayskip{6pt plus 2pt minus 4pt}%
 \abovedisplayskip 10\p@ \@plus2\p@ \@minus5\p@%
@@ -413,77 +422,111 @@
 %% Set the width of vertical rules in tables
 \setlength\columnseprule{.4pt}
 
-%%DEFMACRO \marginskip
+%%CLEARPAGE
+%% Specify the space above a marginfigure, margintable or marginlisting
+\newlength{\kaomarginskipabove}
+\setlength{\kaomarginskipabove}{3mm plus 2pt minus 2pt}
+
+%% Specify the space below a marginfigure, margintable or marginlisting
+\newlength{\kaomarginskipbelow}
+\setlength{\kaomarginskipbelow}{3mm plus 2pt minus 2pt}
+
 %%STOPMACRO
-%% The marginfix package prevents the margin notes to stay aligned with the main text, so it cannot be used.
-%% However, we define the \textbackslash marginskip command, which is the only command we need from that package.
+%%DEFMACRO \marginskip
+%%SYNOPSIS
+%% description Insert an incompressible skip in the margin.
+%% description These skips will force neighboring notes on the same page to be separated, but will disappear at the top or bottom of a margin.
+%%      syntax \marginskip{length}
+%%      option {length} The length to skip in the margin
+%%        note The marginfix package prevents the margin notes to stay aligned with the main text, so it cannot be used. However, we define it here as it's the only command we need from that package.
+%%END
 \newcommand\marginskip[1]{%
 	\marginpar{\@margin@par\vspace{#1 - \baselineskip}}% We subtract the \textbackslash baselineskip that we have in margin pars.
 }
 
-\newlength{\kaomarginskipabove} % Specify the space above a marginfigure, margintable or marginlisting
-\setlength{\kaomarginskipabove}{3mm plus 2pt minus 2pt}
-\newlength{\kaomarginskipbelow} % Specify the space below a marginfigure, margintable or marginlisting
-\setlength{\kaomarginskipbelow}{3mm plus 2pt minus 2pt}
-
-%% Environment to hold a margin figure (from the sidenotes package)
-%% We redefine it here because we want to use our own caption formatting.
-%%DEFENVIRONMENT marginfigure
+%%CLEARPAGE
 %%STOPMACRO
-\RenewDocumentEnvironment{marginfigure}{o}{%
+%%DEFENVIRONMENT marginfigure
+%%SYNOPSIS
+%% description Environment to hold a margin figure
+%%      syntax \begin{marginfigure}[vertOffset] ... \end{marginfigure}
+%%      option {vertOffset} optional vertical offset
+%%        note from the sidenotes package. We redefine it here because we want to use our own caption formatting.
+%%END
+\RenewDocumentEnvironment{marginfigure}{o}%
+%%BEGINENV
+{%
 	\FloatBarrier%
 	\marginskip{\kaomarginskipabove}%
 	\begin{lrbox}{\@sidenotes@marginfigurebox}%
 		\begin{minipage}{\marginparwidth}%
 			\captionsetup{type=figure}%
-			}{%
+}%
+%%ENDENV
+{%
 		\end{minipage}%
 	\end{lrbox}%
 	\marginnote[#1]{\usebox{\@sidenotes@marginfigurebox}}%
 	\marginskip{\kaomarginskipbelow}%
 }
 
-%% Environment to hold a margin table (from the sidenotes package)
-%%DEFENVIRONMENT margintable
 %%STOPMACRO
-\RenewDocumentEnvironment{margintable}{o}{%
+%%DEFENVIRONMENT margintable
+%%SYNOPSIS
+%% description Environment to hold a margin table
+%%      syntax \begin{margintable}[vertOffset] ... \end{margintable}
+%%      option {vertOffset} optional vertical offset
+%%        note from the sidenotes package. We redefine it here because we want to use our own caption formatting.
+%%END
+\RenewDocumentEnvironment{margintable}{o}%
+%%BEGINENV
+{%
 	\FloatBarrier%
 	\marginskip{\kaomarginskipabove}%
 	\begin{lrbox}{\@sidenotes@margintablebox}%
 		\begin{minipage}{\marginparwidth}%
 			\captionsetup{type=table}%
-			}{%
+}%
+%%ENDENV
+{%
 		\end{minipage}%
 	\end{lrbox}%
 	\marginnote[#1]{\usebox{\@sidenotes@margintablebox}}%
 	\marginskip{\kaomarginskipbelow}%
 }
 
-%% Environment to hold a margin listing
-%%DEFENVIRONMENT marginlisting
 %%STOPMACRO
+%%DEFENVIRONMENT marginlisting
+%%SYNOPSIS
+%% description Environment to hold a margin listing
+%%      syntax \begin{marginlisting}[vertOffset] ... \end{marginlisting}
+%%      option {vertOffset} optional vertical offset
+%%END
 \newsavebox{\@sidenotes@marginlistingbox}%
-\NewDocumentEnvironment{marginlisting}{o}{% The optional parameter is the vertical offset
+\NewDocumentEnvironment{marginlisting}{o}%
+%%BEGINENV
+{% The optional parameter is the vertical offset
 	\FloatBarrier%
 	\marginskip{\kaomarginskipabove}%
 	\begin{lrbox}{\@sidenotes@marginlistingbox}%
 		\begin{minipage}{\marginparwidth}%
 			\captionsetup{type=lstlisting, format=margin}%
-			}{%
+}%
+%%ENDENV
+{%
 		\end{minipage}%
 	\end{lrbox}%
 	\marginnote[#1]{\usebox{\@sidenotes@marginlistingbox}}%
 	\marginskip{\kaomarginskipbelow}%
 }
 
-%% Change the position of the captions
-\DeclareFloatSeparators{marginparsep}{\hskip\marginparsep}%
+%%SUBSECTION Fix table and figure environments
 
+%%MINISEC Fix figure environment
 %% Detect whether there is a caption in the current environment by switching the retepcaption toggle when \textbackslash caption is called.
 %% If there is no caption, reset the floatsetup.
 %% Without this fix, the floatrow package will align the environment to the main text if there is a caption, but to the margin if there is no caption.
 \newtoggle{retepcaption}
-%%MINISEC Fix figure environment
 %%REFMACRO \AtBeginEnvironment
 %%REFENVIRONMENT figure
 \AtBeginEnvironment{figure}{%
@@ -511,6 +554,8 @@
 	}%
 	\togglefalse{retepcaption}%
 }
+
+%%CLEARPAGE
 %%MINISEC Fix table environment
 %%REFMACRO \AtBeginEnvironment
 %%REFENVIRONMENT table
@@ -540,6 +585,12 @@
 	\togglefalse{retepcaption}%
 }
 
+%%CLEARPAGE
+%%SECTION Captions
+
+%% Change the position of the captions
+\DeclareFloatSeparators{marginparsep}{\hskip\marginparsep}%
+
 %% Change the formatting of the captions
 \addtokomafont{captionlabel}{\bfseries} % Bold font for the figure label
 
@@ -558,6 +609,7 @@
 }
 
 \DeclareObjectSet{retep}{\raggedright}
+
 %% Set the global caption style
 \captionsetup{
 	format=margin, % Use the style previously declared
