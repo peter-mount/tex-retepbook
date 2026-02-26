@@ -31,7 +31,7 @@ func (t *tex) MBox() Builder {
 }
 
 func (t *tex) HFill() Builder {
-	return t.Macro(`\hfill`)
+	return t.Macro(util.HFill)
 }
 
 func (t *tex) Def() Builder {

@@ -4,6 +4,7 @@ import (
 	"context"
 	"github.com/peter-mount/retep/go/gendoc/document"
 	"github.com/peter-mount/retep/go/state"
+	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/builder"
 	"github.com/peter-mount/retep/go/util/regex"
 	"strings"
@@ -18,7 +19,7 @@ var (
 	tableRegex = regex.New().
 		//
 		StartOfLine().WhiteSpace().OneOf(nil, `%%%`, `%%`).WhiteSpace().
-		OneOf(&pTableEnv, `TABLE`, `FIGURE`, `ITEMIZE`).
+		OneOf(&pTableEnv, `TABLE`, `FIGURE`, `ITEMIZE`, `LINES`).
 		MustCompile()
 
 	tableEndRegex = regex.New().
@@ -34,6 +35,18 @@ var (
 		Group(&pTableLine).Append(`.+`).End().
 		EndOfLine().
 		MustCompile()
+
+	pLabelLineLabel int
+	pLabelLineLine  int
+	labelLineRegex  = regex.New().
+		//
+		StartOfLine().
+		WhiteSpace().
+		Group(&pLabelLineLabel).Append(`[a-zA-Z0-9@:]+`).End().
+		WhiteSpace().
+		Group(&pLabelLineLine).Append(`.+`).End().
+		EndOfLine().
+		MustCompile()
 )
 
 // environments handles environments like table, figure or itemize, where we want to restrict the parser
@@ -45,13 +58,18 @@ func environments(ctx context.Context) error {
 		line := state.TrimmedLine
 
 		if tableEndRegex.MatchString(line) {
-			table.End(ctx)
-			state.Remove(tableKey)
-			return state.Consume(ctx)
+			err := table.End(ctx)
+			if err == nil {
+				state.Remove(tableKey)
+				err = state.Consume(ctx)
+			}
+			return err
 		}
 
 		if match := tableLineRegex.FindStringSubmatch(line); match != nil {
-			table.Add(match[pTableLine])
+			if err := table.Add(ctx, match[pTableLine]); err != nil {
+				return err
+			}
 			return state.Consume(ctx)
 		}
 
@@ -73,30 +91,105 @@ type Table struct {
 	lines []string
 }
 
-func (l *Table) Add(line string) {
-	l.lines = append(l.lines, line)
+func (l *Table) Add(ctx context.Context, line string) error {
+	switch l.env {
+	case "lines":
+		match := labelLineRegex.FindStringSubmatch(line)
+		if match == nil {
+			return state.GetState(ctx).Errorf("Invalid LINES line")
+		}
+
+		label := match[pLabelLineLabel]
+		if prefix := state.GetState(ctx).Get(util.MacroLabelKey); prefix != "" {
+			label = prefix + ":" + label
+		}
+
+		l.lines = append(l.lines, builder.TeX().
+			HFill().
+			TextTT().
+			Macro(util.Ref).Brace().Append(label).End().
+			End().
+			TabCellBreak().
+			Append(match[pLabelLineLine]).
+			TabRowEnd().
+			Build())
+
+	default:
+		l.lines = append(l.lines, line)
+	}
+
+	return nil
 }
 
-func (l *Table) End(ctx context.Context) {
+func (l *Table) End(ctx context.Context) error {
+	state := state.GetState(ctx)
+
 	b := builder.TeX()
 	switch l.env {
-	case "table", "figure":
-		b.Begin(l.env).Square().Append("ht").End().
-			NL()
+	case util.Table:
+		b.
+			Table(
+				builder.FloatPos().
+					Here().
+					Top(),
+				"", "").
+			NL().
+			Using(l.Lines).
+			End()
 
-	case "itemize":
+	case util.Figure:
+		b.
+			Figure(
+				builder.FloatPos().
+					Here().
+					Top(),
+				"", "").
+			NL().
+			Using(l.Lines).
+			End()
+
+	case util.Itemize:
+		if len(l.lines) == 0 {
+			return state.Errorf("No items in ITEMIZE? Will cause warnings in LaTeX")
+		}
 		b.Begin(l.env).
+			NL().
+			Using(l.Lines).
+			End()
+
+	case "lines":
+		b.
+			Table(
+				builder.FloatPos().
+					Here().
+					Top(),
+				"", "").
+			Tabular(builder.TabularPosDefault,
+				builder.ColDef().
+					P("1cm").
+					P("10cm")).
+			NL().
+			TopRule().NL().
+			HFill().SoftSpace().Append(`Line`).TabCellBreak().
+			Append(`Description`).TabRowEnd().MidRule().NL().
+			Using(l.Lines).
+			BottomRule().
+			End(). // tabular
+			End(). // table
 			NL()
 
 	default:
-		panic(state.GetState(ctx).Errorf("Unknown environment %q", l.env))
+		return state.Errorf("Unknown environment %q", l.env)
 	}
 
+	document.GetDocument(ctx).Write(ctx, b)
+
+	return nil
+}
+
+func (l *Table) Lines(b builder.Builder) builder.Builder {
 	for _, line := range l.lines {
 		b.Macro(line).NL()
 	}
-
-	b.End()
-
-	document.GetDocument(ctx).Write(ctx, b)
+	return b
 }

@@ -15,6 +15,7 @@ const (
 	EndFoot          = `\endfoot`
 	EndLastFoot      = `\endlastfoot`
 	FootNote         = `\footnote`
+	HFill            = `\hfill`
 	Hline            = `\hline`
 	Index            = `\index`
 	ItShape          = `\itshape{}`
@@ -30,6 +31,9 @@ const (
 	Part             = `\part`
 	ProvidesClass    = `\ProvidesClass`
 	ProvidesPackage  = `\ProvidesPackage`
+	RaggedLeft       = `\raggedleft`
+	RaggedRight      = `\raggedright`
+	Ref              = `\ref`
 	RequirePackage   = `\RequirePackage`
 	Section          = `\section`
 	SideNote         = `\sidenote`
@@ -53,6 +57,7 @@ const (
 	Figure       = `figure`
 	FigureStar   = `figure*`
 	FullWidthPar = `fullwidthpar`
+	Itemize      = "itemize"
 	LongTable    = `longtable`
 	PostItNote   = `PostItNote`
 	Table        = "table"

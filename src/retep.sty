@@ -296,20 +296,18 @@
 %%DEFMACRO \@body@par
 %% Settings for a normal paragraph within the page body.
 \newcommand{\@body@par}{%
-	\justifying%
-	\singlespacing%
-	\frenchspacing%
-	\normalfont%
-	\normalsize%
+	\justifying%%LABEL justify
+	\singlespacing%%LABEL spacing:line
+	\frenchspacing%%LABEL spacing:french
+	\normalfont%%LABEL font
+	\normalsize%%LABEL size
 }
-%% Here we:
-%%ITEMIZE
-%% \item justify the text
-%% \item suppress any indentation
-%% \item interline space to a single line
-%% \item use french spacing (no spaces after periods)
-%% \item use the default font
-%% \item text at the default size.
+%%LINES
+%% justify			justify the text
+%% spacing:line		interline space to a single line
+%% spacing:french	french spacing (no spaces after periods)
+%% font				use the default font
+%% size				text at the default size.
 %%END
 
 %%SUBSUBSECTION Default paragraph settings
@@ -329,15 +327,15 @@
 	\normalfont%%LABEL font
 	\footnotesize%%LABEL size
 }
-%% Here we:
-%%ITEMIZE
-%% \item[\ref{src:macro:@margin@par:alignment}] align the text to the left
-%% \item[\ref{src:macro:@margin@par:indent}] suppress any indentation
-%% \item[\ref{src:macro:@margin@par:spacing}] use french spacing (no spaces after periods)
-%% \item[\ref{src:macro:@margin@par:font}] use the default font
-%% \item[\ref{src:macro:@margin@par:size}] text at the footnote size.
+%%LINES
+%% alignment	align the text to the left
+%% indent		suppress any indentation
+%% spacing		use french spacing (no spaces after periods)
+%% font 		use the default font
+%% size 		text at the footnote size.
 %%END
-%%POSTIT We use raggedright on line \ref{src:macro:@margin@par:alignment} to align margin text to the left as, to me, it looks better with the narrower margins than the original Kao which used justifying here.
+%%
+%%POSTIT We use raggedright on line \ref{src:macro:def:@margin@par:alignment} to align margin text to the left as, to me, it looks better with the narrower margins than the original Kao which used justifying here.
 
 %%CLEARPAGE
 %%SUBSECTION Wide Paragraphs
