@@ -67,8 +67,8 @@ func convertType(s string) string {
 		return SeeAlso
 
 	// Syntax is valid but we translate it to TT
-	case Syntax:
-		return SyntaxTT
+	//case Syntax:
+	//	return SyntaxTT
 
 	default:
 		return s

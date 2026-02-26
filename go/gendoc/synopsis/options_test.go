@@ -25,7 +25,7 @@ func TestSynopsis_optionMatcher(t *testing.T) {
 			},
 			want: `\pgfkeys{/retep/synopsis={
 name={example},
-syntax tt={{\bfseries\color{programCommand}\textbackslash iftest} true \textbackslash fi},
+syntax={{\bfseries\color{programCommand}\textbackslash iftest} true \textbackslash fi},
 }}
 `,
 		},
@@ -38,7 +38,7 @@ syntax tt={{\bfseries\color{programCommand}\textbackslash iftest} true \textback
 			options: []string{"true"},
 			want: `\pgfkeys{/retep/synopsis={
 name={example},
-syntax tt={{\bfseries\color{programCommand}\textbackslash iftest}\{{\color{programOption}true}\} \textbackslash fi},
+syntax={{\bfseries\color{programCommand}\textbackslash iftest}\{{\color{programOption}true}\} \textbackslash fi},
 heading={Options},
 item={\color{programOption}true}{when {\color{programOption}true}},
 }}
@@ -53,7 +53,7 @@ item={\color{programOption}true}{when {\color{programOption}true}},
 			options: []string{"true"},
 			want: `\pgfkeys{/retep/synopsis={
 name={example},
-syntax tt={{\bfseries\color{programCommand}\textbackslash iftest} {\color{programOption}true} \textbackslash fi},
+syntax={{\bfseries\color{programCommand}\textbackslash iftest} {\color{programOption}true} \textbackslash fi},
 heading={Options},
 item={\color{programOption}true}{when {\color{programOption}true}},
 }}
@@ -69,7 +69,7 @@ item={\color{programOption}true}{when {\color{programOption}true}},
 			options: []string{"true~code", "false~code"},
 			want: `\pgfkeys{/retep/synopsis={
 name={example},
-syntax tt={{\bfseries\color{programCommand}\textbackslash iftest} {\color{programOption}true~code} \textbackslash else {\color{programOption}false~code} \textbackslash fi},
+syntax={{\bfseries\color{programCommand}\textbackslash iftest} {\color{programOption}true~code} \textbackslash else {\color{programOption}false~code} \textbackslash fi},
 heading={Options},
 item={\color{programOption}true~code}{executed when true},
 item={\color{programOption}false~code}{executed when false},
@@ -89,7 +89,7 @@ item={\color{programOption}false~code}{executed when false},
 			want: `\pgfkeys{/retep/synopsis={
 name={example},
 description={Convert {\color{programOption}number} to binary},
-syntax tt={\textbackslash retepDecimalToBinary\{{\color{programOption}macro}\}\{{\color{programOption}number}\}},
+syntax={\textbackslash retepDecimalToBinary\{{\color{programOption}macro}\}\{{\color{programOption}number}\}},
 heading={Options},
 item={\color{programOption}macro}{to receive result},
 item={\color{programOption}number}{to convert},
