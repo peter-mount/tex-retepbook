@@ -5,6 +5,7 @@ import (
 	"github.com/peter-mount/retep/go/state"
 	"github.com/peter-mount/retep/go/util/builder"
 	"github.com/peter-mount/retep/go/util/regex"
+	"github.com/peter-mount/retep/go/util/task"
 	"strings"
 )
 
@@ -65,7 +66,7 @@ func documentSectionCmd(ctx context.Context) error {
 
 	doc.Write(b)
 
-	return nil
+	return task.StopTask
 }
 
 // Section writes \clearpagefit\macro{title} to the document.

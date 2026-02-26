@@ -54,14 +54,15 @@ const (
 	FigureStar   = `figure*`
 	FullWidthPar = `fullwidthpar`
 	LongTable    = `longtable`
+	PostItNote   = `PostItNote`
 	Table        = "table"
 	TableStar    = "table*"
 	Tabular      = `tabular`
 	TabularStar  = `tabular*`
 	WidePar      = `widepar`
-
-	Wide   = "wide"
-	Margin = "margin"
+	WrapStuff    = `wrapStuff`
+	Wide         = "wide"
+	Margin       = "margin"
 )
 
 // Index references etc

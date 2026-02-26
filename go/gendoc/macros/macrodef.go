@@ -21,6 +21,7 @@ const (
 	MacroNewCount       = "newcount"
 	MacroNewIf          = "newif"
 	MacroNewLength      = "newlength"
+	MacroNewToggle      = "newtoggle"
 
 	// MacroLabelPrefix label prefix for all macro definitions
 	MacroLabelPrefix = "src:macro:def:"
@@ -44,6 +45,7 @@ var (
 			MacroNewCounter, MacroNewCount,
 			MacroNewIf,
 			MacroNewLength,
+			MacroNewToggle,
 		).
 		// macroName or {macroName}
 		Group(nil).
@@ -104,16 +106,13 @@ func macroDefinition(ctx context.Context) error {
 			b = state.AddSection(b).AppendPlain(macroName).End()
 
 			switch defName {
-			case MacroDef, MacroNewCommand, MacroNewCommandStar:
+			case MacroDef,
+				MacroNewCommand, MacroNewCommandStar,
+				MacroNewCount,
+				MacroNewToggle:
 				b.
 					Label(macroLabel).
 					MacroIndex(macroName, util.IndexDefinition).
-					Macro(comment)
-
-			case MacroNewCount:
-				b.
-					Label(macroLabel).
-					CounterIndex(macroName, util.IndexDefinition).
 					Macro(comment)
 
 			case MacroNewCounter:

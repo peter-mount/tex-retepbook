@@ -36,21 +36,51 @@ func MatchMacros(a task.Task) task.Task {
 		Match(macroReference, util.HasPrefix, macroReferencePrefix, macroDefinitionPrefix).
 		//Match(environmentReference, util.HasPrefix, environmentReferencePrefix).
 		// Used to start/stop macro processing.
-		Match(
-			// Disable all flags, e.g. default mode
-			state.Disable(macroDisabledFlag, macroDisabledAfterNext),
-			util.Equals, "%%STARTMACRO").
-		Match(
-			// Disable operations
-			state.Enable(macroDisabledFlag),
-			util.Equals, "%%STOPMACRO").
-		Match(
-			// We want the next key but then stop
-			task.Of(
-				state.Disable(macroDisabledFlag),
-				state.Enable(macroDisabledAfterNext),
-			),
-			util.Equals, "%%MACRODEF")
+		Then(macroEnableDisable)
+}
+
+const (
+	kStartMacro = "%%STARTMACRO"
+	kEndMacro   = "%%STOPMACRO"
+	kMacroDef   = "%%MACRODEF"
+)
+
+var (
+	pMacroEnableDisable     int
+	macroEnableDisableRegex = regex.New().
+		//
+		StartOfLine().
+		OneOf(&pMacroEnableDisable, kStartMacro, kEndMacro).
+		WhiteSpace().
+		MustCompile()
+)
+
+func macroEnableDisable(ctx context.Context) error {
+	st := state.GetState(ctx)
+	match := macroEnableDisableRegex.FindStringSubmatch(st.TrimmedLine)
+	if match == nil {
+		return nil
+	}
+
+	var task task.Task
+
+	switch match[pMacroEnableDisable] {
+	case kStartMacro:
+		task = task.Then(state.Disable(macroDisabledFlag, macroDisabledAfterNext))
+
+	case kEndMacro:
+		task = task.Then(state.Enable(macroDisabledFlag))
+
+		// We want the next key but then stop
+	case kMacroDef:
+		task = task.
+			Then(state.Disable(macroDisabledFlag)).
+			Then(state.Enable(macroDisabledAfterNext))
+	}
+
+	return task.
+		Then(st.Consume).
+		Do(ctx)
 }
 
 // pgfKeyDisableNext disables processing if after next is true
