@@ -267,8 +267,7 @@ func (w *Document) MacroName(a string, s int) string {
 // documentLineRaw "%%%" lines are rendered as-is
 func documentLineRaw(ctx context.Context) error {
 	state := state.GetState(ctx)
-	GetDocument(ctx).Writeln(ctx, state.TrimmedLine[3:])
-	return nil
+	return documentLine(ctx, state.TrimmedLine[3:])
 }
 
 var (
@@ -297,14 +296,26 @@ func DocumentLine(l int) task.Task {
 			}
 		}
 
-		GetDocument(ctx).Writeln(ctx, trimmed[l:])
-		return nil
+		return documentLine(ctx, trimmed[l:])
 	}
 }
 
-func documentNewline(ctx context.Context) error {
-	GetDocument(ctx).Writeln(ctx)
+func documentLine(ctx context.Context, s string) error {
+	doc := GetDocument(ctx)
+
+	// If we are in a listing then exit and ensure we have enough space
+	// afterwards on the page
+	if doc.InListing {
+		doc.endListing(ctx)
+		doc.Write(ctx, builder.TeX().NeedSpace("6"))
+	}
+
+	doc.Writeln(ctx, s)
 	return nil
+}
+
+func documentNewline(ctx context.Context) error {
+	return documentLine(ctx, "")
 }
 
 // DocumentSourceLine inserts source code into the document
@@ -312,16 +323,6 @@ func DocumentSourceLine(ctx context.Context) error {
 	doc := GetDocument(ctx)
 	state := state.GetState(ctx)
 	doc.Listing(ctx, state.RawLine)
-	return nil
-}
-
-// documentSection handles "%% \section".
-// This simply ensures we start wide mode on the first section
-func documentSection(ctx context.Context) error {
-	// Put document into wide mode
-	doc := GetDocument(ctx)
-	doc.endPreamble()
-	doc.endListing(ctx)
 	return nil
 }
 
