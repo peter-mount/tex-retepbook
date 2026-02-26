@@ -34,9 +34,6 @@ func (a Task) Then(b Task) Task {
 			if err == nil {
 				err = b(ctx)
 			}
-			if IsStop(err) {
-				return nil
-			}
 			return err
 		}
 	}
