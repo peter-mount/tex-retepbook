@@ -98,5 +98,5 @@ func (l *Table) End(ctx context.Context) {
 
 	b.End()
 
-	document.GetDocument(ctx).Write(b)
+	document.GetDocument(ctx).Write(ctx, b)
 }

@@ -84,7 +84,7 @@ func (s *Synopsis) Run(ctx context.Context) error {
 	}
 
 	document.GetDocument(ctx).
-		Write(b)
+		Write(ctx, b)
 
 	return state.Consume(ctx)
 }

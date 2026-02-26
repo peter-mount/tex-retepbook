@@ -50,7 +50,7 @@ func NewDocument(task task.Task) task.Task {
 			if err != nil {
 				return err
 			}
-			defer doc.Close()
+			defer doc.Close(ctx)
 		}
 
 		b := builder.TeX().
@@ -81,7 +81,7 @@ func NewDocument(task task.Task) task.Task {
 			})
 		}
 
-		doc.Write(b)
+		doc.Write(ctx, b)
 
 		content.AddFile(doc.DocName)
 
@@ -127,7 +127,7 @@ func (w *Document) skipListing() {
 	// FIXME extract (** *) code into main doc from whats been deleted?
 }
 
-func (w *Document) endListing() {
+func (w *Document) endListing(ctx context.Context) {
 	if !w.InListing {
 		return
 	}
@@ -153,7 +153,7 @@ func (w *Document) endListing() {
 		}
 
 		// Strip out any comments
-		line = util.StripComment(line)
+		line = StripComment(line, ctx)
 
 		// Update the output
 		lines[i] = line
@@ -194,10 +194,10 @@ func (w *Document) endListing() {
 
 }
 
-func (w *Document) Close() {
+func (w *Document) Close(ctx context.Context) {
 	if w.Writer != nil {
-		w.endListing()
-		w.Write(builder.TeX().
+		w.endListing(ctx)
+		w.Write(ctx, builder.TeX().
 			PageLayout(util.Margin).
 			NL())
 		w.Writer.Close()
@@ -208,33 +208,33 @@ func (w *Document) Close() {
 	}
 }
 
-func (w *Document) Writeln(s ...any) {
-	w.endListing()
+func (w *Document) Writeln(ctx context.Context, s ...any) {
+	w.endListing(ctx)
 	w.Writer.Writeln(s...)
 }
 
-func (w *Document) Writef(format string, args ...any) {
-	w.endListing()
+func (w *Document) Writef(ctx context.Context, format string, args ...any) {
+	w.endListing(ctx)
 	w.Writer.Writef(format, args...)
 }
 
-func (w *Document) Write(b builder.Builder) {
+func (w *Document) Write(ctx context.Context, b builder.Builder) {
 	// Note: do NOT think about checking w for nil here, e.g. if w==nil {return}
 	// as, although it would work here, it causes pdflatex to blow up spectacularly
 	// complaining that it isn't xluatex.
 	//
 	// Why this bizarre bug occurs is unknown.
-	w.endListing()
+	w.endListing(ctx)
 	if w.Writer != nil {
 		w.Writer.Writef("%s", b.Build())
 	}
 }
 
-func (w *Document) Listing(s string) {
-	w.listingImpl(s, "")
+func (w *Document) Listing(ctx context.Context, s string) {
+	w.listingImpl(ctx, s, "")
 }
 
-func (w *Document) listingImpl(s, ref string) {
+func (w *Document) listingImpl(ctx context.Context, s, ref string) {
 	if !w.State.ListingDisabled {
 		w.startListing()
 	}
@@ -242,7 +242,7 @@ func (w *Document) listingImpl(s, ref string) {
 	w.Distribution.AppendLine(s)
 
 	// Strip comments
-	s = util.StripComment(s)
+	s = StripComment(s, ctx)
 
 	if ref == "" {
 		w.listing = append(w.listing, s)
@@ -252,8 +252,8 @@ func (w *Document) listingImpl(s, ref string) {
 }
 
 // ListingRef appends a listing entry but injecting some TeX to the line
-func (w *Document) ListingRef(s, ref string) {
-	w.listingImpl(s, " (**"+ref+"*)")
+func (w *Document) ListingRef(ctx context.Context, s, ref string) {
+	w.listingImpl(ctx, s, " (**"+ref+"*)")
 }
 
 func (w *Document) MacroName(a string, s int) string {
@@ -267,7 +267,7 @@ func (w *Document) MacroName(a string, s int) string {
 // documentLineRaw "%%%" lines are rendered as-is
 func documentLineRaw(ctx context.Context) error {
 	state := state.GetState(ctx)
-	GetDocument(ctx).Writeln(state.TrimmedLine[3:])
+	GetDocument(ctx).Writeln(ctx, state.TrimmedLine[3:])
 	return nil
 }
 
@@ -297,13 +297,13 @@ func DocumentLine(l int) task.Task {
 			}
 		}
 
-		GetDocument(ctx).Writeln(trimmed[l:])
+		GetDocument(ctx).Writeln(ctx, trimmed[l:])
 		return nil
 	}
 }
 
 func documentNewline(ctx context.Context) error {
-	GetDocument(ctx).Writeln()
+	GetDocument(ctx).Writeln(ctx)
 	return nil
 }
 
@@ -311,7 +311,7 @@ func documentNewline(ctx context.Context) error {
 func DocumentSourceLine(ctx context.Context) error {
 	doc := GetDocument(ctx)
 	state := state.GetState(ctx)
-	doc.Listing(state.RawLine)
+	doc.Listing(ctx, state.RawLine)
 	return nil
 }
 
@@ -321,13 +321,13 @@ func documentSection(ctx context.Context) error {
 	// Put document into wide mode
 	doc := GetDocument(ctx)
 	doc.endPreamble()
-	doc.endListing()
+	doc.endListing(ctx)
 	return nil
 }
 
-func (w *Document) FirstSection() {
+func (w *Document) FirstSection(ctx context.Context) {
 	w.endPreamble()
-	w.endListing()
+	w.endListing(ctx)
 }
 
 func (w *Document) endPreamble() {

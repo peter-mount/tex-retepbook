@@ -103,23 +103,6 @@ func ExpandTabs(s string, tab int) string {
 	return string(r)
 }
 
-func StripComment(s string) string {
-	// Now if it's just whitespace or a comment then blank it.
-	if tl := strings.TrimSpace(s); tl == "" || tl[0] == '%' {
-		s = ""
-	}
-
-	// Strip any comment still remaining from the line
-	if idx := strings.IndexByte(s, '%'); idx > 0 && s[idx-1] != '\\' {
-		// Note test for idx>0 not -1 as we need to test that the preceding char is not an escape.
-		// Also, we know the line doesn't start with % as we've already tested & wiped the line
-		// for that case
-		s = s[:idx]
-	}
-
-	return s
-}
-
 func Join(sep string, s ...string) string {
 	return strings.Join(s, sep)
 }

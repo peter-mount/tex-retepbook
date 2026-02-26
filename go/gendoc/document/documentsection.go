@@ -56,7 +56,7 @@ func documentSectionCmd(ctx context.Context) error {
 	case "section", "subsection", "subsubsection",
 		"paragraph", "subparagraph",
 		"minisec":
-		doc.FirstSection()
+		doc.FirstSection(ctx)
 		b.SectionType(cmd).Append(title).End()
 		state.SetSectionLevel(cmd)
 
@@ -64,7 +64,7 @@ func documentSectionCmd(ctx context.Context) error {
 		return state.Errorf("unsupported doc command %q", state.TrimmedLine)
 	}
 
-	doc.Write(b)
+	doc.Write(ctx, b)
 
 	return task.StopTask
 }
@@ -73,13 +73,13 @@ func documentSectionCmd(ctx context.Context) error {
 // Usually used for document sectioning commands.
 //
 // This will ensure the document is in wide mode.
-func (w *Document) Section(macro, title string) {
-	w.FirstSection()
+func (w *Document) Section(ctx context.Context, macro, title string) {
+	w.FirstSection(ctx)
 
 	if macro[0] != '\\' {
 		macro = `\` + macro
 	}
-	w.Write(builder.TeX().
+	w.Write(ctx, builder.TeX().
 		NeedSpace(macro).
 		Macro(macro).Brace().Append(title).End())
 

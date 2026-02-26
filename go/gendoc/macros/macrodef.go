@@ -88,6 +88,7 @@ func macroDefinition(ctx context.Context) error {
 	idx.DefineMacro(macroName)
 
 	macroLabel := util.LabelKey(MacroLabelPrefix, macroName)
+	state.Set(util.MacroLabelKey, macroLabel)
 	state.Set(synopsis2.MacroNameKey, macroName)
 
 	b := builder.TeX()
@@ -238,7 +239,7 @@ func macroDefinition(ctx context.Context) error {
 	}
 
 	document.GetDocument(ctx).
-		Write(b)
+		Write(ctx, b)
 
 	macroDisableNext(ctx)
 	return state.Consume(ctx)

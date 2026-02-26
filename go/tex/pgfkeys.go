@@ -101,7 +101,7 @@ func pgfKeyStartDef(ctx context.Context) error {
 
 	if comment != "" {
 		document.GetDocument(ctx).
-			Write(builder.TeX().
+			Write(ctx, builder.TeX().
 				NL().
 				Comment(comment))
 	}
@@ -245,7 +245,7 @@ func pgfKeysDef(ctx context.Context) error {
 	}
 
 	if includeSection {
-		doc.FirstSection()
+		doc.FirstSection(ctx)
 		b.MiniSec().Append(keyPath).End().
 			Label(util.LabelKey("key", keyPath)).
 			Include(comment).
@@ -253,7 +253,7 @@ func pgfKeysDef(ctx context.Context) error {
 			IndexMacro3("pgfkeys", "retep", pubTitle, "", util.IndexDefinition)
 	}
 
-	doc.Write(b)
+	doc.Write(ctx, b)
 
 	// Fall through to handle disable next
 	return pgfKeyDisableNext(ctx)

@@ -291,47 +291,53 @@
 %%CLEARPAGE
 %%SECTION Page formatting
 
+%%SUBSECTION Paragraphs settings
 %%STOPMACRO
 %%DEFMACRO \@body@par
 %% Settings for a normal paragraph within the page body.
 \newcommand{\@body@par}{%
-	%% Justify text
 	\justifying%
-	%% Set the interline space to a single line
 	\singlespacing%
-	%%  No additional space after periods
 	\frenchspacing%
-	%% Use the default font and size
 	\normalfont%
 	\normalsize%
 }
+%% Here we:
+%%ITEMIZE
+%% \item justify the text
+%% \item suppress any indentation
+%% \item interline space to a single line
+%% \item use french spacing (no spaces after periods)
+%% \item use the default font
+%% \item text at the default size.
+%%END
+
+%%SUBSUBSECTION Default paragraph settings
+%% By default, use @body@par settings
+\@body@par
 
 %%CLEARPAGE
 %%STOPMACRO
 %%DEFMACRO \@margin@par
 %% Settings for paragraphs in the margin.
-%%
-%% Here we:
-%%ITEMIZE
-%% \item align the text to the left
-%% \item suppress any indentation
-%% \item use french spacing (no spaces after periods)
-%% \item use the default font
-%% \item text at the footnote size.
-%%END
 \newcommand{\@margin@par}{%
-	\raggedright%
-	\setlength{\RaggedRightParindent}{0em}%
+	\raggedright%%LABEL alignment
+	\setlength{\RaggedRightParindent}{0em}%%LABEL indent
 	\setlength{\parindent}{0em}%
 	\setlength{\parskip}{0.5pc}%
-	\frenchspacing
-	\normalfont\footnotesize%
+	\frenchspacing%%LABEL spacing
+	\normalfont%%LABEL font
+	\footnotesize%%LABEL size
 }
-%%POSTIT {AlignV=bottom} We use raggedright to align margin text to the left as, to me, it looks better with the narrower margins than the original Kao which used justifying here.
-
-%%SUBSUBSECTION Default paragraph settings
-%% By default, use @body@par settings
-\@body@par
+%% Here we:
+%%ITEMIZE
+%% \item[\ref{src:macro:@margin@par:alignment}] align the text to the left
+%% \item[\ref{src:macro:@margin@par:indent}] suppress any indentation
+%% \item[\ref{src:macro:@margin@par:spacing}] use french spacing (no spaces after periods)
+%% \item[\ref{src:macro:@margin@par:font}] use the default font
+%% \item[\ref{src:macro:@margin@par:size}] text at the footnote size.
+%%END
+%%POSTIT We use raggedright on line \ref{src:macro:@margin@par:alignment} to align margin text to the left as, to me, it looks better with the narrower margins than the original Kao which used justifying here.
 
 %%CLEARPAGE
 %%SUBSECTION Wide Paragraphs
@@ -1145,9 +1151,6 @@ November\or December\fi\space\number\year}
 %%      option {content} of the note
 %%         see \postit
 %%END
-%% Inserts a PostIt note into the content, floating on the right but with text wrapping around it.
-%%
-%% Note:
 \newcommand\textp\wrappedpostit[2][]{%
 \begin{wrapit}[r]
 \postit[#1]{#2}%

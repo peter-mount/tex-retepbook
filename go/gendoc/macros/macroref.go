@@ -33,6 +33,7 @@ func macroReference(ctx context.Context) error {
 	default:
 		trimmed := strings.TrimSpace(state.TrimmedLine[len(macroDefinitionPrefix):])
 		state.Set(synopsis.MacroNameKey, trimmed)
+		state.Set(util.MacroLabelKey, util.LabelKey(MacroLabelPrefix, trimmed))
 		idx.DefineMacro(trimmed)
 
 		state.AddSection(b).Append(trimmed).End().
@@ -40,7 +41,7 @@ func macroReference(ctx context.Context) error {
 			MacroIndex(trimmed, util.IndexDefinition)
 	}
 
-	document.GetDocument(ctx).Write(b)
+	document.GetDocument(ctx).Write(ctx, b)
 
 	return nil
 }

@@ -67,12 +67,12 @@ func notes(ctx context.Context) error {
 		if config != "" {
 			b.Square().Macro(config).End()
 		}
-		b.Brace().AppendPlain(text).End().
+		b.Brace().Macro(text).End().
 			NL()
 
 	}
 
-	document.GetDocument(ctx).Write(b)
+	document.GetDocument(ctx).Write(ctx, b)
 
 	return task.StopTask
 }

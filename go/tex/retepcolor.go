@@ -86,6 +86,7 @@ func indexRetepColorDef(ctx context.Context) error {
 	colorName, comment := match[pColorName], match[pColorComment]
 
 	document.GetDocument(ctx).Write(
+		ctx,
 		builder.TeX().
 			MiniSec().Append(colorName).End().
 			// Index at the MiniSec location

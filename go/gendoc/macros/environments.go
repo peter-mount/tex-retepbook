@@ -73,7 +73,7 @@ func environmentReference(ctx context.Context) error {
 		b.EnvironmentIndex(macro, reference)
 	}
 
-	document.GetDocument(ctx).Write(b)
+	document.GetDocument(ctx).Write(ctx, b)
 
 	return state.Consume(ctx)
 }
@@ -98,7 +98,7 @@ func environmentComponent(ctx context.Context) error {
 		b.MiniSec().Append(`\end\{`).Append(macroName).Append(`\}`).End()
 	}
 
-	document.GetDocument(ctx).Write(b)
+	document.GetDocument(ctx).Write(ctx, b)
 
 	return state.Consume(ctx)
 }

@@ -69,3 +69,7 @@ const (
 const (
 	IndexDefinition = "indexdefinition"
 )
+
+const (
+	MacroLabelKey = "MacroLabelKey" // State option to store the current macro name, if defined sets the initial name row
+)
