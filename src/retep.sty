@@ -95,7 +95,6 @@
 %% Index, glossary and nomenclature
 \ProcessKeyvalOptions{retep}
 
-%%CLEARPAGE
 %% Define lengths to set the scale of the document. Changing these
 %% lengths should affect all the other pagesize-dependent elements in the
 %% layout, such as the geometry of the page, the spacing between
@@ -160,7 +159,6 @@
 %% Set the default page layout
 \RequirePackage[paperwidth=210\hscale,paperheight=297\vscale,]{geometry}
 
-%%CLEARPAGE
 %%SECTION Page layout
 %%STOPMACRO
 %%DEFMACRO \pagelayout
@@ -175,7 +173,6 @@
 	\ifthenelse{\equal{fullwidth}{#1}}{\fullwidthlayout\widefloatsetup}{}%
 }
 
-\newif\ifwidelayout% Set if we are in the wide layout
 %%STOPMACRO
 %%DEFMACRO \IfWideLayout
 %%SYNOPSIS
@@ -184,6 +181,7 @@
 %%      option {true code} code to execute if we are in a wide layout
 %%      option {false code} code to execute if we are in margin layout
 %%END
+\newif\ifwidelayout% Set if we are in the wide layout
 \def\IfWideLayout{%
 	\ifwidelayout%
 	\expandafter\@firstoftwo%
@@ -196,15 +194,8 @@
 %%DEFMACRO \marginlayout
 %%SYNOPSIS
 %% description Defines the primary layout of all books.
+%%         see Table \vref{src:macro:def:marginlayout:table}
 %%END
-%%It consists of a page with the main content in the center and a margin on the outer edge of the page where margin notes can be placed.
-%%
-%% This margin also allows the reader somewhere to write notes if the book is a textbook.
-%%
-%% Note: from the original kao layout, we had to reduce the margins by 1cm to give us a bit more room for content with A5 paper.
-%%
-%% We were able to add 10mm to textwidth pushing the unchanged margin towards the outer edge of the page.
-%%
 \newcommand{\marginlayout}{%
 	\newgeometry{
 		top=27.4\vscale,
@@ -217,11 +208,14 @@
 	\recalchead%
 	\widelayoutfalse%
 }
+%%
+%%POSTIT {Width=8cm} We had to reduce the margins by 1cm to give us a bit more room for content with A5 paper.\par We were able to add 10mm to textwidth by pushing the unchanged margin towards the outer edge of the page.
 
 %%STOPMACRO
 %%DEFMACRO \widelayout
 %%SYNOPSIS
 %% description Secondary Layout with small, symmetric margins
+%%         see Table \vref{src:macro:def:marginlayout:table}
 %%END
 \newcommand{\widelayout}{%
 	\newgeometry{
@@ -240,6 +234,7 @@
 %%DEFMACRO \fullwidthpage
 %%SYNOPSIS
 %% description Layout with no margins and no space above or below the body
+%%         see Table \vref{src:macro:def:marginlayout:table}
 %%END
 \newcommand{\fullwidthpage}{%
 	\newgeometry{
@@ -258,18 +253,38 @@
 %%REFMACRO \AtBeginDocument \pagelayout
 \AtBeginDocument{\pagelayout{margin}}
 
+%%TABLE src:macro:def:marginlayout:table Dimensions for each of the page layouts
+%% \begin{tabular}{p{40mm}p{20mm}p{20mm}p{20mm}} \toprule
+%% \hfill Dimension			& \hfill marginlayout	& \hfill widelayout	& \hfill fullwidthpage \\ \midrule
+%% \hfill top				& \hfill 27.4			& \hfill 27.4		& \hfill 0 \\
+%% \hfill bottom			& \hfill 27.4			& \hfill 27.4		& \hfill 0 \\
+%% \hfill inner				& \hfill 24.8			& \hfill 24.8		& \hfill 0 \\
+%% \hfill textwidth			& \hfill117.0			& \hfill170.9		& \hfill 0 \\
+%% \hfill marginparsep		& \hfill  6.2			& \hfill  0.0		& \hfill 0 \\
+%% \hfill marginparwidth	& \hfill 47.7			& \hfill  0.0		& \hfill 0 \\ \bottomrule
+%% \end{tabular}
+%%
+%% All measurements are in mm
+%%END
+
+%%CLEARPAGE
 %%SUBSECTION Headers and Footers
 \RequirePackage{scrlayer-scrpage}		% Customise head and foot regions
-%%STARTMACRO
+%%STOPMACRO
 %% Increase the space between header and text
 \setlength{\headsep}{11\vscale}
 
 %% Define some LaTeX lengths used in the page headers
-\newlength{\headtextwidth} % This is the width of the text
-\newlength{\headmarginparsep} % This is the width of the whitespace between text and margin
-\newlength{\headmarginparwidth} % This is the width of the margin
-\newlength{\headtotal} % This is the total width of the header
-\newlength{\contentwidth} % An alias for \textbackslash headtotal
+%% This is the width of the text
+\newlength{\headtextwidth}
+%% This is the width of the whitespace between text and margin
+\newlength{\headmarginparsep}
+%% This is the width of the margin
+\newlength{\headmarginparwidth}
+%% This is the total width of the header
+\newlength{\headtotal}
+%% An alias for \textbackslash headtotal
+\newlength{\contentwidth}
 
 %%STOPMACRO
 %%DEFMACRO \recalchead
@@ -288,7 +303,6 @@
 %%REFMACRO \AtBeginDocument
 \AtBeginDocument{\recalchead}
 
-%%CLEARPAGE
 %%SECTION Page formatting
 
 %%SUBSECTION Paragraphs settings
@@ -314,7 +328,6 @@
 %% By default, use @body@par settings
 \@body@par
 
-%%CLEARPAGE
 %%STOPMACRO
 %%DEFMACRO \@margin@par
 %% Settings for paragraphs in the margin.
@@ -608,83 +621,109 @@
 	\marginnote[0.2cm]{\usebox\mycap}%
 }
 
+%% Declare the object set to raggedright
 \DeclareObjectSet{retep}{\raggedright}
 
 %% Set the global caption style
 \captionsetup{
-	format=margin, % Use the style previously declared
-	labelsep=colon,
+	format=margin,%%LABEL format
+	labelsep=colon,%
 	strut=no,%
-%hypcap=true, % Links point to the top of the figure
 	singlelinecheck=false,%
-%width=\marginparwidth,
-	indention=0pt, % Suppress indentation
-	parindent=0pt, % Suppress space between paragraphs
-	aboveskip=6pt, % Increase the space between the figure and the caption
-	belowskip=6pt, % Increase the space between the caption and the table
+	indention=0pt,%%LABEL indention
+	parindent=0pt,%%LABEL parindent
+	aboveskip=6pt,%%LABEL aboveskip
+	belowskip=6pt,%%LABEL belowskip
 	justification=retep,
 }
+%%LINES src:macro:def:captionsetup:defs Default captionsetup configuration
+%% format Use the style previously declared
+%% indention Suppress indentation
+%% parindent Suppress space between paragraphs
+%% aboveskip Increase the space between the figure and the caption
+%% belowskip Increase the space between the caption and the table
+%%END
 
 %% Needed to have continued figures and tables
 \DeclareCaptionLabelFormat{cont}{#1~#2\alph{ContinuedFloat}}
 \captionsetup[ContinuedFloat]{labelformat=cont}
 
+%% Our global float style
 \DeclareFloatStyle{retepfloat}{
-	capposition=beside,%
-	capbesideframe=yes,%
-	capbesidewidth=\marginparwidth,% Width of the caption equal to the width of the margin
-	capbesidesep=marginparsep,%
-	floatwidth=\textwidth,% Width of the figure equal to the width of the text
+	capposition=beside,%%LABEL capposition
+	capbesideframe=yes,%%LABEL capbesideframe
+	capbesidewidth=\marginparwidth,%%LABEL capbesidewidth
+	capbesidesep=marginparsep,%%LABEL capbesidesep
+	floatwidth=\textwidth,%%LABEL floatwidth
 }
+%%LINES src:macro:def:retepfloat:defs Default retepfloat configuration
+%% capposition		Captions beside the object
+%% capbesideframe	Keep caption near the framed object
+%% capbesidewidth	Width of the caption equal to the width of the margin
+%% capbesidesep		Separation between object and caption, here our margin separation
+%% floatwidth		Width of the figure equal to the width of the text
+%%END
 
 %%DEFMACRO \marginfloatsetup
 %%STOPMACRO
-%% Captions for the 'margin' layout
+%% Captions for the ``margin'' layout
 \NewDocumentCommand{\marginfloatsetup}{}{%
+	%%MINISEC Two sided documents
 	\if@twoside%
-	\floatsetup[figure]{% Captions for figures
+	%% Captions for figures
+	\floatsetup[figure]{%
 		style=retepfloat,%
 		margins=hangoutside,%
 		facing=yes,%
 		capbesideposition={bottom,outside},% Put captions in the margin
 	}%
-	\floatsetup[widefigure]{% Captions for wide figures
+	%% Captions for wide figures
+	\floatsetup[widefigure]{%
 		margins=hangoutside,%
 		facing=yes,%
 		capposition=bottom,% Put captions below the figure
 	}%
-	\floatsetup[table]{% Captions for tables
+	%% Captions for tables
+	\floatsetup[table]{%
 		style=retepfloat,%
 		margins=hangoutside,%
 		facing=yes,%
 		capbesideposition={top,outside},% Put captions in the margin
 	}%
-	\floatsetup[widetable]{% Captions for wide tables
+	%% Captions for wide tables
+	\floatsetup[widetable]{%
 		margins=hangoutside,%
 		facing=yes,%
 		capposition=above,% Put captions above the table
 	}%
-	\floatsetup[longtable]{% Captions for longtables
+	%% Captions for longtables
+	\floatsetup[longtable]{%
 		margins=raggedright,% Overwrite the hangright setting from the `table' environment
 	%LTcapwidth=table,% Set the width of the caption equal to the table's
 	}%
-	\floatsetup[lstlisting]{% Captions for lstlistings
+	%% Captions for lstlistings
+	\floatsetup[lstlisting]{%
 		style=retepfloat,%
 		margins=hangoutside,%
 		facing=yes,%
 		capbesideposition={top,outside},% Put captions in the margin
 	}%
-	\floatsetup[listing]{% Captions for listings (minted package)
+	%% Captions for listings (minted package)
+	\floatsetup[listing]{%
 		style=retepfloat,%
 		margins=hangoutside,%
 		facing=yes,%
 		capbesideposition={top,outside},% Put captions in the margin
 	}%
-	\floatsetup[widelisting]{ % Captions for wide listings (minted package)
+	%% Captions for wide listings (minted package)
+	\floatsetup[widelisting]{%
 		margins=hangoutside,%
 		facing=yes,%
 		capposition=above% Put captions above the listings
 	}%
+	%%MINISEC Single sided documents
+	%% Similar settings for single-sided documents.
+	%% These are identical except for the margins= which is hangright here instead of hangoutside
 	\else%
 	\floatsetup[figure]{% Captions for figures
 		style=retepfloat,%
@@ -730,6 +769,8 @@
 		capposition=above% Put captions above the listings
 	}%
 	\fi%
+	%%CLEARPAGE
+	%% For either single or two sided documents, setup the lstlisting captions
 	\captionsetup*[lstlisting]{%
 		format=llap,%
 		singlelinecheck=no,%
@@ -739,40 +780,47 @@
 
 %%DEFMACRO \widefloatsetup
 %%STOPMACRO
-% Captions for the 'wide' layout
+%% Captions for the ``wide'' layout.
+%% Unlike for margin, this is the same regardless of the document type
 \NewDocumentCommand{\widefloatsetup}{}{%
-	\floatsetup[figure]{ % Captions for figures
+	%% Captions for figures
+	\floatsetup[figure]{%
 		capposition=bottom,%
 		margins=centering,%
 		floatwidth=\textwidth%
 	}
-	\floatsetup[widefigure]{ % Captions for wide figures
-		margins=hangoutside, % Put captions below the figure
+	%% Captions for wide figures
+	\floatsetup[widefigure]{%
+		margins=hangoutside,% Put captions below the figure
 		facing=yes,%
 		capposition=bottom%
 	}
-	\floatsetup[table]{ % Captions for tables
+	%% Captions for tables
+	\floatsetup[table]{%
 		capposition=above,%
 		margins=centering,%
 		floatwidth=\textwidth%
 	}
-	\floatsetup[widetable]{ % Captions for wide tables
-		margins=hangoutside, % Put captions above the table
+	%% Captions for wide tables
+	\floatsetup[widetable]{%
+		margins=hangoutside,% Put captions above the table
 		facing=yes,%
 		capposition=above%
 	}
-	\floatsetup[lstlisting]{ % Captions for lstlistings
+	%% Captions for lstlistings
+	\floatsetup[lstlisting]{%
 		capposition=above,%
 		margins=centering,%
 		floatwidth=\textwidth%
 	}
-	\floatsetup[listing]{ % Captions for listings (minted package)
+	%% Captions for listings (minted package)
+	\floatsetup[listing]{%
 		capposition=above,%
 		margins=centering,%
 		floatwidth=\textwidth%
 	}
-	\captionsetup*[lstlisting]{% Captions style for lstlistings
-	%format=margin,%
+	%% Captions style for lstlistings
+	\captionsetup*[lstlisting]{%
 		strut=no,%
 		singlelinecheck=false,%
 		indention=0pt,%
@@ -797,6 +845,7 @@
 \newcommand{\listoflistings}{\lstlistoflistings}% Provide the alias \textbackslash listoflistings
 \newcommand{\listoflstlistings}{\lstlistoflistings}% Provide the alias \textbackslash listoflstlistings
 
+%%CLEARPAGE
 %%SECTION Encoding and Fonts
 %%DEFMACRO \retep@fontmethodModern
 %%STOPMACRO
@@ -852,7 +901,8 @@
 %% Give Palatino more leading (space between lines)
 \linespread{1.07}
 
-%% Fix for the subequation environment (https://tex.stackexchange.com/questions/27053/too-much-space-between-full-paragraph-and-subequations-env)
+%% Fix for the subequation environment
+% (https://tex.stackexchange.com/questions/27053/too-much-space-between-full-paragraph-and-subequations-env)
 \preto\subequations{\ifhmode\unskip\fi}
 
 %%SECTION Hyper References
@@ -878,15 +928,15 @@
 	colorlinks=true,
 }
 
-%%DEFMACRO \@footnotecolor
 %%STOPMACRO
+%%DEFMACRO \@footnotecolor
 % Define a new color for the footnote marks
 \def\@footnotecolor{black}
 \define@key{Hyp}{footnotecolor}{%
 	\HyColor@HyperrefColor{#1}\@footnotecolor%
 }
-%%DEFMACRO \@footnotemark
 %%STOPMACRO
+%%DEFMACRO \@footnotemark
 \def\@footnotemark{%
 	\leavevmode
 	\ifhmode\edef\@x@sf{\the\spacefactor}\nobreak\fi
@@ -902,7 +952,9 @@
 	\relax
 }
 
-%% Redefine the \thanks command to allow users to use \textbackslash label within \textbackslash thanks without getting warnings
+%%STOPMACRO
+%%DEFMACRO \thanks
+%% Redefine the \textbackslash thanks command to allow users to use \textbackslash label within \textbackslash thanks without getting warnings
 %%REFMACRO \oldthanks \thanks
 \let\oldthanks\thanks
 \renewcommand\thanks[1]{%
@@ -910,6 +962,8 @@
 	\oldthanks{#1}%
 }
 
+%%STOPMACRO
+%%DEFMACRO \@makefntext
 %% Adjust the colour of the footnotes marks using the colour defined above
 %%REFMACRO \@makefntext \@makefnmark
 \renewcommand\@makefntext[1]{%
@@ -931,6 +985,7 @@
 	urlcolor=OliveGreen,
 }
 
+%%CLEARPAGE
 %%SECTION Items
 %%DEFMACRO \labelitemi
 %%STOPMACRO
@@ -947,6 +1002,7 @@
 \setlist[enumerate]{noitemsep}
 \setlist[description]{noitemsep}
 
+%%CLEARPAGE
 %%SECTION Environments
 
 % Productivity
@@ -954,17 +1010,27 @@
 \RequirePackage{subfiles} % Adopt a modular structure
 \RequirePackage{todonotes} % Add useful notes in the margins
 
-% Algorithms
-\RequirePackage[linesnumbered, ruled, vlined]{algorithm2e} % Algorithms
+%% Algorithms
+\RequirePackage[linesnumbered, ruled, vlined]{algorithm2e}
 
-% Special gliphs
-\RequirePackage{ccicons} % Creative Commons icons
+%% Creative Commons icons
+\RequirePackage{ccicons}
 
-% Index, glossary
+%% Index, glossary
 \RequirePackage{imakeidx}
 \RequirePackage[xindy,toc,numberedsection=nameref]{glossaries}
 
-%% Tables
+%%STOPMACRO
+%%DEFMACRO \monthyear
+%%SYNOPSIS
+%% description A command to print the current month and year
+%%        note from tufte-latex
+%%END
+\newcommand{\monthyear}{\ifcase\month\or January\or February\or March\or
+April\or May\or June\or July\or August\or September\or October\or
+November\or December\fi\space\number\year}
+
+%%SECTION Tables
 %%STOPMACRO
 %%DEFMACRO \na
 %% Used in tables for N/A cells
@@ -978,8 +1044,16 @@
 %% Create asterisks in tables which take up no horizontal space - this improves column spacing
 \newcommand{\hangstar}{\makebox[0pt][l]{*}}
 
+%%CLEARPAGE
 %%SECTION Pages and breaks
-%% Add a Preface to the document \#1 title, \#2 content
+%%STOPMACRO
+%%DEFMACRO \addPreface
+%%SYNOPSIS
+%% description Add a Preface to the document. The preface will be in wide layout
+%%      syntax \addPreface{title}{content}
+%%      option {title} of the preface
+%%      option {content} of the preface
+%%END
 \newcommand*{\addPreface}[2]{%
 	\cleardoubleoddpage
 	\pagelayout{margin}
@@ -988,17 +1062,14 @@
 	\cleardoubleoddpage
 }
 
+%%STOPMACRO
 %%DEFMACRO \clearpagefit
-%%STOPMACRO
-%% Force a page break if there's not enough room
+%%SYNOPSIS
+%% description Force a page break if there's not enough room
+%% description this will start a new page if there is less than 10\baselineskip available space left on the page.
+%%      syntax \clearpagefit
+%%END
 \newcommand{\clearpagefit}{\Needspace{10\baselineskip}}
-
-%%DEFMACRO \monthyear
-%%STOPMACRO
-% A command to print the current month and year (from tufte-latex)
-\newcommand{\monthyear}{\ifcase\month\or January\or February\or March\or
-April\or May\or June\or July\or August\or September\or October\or
-November\or December\fi\space\number\year}
 
 %%STOP
 % Extend section etc to clear the page first.
@@ -1025,28 +1096,36 @@ November\or December\fi\space\number\year}
 \newcommand{\subsubsectionpagedleft}[1]{\cleartoleftpage\subsubsection{#1}}
 %%START
 
-%%CLEARPAGE
-%%SECTION Footnotes, Marginnotes and Sidenotes
+%%SECTION Footnotes
 %% Fix the color of the footnote marker when back-referenced
 \patchcmd{\footref}{\ref}{\hypersetup{colorlinks=black}\ref}{}{}%
 %% Workaround to fix back references
 \edef\BackrefFootnoteTag{bhfn:\theBackrefHyperFootnoteCounter}%
 
-%% Justify and format margin notes
-%%DEFMACRO \raggedleftmarginnote
+%%SECTION Marginnotes and Sidenotes
 %%STOPMACRO
+
+%% Initially set the sidenote counter to zero instead of 1, and update it before printing the sidenote.
+\setcounter{sidenote}{0}%
+
+%%STOPMACRO
+%%DEFMACRO \margintikzwidth
+%% The width of the margin suitable for use in TikZ pictures.
+%% The margin is 3.5cm in width.
+\def\margintikzwidth{3.5cm}
+
+%%STOPMACRO
+% Justify and format margin notes
+%%DEFMACRO \raggedleftmarginnote
 %% Suppress left margin
 \renewcommand*{\raggedleftmarginnote}{}
 %%DEFMACRO \raggedrightmarginnote
-%%STOPMACRO
 %% Suppress right margin
 \renewcommand*{\raggedrightmarginnote}{}
 %%DEFMACRO \marginfont
-%%STOPMACRO
 %% Format marginnotes according to \textbackslash @marginpar (see above)
 \renewcommand*{\marginfont}{\@margin@par}
-%%DEFMACRO \marginnotevadjust
-%%STOPMACRO
+
 %% Bring all marginnotes downwards a bit
 \renewcommand{\marginnotevadjust}{0.8\vscale}
 %%STOP
@@ -1055,8 +1134,8 @@ November\or December\fi\space\number\year}
 %\RequirePackage[marginnote=true]{snotez} % Provides options for sidenotes
 %%START
 
-%%DEFMACRO \retep@if@nblskip
 %%STOPMACRO
+%%DEFMACRO \retep@if@nblskip
 %% Copied from snotez's \textbackslash sidenote
 \def\retep@if@nblskip#1{%
 	\expandafter\ifx\@car#1\@nil*%
@@ -1066,27 +1145,29 @@ November\or December\fi\space\number\year}
 	\fi%
 }
 
-%% Command to detect whether we are inside a tcolorbox environment
-\newif\ifinfloat
-%% First, set this flag whenever we are in a tcolorbox environment...
-%\AtBeginEnvironment{tcolorbox}{\infloattrue\renewcommand{\marginnotevadjust}{-1.4\vscale}}
-\AtBeginEnvironment{minipage}{\infloattrue}
-%%DEFMACRO \IfInFloatingEnvir
 %%STOPMACRO
-\def\IfInFloatingEnvir{% ...Then, detect the flag
+%%DEFMACRO \IfInFloatingEnvir
+%% Detect if we are inside a floating environment
+\newif\ifinfloat
+\def\IfInFloatingEnvir{%
 	\ifinfloat%
 	\expandafter\@firstoftwo%
 	\else%
 	\expandafter\@secondoftwo%
 	\fi%
 }
+\AtBeginEnvironment{minipage}{\infloattrue}
 
-%%DEFMACRO \marginnote
 %%STOPMACRO
+%%DEFMACRO \marginnote
 % Redefine the command to print marginnotes:
-% (a) the optional offset argument goes at the first position
-% (b) the offset can also be a multiple of baselineskip, like for snotez's \sidenote
-% Usage: \marginnote[<offset>]{Text of the note.}
+%%SYNOPSIS
+%% description Display a note in the margin
+%%      syntax \marginnote{content}
+%%      syntax \marginnote[verticalOffset]{content}
+%%    optional {verticalOffset} the optional vertical offset
+%%      option {content} of the note
+%%END
 \let\oldmarginnote\marginnote%
 \RenewDocumentCommand\marginnote{ o m }{%
 	\IfNoValueOrEmptyTF{#1}{%
@@ -1100,23 +1181,26 @@ November\or December\fi\space\number\year}
 	}%
 }
 
-%% Initially set the sidenote counter to zero instead of 1, and update it before printing the sidenote.
-\setcounter{sidenote}{0}%
-%%DEFMACRO \sidenote
 %%STOPMACRO
+%%DEFMACRO \sidenote
+%%SYNOPSIS
+%% description Place a numbered sidenote in the margin with the number placed in the text in the same way as a footnote.
+%%      syntax \sidenote[number][offset]{text}
+%%    optional {number} Number of sidenote. Default is the next number in sequence
+%%    optional {offset} of the sidenote within the margin
+%%      option {text} of the sidenote
+%%END
 \RenewDocumentCommand\sidenote{ o o +m }{%
 	\IfNoValueOrEmptyTF{#1}{%
 		\refstepcounter{sidenote}% This command has been moved here
-	}{%
-	}%
+	}{}%
 	\sidenotemark[#1]%
 	\sidenotetext[#1][#2]{#3}%
 	\@sidenotes@multimarker%
 }
 
-%%DEFMACRO \@sidenotes@thesidenotemark
 %%STOPMACRO
-%% Formatting sidenote markers
+%% Format sidenote markers
 \RenewDocumentCommand\@sidenotes@thesidenotemark{ m }{% Format the marker
 	\leavevmode%
 	\ifhmode%
@@ -1130,33 +1214,43 @@ November\or December\fi\space\number\year}
 	\relax%
 }%
 
-%%DEFMACRO \sidenotetext
+%%CLEARPAGE
 %%STOPMACRO
-% Formatting the sidenote text
+%% Redefine \textbackslash sidenotetext
 \RenewDocumentCommand\sidenotetext{ o o +m }{% number, offset, text
 	\IfNoValueOrEmptyTF{#1}{%
-		\marginnote[#2]{\thesidenote:\enskip#3}%
+		\marginnote[#2]{\textbf{\thesidenote:}\enskip#3}%
 	}{%
-		\marginnote[#2]{#1:\enskip#3}%
+		\marginnote[#2]{\textbf{#1:}\enskip#3}%
 	}%
 }
 
-%%DEFMACRO \marginnotehighlighted
 %%STOPMACRO
+%%DEFMACRO \marginnotehighlighted
+%%SYNOPSIS
+%% description Display a note in the margin which is highlighted
+%%      syntax \marginnotehighlighted{content}
+%%      syntax \marginnotehighlighted[verticalOffset]{content}
+%%    optional {verticalOffset} the optional vertical offset
+%%      option {content} of the note
+%%END
 %% Highlighted marginnote
 \newcommand{\marginnotehighlighted}[2][]{% Highlighted margin note
 %% FIXME replace kaobox tcolorbox with postit?
 %	\marginnote{\begin{kaobox}[colback=Goldenrod!45!white,colbacktitle=Goldenrod!45!white,coltitle=black,colframe=black,#1]{#2}\end{kaobox}}%
 }
 
-%%DEFMACRO \margintikzwidth
-%%STOPMACRO
-%% The width of the margin suitable for use in TikZ pictures.
-%% The margin is 3.5cm in width.
-\def\margintikzwidth{3.5cm}
+%%STOP
+% marginnote versions of kaotheorems environments
+\newcommand{\marginnoteremark}[2][]{\marginnote{\begin{remark}[#1]{#2}\end{remark}}}
+\newcommand{\marginnoteexercise}[2][]{\marginnote{\begin{exercise}[#1]{#2}\end{exercise}}}
+\newcommand{\marginnotedefinition}[2][]{\marginnote{\begin{definition}[#1]{#2}\end{definition}}}
+%%START
 
-%%DEFMACRO \postit
+%%CLEARPAGE
+%%SECTION PostIt notes
 %%STOPMACRO
+%%DEFMACRO \postit
 %%SYNOPSIS
 %% description Inserts a PostIt note into the main body.
 %% description This postit will be centered on the page.
@@ -1173,26 +1267,27 @@ November\or December\fi\space\number\year}
 \hfill%
 }
 
-%%DEFMACRO \marginpostit
+%%CLEARPAGE
 %%STOPMACRO
+%%DEFMACRO \marginpostit
 %%SYNOPSIS
 %% description Inserts a PostIt note into the margin
 %%      syntax \postit[options]{content}
 %%      option {options} Optional options to configure the postit
 %%      option {content} of the note
-%%         see \postit
+%%         see \postit \marginpostit
 %%END
 \newcommand\marginpostit[2][]{%
-\begin{marginfigure}%
-\begin{PostItNote}[Render=tikz,Color=yellow,Width=\margintikzwidth,FontTitle={\normalfont\footnotesize\bfseries},#1]%
-\normalfont\footnotesize%
-#2%
-\end{PostItNote}%
-\end{marginfigure}%
+	\begin{marginfigure}%
+		\begin{PostItNote}[Render=tikz,Color=yellow,Width=\margintikzwidth,FontTitle={\normalfont\footnotesize\bfseries},#1]%
+			\normalfont\footnotesize#2%
+		\end{PostItNote}%
+	\end{marginfigure}%
 }
 
-%%DEFMACRO
+%%CLEARPAGE
 %%STOPMACRO
+%%DEFMACRO \wrappedpostit
 %%SYNOPSIS
 %% description Inserts a PostIt note into the page body.
 %%        note This only works with plain text. Environments like itemize will break.
@@ -1202,17 +1297,8 @@ November\or December\fi\space\number\year}
 %%         see \postit
 %%END
 \newcommand\textp\wrappedpostit[2][]{%
-\begin{wrapit}[r]
-\postit[#1]{#2}%
-\end{wrapit}
+\begin{wrapit}[r]\postit[#1]{#2}\end{wrapit}%
 }
-
-%%STOP
-% marginnote versions of kaotheorems environments
-\newcommand{\marginnoteremark}[2][]{\marginnote{\begin{remark}[#1]{#2}\end{remark}}}
-\newcommand{\marginnoteexercise}[2][]{\marginnote{\begin{exercise}[#1]{#2}\end{exercise}}}
-\newcommand{\marginnotedefinition}[2][]{\marginnote{\begin{definition}[#1]{#2}\end{definition}}}
-%%START
 
 %%CLEARPAGE
 %%SECTION Document meta data
@@ -1232,20 +1318,44 @@ November\or December\fi\space\number\year}
 %% These are our new features
 %%STOPMACRO
 %%DEFMACRO \docVolume
-\newcommand{\docVolume}{\@volume}% Returns the documents volume number
+%% Returns the documents volume number
+\newcommand{\docVolume}{\@volume}
 \newcommand{\@volume}{}
-\newcommand{\volume}[1]{\renewcommand\@volume{#1}}% TODO remove this
+%%DEFMACRO \volume
+%%SYNOPSIS
+%% description Set the documents volume
+%%      syntax \volume{volume id}
+%%      option {volume id} to set
+%%END
+\newcommand{\volume}[1]{\renewcommand\@volume{#1}}
+
 %%STOPMACRO
 %%DEFMACRO \docEdition
-\newcommand{\docEdition}{\@edition}% The documets Edition
+%% The documents Edition
+\newcommand{\docEdition}{\@edition}
 \newcommand{\@edition}{}
-\newcommand{\edition}[1]{\renewcommand\@edition{#1}}% TODO remove this
+%%DEFMACRO \edition
+%%SYNOPSIS
+%% description Set the documents edition
+%%      syntax \edition{edition id}
+%%      option {edition id} to set
+%%END
+\newcommand{\edition}[1]{\renewcommand\@edition{#1}}
+
 %%STOPMACRO
 %%DEFMACRO \docVersion
-\newcommand{\docVersion}{\@docVersion}% The documents version, e.g. git commit id
+%% The documents version, \eg git commit id
+\newcommand{\docVersion}{\@docVersion}
 \newcommand{\@docVersion}{}
-\newcommand{\setDocVersion}[1]{\renewcommand\@docVersion{#1}}% TODO remove this
+%%DEFMACRO \setDocVersion
+%%SYNOPSIS
+%% description Set the documents version
+%%      syntax \setDocVersion{version id}
+%%      option {version id} to set
+%%END
+\newcommand{\setDocVersion}[1]{\renewcommand\@docVersion{#1}}
 
+%%CLEARPAGE
 %%SECTION Additional font sizes
 %%STOPMACRO
 %%DEFMACRO \@xxxvipt
@@ -1280,6 +1390,7 @@ November\or December\fi\space\number\year}
 %% Description labels
 \setkomafont{descriptionlabel}{\normalfont\bfseries\color{descriptioncolor}}
 
+%%CLEARPAGE
 %%SECTION Title and Author macros
 %%STOPMACRO
 %%DEFMACRO \@plaintitle
@@ -1410,46 +1521,53 @@ November\or December\fi\space\number\year}
 
 %%SECTION Tables and Figures
 
-
-
 %% These two macros takes some of the boiler plate out of including figures but ensures we also set a label and caption each time.
 %%
 %%STOPMACRO
 %%DEFMACRO \retepFigure
-%% Insert a figure into the main content.
-%% It also fixes an issue with \textbackslash item where the figure would appear above rather than next to or below the item label.
-%% Parameters are: the label, caption and then the code for the figure.
+%%SYNOPSIS
+%% description Insert a figure into the main content.
+%% description It also fixes an issue with \textbackslash item where the figure would appear above rather than next to or below the item label.
+%%      syntax \retepFigure{label id}{caption text}{figure content}
+%%      option {label id} of figures label
+%%      option {caption text} for figures caption
+%%      option {figure content} defining the figure
+%%END
 \newcommand{\retepFigure}[3]{%
 	\mbox{}\begin{figure}[ht]\caption{#2}\label{#1}#3\end{figure}%
 }
 %%STOPMACRO
 %%DEFMACRO \retepMarginFigure
-%% Insert a figure in the margin
-%% Parameters are: the label, caption and then the code for the figure.
+%%SYNOPSIS
+%% description Insert a figure into the margin.
+%%      syntax \retepMarginFigure{label id}{caption text}{figure content}
+%%      option {label id} of figures label
+%%      option {caption text} for figures caption
+%%      option {figure content} defining the figure
+%%END
 \newcommand{\retepMarginFigure}[3]{%
 	\begin{marginfigure}\caption{#2}\label{#1}#3\end{marginfigure}%
 }
 
-%%STOPMACRO
-%%DEFMACRO \retepTable
-%% Create a table that fits the main text body.
-%% Parameters are: the caption and then the code for the table.
+%%STOP
+% Deprecated
+% Create a table that fits the main text body.
+% Parameters are: the caption and then the code for the table.
 \newcommand{\retepTable}[2]{%
 	\begin{table}[ht]%
 		\ifthenelse{\isempty{#1}}{}{\caption{#1}}%
 		#2%
 	\end{table}%
 }
-%%STOPMACRO
-%%DEFMACRO \retepWideTable
-%% Create a table that is wide on the page.
-%% Parameters are: the caption and then the code for the table.
+% Create a table that is wide on the page.
+% Parameters are: the caption and then the code for the table.
 \newcommand{\retepWideTable}[2]{%
 	\begin{table*}[h!]%
 		\ifthenelse{\isempty{#1}}{}{\caption{#1}}%
 		#2%
 	\end{table*}%
 }
+%%START
 
 %%SECTION simple descriptions
 \newlength{\retep@desc@len}% Length of the label
