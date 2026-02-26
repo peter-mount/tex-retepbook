@@ -15,9 +15,9 @@
 %%STOPMACRO
 %%DEFMACRO \progaddress
 %%SYNOPSIS
-%% syntax \progaddress{address}
 %% description A program address used in text content.
-%% option {address} to show
+%%      syntax \progaddress{address}
+%%      option {address} to show
 %%END
 \def\progaddress#1{\texttt{#1}\xspace}
 
@@ -25,21 +25,21 @@
 %%STOPMACRO
 %%DEFMACRO \proghexaddress
 %%SYNOPSIS
-%% syntax \proghexaddress{address}
 %% description A program address in hexadecimal.
-%% option {address} to show
-%% example \proghexaddress{FFEE} outputs 0xFFEE
+%%      syntax \proghexaddress{address}
+%%      option {address} to show
+%%     example \proghexaddress{FFEE} outputs 0xFFEE
 %%END
 \def\proghexaddress#1{\progaddress{0x#1}\xspace}
 
 %%SECTION Bit Fields
 %%STARTMACRO
-%% Common extensions to \bitpattern with settings for rendering bytes in a common format Mainly bit numbers above each bit, fields are numbered on both first and last bit littleEndian as thats what most computers use, both then and now.
+%% Common extensions to bitpattern with settings for rendering bytes in a common format Mainly bit numbers above each bit, fields are numbered on both first and last bit littleEndian as thats what most computers use, both then and now.
 \newcommand{\@programBits}[1]{\bitpattern[numberFieldsTwice,littleEndian,numberBitsAbove,bitWidth=0.8em#1]}
-\newcommand{\programBitsi}[1][]{\@programBits{#1,startBit=7}}% \textbackslash programBitsi pattern/	 8 bits	1 byte
-\newcommand{\programBitsii}[1][]{\@programBits{#1,startBit=15}}% \textbackslash programBitsii pattern/	16 bits 2 bytes
-\newcommand{\programBitsiii}[1][]{\@programBits{#1,startBit=23}}% \textbackslash programBitsiii pattern/	24 bits 3 bytes
-\newcommand{\programBitsiv}[1][]{\@programBits{#1,startBit=31}}% \textbackslash programBitsiv pattern/	32 bits 4 bytes
+\newcommand{\programBitsi}[1][]{\@programBits{#1,startBit=7}}% programBitsi pattern/	 8 bits	1 byte
+\newcommand{\programBitsii}[1][]{\@programBits{#1,startBit=15}}% programBitsii pattern/	16 bits 2 bytes
+\newcommand{\programBitsiii}[1][]{\@programBits{#1,startBit=23}}% programBitsiii pattern/	24 bits 3 bytes
+\newcommand{\programBitsiv}[1][]{\@programBits{#1,startBit=31}}% programBitsiv pattern/	32 bits 4 bytes
 
 %%
 %%STOPMACRO
