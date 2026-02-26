@@ -73,4 +73,13 @@ var (
 		Group(&pSynopsisEntry2Text).Append(`.+`).End().
 		WhiteSpace().EndOfLine().
 		MustCompile()
+
+	pSynopsisRefPrefix int
+	pSynopsisRefLabel  int
+	synopsisRef        = regex.New().
+				OptionalGroup(&pSynopsisRefPrefix).Append(`[a-zA-Z0-9+]+`).Append(`~?`).End().
+				Append(`\\vref\{`).
+				Group(&pSynopsisRefLabel).Append(`[a-zA-Z0-9@:]+`).End().
+				Append(`\}`).
+				MustCompile()
 )
