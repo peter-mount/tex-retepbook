@@ -41,7 +41,7 @@ var (
 	tableLineRegex = regex.New().
 		//
 		StartOfLine().WhiteSpace().OneOf(nil, `%%%`, `%%`).
-		Group(&pTableLine).Append(`.+`).End().
+		Group(&pTableLine).Append(`.*`).End().
 		EndOfLine().
 		MustCompile()
 
