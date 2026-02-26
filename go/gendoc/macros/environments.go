@@ -3,6 +3,7 @@ package macros
 import (
 	"context"
 	"github.com/peter-mount/retep/go/gendoc/document"
+	synopsis2 "github.com/peter-mount/retep/go/gendoc/synopsis"
 	state2 "github.com/peter-mount/retep/go/state"
 	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/builder"
@@ -64,10 +65,15 @@ func environmentReference(ctx context.Context) error {
 	case envType == envDefPrefix,
 		reference == util.IndexDefinition:
 		idx.DefineMacro(macro)
-		b.MiniSec().
+
+		state.AddSection(b).
 			Append(macro).Append(" environment").
 			End().
 			EnvironmentIndex(macro, util.IndexDefinition)
+
+		macroLabel := util.LabelKey(MacroLabelPrefix, macro)
+		state.Set(util.MacroLabelKey, macroLabel)
+		state.Set(synopsis2.MacroNameKey, macro)
 
 	default:
 		b.EnvironmentIndex(macro, reference)
