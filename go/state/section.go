@@ -79,10 +79,13 @@ func (w *State) AddSection(b builder.Builder) builder.Builder {
 	return b.SectionType(w.GetSectionLevel().Down)
 }
 
+// RunWithinSection runs a task within the current section, preserving both the current line number and section level
 func (w *State) RunWithinSection(ctx context.Context, f task.Task) error {
-	old := w.sectionLevel
+	oldLineNo := w.LineNo
+	oldSectionLevel := w.sectionLevel
 	defer func() {
-		w.SetSectionLevel(old.Name)
+		w.SetSectionLevel(oldSectionLevel.Name)
+		w.LineNo = oldLineNo
 	}()
 	return f.Do(ctx)
 }
