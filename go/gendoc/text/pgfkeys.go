@@ -217,11 +217,8 @@ func pgfKeysDef(ctx context.Context) error {
 			Brace().Append("Forwards to").End().
 			Brace().
 			TextTT().Color(pgfKeysDefLink).Append(getKeyPath(arg, ctx)).End().
-			Space().
-			// Vref in mbox so it splits
-			MBox().
+			Macro(`\\`).
 			Append("defined at ").VRef(util.LabelKey("key", arg)).
-			End().
 			//
 			End().PgfKeyEnd()
 
