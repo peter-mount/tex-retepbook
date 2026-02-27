@@ -81,7 +81,7 @@ var (
 				OptionalGroup(&pSynopsisRefPrefix).Append(`[a-zA-Z0-9+]+`).Append(`~?`).End().
 				OneOf(&pSynopsisRefType, `\vref`, `\vpageref`).
 				Append(`\{`).
-				Group(&pSynopsisRefLabel).Append(`[a-zA-Z0-9@:]+`).End().
+				Group(&pSynopsisRefLabel).Append(`[a-zA-Z0-9@:_ ]+`).End().
 				Append(`\}`).
 				MustCompile()
 )

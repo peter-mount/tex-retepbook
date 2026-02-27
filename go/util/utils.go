@@ -138,6 +138,7 @@ func WordWrap(maxWidth int, s ...string) []string {
 // Prefix, if provided is prepended to the result with a : after it
 func LabelKey(prefix, ref string) string {
 	ref = ReplaceAllChars(ref, labelKeyDelimiters, labelKeyDelimiter)
+	ref = strings.ReplaceAll(ref, " ", "_")
 	if prefix != "" {
 		ref = Join(":", prefix, ref)
 	}
