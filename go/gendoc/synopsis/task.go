@@ -59,7 +59,7 @@ func MacroSynopsis(ctx context.Context) error {
 
 // macroSynopsisEntry handles a normal synopsis line which has just the text
 func (s *Synopsis) macroSynopsisEntry(ctx context.Context, match []string) error {
-	state := state2.GetState(ctx)
+	//state := state2.GetState(ctx)
 
 	name, text := match[pSynopsisEntryName], match[pSynopsisEntryText]
 
@@ -127,7 +127,7 @@ func (s *Synopsis) macroSynopsisEntry(ctx context.Context, match []string) error
 	b.End().
 		PgfKeyEnd()
 
-	return state.Consume(ctx)
+	return nil //state.Consume(ctx)
 }
 
 // macroSynopsisEntry2 handles synopsis lines which take a {label} parameter before the text

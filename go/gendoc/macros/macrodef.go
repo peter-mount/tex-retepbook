@@ -84,6 +84,9 @@ func macroDefinition(ctx context.Context) error {
 
 	comment := match[macroDefComment]
 
+	// Save the original trimmed line, newif & synopsis wipes it
+	origLine := state.TrimmedLine
+
 	idx := document.GetContent(ctx)
 	idx.DefineMacro(macroName)
 
@@ -238,8 +241,11 @@ func macroDefinition(ctx context.Context) error {
 		return err
 	}
 
-	document.GetDocument(ctx).
-		Write(ctx, b)
+	doc := document.GetDocument(ctx)
+	doc.Write(ctx, b)
+
+	// Include the original line in the listing
+	doc.Listing(ctx, origLine)
 
 	macroDisableNext(ctx)
 	return state.Consume(ctx)
