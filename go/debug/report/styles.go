@@ -230,7 +230,6 @@ Template specific fields
 .locType		{ max-width: 25em; width: 20em; }
 .pageType		{ width:3em; max-width:3em; }
 
-table.controlSequence tr td:nth-child(3),
 .indexPageType	{ width:10em; max-width:10em; }
 
 .referenceType 	{ width:16em; max-width:20em; }
