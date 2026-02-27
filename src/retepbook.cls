@@ -183,6 +183,8 @@
 	\RedeclareSectionCommand[beforeskip=0cm,afterskip=10\vscale]{chapter}%	\setlength{\mtocshift}{-1\vscale}
 }
 
+%%SUBSECTION Defaults
+
 %% By default start with the plain style
 \chapterstyleplain
 
@@ -191,8 +193,6 @@
 \PassOptionsToClass{toc=index}{\@baseclass}
 \PassOptionsToClass{toc=bibliography}{\@baseclass}
 
-%%CLEARPAGE
-%%SECTION Numbering
 %% Reset the sidenote counter at each chapter
 \counterwithin*{sidenote}{chapter}
 
@@ -210,20 +210,16 @@
 }%
 %%START
 
-%%STOP
 %\graphicspath{{examples/documentation/images/}{images/}} % Paths in which to look for images
 
-%% Make LaTeX produce the files required to compile the glossary
+%% Make \LaTeX produce the files required to compile the glossary
 %%REFMACRO \makeglossaries
 \makeglossaries
 %\input{glossary.tex} % Include the glossary definitions
 
-%% Make LaTeX produce the files required to compile the nomenclature
+%% Make \LaTeX produce the files required to compile the nomenclature
 %%REFMACRO \makenomenclature
 \makenomenclature
-
-% Reset sidenote counter at chapters
-%\counterwithin*{sidenote}{chapter}
 
 %%CLEARPAGE
 %%SECTION Front matter
@@ -256,15 +252,18 @@
 	\@retep@fm@endIndex%
 }
 
+%%DEFMACRO \@retep@fm@dedi
 %% Handles defining the dedication from pgfkeys, including it in the TOC
 \def\@retep@fm@dedi#1{%
 	\dedication{\addcontentsline{toc}{chapter}{Dedication}{#1}}%
 }
 
+%%DEFMACRO \@retep@fm@frontmatter
+%% Called from various locations to invoke the original frontmatter command but ensuring we only do this once.
+%%
 %% Save the original \textbackslash frontmatter command
 \let\retep@fm@oldfrontmatter\frontmatter%
 
-%% Called from various locations to invoke the original frontmatter command but ensuring we only do this once.
 \gdef\@retep@fm@frontmatter{%
 	%% ensure we run only once
 	\gdef\@retep@fm@frontmatter{}
@@ -276,6 +275,7 @@
 	\setchapterstyle{plain}
 }
 
+%%DEFMACRO \@retep@fm@maketitle
 %% make titles and configure chapters but only once
 \gdef\@retep@fm@maketitle{%
 	%% ensure we run only once
@@ -292,9 +292,11 @@
 	\renewcommand{\chapterpagestyle}{pagenum.scrheadings}%
 }
 
-%% Default do nothing until startIndex is called
-\gdef\@retep@fm@endIndex{}%
+%%DEFMACRO \@retep@fm@endIndex
 %% Handle the toc's.
+%%
+%%%% Default end index, do nothing until startIndex is called
+\gdef\@retep@fm@endIndex{}%
 \gdef\@retep@fm@startIndex{%
 	%% get endIndex to close this group but only once
 	\gdef\@retep@fm@endIndex{
@@ -316,7 +318,9 @@
 	\etocstandardlines % "toc lines as if etoc was not loaded
 }
 
-\gdef\@retep@fm@startIndex@a{% Start the index (eg toc, nomencl \etc) and ensure no blank pages until the end of the front matter. This runs only once.
+%% Start the index, \eg toc, nomencl \etc, and ensure no blank pages until the end of the front matter.
+%% This runs only once.
+\gdef\@retep@fm@startIndex@a{
 	%% ensure we run only once
 	\gdef\@retep@fm@startIndex@a{}
 	%% Ensure startIndex has run
@@ -325,6 +329,7 @@
 	\let\cleardoublepage\clearpage%
 }
 
+%%DEFMACRO \@retep@fm@toc
 %% TOC run only once
 \gdef\@retep@fm@toc{%
 	%% ensure we run only once
@@ -334,6 +339,7 @@
 	\tableofcontents
 }
 
+%%DEFMACRO \@retep@fm@nom
 %% Nomenclature runs just once
 \gdef\@retep@fm@nom{%
 	%% ensure we run only once
@@ -343,6 +349,7 @@
 	\printnomenclature
 }
 
+%%SUBSECTION Configuration keys
 %%STOP
 \pgfkeys{
 %%START
@@ -350,61 +357,57 @@
 	%%
 	%%SUBSUBSECTION Document settings
 	%%
-	subject/.code={\subject{#1}},
-	titlehead/.code={\titlehead{#1}},
-	title/.code={\title{#1}},
-	subtitle/.code={\subtitle{#1}},
-	author/.code={\author{#1}},
-	date/.code={\date{#1}},
-	publishers/.code={\publishers{#1}},
-	edition/.code={\edition{#1}},
-	volume/.code={\volume{#1}},
+	subject/.code={\subject{#1}},% Set the document's subject
+	titlehead/.code={\titlehead{#1}},% Set the documents titlehead
+	title/.code={\title{#1}},% Set the documents title
+	subtitle/.code={\subtitle{#1}},% Set the documents subtitle
+	author/.code={\author{#1}},% Set the documents author
+	date/.code={\date{#1}},% Set the documents date
+	publishers/.code={\publishers{#1}},% Set the documents publishers
+	edition/.code={\edition{#1}},% Set the documents edition
+	volume/.code={\volume{#1}},% Set the documents volume
 	%%
 	%%SUBSUBSECTION Front matter handlers
 	%%
-	extratitle/.code={\@retep@fm@frontmatter\extratitle{#1}},
-	frontispiece/.code={\@retep@fm@frontmatter\frontispiece{#1}},
-	lowertitleback/.code={\@retep@fm@frontmatter\lowertitleback{#1}},
-	uppertitleback/.code={\@retep@fm@frontmatter\uppertitleback{#1}},
-	dedication/.code={\@retep@fm@frontmatter\@retep@fm@dedi{#1}},
-	preface/.code={\@retep@fm@maketitle\addPreface{Preface}{#1}},
-	titled preface/.code 2 args={\@retep@fm@maketitle\addPreface{#1}{#2}},
+	extratitle/.code={\@retep@fm@frontmatter\extratitle{#1}},% Set the documents extratitle page
+	frontispiece/.code={\@retep@fm@frontmatter\frontispiece{#1}},% Set the documents frontispiece page
+	lowertitleback/.code={\@retep@fm@frontmatter\lowertitleback{#1}},% Set the lower portion of the back of the title page
+	uppertitleback/.code={\@retep@fm@frontmatter\uppertitleback{#1}},% Set the upper portion of the back of the title page
+	dedication/.code={\@retep@fm@frontmatter\@retep@fm@dedi{#1}},% Set the dedication page and add it to the TOC
 	%%
 	%%SUBSUBSECTION Front matter toc entries
+	%% These keys are action which are performed in the order they are defined in the configuration.
+	%% If not declared then they are automatically issued in the default order.
 	%%
+	%% The normal order is: preface, toc, nomenclature
+	preface/.code={\@retep@fm@maketitle\addPreface{Preface}{#1}},% Add a preface page with the title ``Preface''
+	titled preface/.code 2 args={\@retep@fm@maketitle\addPreface{#1}{#2}},% Add a preface page with the specified title
 	toc/.code={\@retep@fm@toc},% Include the toc at this point
-	%%
 	nomenclature/.code={\@retep@fm@nom},% Include the nomenclature at this point
 	%%
 	%%SUBSUBSECTION Miscelaneous
 	%%
-	blank pages/.code={\pgfqkeys{/retep/paper}{#1}},% Select a paper for the blank pages
+	blank pages/.code={\pgfqkeys{/retep/paper}{#1}},% Select a paper for the blank pages in the front matter. This only takes effect from pages after the initial titles like preface, toc etc
 	%%
 	layout/.forward to=/retep/paper/layout,%% Define page layout during the frontmatter
 %STOP
 }
 %%START
 
+%%CLEARPAGE
 %%SECTION Mainmatter
-%% This ensures we have our specific styles configured before the content
+%%STOPMACRO
+%%DEFMACRO \mainmatter
+%%SYNOPSIS
+%% description Configure the styles for the books mainmatter
+%%      syntax \mainmatter[config keys]
+%%    optional {config keys} configuration of the mainmatter
+%%END
 
-%%STOP
-\pgfkeys{
-	%%START
-	/retep/book/main/.cd,
-	%%
-	blank pages/.code={\pgfqkeys{/retep/paper}{#1}},% Paper style to show on blank pages
-	%%
-	copy to part reverse/.forward to=/retep/paper/copy to part reverse,% Sets the reverse
-	%%
-	layout/.forward to=/retep/paper/layout,% Page layout during the mainmatter
-	%%STOP
-}
-%%START
+%% Save a link to the original \textbackslash mainmatter
+\let\retep@oldmainmatter\mainmatter
 
-\let\retep@oldmainmatter\mainmatter% Save a link to the original \textbackslash mainmatter
-
-%%MINISEC \textbackslash mainmatter
+%%
 %% Redefine mainmatter to accept an optional parameter
 \renewcommand{\mainmatter}[1][]{
 	%% Run the original mainmatter command
@@ -419,19 +422,82 @@
 	\pgfkeys{/retep/book/main/.cd,#1}%
 }
 
+%%SUBSECTION Configuration Keys
+%%STOP
+\pgfkeys{
+%%START
+	/retep/book/main/.cd,
+	%%
+	blank pages/.code={\pgfqkeys{/retep/paper}{#1}},% Paper style to show on blank pages
+	%%
+	copy to part reverse/.forward to=/retep/paper/copy to part reverse,% Sets the reverse
+	%%
+	layout/.forward to=/retep/paper/layout,% Page layout during the mainmatter
+%%STOP
+}
+%%START
+
+%%CLEARPAGE
 %%SECTION Backmatter
 %% This generates the back matter including the LOx's and Indices.
 %%
 %% The list of Figures, Tables, Listings and Index will appear if their respective auxfile files exist.
 
-\newif\ifindexrecursion\indexrecursionfalse% Undocumented, figure it out in the source ;-)
+%%STOPMACRO
+%%DEFMACRO \backmatter
+%%SYNOPSIS
+%% description Configure the books backmatter
+%%      syntax \backmatter[config keys]
+%%    optional {config keys} configuration of the backmatter
+%%END
+%% Save the original command
+\let\@retep@oldbackmatter\backmatter
+%%
+\renewcommand{\backmatter}[1][]{%
+	\pgfkeys{/retep/book/back/.cd,#1}
+	\@retep@bm@finish% cleanup
+}
 
-\gdef\@retep@bm@end{}% ends the backmatter. Initially does nothing until \textbackslash @retep@bm@start runs
-\gdef\@retep@bm@start{\@retep@bm@start@b}% starts the backmatter
-\gdef\@retep@bm@start@b{% implementation of starting the backmatter
-	%% Ensure we run only once by clearing \textbackslash @retep@bm@start
-	%% and define \textbackslash @retep@bm@end to end the backmatter
+%%CLEARPAGE
+%%STOPMACRO
+%%DEFMACRO \@retep@bm@backmatter
+%% Our implementation of \textbackslash backmatter
+\gdef\@retep@bm@backmatter{%
+	%% clear \textbackslash @retep@bm@backmatter so it will only run once
+	\gdef\@retep@bm@backmatter{}%
+	%% This inserts any appendices before the backmatter truely starts
+	\@retep@appdx@insert%
+	%% If we have inserted a part then we should do so for the backmatter
+	\if@retep@part@included%
+	\beginPart{title={\@retep@bm@part@title}}
+	\fi%
+	%% Add recursion index entry if enabled
+	\ifindexrecursion\index{recursion|recursionindex}\fi%
+	%% Run the original backmatter command
+	\@retep@oldbackmatter%
+	%%  Reset the bookmark depth
+	\bookmarksetup{startatroot}%
+	%% Set normal page style, our chapter style and wide layout
+	\pagestyle{scrheadings}%
+	\chapterstyleretep%
+	\pagelayout{wide}
+	%% Default paper
+	\pgfqkeys{/retep/paper}{default}%
+}
+
+%%STOPMACRO
+%%DEFMACRO \@retep@bm@start
+%% starts the backmatter
+%%
+%%Initially does nothing until \textbackslash @retep@bm@start runs
+\gdef\@retep@bm@end{}
+%%
+\gdef\@retep@bm@start{\@retep@bm@start@b}
+%% implementation of starting the backmatter.
+\gdef\@retep@bm@start@b{
+	%% Ensure we run only once by clearing \textbackslash @retep@bm@start and define \textbackslash @retep@bm@end to end the backmatter.
 	\gdef\@retep@bm@start{}
+	%% End will, when run restore \textbackslash @retep@bm@start back to this macro.
 	\gdef\@retep@bm@end{
 		%% Ensure end runs just once
 		\gdef\@retep@bm@end{}
@@ -450,7 +516,10 @@
 	\etocstandardlines % "toc lines as if etoc was not loaded
 }
 
-\gdef\@retep@bm@start@a{% used by lof,lol etc to inhibit double pages
+%%DEFMACRO \@retep@bm@start@a
+%% used by lof,lol etc to inhibit double pages once they start.
+%% This ensures that the list-of pages start on the right/odd side but then do not show a blank page until they are all done.
+\gdef\@retep@bm@start@a{
 	%% Ensure we only run once
 	\gdef\@retep@bm@start@a{}
 	\@retep@bm@start
@@ -458,37 +527,8 @@
 	\let\cleardoublepage\clearpage%
 }
 
-%%STOPMACRO
-%%DEFMACRO \@retep@bm@backmatter
-%% Our implementation of \textbackslash backmatter which we will override later in this file
-\let\@retep@oldbackmatter\backmatter% store old command
-\gdef\@retep@bm@backmatter{%
-	%% clear \textbackslash @retep@bm@backmatter so it will only run once
-	\gdef\@retep@bm@backmatter{}%
-	%% This inserts any appendices before the backmatter truely starts
-	\@retep@appdx@insert%
-	%% If we have inserted a part then we should do so for the backmatter
-	\if@retep@part@included%
-	\beginPart{title={\@retep@bm@part@title}}
-	\fi%
-	%% recursion, see the index entry for recursion in the first edition of the
-	%% C reference manual on what it does
-	%% Must be on last page of content before backmatter starts
-	\ifindexrecursion\newcommand\recursionindex[1]{\thepage}\index{recursion|recursionindex}\fi%
-	%% Run the original command
-	\@retep@oldbackmatter%
-	%%  Reset the bookmark depth
-	\bookmarksetup{startatroot}%
-	%% Set normal page style, our chapter style and wide layout
-	\pagestyle{scrheadings}%
-	\chapterstyleretep%
-	\pagelayout{wide}
-	%% Default paper
-	\pgfqkeys{/retep/paper}{default}%
-}
-
-% \@retep@bm@lof runs \listoffigures just once, hence if in frontmatter then
-% it is not included in the backmatter.
+%%DEFMACRO \@retep@bm@lof
+% Show the List of Figures via \listoffigures just once. This ensures that if the LOF are in the frontmatter then they are not included in the backmatter.
 \gdef\@retep@bm@lof{
 	%% Ensure we only run once
 	\gdef\@retep@bm@lof{}
@@ -497,8 +537,8 @@
 	\listoffigures
 }
 
-% \@retep@bm@lol runs \listoflstlistings just once, hence if in frontmatter then
-% it is not included in the backmatter.
+%%DEFMACRO \@retep@bm@lol
+% Show the List of Listings via \listoflstlistings just once, hence if in frontmatter then they are not included in the backmatter.
 \gdef\@retep@bm@lol{
 	%% Ensure we only run once
 	\gdef\@retep@bm@lol{}
@@ -507,7 +547,9 @@
 	\listoflstlistings
 }
 
-\gdef\@retep@bm@lot{% handles the list of tables just once. If it was included in the frontmatter then it is not included in the backmatter.
+%%DEFMACRO \@retep@bm@lot
+% Show the List of Tables via \listoftables just once, hence if in frontmatter then they are not included in the backmatter.
+\gdef\@retep@bm@lot{
 	%% Ensure we only run once
 	\gdef\@retep@bm@lot{}
 	%% Disable double pages then generate the list
@@ -515,7 +557,9 @@
 	\listoftables
 }
 
-\gdef\@retep@bm@bib{% handles the bibliography just once. If it was included in the frontmatter then it is not included in the backmatter.
+%%DEFMACRO \@retep@bm@bib
+%% handles the bibliography just once. If it was included in the frontmatter then it is not included in the backmatter.
+\gdef\@retep@bm@bib{
 	%% Ensure we only run once
 	\gdef\@retep@bm@bib{}
 	%% End the backmatter
@@ -526,7 +570,9 @@
 	\printbibliography[heading=bibintoc, title=Bibliography, prenote=bibnote]%
 }
 
-\gdef\@retep@bm@glos{% Generate the glossary just once. If it was included in the frontmatter then it is not included in the backmatter.
+%%DEFMACRO \@retep@bm@glos
+%% Generate the glossary just once. If it was included in the frontmatter then it is not included in the backmatter.
+\gdef\@retep@bm@glos{
 	%% Ensure we only run once
 	\gdef\@retep@bm@glos{}
 	%% End the backmatter
@@ -537,7 +583,9 @@
 	\printglossary[title=Special Terms, toctitle=List of Terms]%
 }
 
-\gdef\@retep@bm@index{% Generate the index just once.
+%%DEFMACRO \@retep@bm@index
+%% Generate the index just once.
+\gdef\@retep@bm@index{
 	%% Ensure we only run once
 	\gdef\@retep@bm@index{}
 	%% End the backmatter
@@ -546,12 +594,13 @@
 	\pgfkeys{/retep/index/print index}
 }
 
-\def\@retep@bm@finish{% Finish the back matter
-	%% Incase none got run, run the defaults
+%%DEFMACRO \@retep@bm@finish
+%% Finish the back matter, ensuring that the relevant components of the backmatter are included unless they have been issued in a custom order.
+%%
+%% The default order is: LOF, LOT, LOL, Bibliography, Glossary then Index
+%% If any of these have already been run then they are ignored here but those not yet run will be handled now
+\def\@retep@bm@finish{
 	\@retep@bm@backmatter
-	%% This is the default order. If any of these have already been run then
-	%% they are ignored here but those not yet run will be handled now
-	%%
 	\@retep@bm@lof%		1 List of Figures
 	\@retep@bm@lot%		2 List of Tables
 	\@retep@bm@lol%		3 List of Listings
@@ -559,12 +608,11 @@
 	\@retep@bm@glos%	5 Glossary
 	\@retep@bm@index%	6 Index(es)
 }
-%% This ensures that anything that's not been rendered already is done so utilising the default order
-%% of the backmatter.
-%% This is run in a couple of places to ensure we keep things in the correct order
 
-\def\@retep@bm@pad#1#2{\pgfkeys{/retep/paper/.cd,#2,pad pages multiple=#1}}% pad to \#1 number of pages using style \#2
+%% pad to \#1 number of pages using style \#2
+\def\@retep@bm@pad#1#2{\pgfkeys{/retep/paper/.cd,#2,pad pages multiple=#1}}
 
+%%SUBSECTION Configuration Keys
 %%STOP
 \pgfkeys{
 %%START
@@ -610,15 +658,26 @@
 }
 %%START
 
-%%MINISEC \textbackslash backmatter
-%% This replaces the original \textbackslash backmatter macro with it handling our options before running itself.
-\renewcommand{\backmatter}[1][]{%
-	\pgfkeys{/retep/book/back/.cd,#1}
-	\@retep@bm@finish% cleanup
-}
+%%CLEARPAGE
+%%SUBSECTION Recursion
+%%STOPMACRO
+%%DEFMACRO \recursionindex
+%%SYNOPSIS
+%% description Marks an index entry so that it recurses on itself, \eg it has the same page number as the index page it is on.
+%%      syntax \index{recursion|recursionindex}
+%%      option {page number} This takes a page number of where the index entry was defined but it is ignored here as it uses \thepage to get the page the entry is being placed on instead.
+%%END
+\newcommand\recursionindex[1]{\thepage}
+%%POSTIT {Width=10cm,Pin=Scotch} In the first edition of the C reference manual there was an entry in the index for ``recursion'' which linked back to it's own index entry - hence it recursed.\\~\\ This was removed in subsequent editions when someone thought it was an error rather than an intentional entry.\\~\\This enables this easter egg to be reproduced in new books.
 
+%%STARTMACRO
+\newif\ifindexrecursion\indexrecursionfalse% Used in the backmatter to insert the default ``recursion'' index entry when this is set to true via the relevant configuration key.
+%%STOPMACRO
+
+%%CLEARPAGE
+%%SECTION Defaults
 %%
-%% Set page style of blank pages
+%% Set page style of blank pages in the book.
 %% cleardoublepage handles normal pages inserted before going to a right hand page
 %% \eg chapter, index \etc
 %%
