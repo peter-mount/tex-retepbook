@@ -39,7 +39,6 @@
 \RequirePackage{retep-index}
 \RequirePackage{retep-nomencl}
 \RequirePackage{retep-paper}
-\RequirePackage{retep-refs}
 \RequirePackage{retep-listings}
 \RequirePackage{retep-console}
 

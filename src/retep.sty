@@ -67,6 +67,12 @@
 	prefix = retep@
 }
 
+%% If true, automatically add a space before printing the citation marker
+\DeclareBoolOption{addspace}
+
+%% If true, the author name is a hyperlink in citation styles that support it
+\DeclareBoolOption{linkeverything}
+
 % https://tex.stackexchange.com/questions/47576/combining-ifxetex-and-ifluatex-with-the-logical-or-operation
 %% Introduce a command to find out whether the compiler is XeTeX or LuaTeX
 \newif\ifxetexorluatex
@@ -80,7 +86,6 @@
 	\fi
 \fi
 
-%%DEFMACRO \retep@defaultfontmethod
 %%STOPMACRO
 %% Define the font method based on what form of \TeX we are running under
 \ifxetexorluatex
@@ -91,6 +96,44 @@
 
 %% Set default based on rendering engine
 \DeclareStringOption[\retep@defaultfontmethod]{fontmethod}
+
+%% Bibliography
+\RequirePackage{etoolbox} % Easy programming to modify TeX stuff
+\RequirePackage{perpage} % Reset counters
+\RequirePackage{iflang} % Check the document language
+\RequirePackage{xparse} % Parse arguments for macros
+\RequirePackage{xstring} % Parse strings
+\RequirePackage{hyperref} % Required for hyperlinks
+\RequirePackage{kvoptions} % Handle package options
+
+\PassOptionsToPackage{
+%style=numeric-comp,
+%citestyle=authortitle-icomp,
+	citestyle=numeric-comp,
+%bibstyle=authoryear,
+	bibstyle=numeric,
+	sorting=none,
+%sorting=nyt,
+%sortcites=true,
+%autocite=footnote,
+	backend=biber, % Compile the bibliography with biber
+	hyperref=true,
+	backref=true,
+	citecounter=true,
+	pagetracker=true,
+	citetracker=true,
+	ibidtracker=context,
+	autopunct=true,
+	autocite=plain,
+}{biblatex}
+
+% Pass the unknown options to biblatex, overwriting the previous settings.
+\DeclareDefaultOption{%
+	\IfBeginWith{\CurrentOption}{addspace}{}{%
+		\IfBeginWith{\CurrentOption}{linkeverything}{}{%
+			\PassOptionsToPackage{\CurrentOption}{biblatex}%
+		}}%
+}
 
 %% Index, glossary and nomenclature
 \ProcessKeyvalOptions{retep}
@@ -438,12 +481,12 @@
 
 %%CLEARPAGE
 %% Specify the space above a marginfigure, margintable or marginlisting
-\newlength{\kaomarginskipabove}
-\setlength{\kaomarginskipabove}{3mm plus 2pt minus 2pt}
+\newlength{\retepmarginskipabove}
+\setlength{\retepmarginskipabove}{3mm plus 2pt minus 2pt}
 
 %% Specify the space below a marginfigure, margintable or marginlisting
-\newlength{\kaomarginskipbelow}
-\setlength{\kaomarginskipbelow}{3mm plus 2pt minus 2pt}
+\newlength{\retepmarginskipbelow}
+\setlength{\retepmarginskipbelow}{3mm plus 2pt minus 2pt}
 
 %%STOPMACRO
 %%DEFMACRO \marginskip
@@ -471,7 +514,7 @@
 %%BEGINENV
 {%
 	\FloatBarrier%
-	\marginskip{\kaomarginskipabove}%
+	\marginskip{\retepmarginskipabove}%
 	\begin{lrbox}{\@sidenotes@marginfigurebox}%
 		\begin{minipage}{\marginparwidth}%
 			\captionsetup{type=figure}%
@@ -481,7 +524,7 @@
 		\end{minipage}%
 	\end{lrbox}%
 	\marginnote[#1]{\usebox{\@sidenotes@marginfigurebox}}%
-	\marginskip{\kaomarginskipbelow}%
+	\marginskip{\retepmarginskipbelow}%
 }
 
 %%STOPMACRO
@@ -496,7 +539,7 @@
 %%BEGINENV
 {%
 	\FloatBarrier%
-	\marginskip{\kaomarginskipabove}%
+	\marginskip{\retepmarginskipabove}%
 	\begin{lrbox}{\@sidenotes@margintablebox}%
 		\begin{minipage}{\marginparwidth}%
 			\captionsetup{type=table}%
@@ -506,7 +549,7 @@
 		\end{minipage}%
 	\end{lrbox}%
 	\marginnote[#1]{\usebox{\@sidenotes@margintablebox}}%
-	\marginskip{\kaomarginskipbelow}%
+	\marginskip{\retepmarginskipbelow}%
 }
 
 %%STOPMACRO
@@ -521,7 +564,7 @@
 %%BEGINENV
 {% The optional parameter is the vertical offset
 	\FloatBarrier%
-	\marginskip{\kaomarginskipabove}%
+	\marginskip{\retepmarginskipabove}%
 	\begin{lrbox}{\@sidenotes@marginlistingbox}%
 		\begin{minipage}{\marginparwidth}%
 			\captionsetup{type=lstlisting, format=margin}%
@@ -531,7 +574,7 @@
 		\end{minipage}%
 	\end{lrbox}%
 	\marginnote[#1]{\usebox{\@sidenotes@marginlistingbox}}%
-	\marginskip{\kaomarginskipbelow}%
+	\marginskip{\retepmarginskipbelow}%
 }
 
 %%SUBSECTION Fix table and figure environments
@@ -888,7 +931,7 @@
 {\ifthenelse%
 {\equal{tex}{\retep@fontmethod}}{\retep@fontmethodTex}%
 {
-	\PackageError{kao}{%
+	\PackageError{retep}{%
 		Invalid fontmethod choice \retep@fontmethod.%
 	}{%
 		Should be one of "modern" or "tex"%
@@ -1311,7 +1354,7 @@ November\or December\fi\space\number\year}
 %%      syntax \formatmargincitation{citationKey}
 %%      option {citationKey} The citation key
 %%END
-\RenewDocumentCommand{\formatmargincitation}{m}{% The parameter is a single citation key
+\NewDocumentCommand{\formatmargincitation}{m}{% The parameter is a single citation key
 	\parencite{#1}: \citefield{#1}[emph]{title}, \citeauthor*{#1} (\iffieldundef{year}{\bibsstring{nodate}}{\printfield{year}})%
 }
 
@@ -1322,7 +1365,7 @@ November\or December\fi\space\number\year}
 %%      syntax \formatmarginsupercitation{citationKey}
 %%      option {citationKey} The citation key
 %%END
-\RenewDocumentCommand{\formatmarginsupercitation}{m}{% The parameter is a single citation key
+\NewDocumentCommand{\formatmarginsupercitation}{m}{% The parameter is a single citation key
 	\supercite{#1} \citefield{#1}[emph]{title}, \citeauthor*{#1} (\iffieldundef{year}{\bibsstring{nodate}}{\printfield{year}})%
 }
 
@@ -1813,3 +1856,218 @@ November\or December\fi\space\number\year}
 	\DeclareTOCStyleEntries[indent=0em,numwidth=2em,dynnumwidth=yes]{tocline}{figure,table,lstlisting,listing}%
 	\DeclareTOCStyleEntries[dynnumwidth=yes]{tocline}{subsubsection,subsection,section,chapter,part}%
 }
+
+%%SECTION Language specific strings
+
+\newcommand{\chapternameshort}{Chap.}
+\newcommand{\sectionname}{Section}
+\newcommand{\sectionnameshort}{Sec.}
+\newcommand{\subsectionname}{Subsection}
+\newcommand{\subsectionnameplural}{Subsections}
+\newcommand{\subsectionnameshort}{Subsec.}
+\newcommand{\figurenameshort}{Fig.}
+\newcommand{\tablenameshort}{Tab.}
+\newcommand{\eqname}{Equation}
+\newcommand{\eqnameshort}{Eq.}
+\newcommand{\defname}{Definition}
+\newcommand{\assumname}{Assumption}
+\newcommand{\thmname}{Theorem}
+\newcommand{\propname}{Proposition}
+\newcommand{\lemmaname}{Lemma}
+\newcommand{\remarkname}{Remark}
+\newcommand{\examplename}{Example}
+\newcommand{\exercisename}{Exercise}
+
+%%SECTION Bibliography
+
+%% Load biblatex
+\RequirePackage{biblatex}
+
+%% Remove some unwanted entries from the bibliography
+\AtEveryBibitem{
+	\clearfield{issn}
+	\clearfield{isbn}
+	\clearfield{archivePrefix}
+	\clearfield{arxivId}
+	\clearfield{pmid}
+	\clearfield{eprint}
+	\ifentrytype{online}{}{\ifentrytype{misc}{}{\clearfield{url}}}
+	\ifentrytype{book}{\clearfield{doi}}{}
+}
+
+%% Convert months to integers
+\DeclareSourcemap{
+	\maps[datatype=bibtex]{
+		\map[overwrite]{
+			\step[fieldsource=month, match={jan}, replace=${1}]
+			\step[fieldsource=month, match={feb}, replace=${2}]
+			\step[fieldsource=month, match={mar}, replace=${3}]
+			\step[fieldsource=month, match={apr}, replace=${4}]
+			\step[fieldsource=month, match={may}, replace=${5}]
+			\step[fieldsource=month, match={jun}, replace=${6}]
+			\step[fieldsource=month, match={jul}, replace=${7}]
+			\step[fieldsource=month, match={aug}, replace=${8}]
+			\step[fieldsource=month, match={sep}, replace=${9}]
+			\step[fieldsource=month, match={oct}, replace=${10}]
+			\step[fieldsource=month, match={nov}, replace=${11}]
+			\step[fieldsource=month, match={dec}, replace=${12}]
+		}
+	}
+}
+
+%%	BACK REFERENCES
+%%
+%% Check if a string is in a comma-separated list
+\newcommand\IfStringInList[2]{\IfSubStr{,#2,}{,#1,}}
+
+%% Set the language-specific back reference strings
+\@ifpackageloaded{polyglossia}{%
+	\IfLanguageName{danish}{%
+		\DefineBibliographyStrings{danish}{%
+			backrefpage = {citeret på side},
+			backrefpages = {citeret på sider},
+		}
+	}{}
+	\IfLanguageName{english}{%
+		\DefineBibliographyStrings{english}{%
+			backrefpage = {cited on page},
+			backrefpages = {cited on pages},
+		}
+	}{}
+	\IfLanguageName{italian}{%
+		\DefineBibliographyStrings{italian}{%
+			backrefpage = {citato a pag.},
+			backrefpages = {citato a pagg.},
+		}
+	}{}
+}{
+	\@ifpackageloaded{babel}{%
+		\IfStringInList{danish}{\bbl@loaded}{%
+			\DefineBibliographyStrings{danish}{%
+				backrefpage = {citeret på side},
+				backrefpages = {citeret på sider},
+			}
+		}{}
+		\IfStringInList{english}{\bbl@loaded}{%
+			\DefineBibliographyStrings{english}{%
+				backrefpage = {cited on page},
+				backrefpages = {cited on pages},
+			}
+		}{}
+		\IfStringInList{italian}{\bbl@loaded}{%
+			\DefineBibliographyStrings{italian}{%
+				backrefpage = {citato a pag.},
+				backrefpages = {citato a pagg.},
+			}
+		}{}
+	}{}
+}
+
+
+%%	LINKING THE AUTHOR'S NAME
+%%
+%% In biblatex, when citing with the style authoryear or using \textcite, only the year is linked to the reference in the bibliography. Despite the arguments of one of the mantainers of the biblatex package (https://github.com/plk/biblatex/issues/428), some users think that in the author* style the author name should be a link as well. The `linkeverything' option provides an easy way to activate this behaviour.
+
+\ifretep@linkeverything
+	\xpatchbibmacro{cite}
+		{\usebibmacro{cite:label}%
+		 \setunit{\printdelim{nonameyeardelim}}%
+		 \usebibmacro{cite:labeldate+extradate}}
+		{\printtext[bibhyperref]{%
+			 \DeclareFieldAlias{bibhyperref}{default}%
+			 \usebibmacro{cite:label}%
+			 \setunit{\printdelim{nonameyeardelim}}%
+			 \usebibmacro{cite:labeldate+extradate}}}
+		{}
+		{\PackageWarning{biblatex-patch}
+			 {Failed to patch cite bibmacro}}
+
+	% Include labelname in labelyear link
+	\xpatchbibmacro{cite}
+		{\printnames{labelname}%
+		 \setunit{\printdelim{nameyeardelim}}%
+		 \usebibmacro{cite:labeldate+extradate}}
+		{\printtext[bibhyperref]{%
+			 \DeclareFieldAlias{bibhyperref}{default}%
+			 \printnames{labelname}%
+			 \setunit{\printdelim{nameyeardelim}}%
+			 \usebibmacro{cite:labeldate+extradate}}}
+		{}
+		{\PackageWarning{biblatex-patch}
+			 {Failed to patch cite bibmacro}}
+
+	% Access hyperref's citation link start/end commands
+	\makeatletter
+	\protected\def\blx@imc@biblinkstart{%
+		\@ifnextchar[%]
+			{\blx@biblinkstart}
+			{\blx@biblinkstart[\abx@field@entrykey]}}
+	\def\blx@biblinkstart[#1]{%
+		\blx@sfsave\hyper@natlinkstart{\the\c@refsection @#1}\blx@sfrest}
+	\protected\def\blx@imc@biblinkend{%
+		\blx@sfsave\hyper@natlinkend\blx@sfrest}
+	\blx@regimcs{\biblinkstart \biblinkend}
+	\makeatother
+
+	\newbool{cbx:link}
+
+	% Include parentheses around labelyear in \textcite only in
+	% single citations without pre- and postnotes
+	\def\iflinkparens{%
+		\ifboolexpr{ test {\ifnumequal{\value{multicitetotal}}{0}} and
+					 test {\ifnumequal{\value{citetotal}}{1}} and
+					 test {\iffieldundef{prenote}} and
+					 test {\iffieldundef{postnote}} }}
+
+	\xpatchbibmacro{textcite}
+		{\printnames{labelname}}
+		{\iflinkparens
+			 {\DeclareFieldAlias{bibhyperref}{default}%
+				\global\booltrue{cbx:link}\biblinkstart%
+				\printnames{labelname}}
+			 {\printtext[bibhyperref]{\printnames{labelname}}}}
+		{}
+		{\PackageWarning{biblatex-patch}
+			 {Failed to patch textcite bibmacro}}
+
+	\xpatchbibmacro{textcite}
+		{\usebibmacro{cite:label}}
+		{\iflinkparens
+			 {\DeclareFieldAlias{bibhyperref}{default}%
+				\global\booltrue{cbx:link}\biblinkstart%
+				\usebibmacro{cite:label}}
+			 {\usebibmacro{cite:label}}}
+		{}
+		{\PackageWarning{biblatex-patch}
+			 {Failed to patch textcite bibmacro}}
+
+	\xpretobibmacro{textcite:postnote}
+		{\ifbool{cbx:link}
+			 {\ifbool{cbx:parens}
+					{\bibcloseparen\global\boolfalse{cbx:parens}}
+					{}%
+				\biblinkend\global\boolfalse{cbx:link}}
+			 {}}
+		{}
+		{\PackageWarning{biblatex-patch}
+			 {Failed to patch textcite:postnote bibmacro}}
+\else
+\fi
+
+%% Citation environments
+% Cite commands (assuming biblatex is loaded)
+\DeclareCiteCommand{\fullcite}{%
+	\defcounter{maxnames}{99}%
+	\usebibmacro{prenote}}
+	{\clearfield{url}%
+	\clearfield{pages}%
+	\clearfield{pagetotal}%
+	\clearfield{edition}%
+	\clearfield{issn}%
+	\clearfield{doi}%
+	\usedriver
+	{\DeclareNameAlias{sortname}{default}}
+	{\thefield{entrytype}}
+}
+{\multicitedelim}
+{\usebibmacro{postnote}}
