@@ -232,6 +232,9 @@
 %%%    makeindex main.nlo -s nomencl.ist -o main.nls
 %%END
 
+%% Save the original \textbackslash frontmatter command
+\let\retep@fm@oldfrontmatter\frontmatter%
+
 %%STOPMACRO
 %%DEFMACRO \frontmatter
 %%SYNOPSIS
@@ -261,8 +264,6 @@
 %%DEFMACRO \@retep@fm@frontmatter
 %% Called from various locations to invoke the original frontmatter command but ensuring we only do this once.
 %%
-%% Save the original \textbackslash frontmatter command
-\let\retep@fm@oldfrontmatter\frontmatter%
 
 \gdef\@retep@fm@frontmatter{%
 	%% ensure we run only once
