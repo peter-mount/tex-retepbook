@@ -7,7 +7,6 @@ import (
 	"github.com/peter-mount/retep/go/gendoc/requirements"
 	"github.com/peter-mount/retep/go/gendoc/text"
 	"github.com/peter-mount/retep/go/state"
-	"github.com/peter-mount/retep/go/tex"
 	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/task"
 	"github.com/spf13/cobra"
@@ -33,8 +32,8 @@ var (
 			// ===================================
 			// Non-matching tasks first
 			// retep-color specific tasks
-			Using(tex.RetepColor).
-			Using(tex.PgfKeys).
+			Using(text.RetepColor).
+			Using(text.PgfKeys).
 			// ===================================
 			// Start of matching %% style commands
 			Using(text.Commands).
@@ -54,7 +53,7 @@ var (
 			Using(distribution.Compile).
 			//Run this util against each source file
 			Using(state.ForEachCommandArg).
-			Using(tex.RetepColorPhase1).
+			Using(text.RetepColorPhase1).
 			Using(task.WithMatchContext).
 			// Run the tasks twice to resolve forward references
 			Repeat(2).

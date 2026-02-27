@@ -1,4 +1,4 @@
-package tex
+package text
 
 import (
 	"context"
@@ -109,6 +109,12 @@ func pgfKeyStartDef(ctx context.Context) error {
 	return nil
 }
 
+const (
+	pgfKeysDefKey    = `programCommand` // color for keys
+	pgfKeysDefOption = `programOption`  // color for options
+	pgfKeysDefLink   = `programCommand` // color for links to other keys
+)
+
 // pgfKeysDef handles a key definition.
 func pgfKeysDef(ctx context.Context) error {
 	state := state.GetState(ctx)
@@ -126,11 +132,6 @@ func pgfKeysDef(ctx context.Context) error {
 	keyName, handlerName := match[pgfKeyDefKeyName], match[pgfKeyDefHandlerName]
 	arg, commentValue := match[pgfKeyDefDefinitionValue], match[pgfKeyDefComment]
 
-	// We will extend this
-	comment := builder.TeX().
-		Append(commentValue).
-		NL()
-
 	handlerName = strings.TrimSpace(handlerName)
 
 	doc := document.GetDocument(ctx)
@@ -147,8 +148,38 @@ func pgfKeysDef(ctx context.Context) error {
 	}
 	pubTitle := util.Join("!", indexGroup, indexTitle)
 
+	// We will extend this
+	comment := builder.TeX().
+		NL().
+		PgfKeys().
+		PgfKeyBlock(`/retep/synopsis`).NL().
+		// Full key name
+		PgfKeySet(`name`).
+		Brace()
+
+	// indexGroup in normal font if present
+	if indexGroup != "" {
+		comment.Append(indexGroup).Append(`/`)
+	}
+
+	comment.
+		// the key name highlighted
+		Brace().Color(pgfKeysDefKey).Append(indexTitle).End().
+		// End the name key
+		End().
+		PgfKeyEnd()
+
+	// Description
+	if commentValue != "" {
+		comment.
+			PgfKeySet(`description`).
+			Brace().Append(commentValue).End().
+			PgfKeyEnd()
+	}
+
 	b := builder.TeX()
 
+	// When false then the section, synopsis etc are not included
 	includeSection := true
 
 	switch handlerName {
@@ -163,75 +194,103 @@ func pgfKeysDef(ctx context.Context) error {
 			TextTT().Append(state.Get(pgfKeyPath)).End().
 			NL()
 
-	case "code", "code 2 args", "code n args":
+	case "code":
+		syntax(comment, indexTitle, "arg")
+
+	case "code 2 args":
+		syntax(comment, indexTitle, "arg1", "arg2")
+
+	case "code n args":
+		syntax(comment, indexTitle, "numArg", "arg1", "...", "arg n")
 
 	case "default":
 		comment.
+			PgfKeySet("description").Brace().
 			Append("Set the default value of the key, used if the keys ").
 			Emph().Append(".code").End().
 			Append(" is called with no argument.").
-			NL()
+			End().PgfKeyEnd()
 
 	case "forward to":
 		comment.
-			NL().
-			Append("This key forwards to ").
-			TextTT().Append(getKeyPath(arg, ctx)).End().
+			PgfKeySet("item").
+			Brace().Append("Forwards to").End().
+			Brace().
+			TextTT().Color(pgfKeysDefLink).Append(getKeyPath(arg, ctx)).End().
 			Space().
-			Append("defined at").
-			Space().
-			VRef(util.LabelKey("key", arg)).
-			NL()
+			// Vref in mbox so it splits
+			MBox().
+			Append("defined at ").VRef(util.LabelKey("key", arg)).
+			End().
+			//
+			End().PgfKeyEnd()
 
 	case "initial":
-		comment.Append("Set the initial value of the key.")
+		comment.
+			PgfKeySet("description").Brace().
+			Append("Set the initial value of the key.").
+			End().PgfKeyEnd()
 
 	case "is choice":
 
 	case "is if":
 		comment.
-			Para().
+			PgfKeySet("note").Brace().
 			Append("This utilises the ").
 			TextTT().Append(`\if`).Append(arg).End().
 			Space().
 			Append("macro.").
-			NL().
+			End().PgfKeyEnd().
+			//
+			PgfKeySet("blank line").Brace().
 			Append("You can use the following to handle it's state:").
-			NL().
-			BeginListingPlain().
-			Append(`
-    \if`).Append(arg).Append(`
-      % Code to run if the value is true.
-    \else
-      % Code to run if the value is false
-    \fi
-`).End()
+			End().PgfKeyEnd().
+			//
+			PgfKeySet("example").Brace().
+			Append(`\if`).Append(arg).Append(`{true code} \fi`).
+			End().PgfKeyEnd().
+			//
+			PgfKeySet("example").Brace().
+			Append(`\if`).Append(arg).Append(`{true code} \else {false code} \fi`).
+			End().PgfKeyEnd()
 
 	case "list":
 		comment.
-			Append("Defines a comma separated list of options. When invoked, the .code handler will be passed each one of these values.").NL()
+			PgfKeySet("description").Brace().
+			Append("Defines a comma separated list of options. When invoked, the .code handler will be passed each one of these values.").
+			End().PgfKeyEnd()
+
 		if arg != "" {
-			comment.Append("The list is setup with the values: ").Append(arg).NL()
+			comment.
+				PgfKeySet("note").Brace().
+				Append("The list is setup with the values: ").
+				Append(arg).
+				End().PgfKeyEnd()
 		}
 
 	case "store in", "estore in":
 		comment.
-			NL().
+			PgfKeySet("note").Brace().
 			Append("This stores the value into the macro ").
 			Append(arg).
 			Append(".")
 		if handlerName[0] == 'e' {
 			comment.Append(" The value stored will be expanded first.")
 		}
+		comment.
+			End().PgfKeyEnd()
 
 	case "style":
 		comment.
+			PgfKeySet("description").Brace().
 			Append("This defines a style which can be reused.").
-			NL()
+			End().PgfKeyEnd()
 
 	case "value forbidden":
 		comment.
-			Append("This marks that the key cannot have a value set to it.")
+			PgfKeySet("description").Brace().
+			Append("This marks that the key cannot have a value set to it.").
+			End().PgfKeyEnd()
 
 	// TikZ
 	case "pic":
@@ -248,7 +307,7 @@ func pgfKeysDef(ctx context.Context) error {
 		doc.FirstSection(ctx)
 		b.MiniSec().Append(keyPath).End().
 			Label(util.LabelKey("key", keyPath)).
-			Include(comment).
+			Macro(comment.Build()).NL().
 			IndexMacro3("", "retep", pubTitle, "", util.IndexDefinition).
 			IndexMacro3("pgfkeys", "retep", pubTitle, "", util.IndexDefinition)
 	}
@@ -266,3 +325,55 @@ func getKeyPath(key string, ctx context.Context) string {
 
 	return filepath.Join(state.GetState(ctx).Get(pgfKeyPath), key)
 }
+
+func syntax(b builder.Builder, name string, args ...string) builder.Builder {
+	var opts []string
+
+	b.PgfKeySet("syntax").Brace().
+		//
+		Brace().Color(pgfKeysDefKey).Append(name).End().
+		Append(`=`)
+
+	for _, arg := range args {
+		switch arg {
+		case "...", `\dots`:
+			b.Dots()
+
+		default:
+			b.Append(`{`).Brace().Color(pgfKeysDefOption).Append(arg).End().Append(`\}`)
+			opts = append(opts, arg)
+		}
+	}
+	b.
+		End().
+		PgfKeyEnd()
+
+	if len(opts) > 0 {
+		b.PgfKeySet("heading").
+			Brace().Append("Options").End().
+			PgfKeyEnd()
+
+		for _, opt := range opts {
+			desc, exists := options[opt]
+			if !exists {
+				desc = opt
+			}
+			b.PgfKeySet("item").
+				Brace().Color(pgfKeysDefOption).Append(opt).End().
+				Brace().Append(desc).End().
+				PgfKeyEnd()
+		}
+	}
+
+	return b
+}
+
+var (
+	options = map[string]string{
+		"arg":    "Argument",
+		"arg1":   "Argument \\textit{1}",
+		"arg2":   "Argument \\textit{2}",
+		"numArg": "Number of arguments",
+		"arg n":  "Argument \\textit{n}",
+	}
+)

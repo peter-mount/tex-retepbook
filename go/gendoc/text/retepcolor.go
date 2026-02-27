@@ -1,4 +1,4 @@
-package tex
+package text
 
 import (
 	"context"
