@@ -239,6 +239,7 @@
 %% description Configure and insert the books frontmatter
 %%      syntax \frontmatter[config keys]
 %%    optional {config keys} configuration of the frontmatter
+%%         see Configuration \vref{key:retep:book:front}
 %%END
 \renewcommand{\frontmatter}[1][]{%
 	%% Configure the front matter keys
@@ -349,13 +350,17 @@
 	\printnomenclature
 }
 
+%%CLEARPAGE
 %%SUBSECTION Configuration keys
+%%LABEL key:retep:book:front
+%% These keys are used by \textbackslash frontmatter
+%%VPAGEREF src:macro:def:frontmatter
+%%
+
 %%STOP
 \pgfkeys{
 %%START
 	/retep/book/front/.cd,
-	%%
-	%%SUBSUBSECTION Document settings
 	%%
 	subject/.code={\subject{#1}},% Set the document's subject
 	titlehead/.code={\titlehead{#1}},% Set the documents titlehead
@@ -367,15 +372,12 @@
 	edition/.code={\edition{#1}},% Set the documents edition
 	volume/.code={\volume{#1}},% Set the documents volume
 	%%
-	%%SUBSUBSECTION Front matter handlers
-	%%
 	extratitle/.code={\@retep@fm@frontmatter\extratitle{#1}},% Set the documents extratitle page
 	frontispiece/.code={\@retep@fm@frontmatter\frontispiece{#1}},% Set the documents frontispiece page
 	lowertitleback/.code={\@retep@fm@frontmatter\lowertitleback{#1}},% Set the lower portion of the back of the title page
 	uppertitleback/.code={\@retep@fm@frontmatter\uppertitleback{#1}},% Set the upper portion of the back of the title page
 	dedication/.code={\@retep@fm@frontmatter\@retep@fm@dedi{#1}},% Set the dedication page and add it to the TOC
 	%%
-	%%SUBSUBSECTION Front matter toc entries
 	%% These keys are action which are performed in the order they are defined in the configuration.
 	%% If not declared then they are automatically issued in the default order.
 	%%
@@ -384,8 +386,6 @@
 	titled preface/.code 2 args={\@retep@fm@maketitle\addPreface{#1}{#2}},% Add a preface page with the specified title
 	toc/.code={\@retep@fm@toc},% Include the toc at this point
 	nomenclature/.code={\@retep@fm@nom},% Include the nomenclature at this point
-	%%
-	%%SUBSUBSECTION Miscelaneous
 	%%
 	blank pages/.code={\pgfqkeys{/retep/paper}{#1}},% Select a paper for the blank pages in the front matter. This only takes effect from pages after the initial titles like preface, toc etc
 	%%
@@ -402,6 +402,7 @@
 %% description Configure the styles for the books mainmatter
 %%      syntax \mainmatter[config keys]
 %%    optional {config keys} configuration of the mainmatter
+%%         see Configuration \vref{key:retep:book:main}
 %%END
 
 %% Save a link to the original \textbackslash mainmatter
@@ -422,7 +423,13 @@
 	\pgfkeys{/retep/book/main/.cd,#1}%
 }
 
+%%CLEARPAGE
 %%SUBSECTION Configuration Keys
+%%LABEL key:retep:book:main
+%% These are used by \textbackslash mainmatter
+%%VPAGEREF src:macro:def:mainmatter
+%%
+
 %%STOP
 \pgfkeys{
 %%START
@@ -449,6 +456,7 @@
 %% description Configure the books backmatter
 %%      syntax \backmatter[config keys]
 %%    optional {config keys} configuration of the backmatter
+%%         see Configuration \vref{key:retep:book:back}
 %%END
 %% Save the original command
 \let\@retep@oldbackmatter\backmatter
@@ -613,7 +621,12 @@
 \def\@retep@bm@pad#1#2{\pgfkeys{/retep/paper/.cd,#2,pad pages multiple=#1}}
 
 %%SUBSECTION Configuration Keys
-%%STOP
+%%LABEL key:retep:book:back
+%% These are used by \textbackslash backmatter
+%%VPAGEREF src:macro:def:backmatter
+%%
+
+%%%%STOP
 \pgfkeys{
 %%START
 	/retep/book/back/.cd,
@@ -638,8 +651,7 @@
 	%%
 	index/.code={\@retep@bm@index},% Include Indices at the point this is called instead of the default position in the backmatter
 	%%
-	recursion/.is if=indexrecursion,% Lets leave this one undocumented.
-	%% Look at the source for what it does\dots
+	recursion/.is if=indexrecursion,% If set includes a recursion index entry.
 	%%
 	blank pages/.code={\@retep@bm@backmatter\pgfqkeys{/retep/paper}{#1}},% Select a paper for the blank pages
 	%%
@@ -666,6 +678,7 @@
 %% description Marks an index entry so that it recurses on itself, \eg it has the same page number as the index page it is on.
 %%      syntax \index{recursion|recursionindex}
 %%      option {page number} This takes a page number of where the index entry was defined but it is ignored here as it uses \thepage to get the page the entry is being placed on instead.
+%%         see \backmatter \@retep@bm@backmatter recursion on \vpageref{key:retep:book:back:recursion}
 %%END
 \newcommand\recursionindex[1]{\thepage}
 %%POSTIT {Width=10cm,Pin=Scotch} In the first edition of the C reference manual there was an entry in the index for ``recursion'' which linked back to it's own index entry - hence it recursed.\\~\\ This was removed in subsequent editions when someone thought it was an error rather than an intentional entry.\\~\\This enables this easter egg to be reproduced in new books.

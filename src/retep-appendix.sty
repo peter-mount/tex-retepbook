@@ -8,11 +8,15 @@
 
 %%SECTION Group Management
 
-\let\@retep@appdx@oldAppendix=\appendix% Copy original command
+%%STOPMACRO
+%% Copy original command
+\let\@retep@appdx@oldAppendix=\appendix
 
-\newif\ifshowappendixpart \showappendixparttrue% if to determine if the part is required before the appendices
+%% if to determine if the part is required before the appendices
+\newif\ifshowappendixpart \showappendixparttrue
 
-\newif\ifaddappendix \addappendixfalse% Used inside \textbackslash @retep@appdx@addlst to know if we need to add a new group
+%% Used inside \textbackslash @retep@appdx@addlst to know if we need to add a new group
+\newif\ifaddappendix \addappendixfalse
 
 %%STOPMACRO
 %%DEFMACRO \@retep@appdx@addgrp
@@ -151,8 +155,9 @@
 %%DEFMACRO \@retep@appdx@showpart
 %%SYNOPSIS
 %%      syntax \@retep@appdx@showpart
-%% description Appends the part for the appendix. Used by the key ``/retep/appendix/show part''
+%% description Appends the part for the appendix.
 %%        note The appendix title is in the key ``/retep/appendix/part title''
+%%         see show part \vref{retep:appendix:show_part} part title \vref{retep:appendix:part_title}
 %%END
 \def\@retep@appdx@showpart{%
 	\beginPart{
@@ -162,6 +167,25 @@
 	}%
 }
 
+%%CLEARPAGE
+%%SECTION The \appendix macro
+%%STOPMACRO
+%%DEFMACRO \appendix
+%%SYNOPSIS
+%% syntax \appendix[definitions]
+%% description Renews the \appendix command to take a new optional parameter.
+%%       blank If used without the new parameter causes the macro to simply call the original.
+%%       blank However, if used with key definitions in the optional parameter then this will just invoke those keys and not call the original macro.
+%%      option {definitions} appendix definitions
+%%         see configuration \vpageref{keys:retep:appendix}
+%%END
+\renewcommand{\appendix}[1][internal/noarg]{%
+	\begingroup%
+	\pgfqkeys{/retep/appendix}{#1}%
+	\endgroup%
+}
+
+%%LABEL keys:retep:appendix
 %%STOP
 \pgfkeys{%
 %%START
@@ -215,23 +239,6 @@
 %%STOP
 }
 %%START
-
-%%CLEARPAGE
-%%SECTION The \appendix macro
-%%STOPMACRO
-%%DEFMACRO \appendix
-%%SYNOPSIS
-%% syntax \appendix[definitions]
-%% description Renews the \appendix command to take a new optional parameter.
-%%       blank If used without the new parameter causes the macro to simply call the original.
-%%       blank However, if used with key definitions in the optional parameter then this will just invoke those keys and not call the original macro.
-%%      option {definitions} appendix definitions
-%%END
-\renewcommand{\appendix}[1][internal/noarg]{%
-	\begingroup%
-	\pgfqkeys{/retep/appendix}{#1}%
-	\endgroup%
-}
 
 %%STOP
 \pgfkeys{%
