@@ -2,132 +2,17 @@
 \ProvidesPackage{retep-refs}
 \RequirePackage{varioref}
 
-%% include bookmarks to subsection as kao defaults to section
-\hypersetup{% Set up hyperref options
-	bookmarksdepth=subsection,%
-}
-
 %% Load the bibliography package
 \usepackage{retep-kaobiblio}
 
-%%STOPMACRO
-%%DEFMACRO \formatmargincitation
-%%SYNOPSIS
-%% description Change the ordering so it's title, author (year)
-%%      syntax \formatmargincitation{citationKey}
-%%      option {citationKey} The citation key
-%%END
-\RenewDocumentCommand{\formatmargincitation}{m}{% The parameter is a single citation key
-	\parencite{#1}: \citefield{#1}[emph]{title}, \citeauthor*{#1} (\iffieldundef{year}{\bibsstring{nodate}}{\printfield{year}})%
-}
-\RenewDocumentCommand{\formatmarginsupercitation}{m}{% The parameter is a single citation key
-	\supercite{#1} \citefield{#1}[emph]{title}, \citeauthor*{#1} (\iffieldundef{year}{\bibsstring{nodate}}{\printfield{year}})%
-}
-
-%----------------------------------------------------------------------------------------
-% The following command needs to be redefined every time \sidecite is called in order for \DeclareCiteCommand's wrapper to work correctly
-\NewDocumentCommand{\retepbiblio@marginnote}{m}{%
-	\marginnote{#1}%
-}
-
-%----------------------------------------------------------------------------------------
-% Our own version of kaobiblio's \sidecite. This accepts 2 optional args:
-% First optional argument: vertical shift
-% Second optional argument: postnote
-% Mandatory argument: citation key
-%
-% Unlike kao's sidecite this puts the postnote after the citation in the margin.
-% It's intended for the postnote to add context, e.g. the page numbers in a book this
-% specific cite refers to.
-%----------------------------------------------------------------------------------------
-\RenewDocumentCommand{\sidecite}{o o m}{
-	\RenewDocumentCommand{\retepbiblio@marginnote}{m}{%
-		\marginnote[#1]{##1}%
-	}%
-	\DeclareCiteCommand{\retepbiblio@sidecite}[\retepbiblio@marginnote]{%
-	}{%
-		\formatmargincitation{\thefield{entrykey}}\IfNoValueTF{#2}{}{\xspace#2}%
-	}{%
-		\\% separator between multiple citations
-	}{%
-	}%
-	\cite{#3}\retepbiblio@sidecite{#3}%
-}
-
-%----------------------------------------------------------------------------------------
-% Our own version of kaobiblio's \sidesupercite. This accepts 2 optional args:
-% First optional argument: vertical shift
-% Second optional argument: postnote
-% Mandatory argument: citation key
-%
-% Unlike kao's sidesupercite this puts the postnote after the citation in the margin.
-% It's intended for the postnote to add context, e.g. the page numbers in a book this
-% specific cite refers to.
-%----------------------------------------------------------------------------------------
-\RenewDocumentCommand{\sidesupercite}{o o m}{
-	\RenewDocumentCommand{\retepbiblio@marginnote}{m}{%
-		\marginnote[#1]{##1}%
-	}%
-	\DeclareCiteCommand{\retepbiblio@sidesupercite}[\retepbiblio@marginnote]{%
-	}{%
-		\formatmarginsupercitation{\thefield{entrykey}}\IfNoValueTF{#2}{}{\xspace#2}%
-	}{%
-		\\% separator between multiple citations
-	}{%
-	}%
-	\supercite{#3}\retepbiblio@sidesupercite{#3}%
-}
-
 %%SECTION Reference extensions
-
-%% STOPMACRO
-%%DEFMACRO \vpagerefsamepage
-%%SYNOPSIS
-%%      syntax \vpagerefsamepage{label}{true code}{false code}
-%% description like \vpagerefnearby in varioref but for just this page
-%% option {label} Label to reference
-%% option {true code} code to execute if label is on the same page as here
-%% option {false code} code to execute if label is not on the same page
-%%         see varioref.pdf P35
-%%END
-\DeclareRobustCommand\vpagerefsamepage[1]{
-	\leavevmode
-	\@tempskipa\lastskip \unskip
-	\global\advance\c@vrcnt\tw@    % keep oddness to not disturb \vrefvario
-	\vref@label{\the\c@vrcnt @vn}%
-	\ifdim\@tempskipa=\z@ \else
-	\hskip\@tempskipa
-	\fi
-	\vref@pagenum\@tempa{\the\c@vrcnt @vn}%
-	\is@pos@number\@tempa
-	{%
-		\vrefpagenum\@tempb{#1}%
-		\is@pos@number\@tempb
-		{%
-			\ifnumequal\@tempa\@tempb\@firstoftwo\@secondoftwo%
-		}%
-		{\@secondoftwo}%
-	}%
-	{\@secondoftwo}%
-}
 
 % rewrite vreftab as the existing one in kaorefs.sty duplicates the word Table - 20250220
 %\renewcommand{\vreftab}[1]{\hyperref[tab:#1]{\vref{tab:#1}}}
 
-% Show reference in margin as either a sidenote or marginnote
-% Both take 2 args, first is before the : the other the reference key
-% \vrefSide{text}{label}	Note will not show the reference in the margin if it's on the same page
-\newcommand{\vrefSide}[2]{{#1}\vpagerefsamepage{#2}{}{\sidenote{\raggedright{#1: \vref{#2}}}}}
-
 \newcommand{\vrefSideS}[2]{{#1}\vpagerefsamepage{#2}{}{\sidenote{\raggedright{#1 \textsection~\vref{#2}}}}}
 \newcommand{\vrefSideQ}[2]{\vpagerefsamepage{#2}{}{\sidenote{\raggedright{#1 \textsection~\vref{#2}}}}}
 
-% \vrefSidePlain like \vrefSide but does not include the text in the margin, just the reference.
-\newcommand{\vrefSidePlain}[2]{{#1}\vpagerefsamepage{#2}{}{\sidenote{\vref{#2}}}}
-
 \newcommand{\vrefSideSection}[2]{{#1}\vpagerefsamepage{#2}{}{\sidenote{\raggedright{\emph{see} \textsection~\vref{#2}}}}}
-
-% \vrefMargin{text}{label}	Note will not show the reference in the margin if it's on the same page
-\newcommand{\vrefMargin}[2]{{#1}\vpagerefsamepage{#2}{}{\marginnote{\raggedright{#1: \vref{#2}}}}}
 
 %\newcommand{\vrefOnPage}[1]{\vpagerefsamepage{#1}{}{on page \vpageref{#1}}}

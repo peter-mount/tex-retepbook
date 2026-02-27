@@ -159,6 +159,7 @@
 %% Set the default page layout
 \RequirePackage[paperwidth=210\hscale,paperheight=297\vscale,]{geometry}
 
+%%CLEARPAGE
 %%SECTION Page layout
 %%STOPMACRO
 %%DEFMACRO \pagelayout
@@ -209,7 +210,7 @@
 	\widelayoutfalse%
 }
 %%
-%%POSTIT {Width=8cm} We had to reduce the margins by 1cm to give us a bit more room for content with A5 paper.\par We were able to add 10mm to textwidth by pushing the unchanged margin towards the outer edge of the page.
+%%POSTIT {Width=8cm} We had to reduce the margins by 1cm to give us a bit more room for content with A5 paper.\\~\\We were able to add 10mm to textwidth by pushing the unchanged margin towards the outer edge of the page.
 
 %%STOPMACRO
 %%DEFMACRO \widelayout
@@ -254,7 +255,7 @@
 \AtBeginDocument{\pagelayout{margin}}
 
 %%TABLE src:macro:def:marginlayout:table Dimensions for each of the page layouts
-%% \begin{tabular}{p{40mm}p{20mm}p{20mm}p{20mm}} \toprule
+%% \begin{tabular}{p{30mm}p{25mm}p{20mm}p{25mm}} \toprule
 %% \hfill Dimension			& \hfill marginlayout	& \hfill widelayout	& \hfill fullwidthpage \\ \midrule
 %% \hfill top				& \hfill 27.4			& \hfill 27.4		& \hfill 0 \\
 %% \hfill bottom			& \hfill 27.4			& \hfill 27.4		& \hfill 0 \\
@@ -918,8 +919,8 @@
 	unicode,
 	%% Suppress border around pdf
 	pdfborder={0 0 0},
-	%% Bookmarks down to section level
-	bookmarksdepth=section,
+	%% Bookmarks down to subsection level
+	bookmarksdepth=subsection,
 	%% Expand the bookmarks as soon as the pdf file is opened
 	bookmarksopen=true,
 	%% Toc entries and numbers links to pages
@@ -1296,9 +1297,210 @@ November\or December\fi\space\number\year}
 %%      option {content} of the note
 %%         see \postit
 %%END
-\newcommand\textp\wrappedpostit[2][]{%
+\newcommand\wrappedpostit[2][]{%
 \begin{wrapit}[r]\postit[#1]{#2}\end{wrapit}%
 }
+
+%%CLEARPAGE
+%%SECTION Citations
+
+%%STOPMACRO
+%%DEFMACRO \formatmargincitation
+%%SYNOPSIS
+%% description Change the ordering so it's title, author (year)
+%%      syntax \formatmargincitation{citationKey}
+%%      option {citationKey} The citation key
+%%END
+\RenewDocumentCommand{\formatmargincitation}{m}{% The parameter is a single citation key
+	\parencite{#1}: \citefield{#1}[emph]{title}, \citeauthor*{#1} (\iffieldundef{year}{\bibsstring{nodate}}{\printfield{year}})%
+}
+
+%%STOPMACRO
+%%DEFMACRO \formatmarginsupercitation
+%%SYNOPSIS
+%% description Change the ordering so it's title, author (year)
+%%      syntax \formatmarginsupercitation{citationKey}
+%%      option {citationKey} The citation key
+%%END
+\RenewDocumentCommand{\formatmarginsupercitation}{m}{% The parameter is a single citation key
+	\supercite{#1} \citefield{#1}[emph]{title}, \citeauthor*{#1} (\iffieldundef{year}{\bibsstring{nodate}}{\printfield{year}})%
+}
+
+%% The following command needs to be redefined every time \textbackslash sidecite is called in order for \textbackslash DeclareCiteCommand's wrapper to work correctly
+\NewDocumentCommand{\retepbiblio@marginnote}{m}{%
+	\marginnote{#1}%
+}
+
+%%STOPMACRO
+%%DEFMACRO \sidecite
+%%SYNOPSIS
+%% description Place a citation in the margin, with a link in the text body.
+%%      syntax \sidecite[vShift][postnote]{citation}
+%%    optional {vShift} vertical shift
+%%    optional {postnote} Post note
+%%      option {citation} key to link to
+%%        note Unlike other implementations, this puts the postnote after the citation in the margin. It's intended for the postnote to add context, \eg the page numbers in a book this specific cite refers to.
+%%         see \sidesupercite
+%%END
+\NewDocumentCommand{\sidecite}{o o m}{
+	\RenewDocumentCommand{\retepbiblio@marginnote}{m}{%
+		\marginnote[#1]{##1}%
+	}%
+	\DeclareCiteCommand{\retepbiblio@sidecite}[\retepbiblio@marginnote]{%
+	}{%
+		\formatmargincitation{\thefield{entrykey}}\IfNoValueTF{#2}{}{\xspace#2}%
+	}{%
+		\\% separator between multiple citations
+	}{%
+	}%
+	\cite{#3}\retepbiblio@sidecite{#3}%
+}
+
+%%STOPMACRO
+%%DEFMACRO \sidesupercite
+%%SYNOPSIS
+%% description place a citation in the margin, with a link in the text body. The link will be in superscript.
+%%      syntax \sidesupercite[vShift][postnote]{citation}
+%%    optional {vShift} vertical shift
+%%    optional {postnote} Post note
+%%      option {citation} key to link to
+%%        note Unlike other implementations, this puts the postnote after the citation in the margin. It's intended for the postnote to add context, \eg the page numbers in a book this specific cite refers to.
+%%         see \sidecite
+%%END
+\NewDocumentCommand{\sidesupercite}{o o m}{
+	\RenewDocumentCommand{\retepbiblio@marginnote}{m}{%
+		\marginnote[#1]{##1}%
+	}%
+	\DeclareCiteCommand{\retepbiblio@sidesupercite}[\retepbiblio@marginnote]{%
+	}{%
+		\formatmarginsupercitation{\thefield{entrykey}}\IfNoValueTF{#2}{}{\xspace#2}%
+	}{%
+		\\% separator between multiple citations
+	}{%
+	}%
+	\supercite{#3}\retepbiblio@sidesupercite{#3}%
+}
+
+%%SECTION References
+
+% Pass this package's options to hyperref and varioref
+\DeclareOption*{\PassOptionsToPackage{\CurrentOption}{varioref}}
+\DeclareOption*{\PassOptionsToPackage{\CurrentOption}{hyperref}}
+\DeclareOption*{\PassOptionsToPackage{\CurrentOption}{cleveref}}
+\ProcessOptions\relax
+
+%%STOPMACRO
+\let\thmname\relax % Workaround to get rid of an annoying error
+\RequirePackage{amsthm} % Needed by cleveref
+\RequirePackage{varioref}
+\RequirePackage{hyperref}
+\RequirePackage[capitalise,nameinlink,noabbrev]{cleveref}
+
+%%STOPMACRO
+%%DEFMACRO \refpage
+%%SYNOPSIS
+%% description Returns the Page number for the reference
+%% syntax \refpage{reference}
+%% option {reference} key to return the page number
+%% example \refpage{my:example:key} returns ``Page 84''
+%%END
+\newcommand{\refpage}[1]{\hyperref[#1]{\pagename}\xspace\pageref{page:#1}} % Page 84
+
+%%STOPMACRO
+%%DEFMACRO \vrefpage
+%%SYNOPSIS
+%% description Returns the Page number for the reference
+%% syntax \vrefpage{reference}
+%% option {reference} key to return the page number
+%% example \vrefpage{my:example:key} returns ``on page 84'', ``on the following page'' \etc
+%%END
+\newcommand{\vrefpage}[1]{\vpageref*{page:#1}} % on the following page, on page 84
+
+%%STOPMACRO
+%%DEFMACRO \vpagerefsamepage
+%%SYNOPSIS
+%% description like \vpagerefnearby in varioref but for just this page
+%%      syntax \vpagerefsamepage{label}{true code}{false code}
+%%      option {label} Label to reference
+%%      option {true code} code to execute if label is on the same page as here
+%%      option {false code} code to execute if label is not on the same page
+%%         see varioref.pdf P35
+%%END
+\DeclareRobustCommand\vpagerefsamepage[1]{
+	\leavevmode
+	\@tempskipa\lastskip \unskip
+	\global\advance\c@vrcnt\tw@    % keep oddness to not disturb \vrefvario
+	\vref@label{\the\c@vrcnt @vn}%
+	\ifdim\@tempskipa=\z@ \else
+	\hskip\@tempskipa
+	\fi
+	\vref@pagenum\@tempa{\the\c@vrcnt @vn}%
+	\is@pos@number\@tempa{%
+		\vrefpagenum\@tempb{#1}%
+		\is@pos@number\@tempb{%
+			\ifnumequal\@tempa\@tempb\@firstoftwo\@secondoftwo%
+		}%
+		{\@secondoftwo}%
+	}%
+	{\@secondoftwo}%
+}
+
+%%CLEARPAGE
+%%STOPMACRO
+%%DEFMACRO \vrefSide
+%%SYNOPSIS
+%% description Show a reference in the margin as a sidenote.
+%% description The note will not be generated if the reference is on the same page.
+%%      syntax \vrefSide{text}{reference}
+%%      option {text} in main body to receive the reference
+%%      option {reference} to refer to in the margin
+%%        note The text is placed in the body and at the start of the sidenote before the reference
+%%         see \vrefSidePlain \vrefMargin
+%%END
+\newcommand{\vrefSide}[2]{{#1}\vpagerefsamepage{#2}{}{\sidenote{\textbf{#1:} \vref{#2}}}}
+
+%%CLEARPAGE
+%%STOPMACRO
+%%DEFMACRO \vrefSidePlain
+%%SYNOPSIS
+%% description Show a reference in the margin as a sidenote.
+%% description The note will not be generated if the reference is on the same page.
+%%      syntax \vrefSidePlain{text}{reference}
+%%      option {text} in main body to receive the reference
+%%      option {reference} to refer to in the margin
+%%        note Unlike \vrefSide, the text here is placed in the body. The Side note only contains the reference.
+%%         see \vrefSide
+%%END
+\newcommand{\vrefSidePlain}[2]{{#1}\vpagerefsamepage{#2}{}{\sidenote{\vref{#2}}}}
+
+%%STOPMACRO
+%%DEFMACRO \vrefMargin
+%%SYNOPSIS
+%% description Show a reference in the margin as a marginnote.
+%% description this is similar to \vrefSide except there's no note number attached.
+%% description The note will not be generated if the reference is on the same page.
+%%      syntax \vrefMargin{text}{reference}
+%%      option {text} in main body to receive the reference
+%%      option {reference} to refer to in the margin
+%%        note The text is placed in the body and at the start of the sidenote before the reference
+%%         see \vrefSide
+%%END
+\newcommand{\vrefMargin}[2]{{#1}\vpagerefsamepage{#2}{}{\marginnote{\raggedright{#1: \vref{#2}}}}}
+
+%%SUBSECTION Customise CleverRef
+
+%%STOPMACRO
+%%DEFMACRO \vpageref
+%% Hyperlink the page reference as well
+\let\oldvpageref\vpageref
+\renewcommand{\vpageref}[1]{\hyperref[#1]{\oldvpageref{#1}}}
+
+%% Remove parentheses around equations
+\creflabelformat{equation}{#2\textup{#1}#3}
+
+%% Set the refname for subsections
+\crefname{subsection}{\subsectionname}{\subsectionnameplural}
+\Crefname{subsection}{\subsectionname}{\subsectionnameplural}
 
 %%CLEARPAGE
 %%SECTION Document meta data
