@@ -101,6 +101,7 @@ func (s *Synopsis) macroSynopsisEntry(ctx context.Context, match []string) error
 					Brace().Macro(util.LabelKey(macroPrefix, s.name)).End().
 					Brace().End().
 					Brace().
+					Space().
 					Macro(`\vpageref`).Brace().Macro(label).End().
 					End().
 					Append(`\\`) // Do not use NewLine() as that appends a \n which can break the key value
@@ -108,7 +109,7 @@ func (s *Synopsis) macroSynopsisEntry(ctx context.Context, match []string) error
 				label := util.LabelKey("", vrefMatch[pSynopsisRefLabel])
 				b.
 					Append(vrefMatch[pSynopsisRefPrefix]).
-					XSpace().
+					Space().
 					Macro(vrefMatch[pSynopsisRefType]).
 					Brace().Macro(label).End().
 					Append(`\\`) // Do not use NewLine() as that appends a \n which can break the key value

@@ -678,7 +678,7 @@
 %% description Marks an index entry so that it recurses on itself, \eg it has the same page number as the index page it is on.
 %%      syntax \index{recursion|recursionindex}
 %%      option {page number} This takes a page number of where the index entry was defined but it is ignored here as it uses \thepage to get the page the entry is being placed on instead.
-%%         see \backmatter \@retep@bm@backmatter recursion on \vpageref{key:retep:book:back:recursion}
+%%         see \backmatter \@retep@bm@backmatter recursion \vpageref{key:retep:book:back:recursion}
 %%END
 \newcommand\recursionindex[1]{\thepage}
 %%POSTIT {Width=10cm,Pin=Scotch} In the first edition of the C reference manual there was an entry in the index for ``recursion'' which linked back to it's own index entry - hence it recursed.\\~\\ This was removed in subsequent editions when someone thought it was an error rather than an intentional entry.\\~\\This enables this easter egg to be reproduced in new books.
