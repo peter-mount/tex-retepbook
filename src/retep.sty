@@ -1445,6 +1445,26 @@ November\or December\fi\space\number\year}
 	{\@secondoftwo}%
 }
 
+%%STOPMACRO
+%%DEFMACRO \vrefifdefined
+%%SYNOPSIS
+%%      syntax \vrefifdefined{ref}
+%% description generates a \vref if a reference has been defined
+%%        note look at varioref.txt and you see this in action but returning ?? or a warning \etc so bypassing that means we can have nothing rather than a warning - handy in ref tables
+%%      option {ref} reference to refer to
+%%END
+\def\vrefifdefined#1{\ifvrefdefined{#1}{\vref#1}{}}%
+
+%%DEFMACRO \ifvrefdefined
+%%SYNOPSIS
+%%      syntax \ifvrefdefined{reference}{true}{false}
+%% description Execute true if reference has been defined, false otherwise.
+%%      option {true} code to execute if the reference has been defined
+%%      option {false} code to execute if the reference is undefined
+%%        note This is shorthand for \ifcsdef{r@#1}{true}{false}
+%%END
+\def\ifvrefdefined#1{\ifcsdef{r@#1}}
+
 %%CLEARPAGE
 %%STOPMACRO
 %%DEFMACRO \vrefSide

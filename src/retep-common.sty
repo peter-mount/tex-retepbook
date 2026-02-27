@@ -152,6 +152,7 @@
 }
 %%START
 
+%%CLEARPAGE
 %%STOPMACRO
 %%DEFMACRO \retepCommonTable
 %%SYNOPSIS
@@ -291,42 +292,3 @@
 %% description Use for keys that have .code, so we don't want the value
 %%END
 \def\@retepCommon@value#1{\pgfkeysvalueof{\@retepCommon@prefix/#1}}
-
-%%CLEARPAGE
-%%SECTION pgfkeys handlers
-
-%\pgfkeysdef{/handlers/.print to log}{% pgfkeys handler to print \#1 to the log file
-%	\pgfkeysgetvalue{\pgfkeyscurrentpath}{\temp}%
-	% XXXX is a rare prefix in the log, so can be grepped easily
-%	\typeout{XXXX \pgfkeyscurrentpath = \temp}%
-%}
-%
-%\pgfkeysdef{/handlers/.value of}{% Simple handler which returns the current value
-%	\pgfkeysvalueof{\pgfkeyscurrentpath}%
-%}
-%
-%\pgfkeysdef{/handlers/.vref}{% Passes the value to vref for output. If the reference does not exist then it returns nothing.
-%	\pgfkeysgetvalue{\pgfkeyscurrentpath}{\temp}%
-%	\ifcsdef{r@\temp}{\vref\temp}{}%
-%}%
-
-%%SECTION References
-%%STOPMACRO
-%%DEFMACRO \vrefifdefined
-%%SYNOPSIS
-%%      syntax \vrefifdefined{ref}
-%% description generates a \vref if a reference has been defined
-%%        note look at varioref.txt and you see this in action but returning ?? or a warning \etc so bypassing that means we can have nothing rather than a warning - handy in ref tables
-%%      option {ref} reference to refer to
-%%END
-\def\vrefifdefined#1{\ifvrefdefined{#1}{\vref#1}{}}%
-
-%%DEFMACRO \ifvrefdefined
-%%SYNOPSIS
-%%      syntax \ifvrefdefined{reference}{true}{false}
-%% description Execute true if reference has been defined, false otherwise.
-%%      option {true} code to execute if the reference has been defined
-%%      option {false} code to execute if the reference is undefined
-%%END
-%% This is shorthand for \textbackslash ifcsdef\{r@\#1\}\{true\}\{false\}
-\def\ifvrefdefined#1{\ifcsdef{r@#1}}
