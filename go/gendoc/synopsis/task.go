@@ -107,6 +107,7 @@ func (s *Synopsis) macroSynopsisEntry(ctx context.Context, match []string) error
 			} else if vrefMatch := synopsisRef.FindStringSubmatch(e); vrefMatch != nil {
 				b.
 					Append(vrefMatch[pSynopsisRefPrefix]).
+					XSpace().
 					Macro(`~\vref`).Brace().Macro(vrefMatch[pSynopsisRefLabel]).End().
 					Append(`\\`) // Do not use NewLine() as that appends a \n which can break the key value
 			} else {
