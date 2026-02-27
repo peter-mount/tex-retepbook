@@ -74,11 +74,13 @@ var (
 		WhiteSpace().EndOfLine().
 		MustCompile()
 
+	pSynopsisRefType   int
 	pSynopsisRefPrefix int
 	pSynopsisRefLabel  int
 	synopsisRef        = regex.New().
 				OptionalGroup(&pSynopsisRefPrefix).Append(`[a-zA-Z0-9+]+`).Append(`~?`).End().
-				Append(`\\vref\{`).
+				OneOf(&pSynopsisRefType, `\vref`, `\vpageref`).
+				Append(`\{`).
 				Group(&pSynopsisRefLabel).Append(`[a-zA-Z0-9@:]+`).End().
 				Append(`\}`).
 				MustCompile()

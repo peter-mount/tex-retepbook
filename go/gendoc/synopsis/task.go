@@ -108,7 +108,8 @@ func (s *Synopsis) macroSynopsisEntry(ctx context.Context, match []string) error
 				b.
 					Append(vrefMatch[pSynopsisRefPrefix]).
 					XSpace().
-					Macro(`~\vref`).Brace().Macro(vrefMatch[pSynopsisRefLabel]).End().
+					Macro(vrefMatch[pSynopsisRefType]).
+					Brace().Macro(vrefMatch[pSynopsisRefLabel]).End().
 					Append(`\\`) // Do not use NewLine() as that appends a \n which can break the key value
 			} else {
 				b.
