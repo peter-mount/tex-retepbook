@@ -143,7 +143,7 @@ func init() {
 		</tr>{{ $class = "" -}}
 	{{- end}}
 {{- else}}
-	<tr><td>No results</td>{{range sequence 1 (len $c.Headers)}}<td></td>{{end}}</tr>
+	<tr><td>No results</td>{{range sequence 1 (len $c.Headers)}}<td>&nbsp;</td>{{end}}</tr>
 {{- end}}`)
 
 	// Shows a Dataset[Counter]
