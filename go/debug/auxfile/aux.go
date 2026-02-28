@@ -7,6 +7,7 @@ import (
 	state2 "github.com/peter-mount/retep/go/state"
 	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/task"
+	"os"
 	"strconv"
 )
 
@@ -131,12 +132,16 @@ func (a *Aux) Printf(f string, args ...any) {
 
 func (a *Aux) scanAux(task2 task.Task) task.Task {
 	return func(ctx context.Context) error {
-		return state2.GetGlobalState(ctx).
+		err := state2.GetGlobalState(ctx).
 			OpenFileLines(a.fileName,
 				func(lineNo int, line string) error {
 					a.lineNo = lineNo
 					a.line = line
 					return task2.Do(ctx)
 				})
+		if os.IsNotExist(err) {
+			fmt.Printf("Aux file %s not found\n", a.fileName)
+		}
+		return err
 	}
 }
