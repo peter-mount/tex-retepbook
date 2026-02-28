@@ -3,7 +3,7 @@ include ../../Makefile.common
 
 .PHONY: all clean
 
-all: coverpage1.pdf
+all: coverpage1.pdf coverpage2.pdf
 
 %.pdf: %.tex
 	@$(call LOG,"PDFLATEX DRAFT","$<")

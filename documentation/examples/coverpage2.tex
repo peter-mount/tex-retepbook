@@ -1,0 +1,49 @@
+\documentclass{retepbook}[a5paper]
+\RequirePackage{tikz}
+\usetikzlibrary{math,graphs,shapes.misc,positioning,arrows.meta}
+
+\RequirePackage{pgfornament}
+
+\RequirePackage{retep-color}
+
+\subject{Some subject}
+\title{Example Book Title}
+\author{A. N. Other}
+
+\begin{document}
+
+\definecolor{myblue}{RGB}{020,120,180}
+
+\begin{tikzpicture}[remember picture, overlay,scale=1, inner sep=0pt]
+    \fill [color=coveriiTextBackground]
+        (current page.south east) -- (current page.south west)
+        -- (current page.north west) -- (current page.north east)
+        -- cycle;
+    \fill [color=MidnightBlue]
+        (current page.south west) +(3cm,0)
+        -- (current page.south west)
+        -- (current page.north west)
+        -- +(3cm,0)
+        -- cycle;
+%    \draw [color=white,line width=1mm] (current page.south west) +(3cm,0) -- +(3cm,21cm);
+    \path (current page.south west) +(1.8cm,10.5cm)
+        node [color=coveriiBorderForeground, rotate=90] {\Huge\textbf \docTitle};
+    \path (current page.north)
+        +(1.5cm,-1.5cm) node [color=coveriiText,align=center] {\Large \docSubject}
+        +(1.5cm,-3cm) node [color=coveriiText,align=center] {\Huge\textbf \docTitle};
+    \path (current page.south) +(1.5cm,3cm)
+        node [color=coveriiText,align=center] {\Huge\textbf \docAuthor};
+
+    \node[minimum size=11cm,xshift=1.5cm] at (current page.center) (vecbox){\includegraphics{../media/a5books}};
+    \node[anchor=north west,color=MidnightBlue] at (vecbox.north west)
+        {\pgfornament[width=2cm]{61}};
+    \node[anchor=north east,color=MidnightBlue] at (vecbox.north east)
+        {\pgfornament[width=2cm,symmetry=v]{61}};
+    \node[anchor=south west,color=MidnightBlue] at (vecbox.south west)
+        {\pgfornament[width=2cm,symmetry=h]{61}};
+    \node[anchor=south east,color=MidnightBlue] at (vecbox.south east)
+        {\pgfornament[width=2cm,symmetry=c]{61}}
+
+\end{tikzpicture}
+
+\end{document}
