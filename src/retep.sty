@@ -457,7 +457,8 @@
 \RequirePackage{multicol} % Multiple columns in dictionary
 \RequirePackage{rotating} % Allows tables and figures to be rotated
 \RequirePackage{listings} % Print code listings
-\let\c@abspage\relax
+% Not sure why kao removed this counter but it suddendly complained about it being undefined
+%\let\c@abspage\relax
 %%STOPMACRO
 %% Improve the figure placing (see https://www.overleaf.com/learn/latex/Tips)
 \def\topfraction{.9}%
@@ -516,12 +517,12 @@
 	\FloatBarrier%
 	\marginskip{\retepmarginskipabove}%
 	\begin{lrbox}{\@sidenotes@marginfigurebox}%
-		\begin{minipage}{\marginparwidth}%
+	\begin{minipage}{\marginparwidth}%
 			\captionsetup{type=figure}%
 }%
 %%ENDENV
 {%
-		\end{minipage}%
+	\end{minipage}%
 	\end{lrbox}%
 	\marginnote[#1]{\usebox{\@sidenotes@marginfigurebox}}%
 	\marginskip{\retepmarginskipbelow}%
@@ -541,12 +542,12 @@
 	\FloatBarrier%
 	\marginskip{\retepmarginskipabove}%
 	\begin{lrbox}{\@sidenotes@margintablebox}%
-		\begin{minipage}{\marginparwidth}%
+	\begin{minipage}{\marginparwidth}%
 			\captionsetup{type=table}%
 }%
 %%ENDENV
 {%
-		\end{minipage}%
+	\end{minipage}%
 	\end{lrbox}%
 	\marginnote[#1]{\usebox{\@sidenotes@margintablebox}}%
 	\marginskip{\retepmarginskipbelow}%
@@ -566,18 +567,21 @@
 	\FloatBarrier%
 	\marginskip{\retepmarginskipabove}%
 	\begin{lrbox}{\@sidenotes@marginlistingbox}%
-		\begin{minipage}{\marginparwidth}%
+	\begin{minipage}{\marginparwidth}%
 			\captionsetup{type=lstlisting, format=margin}%
 }%
 %%ENDENV
 {%
-		\end{minipage}%
+	\end{minipage}%
 	\end{lrbox}%
 	\marginnote[#1]{\usebox{\@sidenotes@marginlistingbox}}%
 	\marginskip{\retepmarginskipbelow}%
 }
 
 %%SUBSECTION Fix table and figure environments
+
+%% Change the position of the captions
+\DeclareFloatSeparators{marginparsep}{\hskip\marginparsep}%
 
 %%MINISEC Fix figure environment
 %% Detect whether there is a caption in the current environment by switching the retepcaption toggle when \textbackslash caption is called.
@@ -645,9 +649,6 @@
 %%CLEARPAGE
 %%SECTION Captions
 
-%% Change the position of the captions
-\DeclareFloatSeparators{marginparsep}{\hskip\marginparsep}%
-
 %% Change the formatting of the captions
 \addtokomafont{captionlabel}{\bfseries} % Bold font for the figure label
 
@@ -658,15 +659,15 @@
 \newsavebox\mycap
 \DeclareCaptionFormat{llap}{%
 	\begin{lrbox}{\mycap}%
-		\begin{minipage}{\marginparwidth}%
-			\@margin@par #1#2#3%
-		\end{minipage}%
+	\begin{minipage}{\marginparwidth}%
+	\@margin@par #1#2#3%
+	\end{minipage}%
 	\end{lrbox}%
 	\marginnote[0.2cm]{\usebox\mycap}%
 }
 
 %% Declare the object set to raggedright
-\DeclareObjectSet{retep}{\raggedright}
+%\DeclareObjectSet{retep}{\raggedright}
 
 %% Set the global caption style
 \captionsetup{
@@ -678,7 +679,7 @@
 	parindent=0pt,%%LABEL parindent
 	aboveskip=6pt,%%LABEL aboveskip
 	belowskip=6pt,%%LABEL belowskip
-	justification=retep,
+	justification=raggedright,
 }
 %%LINES src:macro:def:captionsetup:defs Default captionsetup configuration
 %% format Use the style previously declared
