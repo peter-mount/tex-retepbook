@@ -1,0 +1,33 @@
+\documentclass{retepbook}[a5paper]
+\RequirePackage{tikz}
+\usetikzlibrary{math,graphs,shapes.misc,positioning,arrows.meta}
+
+\title{Example Book Title}
+\author{A. N. Other}
+
+% Equation shown across the front cover
+\def\equation{$v = 42.1219\sqrt{\frac{1}{r}-\frac{1}{2a}}$}
+
+\begin{document}
+
+\begin{tikzpicture}[remember picture, overlay,scale=1, inner sep=0pt]
+    \fill [color=red!70!black]
+        (current page.south east) -- (current page.south west)
+        -- (current page.north west) -- (current page.north east)
+        -- cycle;
+    \path (current page.north west)
+        +(6.3cm,-0.65cm) node [color=white] {\HUGE\equation}
+        +(8.5cm,-3.375cm) node [color=white] {\HUGE\equation}
+        +(11.25cm,-5.875cm) node [color=white] {\HUGE\equation}
+    \fill [color=black]
+        (current page.south west) +(3cm,0)
+        -- (current page.south west)
+        -- (current page.north west)
+        -- +(3cm,0)
+        -- cycle;
+    \draw [color=white,line width=1mm] (current page.south west) +(3cm,0) -- +(3cm,21cm);
+    \path (current page.south west) +(1.8cm,10.5cm) node [color=white, rotate=90] {\HUMONGOUS\textbf \docTitle};
+    \path (current page.south east) +(-1cm,9.5cm) node [color=black,align=flush right,anchor=east] {\Huge\textbf \docAuthor};
+\end{tikzpicture}
+
+\end{document}

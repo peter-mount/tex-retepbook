@@ -23,7 +23,7 @@
 all: book print
 
 # Generates the book by doing a draft, then any auxfile files, another draft then final pdf generation
-book: $(GENERATE_TARGETS)
+book: $(GENERATE_TARGETS) $(BOOK_DEPS)
 	@$(call LOG,"GENERATE PDF","$(BOOK)")
 	@$(MAKEQUIET) $(BOOK)-draft
 	@$(MAKEQUIET) $(BOOK).nls $(BOOK).bbl $(BOOK).glo
@@ -42,7 +42,7 @@ $(BOOK)-print.tex:
 	@$(call LOG,"GENERATE",$@)
 	@$(PRINTPDF) $(BOOK) >$@
 
-clean:
+clean: $(BOOK_CLEAN)
 	@$(call LOGPWD,"CLEAN")
 	@$(call EXEC,$(RM) $(BOOK)-print.tex $(GENERATE_TARGETS))
 	@$(call EXEC,$(RM) \
