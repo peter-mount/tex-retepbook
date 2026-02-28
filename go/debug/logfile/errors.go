@@ -21,6 +21,8 @@ var (
 		Group(&pErrorText).Append(`.+`).End().
 		//
 		WhiteSpace().
+		OptionalGroup(nil).
+		//
 		Group(nil).
 		Append(`l\.`).
 		Or().Append(`line`).
@@ -30,6 +32,10 @@ var (
 		Group(&pErrorLine).Append(`[0-9]+`).End().
 		WhiteSpace().
 		Group(&pErrorText2).Append(`.+`).End().
+		//
+		Or().Append("See the LaTeX manual or LaTeX Companion for explanation.").
+		End().
+		//
 		EndOfLine().
 		MustCompile()
 )
