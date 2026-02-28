@@ -155,6 +155,11 @@ func Warnings(ctx context.Context) error {
 		return nil
 	}
 
+	// Check if this is an alert
+	// Use element 0 of match as that is the full text rather than a subset
+	log.handleAlert(match[0], alertableWarning)
+
+	// Now the warning
 	warning := NewWarning(log, match)
 
 	if util.IsVerbose() {

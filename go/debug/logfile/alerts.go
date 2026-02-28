@@ -11,6 +11,7 @@ import (
 	"regexp"
 	"sort"
 	"strconv"
+	"strings"
 )
 
 var (
@@ -92,11 +93,54 @@ var (
 		MustCompile()
 
 	alerts = []alertable{
-		{"Fatal", alertFatalRegex, &pAlertFatalMsg},
-		{"Fatal", alertEmergencyStopRegex, &pAlertEmergencyStop},
-		{"File", alertFileEndedRegex, &pAlertFileEnded},
-		{"Macro", alertMacroRegex, &pAlertMacroEnded},
-		{"Missing", alertMissingRegex, &pAlertMissingEnded},
+		{
+			// Usual case where we need to run another TeX pass again
+			alertType:     " LaTeX",
+			alertableType: alertableWarning,
+			contains:      `LaTeX Warning: Label(s) may have changed`,
+		},
+		{
+			// Biber or biblatex asks for a rerun
+			alertType:     " LaTeX",
+			alertableType: alertableWarning,
+			contains:      "rerun LaTeX",
+		},
+		{
+			alertType:     "Fatal",
+			alertableType: alertableAny,
+			regex:         alertFatalRegex,
+			messageParam:  &pAlertFatalMsg,
+		},
+		{
+			alertType:     "Fatal",
+			alertableType: alertableAny,
+			regex:         alertFatalRegex,
+			messageParam:  &pAlertFatalMsg,
+		},
+		{
+			alertType:     "Fatal",
+			alertableType: alertableAny,
+			regex:         alertEmergencyStopRegex,
+			messageParam:  &pAlertEmergencyStop,
+		},
+		{
+			alertType:     "File",
+			alertableType: alertableAny,
+			regex:         alertFileEndedRegex,
+			messageParam:  &pAlertFileEnded,
+		},
+		{
+			alertType:     "Macro",
+			alertableType: alertableAny,
+			regex:         alertMacroRegex,
+			messageParam:  &pAlertMacroEnded,
+		},
+		{
+			alertType:     "Missing",
+			alertableType: alertableAny,
+			regex:         alertMissingRegex,
+			messageParam:  &pAlertMissingEnded,
+		},
 	}
 )
 
@@ -108,28 +152,74 @@ type Alert struct {
 }
 
 type alertable struct {
-	alertType    string
-	regex        *regexp.Regexp
-	messageParam *int
+	alertType     string
+	alertableType alertableType
+	contains      string
+	regex         *regexp.Regexp
+	messageParam  *int
 }
 
-func (log *LogFile) handleAlert(line string) {
+type alertableType uint8
+
+func (a alertableType) Allows(b alertableType) bool {
+	return a == 0 || (a&b) != 0
+}
+
+const (
+	alertableWarning alertableType = 1 << iota
+	alertableLine
+	alertableAny = 0xff
+)
+
+func (log *LogFile) handleAlert(line string, alertableType alertableType) {
+	var alert *Alert
 	for _, e := range alerts {
-		if match := e.regex.FindStringSubmatch(line); match != nil {
-			a := &Alert{
-				file:      log.GetCurrentFile(),
-				lineNo:    strconv.Itoa(log.GetLineNo()),
-				alertType: e.alertType,
-				message:   match[*e.messageParam],
+		if e.alertableType.Allows(alertableType) {
+			switch {
+			case e.contains != "":
+				if strings.Contains(line, e.contains) {
+					alert = &Alert{
+						file:      log.GetCurrentFile(),
+						lineNo:    strconv.Itoa(log.GetLineNo()),
+						alertType: e.alertType,
+						message:   line,
+					}
+				}
+
+			case e.regex != nil && e.messageParam != nil:
+				if match := e.regex.FindStringSubmatch(line); match != nil {
+					alert = &Alert{
+						file:      log.GetCurrentFile(),
+						lineNo:    strconv.Itoa(log.GetLineNo()),
+						alertType: e.alertType,
+						message:   match[*e.messageParam],
+					}
+				}
+
+			case e.regex != nil:
+				if match := e.regex.FindStringSubmatch(line); match != nil {
+					alert = &Alert{
+						file:      log.GetCurrentFile(),
+						lineNo:    strconv.Itoa(log.GetLineNo()),
+						alertType: e.alertType,
+						message:   line,
+					}
+				}
+
+			default:
+				panic(log.Errorf("invalid alertable configuration"))
 			}
-			log.alerts.Add(a)
-			if util.IsVerbose() {
-				log.Printf("NewAlert: %s %q %s %s",
-					a.alertType,
-					a.message,
-					a.file.RelFileName(),
-					a.lineNo)
-			}
+		}
+	}
+
+	if alert != nil {
+		log.alerts.Add(alert)
+		if util.IsVerbose() {
+			log.Printf("NewAlert: %s %q %s %s",
+				alert.alertType,
+				alert.message,
+				alert.file.RelFileName(),
+				alert.lineNo)
 		}
 	}
 }
@@ -153,7 +243,7 @@ func Alerts(a task.Task) task.Task {
 		line := state.RawLine
 
 		log := GetLogFile(ctx)
-		log.handleAlert(line)
+		log.handleAlert(line, alertableLine)
 		return a.Do(ctx)
 	}
 }

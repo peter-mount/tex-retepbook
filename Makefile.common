@@ -4,7 +4,7 @@ TEX_ATTEMPTS=10
 
 # Minimum number of builds to run before testing to see if more builds
 # are required. TEX_MINBUILDS must be <= TEX_ATTEMPTS
-TEX_MINBUILDS=4
+TEX_MINBUILDS=3
 
 # Shell to run
 SHELL=/bin/bash
