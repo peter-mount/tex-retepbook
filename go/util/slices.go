@@ -866,7 +866,11 @@ func (l *List[E]) AddIfNotPresent(e E) {
 
 // Get returns the entry at index i
 func (l *List[E]) Get(i int) E {
-	return (*l)[i]
+	var r E
+	if l != nil && i >= 0 && i < len(*l) {
+		r = (*l)[i]
+	}
+	return r
 }
 
 // IndexOf returns the index of e in the list or -1 if not present.

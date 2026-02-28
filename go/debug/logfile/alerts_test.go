@@ -124,6 +124,13 @@ func TestLogFile_matchAlert(t *testing.T) {
 			wantAlertType: " LaTeX",
 			wantMessage:   `Please (re)run Biber on the file: (biblatex)                retep (biblatex)                and rerun LaTeX afterwards`,
 		},
+		{
+			name:          "file not found",
+			line:          "! LaTeX Error: File `retepbook.cls' not found.",
+			alertableType: alertableError,
+			wantAlertType: "File",
+			wantMessage:   "File `retepbook.cls' not found",
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -139,7 +146,7 @@ func TestLogFile_matchAlert(t *testing.T) {
 					t.Errorf("matchAlert() got type = %q, want %q", got.alertType, tt.wantAlertType)
 				}
 				if got.message != tt.wantMessage {
-					t.Errorf("matchAlert() got message = %q, want %q", got.alertType, tt.wantMessage)
+					t.Errorf("matchAlert() got message = %q, want %q", got.message, tt.wantMessage)
 				}
 			}
 		})

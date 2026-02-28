@@ -95,6 +95,10 @@ func Errors(ctx context.Context) error {
 		return nil
 	}
 
+	// Check if this is an alert
+	// Use element 0 of errorMessage as that is the full text rather than a subset
+	log.handleAlert(errorMessage[0], alertableError)
+
 	txtError := NewError(log,
 		errorMessage[pErrorLine], errorMessage[pErrorText2],
 		buf.GetLines(startNo, LogBufferSize))

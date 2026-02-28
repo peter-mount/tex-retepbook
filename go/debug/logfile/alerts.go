@@ -125,6 +125,15 @@ var (
 		},
 		{
 			alertType:     "File",
+			alertableType: alertableError,
+			regex: regex.New().
+				Append("File [`']").
+				Group(nil).Append(`.+`).End().
+				Append("' not found").
+				MustCompile(),
+		},
+		{
+			alertType:     "File",
 			alertableType: alertableAny,
 			regex:         alertFileEndedRegex,
 			messageParam:  &pAlertFileEnded,
@@ -139,7 +148,6 @@ var (
 			alertType:     "Missing",
 			alertableType: alertableAny,
 			regex:         alertMissingRegex,
-			messageParam:  &pAlertMissingEnded,
 		},
 	}
 )
@@ -167,6 +175,7 @@ func (a alertableType) Allows(b alertableType) bool {
 
 const (
 	alertableWarning alertableType = 1 << iota
+	alertableError
 	alertableLine
 	alertableAny = 0xff
 )
@@ -202,7 +211,7 @@ func (log *LogFile) handleAlert(line string, alertableType alertableType) {
 						file:      log.GetCurrentFile(),
 						lineNo:    strconv.Itoa(log.GetLineNo()),
 						alertType: e.alertType,
-						message:   line,
+						message:   match[0],
 					}
 				}
 
