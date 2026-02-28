@@ -264,7 +264,6 @@
 %%DEFMACRO \@retep@fm@frontmatter
 %% Called from various locations to invoke the original frontmatter command but ensuring we only do this once.
 %%
-
 \gdef\@retep@fm@frontmatter{%
 	%% ensure we run only once
 	\gdef\@retep@fm@frontmatter{}
@@ -276,6 +275,30 @@
 	\setchapterstyle{plain}
 }
 
+%%DEFMACRO \@retep@fm@frontcover
+%%SYNOPSIS
+%% description adds a front cover to the document which precedes any title pages
+%%      syntax \frontcover{outer cover}{inner cover}
+%%      option {outer cover} code to generate the outer cover
+%%      option {inner cover} code to generate the inner cover
+%%END
+\def\@retep@fm@frontcover#1#2{
+	%% ensure we run only once
+	\gdef\@retep@fm@frontcover{}%
+	%% Ensure frontmatter has started
+	\@retep@fm@frontmatter
+	\KOMAoptions{cleardoublepage=plain}
+	%% Add the cover page. The titlepage environment is the one koma uses for maketitle's output.
+	\begin{titlepage}%
+	#1%
+	%% The cover's verso (reverse). the page style is to ensure we do not show page numbers on this page
+	\clearpage%
+	\pagestyle{empty}%
+	%% This ensures that if the verso page is blank then we have some invisible content which ensures we don't get a blank page
+	\ifthenelse{\equal{}{#2}}{~}{#2}%
+	\end{titlepage}%
+}
+
 %%DEFMACRO \@retep@fm@maketitle
 %% make titles and configure chapters but only once
 \gdef\@retep@fm@maketitle{%
@@ -283,10 +306,11 @@
 	\gdef\@retep@fm@maketitle{}%
 	%% Ensure frontmatter has started
 	\@retep@fm@frontmatter%
-	%% Make the title
-	\maketitle%
-	%% Set our chapter stye
-	\chapterstyleretep%
+	%% Make the title.
+	%% The 1 passed is the initial page number. We set that here incase we have included any cover pages. Those pages are unnumbered so, from a page numbering perspective the first page of maketitle is page 1.
+	\maketitle[1]%
+	%% Set our chapter style
+	\setchapterstyle{retep}%
 	%% Fix page number on chapter pages
 	%%
 	%% https://github.com/fmarotta/kaobook/issues/131\#issuecomment-825535103
@@ -372,6 +396,7 @@
 	edition/.code={\edition{#1}},% Set the documents edition
 	volume/.code={\volume{#1}},% Set the documents volume
 	%%
+	front cover/.code 2 args={\@retep@fm@frontcover{#1}{#2}},% Sets the documents front cover
 	extratitle/.code={\@retep@fm@frontmatter\extratitle{#1}},% Set the documents extratitle page
 	frontispiece/.code={\@retep@fm@frontmatter\frontispiece{#1}},% Set the documents frontispiece page
 	lowertitleback/.code={\@retep@fm@frontmatter\lowertitleback{#1}},% Set the lower portion of the back of the title page
