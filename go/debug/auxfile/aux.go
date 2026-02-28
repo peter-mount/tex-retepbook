@@ -141,6 +141,7 @@ func (a *Aux) scanAux(task2 task.Task) task.Task {
 				})
 		if os.IsNotExist(err) {
 			fmt.Printf("Aux file %s not found\n", a.fileName)
+			err = nil
 		}
 		return err
 	}
