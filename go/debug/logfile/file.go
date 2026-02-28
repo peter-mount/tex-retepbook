@@ -6,9 +6,10 @@ import (
 )
 
 type File struct {
-	fileName string           // Filename
-	imports  util.List[*File] // File's this file imports
-	importer util.List[*File] // File's importing this File
+	fileName    string           // Filename
+	relFileName string           // relative filename
+	imports     util.List[*File] // File's this file imports
+	importer    util.List[*File] // File's importing this File
 }
 
 func NewFile(fileName string) *File {
@@ -31,7 +32,13 @@ func (f *File) FileName() string {
 }
 
 func (f *File) RelFileName() string {
-	return util.StripCWD(f.FileName())
+	if f == nil {
+		return ""
+	}
+	if f.relFileName == "" {
+		f.relFileName = util.StripCWD(f.FileName())
+	}
+	return f.relFileName
 }
 
 func (f *File) Imports(b *File) {

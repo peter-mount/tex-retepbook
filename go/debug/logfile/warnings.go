@@ -8,10 +8,13 @@ import (
 	"github.com/peter-mount/retep/go/util/regex"
 	"github.com/peter-mount/retep/go/util/task"
 	"regexp/syntax"
+	"slices"
+	"sort"
 	"strings"
 )
 
 var (
+	pWarningSource  int
 	pWarningMessage int
 	pWarningType    int // set with optional ref
 	pWarningRef     int
@@ -21,23 +24,26 @@ var (
 	pWarningDef     int // Sometimes set for references
 	warningRegex    = regex.New().
 		//
-		Append(`LaTeX Warning:`).WhiteSpace().
+		OneOf(&pWarningSource,
+			`LaTeX Warning:`,
+			`Package hyperref Warning:`,
+			`Package biblatex Warning:`,
+		).
+		WhiteSpace().
 		Group(&pWarningMessage).
 		// Citation, Hyper reference, Reference etc
 		Group(nil).
 		// pWarningType
-		Group(&pWarningType).
-		Append(`[A-Z][a-zA-Z ]+[a-zA-Z]`).
-		End().
-		// Optional Reference
-		WhiteSpace().
-		Append("[`']").Group(&pWarningRef).Append(`[^']+`).End().Append(`'`).
+		Group(&pWarningType).Append(`[A-Z][a-zA-Z ]+[a-zA-Z]`).End().
+		// Optional Reference `ref' or 'ref'
+		WhiteSpace().Append("[`']").Group(&pWarningRef).Append(`[^']+`).End().Append(`'`).
+		//
 		Or().
 		// pWarningType
-		Group(&pWarningType2).
-		Append(`[A-Z][a-zA-Z]+`).
-		End().
-		End().
+		Group(&pWarningType2).Append(`[A-Z][a-zA-Z]+`).End().
+		//
+		End(). // nil group citation, hyper ref etc
+		//
 		WhiteSpace().
 		End(). // pWarningMessage
 		//
@@ -46,6 +52,7 @@ var (
 		Append("on page").WhiteSpace().
 		Group(&pWarningPage).Append(`[0-9]+`).End().
 		End().
+		//
 		// For references this can be undefined
 		WhiteSpace().
 		Group(&pWarningDef).
@@ -64,6 +71,7 @@ var (
 
 type Warning struct {
 	lineNo      string           // Line number
+	origLineNo  string           // Line number before merging
 	pageNo      string           // Page number
 	message     string           // Message
 	warningType string           // Reference, Hyper reference, Citation etc
@@ -116,6 +124,7 @@ func (w *Warning) Key() string {
 func NewWarning(log *LogFile, match []string) *Warning {
 	err := &Warning{
 		lineNo:     match[pWarningLine],
+		origLineNo: match[pWarningLine],
 		pageNo:     match[pWarningPage],
 		message:    match[pWarningMessage],
 		warningDef: match[pWarningDef],
@@ -193,22 +202,75 @@ func Warnings(ctx context.Context) error {
 func (log *LogFile) warningBreakdown(consumer dataset.DataRowConsumer) {
 	id := 0
 	_ = log.warnings.ForEach(func(k string, warnings util.List[*Warning]) error {
+
+		// Sort by page/file/line
+		sort.SliceStable(warnings, func(i, j int) bool {
+			wa, wb := warnings[i], warnings[j]
+			return util.SortStringsInsensitive(
+				[]string{
+					util.SortableInt(wa.PageNo()),
+					wa.File().RelFileName(),
+					util.SortableInt(wa.LineNo()),
+				},
+				[]string{
+					util.SortableInt(wb.PageNo()),
+					wb.File().RelFileName(),
+					util.SortableInt(wb.LineNo()),
+				},
+				0, 3)
+		})
+
+		// merge lines, done here as the warning col needs to be preserved
+		i := 0
+		for i < len(warnings)-1 {
+			a, b := warnings[i], warnings[i+1]
+			if a.PageNo() == b.PageNo() &&
+				a.File().RelFileName() == b.File().RelFileName() {
+				switch {
+				// first entry is blank so just take the next entries value
+				case a.lineNo == "":
+					a.lineNo = b.lineNo
+
+					// Strip duplicate number
+				case a.origLineNo == b.origLineNo:
+
+				// Merge the two line numbers
+				default:
+					// Join the two line numbers
+					a.lineNo = util.JoinNonBlank(", ", a.lineNo, b.lineNo)
+				}
+
+				// Use b's origLineNo for the next comparison.
+				a.origLineNo = b.origLineNo
+
+				// Delete the second entry
+				warnings = slices.Delete(warnings, i+1, i+2)
+			} else {
+				// Keep the second entry and move forward using it as the next first
+				i++
+			}
+		}
+
 		id = id + 1
 		idS := fmt.Sprintf("%04d", id)
 
-		var msg util.List[string]
-		msg = util.WordWrap(75, strings.Split(k, "\n")...)
+		msg := strings.ReplaceAll(k, "\n", "<br>")
+		/*
+			var msg util.List[string]
+			msg = util.WordWrap(75, strings.Split(k, "\n")...)
+		*/
 
 		var warn util.List[*Warning]
 		warn.AddAll(warnings, nil)
 
-		for !(msg.IsEmpty() && warn.IsEmpty()) {
+		for !warn.IsEmpty() {
 			page, file, line := "", "", ""
 			if w := warn.RemoveFirst(); w != nil {
 				page, file, line = w.PageNo(), w.File().RelFileName(), w.LineNo()
 			}
 
-			consumer(idS, msg.RemoveFirst(), page, file, line)
+			consumer(idS, msg, page, file, line)
+			msg = ""
 		}
 
 		return nil

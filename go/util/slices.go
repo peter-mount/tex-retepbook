@@ -27,29 +27,39 @@ func IsNil(v any) bool {
 
 func SortSliceInsensitive(l [][]string, s, e int) func(i, j int) bool {
 	return func(i, j int) bool {
-		a, b := l[i], l[j]
-		al, bl := len(a), len(b)
-		for ei := s; ei < e; ei++ {
-			if al < ei {
-				return false
-			}
-			if bl < ei {
-				return true
-			}
+		return SortStringsInsensitive(l[i], l[j], s, e)
+	}
+}
 
-			as, bs := strings.ToLower(a[ei]), strings.ToLower(b[ei])
-			switch {
-			case as < bs:
-				return true
-			case as > bs:
-				return false
-			}
-			// move to next element
+// SortStringsInsensitive returns true if string slice a is lexically before slice b between elements s and e.
+// s is the starting index, e is the index after the range to be matched.
+func SortStringsInsensitive(a, b []string, s, e int) bool {
+	al, bl := len(a), len(b)
+	for ei := s; ei < e; ei++ {
+		if al < ei {
+			return false
+		}
+		if bl < ei {
+			return true
 		}
 
-		// To get here all must be >=
-		return false
+		as, bs := strings.ToLower(a[ei]), strings.ToLower(b[ei])
+		switch {
+		case as < bs:
+			return true
+		case as > bs:
+			return false
+		}
 	}
+	return false
+}
+
+// SortableInt takes a string containing an arabic number and returns a string with it containing 6 digits.
+// This allows a numeric string to be sorted in numerical order without having to convert between string,int and string again.
+// Also, "" encodes as 0 by default.
+func SortableInt(s string) string {
+	s = "000000" + s
+	return s[len(s)-6:]
 }
 
 // AppendIfNotPresent appends v to s if s does not contain v

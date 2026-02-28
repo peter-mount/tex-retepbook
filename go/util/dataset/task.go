@@ -94,9 +94,12 @@ func colsMatch(colIds []int, r1, r2 DataRow) bool {
 	}
 
 	for _, colId := range colIds {
-		if s := r1.Get(colId); s == "" || s != r2.Get(colId) {
+		if s := r1.Get(colId); s != r2.Get(colId) {
 			return false
 		}
+		//if s := r1.Get(colId); s == "" || s != r2.Get(colId) {
+		//	return false
+		//}
 	}
 
 	// All match at this point

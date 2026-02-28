@@ -228,8 +228,8 @@ func (log *LogFile) Close(ctx context.Context) {
 		Style("File").CellWidth(20).End().
 		Style("Line").CellWidth(3).AlignRight().End().
 		GroupBy("Id").
-		ExcludeDuplicate("Page", "File", "Line").
-		Merge("Line", ", ", "Page", "File").
+		//ExcludeDuplicate("Page", "File", "Line").
+		//Merge("Line", ", ", "Page", "File").
 		Consume(log.warningBreakdown).
 		Build().
 		End().
