@@ -417,8 +417,6 @@
 	\pagestyle{scrheadings}
 	\pagelayout{margin}
 	\setchapterstyle{retep}
-	%% Change chapter style
-	\chapterstyleretep%
 	%% Run any config from the optional parameter
 	\pgfkeys{/retep/book/main/.cd,#1}%
 }
@@ -487,8 +485,8 @@
 	\bookmarksetup{startatroot}%
 	%% Set normal page style, our chapter style and wide layout
 	\pagestyle{scrheadings}%
-	\chapterstyleretep%
 	\pagelayout{wide}
+	\setchapterstyle{retep}
 	%% Default paper
 	\pgfqkeys{/retep/paper}{default}%
 }
