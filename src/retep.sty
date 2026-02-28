@@ -656,14 +656,15 @@
 \DeclareCaptionFormat{margin}{\@margin@par #1#2#3}
 
 %% Declare a new caption style for lstlistings
+%% Params are: label, sep, text
 \newsavebox\mycap
 \DeclareCaptionFormat{llap}{%
-	\begin{lrbox}{\mycap}%
-	\begin{minipage}{\marginparwidth}%
-	\@margin@par #1#2#3%
-	\end{minipage}%
-	\end{lrbox}%
-	\marginnote[0.2cm]{\usebox\mycap}%
+\begin{lrbox}{\mycap}%
+\begin{minipage}{\marginparwidth}%
+\@margin@par #1#2#3%
+\end{minipage}%
+\end{lrbox}%
+\marginnote[0.2cm]{\usebox\mycap}%
 }
 
 %% Declare the object set to raggedright
@@ -713,8 +714,8 @@
 %%STOPMACRO
 %% Captions for the ``margin'' layout
 \NewDocumentCommand{\marginfloatsetup}{}{%
-	%%MINISEC Two sided documents
-	\if@twoside%
+%	%%MINISEC Two sided documents
+%	\if@twoside%
 	%% Captions for figures
 	\floatsetup[figure]{%
 		style=retepfloat,%
@@ -820,6 +821,7 @@
 		format=llap,%
 		singlelinecheck=no,%
 		belowskip=-0.6cm,%
+	indention=-10pt,
 	}%
 }
 
@@ -1434,8 +1436,9 @@ November\or December\fi\space\number\year}
 \ProcessOptions\relax
 
 %%STOPMACRO
-\let\thmname\relax % Workaround to get rid of an annoying error
-\RequirePackage{amsthm} % Needed by cleveref
+\undef\openbox % Workaround to avoid a nasty error
+\RequirePackage{amsmath} % Improved mathematics
+\RequirePackage{amsthm} % Improved mathematics & needed by cleveref
 \RequirePackage{varioref}
 \RequirePackage{hyperref}
 \RequirePackage[capitalise,nameinlink,noabbrev]{cleveref}
@@ -1872,6 +1875,7 @@ November\or December\fi\space\number\year}
 \newcommand{\eqnameshort}{Eq.}
 \newcommand{\defname}{Definition}
 \newcommand{\assumname}{Assumption}
+\undef\thmname % Workaround to get rid of an annoying error
 \newcommand{\thmname}{Theorem}
 \newcommand{\propname}{Proposition}
 \newcommand{\lemmaname}{Lemma}
