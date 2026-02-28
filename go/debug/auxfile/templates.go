@@ -39,6 +39,8 @@ func init() {
 				<td>{{.Page}}</td>
 				<td>{{expandTex .Title}}</td>
 			</tr>
+		{{- else}}
+			<tr><td></td><td></td><td></td><td>No ToC</td></tr>
 		{{- end }}
 	</tbody>
 </table>
@@ -61,6 +63,8 @@ func init() {
 			{{- end -}}
 		</tr>{{ $class = "" -}}
 	{{- end}}
+{{- else}}
+	<tr><td>No results</td>{{range sequence 1 (len $c.Headers)}}<td>&nbsp;</td>{{end}}</tr>
 {{- end}}`)
 
 }
