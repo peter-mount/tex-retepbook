@@ -6,14 +6,16 @@ include ../../Makefile.common
 all: coverpage1.pdf coverpage2.pdf
 
 %.pdf: %.tex
-	@$(call LOG,"PDFLATEX DRAFT","$<")
-	@- $(call EXEC,$(PDFLATEX_DRAFT) $< || true)
-	@$(call LOG,"PDFLATEX","$<")
-	@$(call EXEC,$(PDFLATEX) $< || true)
+	@# These make it easier to parse the build log
+	@echo
+	@echo "Compiling example $<"
+	@echo
+	@#
+	-$(PDFLATEX_DRAFT) $< || true
+	$(PDFLATEX) $< || true
 
 clean:
-	@$(call LOGPWD,"CLEAN")
-	@$(call EXEC,$(RM) \
+	-$(RM) \
 		*.pdf \
 		*.log *.aux *.spl \
 		*.glo *.idx *.toc \
@@ -23,4 +25,4 @@ clean:
 		*.dvi *.ps *.hd *.rpi *.notes \
 		*.nls \
 		*.xdy *.mw *.nlo *.bcf \
-		*.tlt)
+		*.tlt

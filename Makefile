@@ -1,4 +1,6 @@
 
+#MAKEFLAGS=-s
+
 LOG_FILE=make.log
 include Makefile.common
 
@@ -7,13 +9,13 @@ include Makefile.common
 all: clean build deploy
 
 clean:
-	@$(MAKEQUIET) -C go clean
-	@$(MAKEQUIET) -C src clean
-	@$(MAKEQUIET) -C documentation clean
-	@rm -f $(LOG_FILE)
+	@$(MAKE) -C go clean
+	@$(MAKE) -C src clean
+	@$(MAKE) -C documentation clean
+	-rm -f $(LOG_FILE)
 
 build:
-	@$(RM) -f $(LOG_FILE)
+	$(RM) -f $(LOG_FILE)
 	@$(MAKE) -C go
 	@$(MAKE) -C src
 	@$(MAKE) -C documentation book
@@ -25,5 +27,5 @@ deploy:
 
 
 debug:
-	make -C go clean all
+	@$(MAKE) -C go clean all
 	./texdebug debug documentation/*.log

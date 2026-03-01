@@ -4,8 +4,7 @@ include ../Makefile.common
 all: $(BUILD)/content.tex
 
 clean:
-	@$(call LOGPWD,"CLEAN")
-	@$(call EXEC,$(RM) -rf $(BUILD))
+	-$(RM) -rf $(BUILD)
 
 $(BUILD)/content.tex:\
 		retep.sty \
@@ -21,10 +20,9 @@ $(BUILD)/content.tex:\
 		retep-paper.sty \
 		retep-part.sty\
 		retep-programming.sty
-	@$(call LOG,"TEXDEBUG","gendoc $(BUILD)")
-	@$(TEXDEBUG) gendoc -o $(BUILD) $^
+	$(TEXDEBUG) gendoc -o $(BUILD) $^
 
 # Version with -d to generate distribution files
-#	@$(TEXDEBUG) TEXDEBUG -o $(BUILD) -d $(DIST) $^
+#	$(TEXDEBUG) TEXDEBUG -o $(BUILD) -d $(DIST) $^
 
 #	@$(call EXEC,$(PARSEDOC) -o $@ -d $(DIST) $^)

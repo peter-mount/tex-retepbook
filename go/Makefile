@@ -4,21 +4,13 @@ include ../Makefile.common
 all: test $(TEXDEBUG)
 
 clean:
-	@$(call LOGPWD,"GO CACHE","CLEAN")
-	@#go cache clean
-	@$(call LOGPWD,"CLEAN")
-	@$(call EXEC,$(RM) $(TEXDEBUG))
+	-$(RM) $(TEXDEBUG)
 
-
-#%% \section{Source documentation generation}
-#%% Our custom tool to generate documentation from \teX source files
 $(TEXDEBUG): bin/main.go $(wildcard **/*.go)
-	@$(call LOG,"GO BUILD", "$@")
-	@go build -o $@ $<
+	go build -o $@ $<
 
 test:
-	@$(call LOG,"GO TEST")
-	@go test \
+	go test \
 		github.com/peter-mount/retep/go/debug/auxfile \
 		github.com/peter-mount/retep/go/debug/idxfile \
 		github.com/peter-mount/retep/go/debug/logfile \

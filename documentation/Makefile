@@ -12,4 +12,4 @@ examples:
 	@$(MAKE) -C examples all
 
 cleanexamples:
-	@$(MAKEQUIET) -C examples clean
+	@$(MAKE) -C examples clean

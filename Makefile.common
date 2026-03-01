@@ -13,7 +13,9 @@ SHELL=/bin/bash
 # $(call MKDIR,directory)
 MKDIR=if [ ! -d "${1}" ];then $(call LOG,"MKDIR",${1});mkdir -p "${1}";fi
 
-MAKE=make -s
+# make command
+MAKE=make
+# Used to not show we are entering a directory
 MAKEQUIET=$(MAKE) --no-print-directory
 
 # Command name and arguments to invoke pdflatex both in final and draft modes
@@ -23,10 +25,13 @@ PDFLATEX_DRAFT=$(PDFLATEX) -draftmode
 
 # Log to the console.
 # $(call LOG,key,value)
-LOG=(printf "%-14s %s\n" ${1} ${2})| tee -a $(LOG_FILE)
+#LOG=(printf "%-14s %s\n" ${1} ${2})| tee -a $(LOG_FILE)
+LOG=(printf "%-14s %s\n" ${1} ${2})
 
-LOGPWD=(printf "%-14s " ${1};basename $$(pwd))| tee -a $(LOG_FILE)
+#LOGPWD=(printf "%-14s " ${1};basename $$(pwd))| tee -a $(LOG_FILE)
+LOGPWD=(printf "%-14s " ${1};basename $$(pwd))
 
 # Execute a command and send all output to the log file
 # $(call EXEC,command args)
-EXEC=(${1}) >>$(LOG_FILE) 2>&1
+#EXEC=(${1}) >>$(LOG_FILE) 2>&1
+EXEC=(${1})
