@@ -36,17 +36,18 @@ On my machine I have the sources linked into tex-live.
 Presuming this repository is checkout in the directory `/home/peter/area51/retep/`
 then the following points tex-live to it.
 
-    sudo mkdir -p /usr/local/share/texmf/tex/latex
-    cd /usr/local/share/texmf/tex/latex
+    sudo mkdir -p /usr/local/texlive/texmf-local/tex/latex
+    cd /usr/local/texlive/texmf-local/tex/latex
     sudo ln -s /home/peter/area51/retep/src/ retep
-    mktexlsr
+    sudo mktexlsr
+
+Your setup may vary
 
 ### Adding new packages
 
-Whenever I add a new package to the repository, the first time it's been created I have to run the following for tex-live to know about it.
+Whenever I add a new package to the repository, the first time it's been created I have to run mktextlsr tex-live to know about it.
 
-    cd /usr/local/share/texmf/tex/latex
-    mktexlsr
+    sudo mktexlsr
 
 ## Building
 
@@ -57,17 +58,14 @@ To build simply run make:
 This will generate:
 * `dist`    directory containing the stripped version of the packages.
 * `build`   directory containing .tex files containing the implementation documentation included in the main documentation.
-* `retep.pdf` documentation in PDF format using A5 paper
-* `retep-print.pdf` documentation in PDF format suitable for printing duplex on A4 paper. Each physical sheet contains 4 pages.
+* Under documentation:
+  * `retep.pdf` documentation in PDF format using A5 paper
+  * `retep-print.pdf` documentation in PDF format suitable for printing duplex on A4 paper. Each physical sheet contains 4 pages.
 
-The aux files also exist in the repositories root directory.
-
-To remove these files, directories and aux files:
+To remove all aux generated files, directories and aux files:
 
     make clean
 
 ### Other targets
 
 * `make clean all` clean and then build in one step
-* `make realclean` remove the compiled go tool as well as running `clean`
-* `make realclean all` if the build tool needs rebuilding, or it's not detecting a source change under the go directory
