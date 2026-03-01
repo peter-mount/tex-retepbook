@@ -7,7 +7,6 @@ import (
 	"github.com/peter-mount/retep/go/util"
 	"html"
 	"html/template"
-	"iter"
 	"strings"
 	"time"
 )
@@ -112,7 +111,7 @@ var (
 // start is not provided,
 // more than 3 integers provided,
 // step is invalid, e.g. negative when start<end or positive when start>end
-func sequence(pos ...int) (iter.Seq[int], error) {
+func sequence(pos ...int) ([]int, error) {
 	var start, end, step int
 	switch len(pos) {
 	case 1:
@@ -128,24 +127,19 @@ func sequence(pos ...int) (iter.Seq[int], error) {
 		return nil, sequenceError
 	}
 
+	var r []int
 	switch {
 	case start < end && step > 0:
-		return func(yield func(int) bool) {
-			for i := start; i < end; i = i + step {
-				if !yield(i) {
-					return
-				}
-			}
-		}, nil
+		for i := start; i < end; i = i + step {
+			r = append(r, i)
+		}
+		return r, nil
 
 	case start > end && step < 0:
-		return func(yield func(int) bool) {
-			for i := start; i > end; i = i + step {
-				if !yield(i) {
-					return
-				}
-			}
-		}, nil
+		for i := start; i > end; i = i + step {
+			r = append(r, i)
+		}
+		return r, nil
 
 	default:
 		return nil, sequenceError
