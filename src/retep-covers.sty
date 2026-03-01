@@ -3,6 +3,7 @@
 \RequirePackage{retep-color}
 \RequirePackage{pgfkeys}
 \RequirePackage{tikz}
+\RequirePackage{retep}
 \usetikzlibrary{math,graphs,shapes.misc,positioning,arrows.meta}
 
 %%STOPMACRO
@@ -215,6 +216,93 @@
 	spine background={black},
 	spine color={white},
 	logo={},
+%%STOP
+}
+%%START
+
+%%STOPMACRO
+%%DEFMACRO \retepSimpleCover
+%%SYNOPSIS
+%% description Simple style based loosly on the style used by the tkz-doc package by Alain Matthes.
+%% description This page has a light blue background with the subject and title at the top, author and publishers at the bottom. The spine is in a darker blue with optional text in light blue centered vertically.
+%% description There is space for an image at the cover's center.
+%% syntax \retepSimpleCover[options]
+%%END
+\newcommand{\retepSimpleCover}[1][]{
+	\pgfkeys{/retep/covers/simple/.cd,#1}
+	\begin{tikzpicture}[%
+		remember picture, overlay,scale=1, inner sep=0pt,
+		font=\cabin,
+		background/.style={color=\retep@cover@simple@background},
+		foreground/.style={color=\retep@cover@simple@oreground,align=center},
+		spine background/.style={color=\retep@cover@simple@spine@bkg},
+		spine foreground/.style={color=\retep@cover@simple@spine@col, rotate=90},
+	]%
+		%% Main page background
+		\fill[background]
+			(current page.south east) -- (current page.south west)
+			-- (current page.north west) -- (current page.north east)
+			-- cycle;
+		%% Logo origin is at the center of the main page background
+		\node[xshift=1.5cm] at (current page.center) {\retep@cover@simple@logo};
+		%% Subject title centered at top, author and publisher at the bottom
+		\path[foreground] (current page.north)
+			+(1.5cm,-1.5cm) node {\Large \retep@cover@simple@subject}
+			+(1.5cm,-3cm) 	node {\Huge\textbf \retep@cover@simple@title};
+		\path[foreground] (current page.south)
+			+(1.5cm,+3cm)	node {\Huge\textbf \retep@cover@simple@author}
+			+(1.5cm,+1.5cm)	node {\Large \retep@cover@simple@publisher};
+		%% The spine with the documents title centered and vertically drawn
+		\fill[spine background] (current page.south west) +(3cm,0)
+			-- (current page.south west)
+			-- (current page.north west)
+			-- +(3cm,0)
+			-- cycle;
+		\path (current page.west) +(1.8cm,0)
+			node[spine foreground] {\HUMONGOUS\textbf \retep@cover@simple@spine@text};
+	\end{tikzpicture}
+}
+
+%%STOP
+\pgfkeys{
+%%START
+	/retep/covers/simple/.cd,
+	%%
+	background/.store in={\retep@cover@simple@background},%% The background colour of the cover page
+	%%
+	text color/.store in={\retep@cover@simple@foreground},%% The text colour in the body
+	%%
+	spine background/.store in={\retep@cover@simple@spine@bkg},%% The spine background colour
+	%%
+	spine color/.store in={\retep@cover@simple@spine@col},%% The text colour in the spine
+	%%
+	logo/.store in={\retep@cover@simple@logo},% Logo to display
+	%%
+	subject/.store in={\retep@cover@simple@subject},% Subject
+	title/.store in={\retep@cover@simple@title},% Title
+	author/.store in={\retep@cover@simple@author},% Author
+	publisher/.store in={\retep@cover@simple@publisher},% Publisher
+	spine text/.store in={\retep@cover@simple@spine@text},% Spine text
+	%% Initial settings
+	blue/.style={
+		background={coverLightBlue},
+		text color={MidnightBlue},
+		spine background={MidnightBlue},
+		spine color={coverLightBlue},
+	},
+	red/.style={
+		background={white},
+		text color={retepheadingred},
+		spine background={meeusRed},
+		spine color={white},
+	},
+	blue,
+	logo={},
+	subject={\docSubject},
+	title={\docTitle},
+	author={\docAuthor},
+	publisher={\docPublishers},
+	spine text={},
 %%STOP
 }
 %%START

@@ -3,7 +3,7 @@ include ../../Makefile.common
 
 .PHONY: all clean
 
-all: coverpage1.pdf coverpage2.pdf
+all: $(patsubst %.tex, %.pdf, $(wildcard *.tex))
 
 %.pdf: %.tex
 	@# These make it easier to parse the build log

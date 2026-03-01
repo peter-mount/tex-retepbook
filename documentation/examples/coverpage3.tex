@@ -1,0 +1,36 @@
+\documentclass{retepbook}[a5paper]
+\RequirePackage{retep-covers}
+\RequirePackage{pgfornament}
+
+\subject{Some subject}
+\title{Example Book Title}
+\author{A. N. Other}
+\publishers{Some publisher}
+
+% Size of logo
+\def\framesize{2 cm}
+
+\def\demoLogo{
+    \begin{tikzpicture}[remember picture, overlay,color=white,transform shape,every node/.style={inner sep=0pt}]
+        % Origin is the center of the main page content
+        \node[minimum size=11cm] (vecbox) {\includegraphics{../media/a5books}};
+        \node[anchor=north west,color=MidnightBlue] at (vecbox.north west)
+            {\pgfornament[width=2cm]{61}};
+        \node[anchor=north east,color=MidnightBlue] at (vecbox.north east)
+            {\pgfornament[width=2cm,symmetry=v]{61}};
+        \node[anchor=south west,color=MidnightBlue] at (vecbox.south west)
+            {\pgfornament[width=2cm,symmetry=h]{61}};
+        \node[anchor=south east,color=MidnightBlue] at (vecbox.south east)
+            {\pgfornament[width=2cm,symmetry=c]{61}}
+    \end{tikzpicture}
+}
+
+\begin{document}
+
+    \retepSimpleCover[%
+        red,
+        spine text={Spine text},
+        logo={\demoLogo},
+    ]
+
+\end{document}
