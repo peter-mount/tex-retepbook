@@ -4,7 +4,6 @@ import (
 	"context"
 	"github.com/peter-mount/retep/go/util"
 	"github.com/peter-mount/retep/go/util/regex"
-	"slices"
 	"strings"
 )
 
@@ -103,7 +102,7 @@ func (e *Entry) Encode() *IndexRow {
 	}
 
 	// Init Class to be "" for each entry in r.Row
-	r.Class = slices.Repeat([]string{""}, len(r.Row))
+	r.Class = make([]string, len(r.Row))
 
 	return r
 }
