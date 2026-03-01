@@ -162,24 +162,28 @@
 	spine foreground/.style={color=\retep@cover@meeus@spine@col, rotate=90},
 	align right/.style={align=flush right,anchor=east},
 ]%
+	%% Main page background
 	\fill[background]
 		(current page.south east) -- (current page.south west)
 		-- (current page.north west) -- (current page.north east)
 		-- cycle;
+	%% The equation, repeated 3 times
 	\path[equation] (current page.north west)
 		+(6.3cm,-0.65cm) node {\HUGE\retep@cover@meeus@eq}
 		+(8.5cm,-3.375cm) node {\HUGE\retep@cover@meeus@eq}
 		+(11.25cm,-5.875cm) node {\HUGE\retep@cover@meeus@eq};
+	%% Author is right aligned at the center of the page
+	\path[foreground,align right,anchor=mid east] (current page.east) +(-1cm,0) node {\Huge\textbf \docAuthor};
+	%% Logo origin is 1cm in from south east corner of the main content
+	\path[equation] (current page.south west) +(4cm,1cm) node {\retep@cover@meeus@logo};
+	%% The spine with the documents title centered and vertically drawn
 	\fill[spine background] (current page.south west) +(3cm,0)
 		-- (current page.south west)
 		-- (current page.north west)
 		-- +(3cm,0)
 		-- cycle;
 	\draw[color=white,line width=1mm] (current page.south west) +(3cm,0) -- +(3cm,21cm);
-	\path (current page.south west) +(1.8cm,10.5cm) node[spine foreground] {\HUMONGOUS\textbf \docTitle};
-	\path[foreground,align right] (current page.south east) +(-1cm,11.5cm) node {\Huge\textbf \docAuthor};
-	%% Logo origin is 1cm in from south east corner of the main content
-	\path[equation] (current page.south west) +(4cm,1cm) node {\retep@cover@meeus@logo};
+	\path (current page.west) +(1.8cm,0) node[spine foreground] {\HUMONGOUS\textbf \docTitle};
 \end{tikzpicture}
 }
 
