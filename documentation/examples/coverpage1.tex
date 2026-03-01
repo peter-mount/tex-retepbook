@@ -1,33 +1,36 @@
 \documentclass{retepbook}[a5paper]
-\RequirePackage{tikz}
-\usetikzlibrary{math,graphs,shapes.misc,positioning,arrows.meta}
+\RequirePackage{retep-covers}
+\RequirePackage{pgfornament}
 
 \title{Example Book Title}
 \author{A. N. Other}
 
-% Equation shown across the front cover
-\def\equation{$v = 42.1219\sqrt{\frac{1}{r}-\frac{1}{2a}}$}
+% Size of logo
+\def\framesize{8 cm}
+
+% Demo logo, from pgfornament.pdf Page 28 Fig 35
+\def\demoLogo{
+\begin{tikzpicture}[remember picture, overlay,color=white,transform shape,every node/.style={inner sep=0pt}]
+    % Origin (0,0) is 1cm in from south east corner of red body, so we want 1cm to the right of that
+    % then add half the frame size to get the center
+    \path (1cm,0) +(0.5*\framesize,0.5*\framesize) node[minimum size=\framesize] (vecbox){};
+    //
+    \node[anchor=north west] at (vecbox.north west) {\pgfornament[width=0.2*\framesize]{63}};
+    \node[anchor=north east] at (vecbox.north east) {\pgfornament[width=0.2*\framesize,symmetry=v]{63}};
+    \node[anchor=south west] at (vecbox.south west) {\pgfornament[width=0.2*\framesize,symmetry=h]{63}};
+    \node[anchor=south east] at (vecbox.south east) {\pgfornament[width=0.2*\framesize,symmetry=c]{63}};
+    \node[anchor=north] at (vecbox.north)           {\pgfornament[width=0.6*\framesize,symmetry=h]{46}};
+    \node[anchor=south] at (vecbox.south)           {\pgfornament[width=0.6*\framesize]{46}};
+    \node[anchor=north,rotate=90] at (vecbox.west)  {\pgfornament[width=0.6*\framesize,symmetry=h]{46}};
+    \node[anchor=north,rotate=-90] at (vecbox.east) {\pgfornament[width=0.6*\framesize,symmetry=h]{46}};
+    \node[inner sep=6pt] (text) at (vecbox.center)  {\Huge Examples};
+    \node[anchor=north] at (text.south)             {\pgfornament[width=0.5*\framesize]{75}};
+    \node[anchor=south] at (text.north)             {\pgfornament[width=0.5*\framesize,symmetry=h]{75}};
+\end{tikzpicture}
+}
 
 \begin{document}
 
-\begin{tikzpicture}[remember picture, overlay,scale=1, inner sep=0pt]
-    \fill [color=red!70!black]
-        (current page.south east) -- (current page.south west)
-        -- (current page.north west) -- (current page.north east)
-        -- cycle;
-    \path (current page.north west)
-        +(6.3cm,-0.65cm) node [color=white] {\HUGE\equation}
-        +(8.5cm,-3.375cm) node [color=white] {\HUGE\equation}
-        +(11.25cm,-5.875cm) node [color=white] {\HUGE\equation}
-    \fill [color=black]
-        (current page.south west) +(3cm,0)
-        -- (current page.south west)
-        -- (current page.north west)
-        -- +(3cm,0)
-        -- cycle;
-    \draw [color=white,line width=1mm] (current page.south west) +(3cm,0) -- +(3cm,21cm);
-    \path (current page.south west) +(1.8cm,10.5cm) node [color=white, rotate=90] {\HUMONGOUS\textbf \docTitle};
-    \path (current page.south east) +(-1cm,9.5cm) node [color=black,align=flush right,anchor=east] {\Huge\textbf \docAuthor};
-\end{tikzpicture}
+    \retepMeeusCover[logo={\demoLogo}]
 
 \end{document}

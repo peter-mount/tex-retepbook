@@ -1,12 +1,12 @@
+%% A package which provides a selection of cover pages for use with PDF documents
 \ProvidesPackage{retep-covers}
-\RequirePackage{retep}
-\usepackage{moresize}
 \RequirePackage{retep-color}
+\RequirePackage{pgfkeys}
+\RequirePackage{tikz}
+\usetikzlibrary{math,graphs,shapes.misc,positioning,arrows.meta}
 
-%----------------------------------------------------------------------------------------
-% Defines several cover pages for documents
-%----------------------------------------------------------------------------------------
-
+%%STOPMACRO
+%% Show the subject, title and subtitle in a standard way used as a default in some cover styles
 \newcommand{\retepcovers@defaultTitle}{%
 \begin{center}%
 \ifblank{\@subject}{}{{\huge\@subject}\\[0.5cm]}%
@@ -15,44 +15,39 @@
 \end{center}%
 }
 
-
-% Default show Volume if one is set and/or an edition label if one is also set.
-% This uses Arabic numbers for volume numbers
-%
-% Volume will be shown first then edition below it.
+%% Shows the documents Edition if defined
 \newcommand{\retepcovers@defaultEdition}{\ifblank{\@edition}{}{\Large\textbf{\@edition}}}
-\newcommand{\retepcovers@defaultVolume}{
-	\ifblank{\@volume}{\retepcovers@defaultEdition}{%
-		\Large\textbf{Volume \@volume}%
-		\ifblank{\@edition}{}{\\[0.25cm]\retepcovers@defaultEdition}%
-	}%
-}
 
+%% The default organisation, defaults to publishers
 \newcommand{\retepcovers@defaultOrg}{\Large\@publishers}
 
+%% The default author
 \newcommand{\retepcovers@defaultAuthor}{\Large\@author}
 
-%----------------------------------------------------------------------------------------
-% \retepPlainCover	plain page consisting of just a background colour
-%----------------------------------------------------------------------------------------
-\newkeycommand\retepPlainCover[%
-	% font for text
-	font=\cabin,%
-	scale=1,%
-	% tikz code at start and end of page
-	begin=,end=,%
-	% code to run after page but before end
-	overlay=,%
-	% Page background
-	background=white,%
-][0]{
-\begin{tikzpicture}[remember picture, overlay,scale=\commandkey{scale}, inner sep=0pt,font=\commandkey{font}]
-	\commandkey{begin}%
-	\fill [color=\commandkey{background}] (current page.north west) -- (current page.north east) -- (current page.south east) -- (current page.south west) -- cycle;
-	\commandkey{overlay}%
-	\commandkey{end}%
+%%STOPMACRO
+%%DEFMACRO \retepPlainCover
+%%SYNOPSIS
+%% description Renders a plain page consisting of just a single background colour
+%%      syntax \retepPlainCover[options]
+%%    optional {options} tikz configuration where:
+%%      option {background} Background colour, default is white
+%%END
+\newcommand{\retepPlainCover}[1][]{
+\pgfkeys{/retep/covers/plain/.cd,#1}
+\begin{tikzpicture}[remember picture, overlay,scale=1, inner sep=0pt, background=white, #1]
+	\fill [color=\retep@cover@plain@background] (current page.north west) -- (current page.north east) -- (current page.south east) -- (current page.south west) -- cycle;
 \end{tikzpicture}
 }
+
+%%STOP
+\pgfkeys{
+%%START
+	/retep/covers/plain/.cd,
+	background/.store in={\retep@cover@plain@background},
+	background/.initial={white},
+%%STOP
+}
+%%START
 
 %----------------------------------------------------------------------------------------
 % Graph paper
@@ -66,255 +61,156 @@
 %	\draw [color=cornflower!50, step=1in, thick] (current page.south west) grid (current page.north east);
 %}
 
-%----------------------------------------------------------------------------------------
-% \retepBookCover	Our default front cover
-%
-% TODO retest this scale=1 for A4
-%----------------------------------------------------------------------------------------
-\newkeycommand\retepBookCover[%
-	% --------------------------------------------------------------------------------------------------------------
-	% Page scale, default 1 is for A4. For A5 use 0.704, A6 0.5, A3 1.414
-	% Look at kao.sty for scales for other pages but this is effectively \vscale dimension minus the mm unit
-	scale=1,%
-	% --------------------------------------------------------------------------------------------------------------
-	% font for text
-	font=\cabin,%
-	% --------------------------------------------------------------------------------------------------------------
-	% Optional content to be included in the main section before the titles, logo & image.
-	%
-	% This will have the origin (0,0) at the top left of the availabel space and can use anything within the
-	% bounds (0,0)(18,-21).
-	%
-	% Anything outside this will be cleared by the margin, except when x>18 which will be close to the page edge
-	% so some printers could clip this.
-	content=,%
-	% --------------------------------------------------------------------------------------------------------------
-	% Title section, defaults to title and subtitle
-	title={\retepcovers@defaultTitle},%
-	% Logo section, if supported
-	logo={},%
-	% image section, if supported
-	image={},%
-	% --------------------------------------------------------------------------------------------------------------
-	% These default to specific text but can be overridden
-	%
-	% Top margin: 		Range (0,4)-(17.75,0)
-	%					You could blank these and use the header hook to render over that range instead, but
-	%					you should keep this within the range (0,4)-(17.75,0.25) to keep some margin with main content
-	%
-	% Orginisation section, on the top left of the page
-	org={\retepcovers@defaultOrg},%
-	% Volume text at the top right of the page, default is to show one if volume and/or edition is set
-	volume={\retepcovers@defaultVolume},%
-	%
-	% Hook to render in the header, done after org & volume
-	header=,%
-	%
-	% Bottom margin:	Range (0,-21)-(17.75,-24)
-	%					You could blank these and use the header hook to render over that range instead, but
-	%					you should keep this within the range (0,-21.25)-(17.75,-24) to keep some margin with main content
-	%
-	% Publishers at the bottom left
-	publishers={\retepcovers@defaultOrg},%
-	% Authors at the bottom right
-	author={\retepcovers@defaultAuthor},%
-	%
-	% Hook to render in the footer, done after publishers and author
-	footer=,%
-	% --------------------------------------------------------------------------------------------------------------
-	% Extreme customisation options...
-	%
-	% Margin colour name, use this to change the main colour
-	border=titleborderfill,%
-	%
-	% Page background colour name, effectively the colour of the main content section, defaults to white
-	background=white,%
-	% --------------------------------------------------------------------------------------------------------------
-	% tikz code to use after setting background colour but before any other content
-	begin=,%
-	% These two will be able to overlay over everything on the page.
-	%
-	% tikz code to use at the end after we finish rendering but before the end.
-	overlay=,%
-	% tikz code to use at the end after we have finished rendering, and after overlay.
-	end=,%
-	% --------------------------------------------------------------------------------------------------------------
-][0]{
-\begin{tikzpicture}[
-	remember picture, overlay, inner sep=0pt,
-	% Font for the cover page
-	font=\commandkey{font},
-	% --------------------------------------------------------------------------------------------------------------
-	% Page scale, see params on values, A3=1.414, A4=1, A5=0.704, A6 0.5 - effectively \vscale dimension minus the mm unit
-	scale=\commandkey{scale},
-	% --------------------------------------------------------------------------------------------------------------
-	% Shift origin down 2cm so the main content starts from (0,0) downwards.
-	% Page content would then be (-2,5)(18,-24) with a small margin inside the page
-	% Main usable content (0,0)(18,-21)
-	yshift=-2cm,
-	% --------------------------------------------------------------------------------------------------------------
-	% Styles
-	%
-	% text width		measured in mm but use \vscale instead of mm so it's scaled correctly to the page size
-	% --------------------------------------------------------------------------------------------------------------
-	% page background
-	pageBackground/.style={color=\commandkey{background}},
-	%
-	% margin colour
-	margin/.style={color=\commandkey{border}},
-	% --------------------------------------------------------------------------------------------------------------
+%%STOPMACRO
+%%DEFMACRO \retepBookCover
+%%SYNOPSIS
+%% description Our default front cover
+%%END
+%\newcommand{\retepBookCover}[1][]{%
+%\begin{tikzpicture}[
+%	remember picture, overlay, inner sep=0pt,
+	%% Font for the cover page
+%	font=\cabin,
+	%% Page scale, see params on values, A3=1.414, A4=1, A5=0.704, A6 0.5 - effectively \vscale dimension minus the mm unit
+%	scale=0.704,
+	%% Shift origin down 2cm so the main content starts from (0,0) downwards.
+	%% Page content would then be (-2,5)(18,-24) with a small margin inside the page Main usable content (0,0)(18,-21)
+%	yshift=-2cm,
+	%%
+	%% page background
+%	pageBackground/.style={color=white},
+	%% margin colour
+%	margin/.style={color=titleborderfill},
 	% Image section, center of main page, 17x9 cm on A4, can bleed over logo below for full page
-	imageSection/.style={anchor=north west, text width=170\vscale, align=flush left},
-	% --------------------------------------------------------------------------------------------------------------
-	% Logo section, below and above image, 17x7 cm on A4. If this bleeds it will go over the footer
-	logoSection/.style={anchor=north west, text width=170\vscale, align=flush left},
-	% --------------------------------------------------------------------------------------------------------------
-	% Titles of the document, above Image
-	titleSection/.style={anchor=north west, text width=170\vscale, align=flush left},
-	% --------------------------------------------------------------------------------------------------------------
-	% Organisation text in top left
-	orgSection/.style={anchor=north west, text width=180\vscale},
-	% --------------------------------------------------------------------------------------------------------------
-	% Volume section at top right
-	volumeSection/.style={anchor=north east, text width=60\vscale, align=flush right},
-	% --------------------------------------------------------------------------------------------------------------
-	% Publishers left hand side of bottom border
-	publishersSection/.style={anchor=north west, text width=90\vscale, align=flush left},
-	% --------------------------------------------------------------------------------------------------------------
-	% Authors right hand side of bottom border
-	authorsSection/.style={anchor=north east, text width=90\vscale, align=flush right},
-	% --------------------------------------------------------------------------------------------------------------
-	]
-	% --------------------------------------------------------------------------------------------------------------
-	% Set the page background
-	\fill [pageBackground] (0,-15) rectangle +(19,-6);
-	% --------------------------------------------------------------------------------------------------------------
-	% Optional begin block, will render before any page content but after the page background so beneath any content
-	\commandkey{begin}%
-	% --------------------------------------------------------------------------------------------------------------
-	% Center content	This is 18cm wide with each section allocated a height, but the actual content can bleed
-	%					to the section underneath.
-	%
-	%	These are drawn with image then logo with titles last so they can bleed as necessary.
-	%
-	%	The heights effectively given are: image 6cm, logo 8cm and titles 7cm.
-	%
-	% Remember the page coordinate system, so bottom right is (+18,-6) for image, as Y goes + upwards
-	%
-	\commandkey{content}%
-	\draw (0,-15) node[imageSection] {\commandkey{image}};
-	\draw (0,-7) node[logoSection]{\commandkey{logo}};
-	\draw (0.2,-.2) node[titleSection] {\commandkey{title}};
-	% --------------------------------------------------------------------------------------------------------------
-	% Here we bleed over the page hence the extreme coords (-3,-27)x(19,4) being outside the page.
-	% The normal usable bounds are (-2,-26)x(18,2). This also covers the central items so if they
-	% bleed into the margins they get covered
-	\fill [margin]
-		(-3,-25) -- (19, -25)		% bottom of page
-		-- (19, -21)				% Top bottom margin
-		-- (0,-21)					% Bottom of left margin
-		-- (0,0)					% Top of left margin
-		-- (19, 0)					% Top margin
-		-- (19, 5.5) -- (-3,5.5)	% top of page
-		-- cycle;
-	% --------------------------------------------------------------------------------------------------------------
-	% Header content
-	%
-	% org can use the entire width - be aware if using volume as well
-	\draw (0,4) node[orgSection] {\commandkey{org}};
-	% volume and/or edition if set when using default content
-	\draw (17.75,4) node[volumeSection] {\commandkey{volume}};
-	\commandkey{header}%
-	% --------------------------------------------------------------------------------------------------------------
-	% Footer content
-	%
-	\draw (17.75,-21.5) node[authorsSection] {\commandkey{author}};
-	\draw (0,-21.5) node[publishersSection] {\commandkey{publishers}};
-	\commandkey{footer}%
-	% --------------------------------------------------------------------------------------------------------------
+%	imageSection/.style={anchor=north west, text width=170\vscale, align=flush left},
+	%% Logo section, below and above image, 17x7 cm on A4. If this bleeds it will go over the footer
+%	logoSection/.style={anchor=north west, text width=170\vscale, align=flush left},
+	%% Titles of the document, above Image
+%	titleSection/.style={anchor=north west, text width=170\vscale, align=flush left},
+	%% Organisation text in top left
+%	orgSection/.style={anchor=north west, text width=180\vscale},
+	%% Volume section at top right
+%	volumeSection/.style={anchor=north east, text width=60\vscale, align=flush right},
+	%% Publishers left hand side of bottom border
+%	publishersSection/.style={anchor=north west, text width=90\vscale, align=flush left},
+	%% Authors right hand side of bottom border
+%	authorsSection/.style={anchor=north east, text width=90\vscale, align=flush right},
+%]
+	%% Set the page background
+%	\fill [pageBackground] (0,-15) rectangle +(19,-6);
+	%% Optional begin block, will render before any page content but after the page background so beneath any content
+%	\commandkey{begin}%
+	%% Center content
+	%% This is 18cm wide with each section allocated a height, but the actual content can bleed to the section underneath.
+	%% These are drawn with image then logo with titles last so they can bleed as necessary.
+	%% The heights effectively given are: image 6cm, logo 8cm and titles 7cm.
+	%% Remember the page coordinate system, so bottom right is (+18,-6) for image, as Y goes + upwards
+%	\commandkey{content}%
+%	\draw (0,-15) node[imageSection] {\commandkey{image}};
+%	\draw (0,-7) node[logoSection]{\commandkey{logo}};
+%	\draw (0.2,-.2) node[titleSection] {\commandkey{title}};
+	%%
+	%% Here we bleed over the page hence the extreme coords (-3,-27)x(19,4) being outside the page.
+	%% The normal usable bounds are (-2,-26)x(18,2). This also covers the central items so if they bleed into the margins they get covered
+%	\fill [margin]
+%		(-3,-25) -- (19, -25)		% bottom of page
+%		-- (19, -21)				% Top bottom margin
+%		-- (0,-21)					% Bottom of left margin
+%		-- (0,0)					% Top of left margin
+%		-- (19, 0)					% Top margin
+%		-- (19, 5.5) -- (-3,5.5)	% top of page
+%		-- cycle;
+	%%
+	%% Header content
+	%%
+	%% org can use the entire width - be aware if using volume as well
+%	\draw (0,4) node[orgSection] {\commandkey{org}};
+	%% volume and/or edition if set when using default content
+%	\draw (17.75,4) node[volumeSection] {\commandkey{volume}};
+%	\commandkey{header}%
+	%%
+	%% Footer content
+%	\draw (17.75,-21.5) node[authorsSection] {\commandkey{author}};
+%	\draw (0,-21.5) node[publishersSection] {\commandkey{publishers}};
+%	\commandkey{footer}%
 	% Uncomment these two lines to get some axes to work out positioning. At the end so they overlay everything
 	%\foreach \y in {-23,...,4} { \draw [color=black] (-2,\y) -- +(1,0) -- +(1,1) -- +(0,1) -- +(0,0) -- +(0.25,0.25) (-1.5,\y+0.5) node [anchor=mid] {\y}; };
 	%\foreach \x in {-1,...,17} { \draw [color=black] (\x,-24) -- +(1,0) -- +(1,1) -- +(0,1) -- +(0,0) -- +(0.25,0.23) (\x+0.5,-23.5) node [anchor=mid] {\x}; };
-	% --------------------------------------------------------------------------------------------------------------
-	% Finish off with the optional overlay and end code blocks which will render over the top of the page
-	\commandkey{overlay}%
-	\commandkey{end}%
-\end{tikzpicture}
-}
+	%% Finish off with the optional overlay and end code blocks which will render over the top of the page
+%	\commandkey{overlay}%
+%	\commandkey{end}%
+%\end{tikzpicture}
+%}
 
-%----------------------------------------------------------------------------------------
-% \retepMeeusCover	Simple style based on the cover of Astronomical Algorithms by Jean Meeus
-%
-% A red background with the title next to the spine, vertically with black background.
-% Space for an image, author & some math on the red section
-%----------------------------------------------------------------------------------------
-\newkeycommand\retepMeeusCover[%
-	% font for text
-	font=\cabin,%
-	scale=1,%
-	% tikz code at start and end of page
-	begin=,end=,%
-	% code to run after page but before end
-	overlay=,%
-	% Equation to show in background
-	equation={$v = 42.1219\sqrt{\frac{1}{r}-\frac{1}{2a}}$},%
-	background=white,%
-][0]{
-\begin{tikzpicture}[remember picture, overlay,scale=\commandkey{scale}, inner sep=0pt,font=\commandkey{font}]
-	\commandkey{begin}%
-	\fill [color=red!70!black]
+%%STOPMACRO
+%%DEFMACRO \retepMeeusCover
+%%SYNOPSIS
+%% description Simple style based on the cover of Astronomical Algorithms by Jean Meeus.
+%% description This page has a red background with the title next to the spine, vertically in white with a black background.
+%% description Space for an image, author & some math on the red section.
+%% syntax \retepMeeusCover[options]
+%%END
+\newcommand{\retepMeeusCover}[1][]{
+\pgfkeys{/retep/covers/meeus/.cd,#1}
+\begin{tikzpicture}[%
+	remember picture, overlay,scale=1, inner sep=0pt,
+	font=\cabin,
+	background/.style={color=\retep@cover@meeus@background},
+	foreground/.style={color=\retep@cover@meeus@eq@foreground},
+	equation/.style={color=\retep@cover@meeus@eq@color},
+	spine background/.style={color=\retep@cover@meeus@spine@bkg},
+	spine foreground/.style={color=\retep@cover@meeus@spine@col, rotate=90},
+	align right/.style={align=flush right,anchor=east},
+]%
+	\fill[background]
 		(current page.south east) -- (current page.south west)
 		-- (current page.north west) -- (current page.north east)
 		-- cycle;
-	\path (current page.north west)
-		+(8cm,-0.75cm) node [color=white] {\HUMONGOUS\commandkey{equation}}
-		+(10cm,-5.75cm) node [color=white] {\HUMONGOUS\commandkey{equation}}
-		+(15cm,-9.75cm) node [color=white] {\HUMONGOUS\commandkey{equation}}
-	\fill [color=black] 
-		(current page.south west) +(3cm,0) -- (current page.south west) 
-		-- (current page.north west) -- +(3cm,0) -- cycle;
-	\draw [color=white,line width=1mm] (current page.south west) +(3cm,0) -- +(3cm,30cm);
-	\path (current page.south west) +(1.8cm,15cm) node [color=white, rotate=90] {\HUMONGOUS\textbf\@title};
-	\path (current page.south east) +(-1cm,15cm) node [color=black,align=flush right,anchor=east] {\Huge\textbf\@author};
-	\commandkey{overlay}%
-	\commandkey{end}%
+	\path[equation] (current page.north west)
+		+(6.3cm,-0.65cm) node {\HUGE\retep@cover@meeus@eq}
+		+(8.5cm,-3.375cm) node {\HUGE\retep@cover@meeus@eq}
+		+(11.25cm,-5.875cm) node {\HUGE\retep@cover@meeus@eq};
+	\fill[spine background] (current page.south west) +(3cm,0)
+		-- (current page.south west)
+		-- (current page.north west)
+		-- +(3cm,0)
+		-- cycle;
+	\draw[color=white,line width=1mm] (current page.south west) +(3cm,0) -- +(3cm,21cm);
+	\path (current page.south west) +(1.8cm,10.5cm) node[spine foreground] {\HUMONGOUS\textbf \docTitle};
+	\path[foreground,align right] (current page.south east) +(-1cm,11.5cm) node {\Huge\textbf \docAuthor};
+	%% Logo origin is 1cm in from south east corner of the main content
+	\path[equation] (current page.south west) +(4cm,1cm) node {\retep@cover@meeus@logo};
 \end{tikzpicture}
 }
 
-%----------------------------------------------------------------------------------------
-% \retepRedBsdCover		Replicates the red BSD developer manuals for TCP/IP by
-%						Prentice-Hall 
-%----------------------------------------------------------------------------------------
-\newkeycommand\retepRedBsdCover[%
-	% font for text
-	font=\cabin,%
-	scale=1,%
-	% tikz code at start and end of page
-	begin=,end=,%
-	% code to run after page but before end
-	overlay=,%
-	% Title section, defaults to title and subtitle
-	title={\retepcovers@defaultTitle},%
-	% Publishers
-	publishers={\retepcovers@defaultOrg},%
-	% Authors
-	author={\retepcovers@defaultAuthor},%
-][0]{
-\begin{tikzpicture}[remember picture, overlay,scale=\commandkey{scale}, inner sep=0pt,font=\commandkey{font}]
-	\commandkey{begin}%
-	\fill [color=red!70!black] (current page.north west) -- (current page.north east) -- (current page.south east) -- (current page.south west) -- cycle;
-	\draw [color=white,line width=4mm]
-		(current page.south west) +(0,6cm) -- +(21cm,6cm)
-		(current page.south west) +(0,10cm) -- +(21cm,10cm);
-	\path (current page.north east) +(-1cm,-1cm) node [color=white,align=flush right,anchor=north east] {\commandkey{title}};
-	\path (current page.south) +(0,8cm) node [color=white,anchor=center] {\commandkey{publishers}};
-	\path (current page.south east) +(-1cm,5cm) node [color=white,align=flush right,anchor=north east] {\commandkey{author}};
-	\commandkey{overlay}%
-	\commandkey{end}%
-\end{tikzpicture}
+%%STOP
+\pgfkeys{
+%%START
+	/retep/covers/meeus/.cd,
+	%%
+	background/.store in={\retep@cover@meeus@background},%% The background colour of the cover page
+	%%
+	text color/.store in={\retep@cover@meeus@eq@foreground},%% The text colour in the body
+	%%
+	equation/.store in={\retep@cover@meeus@eq},%% The equation to show
+	%%
+	equation color/.store in={\retep@cover@meeus@eq@color},%% The equation colour
+	%%
+	spine background/.store in={\retep@cover@meeus@spine@bkg},%% The spine background colour
+	%%
+	spine color/.store in={\retep@cover@meeus@spine@col},%% The text colour in the spine
+	%%
+	spine border/.store in={\retep@cover@meeus@spine@bdr},%% The border between the spine and body
+	%%
+	logo/.store in={\retep@cover@meeus@logo},% Logo to display
+	%% Initial settings
+	background={meeusRed},
+	text color={black},
+	equation={$v = 42.1219\sqrt{\frac{1}{r}-\frac{1}{2a}}$},
+	equation color={white},
+	spine background={black},
+	spine color={white},
+	logo={},
+%%STOP
 }
-
-% Replace any cover page in retepbook with this one
-\newcommand\retepCoverPage[1]{\renewcommand{\retep@titlepage}{\extratitle{#1}}}
-% Same for the frontispiece which is after the cover page
-\newcommand\retepBookFrontispiece[1]{\renewcommand{\retep@frontispiece}{\frontispiece{#1}}}
+%%START
