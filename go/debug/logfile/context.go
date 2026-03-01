@@ -167,13 +167,6 @@ func (log *LogFile) GetCurrentFile() *File {
 func (log *LogFile) exitAllFiles() {
 	if IsContextVerbose() {
 		log.Printf("Context: entered %d, exited %d files\n", log.entered, log.exited)
-
-		if !log.fileStack.IsEmpty() {
-			var s []string
-			for f := range log.fileStack.Drain() {
-				s = append(s, f.RelFileName())
-			}
-			log.Printf("FileStack not empty, draining:\n    %s", strings.Join(s, "\n    "))
-		}
+		log.fileStack.Drain()
 	}
 }
