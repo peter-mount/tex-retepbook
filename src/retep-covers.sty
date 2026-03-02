@@ -381,8 +381,8 @@
 			-- (current page.north west) -- (current page.north east)
 			-- cycle;
 		%% Logo origin is at the center of the main page background
-		%% Logo is (13.5cm,13cm) hence the 6.5cm offset to north west corner
-		\path (current page.west) +(\leftMargin,6.5cm) node[logo] (logo) {};
+		%% Logo is (13.5cm,12cm) hence the 6cm offset to north west corner
+		\path (current page.west) +(\leftMargin,6cm) node[logo] (logo) {};
 		\fill[logo background]
 			(logo.south east) -- (logo.south west)
 			-- (logo.north west) -- (logo.north east)
@@ -403,7 +403,7 @@
 			(title.north west)
 				node[above=\rowSep,title] {\large\bfseries\retep@cover@subject}
 			(logo.south west)
-				node[below=\rowSep,author] {\huge\bfseries\retep@cover@author};
+				node[below=\rowSep,author] {\Large\bfseries\retep@cover@author};
 	\end{tikzpicture}
 }
 
