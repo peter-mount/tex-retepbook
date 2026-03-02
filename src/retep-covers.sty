@@ -7,6 +7,38 @@
 \usetikzlibrary{math,graphs,shapes.misc,positioning,arrows.meta}
 
 %%STOPMACRO
+%%DEFMACRO \bookCoverPage
+%%SYNOPSIS
+%% description Adds a cover page to the document
+%%      syntax \bookCoverPage[options]{cover style}[inside front][rear style][inside rear style]
+%%    optional {options} tikz configuration for the styles:
+%%      option {cover style} Style for the front cover
+%%    optional {inside front} style for inside front, defaults to retepPlainCover
+%%END
+\NewDocumentCommand{\bookCoverPage}{omooo}{
+	\AtBeginDocument{
+		\KOMAoptions{cleardoublepage=plain}
+		%% Add the cover page. The titlepage environment is the one koma uses for maketitle's output.
+		\begin{titlepage}%
+			\csuse{#2}[#1]%
+			%% The cover's verso (reverse). the page style is to ensure we do not show page numbers on this page
+			\clearpage%
+			\pagestyle{empty}%
+			\IfNoValueOrEmptyTF{#3}{\retepPlainCover[#1]}{\csuse{#3}[#1]}%
+		\end{titlepage}%
+	}
+	\AtEndDocument{
+		\KOMAoptions{cleardoublepage=plain}
+		%% Add the cover page. The titlepage environment is the one koma uses for maketitle's output.
+		\begin{titlepage}%
+			\IfNoValueOrEmptyTF{#5}{\retepPlainCover[#1]}{\csuse{#5}[#1]}%
+			\clearpage\pagestyle{empty}%
+			\IfNoValueOrEmptyTF{#4}{\retepPlainCover[#1]}{\csuse{#4}[#1]}%
+		\end{titlepage}%
+	}
+}
+
+%%STOPMACRO
 %% Show the subject, title and subtitle in a standard way used as a default in some cover styles
 \newcommand{\retepcovers@defaultTitle}{%
 \begin{center}%
