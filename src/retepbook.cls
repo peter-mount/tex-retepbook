@@ -350,6 +350,21 @@
 	\printnomenclature
 }
 
+%%DEFMACRO \extratitle
+%% Sets the default extratitle
+\extratitle{
+	\vspace*{4\baselineskip}
+	\begin{center}
+	\ifx\@subject\@empty \else
+	{\usekomafont{subject}{\@subject\par}}%
+	\vskip 3em
+	\fi
+	{\usekomafont{title}{\huge \@title\par}}%
+	\vskip 1em
+	{\ifx\@subtitle\@empty\else\usekomafont{subtitle}{\@subtitle\par}\fi}%
+	\end{center}\par
+}
+
 %%CLEARPAGE
 %%SUBSECTION Configuration keys
 %%LABEL key:retep:book:front
@@ -373,7 +388,6 @@
 	volume/.code={\volume{#1}},% Set the documents volume
 	organization/.code={\organization{#1}},% Set the documents organization
 	%%
-	front cover/.code 2 args={\@retep@fm@frontcover{#1}{#2}},% Sets the documents front cover
 	extratitle/.code={\@retep@fm@frontmatter\extratitle{#1}},% Set the documents extratitle page
 	frontispiece/.code={\@retep@fm@frontmatter\frontispiece{#1}},% Set the documents frontispiece page
 	lowertitleback/.code={\@retep@fm@frontmatter\lowertitleback{#1}},% Set the lower portion of the back of the title page
