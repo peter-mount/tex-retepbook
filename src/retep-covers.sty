@@ -245,7 +245,7 @@
 		+(8.5cm,-3.375cm) node {\HUGE\retep@cover@eq}
 		+(11.25cm,-5.875cm) node {\HUGE\retep@cover@eq};
 	%% Author is right aligned at the center of the page
-	\path[foreground,align right,anchor=mid east] (current page.east) +(-1cm,0) node {\Huge\textbf \docAuthor};
+	\path[foreground,align right,anchor=mid east] (current page.east) +(-1cm,0) node {\Huge\textbf\docAuthor};
 	%% Logo origin is 1cm in from south east corner of the main content
 	\path[equation] (current page.south west) +(4cm,1cm) node {\retep@cover@logo};
 	%% The spine with the documents title centered and vertically drawn
@@ -255,7 +255,7 @@
 		-- +(3cm,0)
 		-- cycle;
 	\draw[spine border] (current page.south west) +(3cm,0) -- +(3cm,21cm);
-	\path (current page.west) +(1.8cm,0) node[spine foreground] {\HUMONGOUS\textbf \docTitle};
+	\path (current page.west) +(1.8cm,0) node[spine foreground] {\HUMONGOUS\textbf\retep@cover@spine@text};
 \end{tikzpicture}
 }
 %%STOP
@@ -304,11 +304,11 @@
 		\node[xshift=1.5cm] at (current page.center) {\retep@cover@logo};
 		%% Subject title centered at top, author and publisher at the bottom
 		\path[foreground] (current page.north)
-			+(1.5cm,-1.5cm) node {\Large \retep@cover@subject}
-			+(1.5cm,-3cm) 	node {\Huge\textbf \retep@cover@title};
+			+(1.5cm,-1.5cm) node {\Large\retep@cover@subject}
+			+(1.5cm,-3cm) 	node {\Huge\textbf\retep@cover@title};
 		\path[foreground] (current page.south)
-			+(1.5cm,+3cm)	node {\Huge\textbf \retep@cover@author}
-			+(1.5cm,+1.5cm)	node {\Large \retep@cover@publisher};
+			+(1.5cm,+3cm)	node {\Huge\textbf\retep@cover@author}
+			+(1.5cm,+1.5cm)	node {\Large\retep@cover@publisher};
 		%% The spine with the documents title centered and vertically drawn
 		\fill[spine background] (current page.south west) +(3cm,0)
 			-- (current page.south west)
@@ -316,7 +316,7 @@
 			-- +(3cm,0)
 			-- cycle;
 		\path (current page.west) +(1.8cm,0)
-			node[spine foreground] {\HUMONGOUS\textbf \retep@cover@spine@text};
+			node[spine foreground] {\HUMONGOUS\textbf\retep@cover@spine@text};
 	\end{tikzpicture}
 }
 

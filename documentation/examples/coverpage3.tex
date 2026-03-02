@@ -2,10 +2,14 @@
 \RequirePackage{retep-covers}
 \RequirePackage{pgfornament}
 
-\subject{Some subject}
-\title{Example Book Title}
-\author{A. N. Other}
-\publishers{Some publisher}
+\subject{retep \LaTeX\ examples}
+\title{\jobname.tex Book Example}
+\edition{\jobname.tex}
+\volume{Volume 1}
+\author{Peter T. Mount}
+\organization{Project Area51\\Loose, Maidstone\\ME15 0AS, United Kingdom}
+\publishers{Project Area51}
+\date{\today}
 
 % Size of logo
 \def\framesize{2 cm}
@@ -25,12 +29,39 @@
     \end{tikzpicture}
 }
 
-\begin{document}
+\bookCoverPage{%
+    red logo,
+    spine text={Spine text},
+    logo={\demoLogo},
+    front cover={\retepSimpleCover},
+}
 
-    \retepSimpleCover[%
-        red,
-        spine text={Spine text},
-        logo={\demoLogo},
+\begin{document}
+    \frontmatter[
+    extratitle={
+        \vspace*{4\baselineskip}
+        \begin{center}
+            \usekomafont{subject}\docSubject\\[2\baselineskip]
+            \usekomafont{title}\huge\docTitle\\
+            \usekomafont{subtitle}\huge\docSubtitle
+        \end{center}
+    },
     ]
 
+    \mainmatter[
+        blank pages=intentionally blank,
+        copy to part reverse,
+    ]
+
+    \chapter{Example book}
+    This is an example of the \jobname.tex coverpage example.
+
+    \section{\LaTeX\ source}
+
+    \retepinputlisting[caption={coverpage4.tex},label={src:index.ist}]{coverpage4.tex}
+
+    \backmatter[
+        blank pages=intentionally blank,
+        pad pages=ruled titled,
+    ]
 \end{document}
