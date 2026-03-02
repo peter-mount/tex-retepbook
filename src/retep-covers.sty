@@ -225,35 +225,82 @@
 %%STOP
 }
 %%START
+
 \newcommand{\retepBookCover}[1][]{
 	\pgfkeys{/retep/covers/book/.cd,#1}
 	\begin{tikzpicture}[%
 		remember picture, overlay,scale=1, inner sep=0pt,
 		font=\cabin,
+		%%
 		background/.style={color=\retep@cover@book@background},
 		foreground/.style={color=\retep@cover@book@foreground,align=center},
+		%%
 		logo background/.style={ fill=\retep@cover@book@logo@bkg, },
-		logo/.style={ color=\retep@cover@book@logo@col, },
+		logo/.style={
+			color=\retep@cover@book@logo@col,
+			minimum width=13.5cm,
+			minimum height=13cm,
+			anchor=north west,
+		},
+		%%
+		common/.style={
+			font=\cabin,
+			%draw=red,% Uncomment to debug layout
+		},
+		%% Full width of logo (133mm) but with 5mm right margin
+		full width/.style={common,text width=128mm},
+		%% almost half of full width
+		half width/.style={common,text width=64mm},
+		%% 3/4 of full width
+		semi width/.style={common,text width=96mm},
+		%% Organisation text at top left
+		org/.style={anchor=north west, semi width, align=flush left},
+		%% Volume section at top right
+		volume/.style={anchor=north east, half width, align=flush right},
+		%% Title and Subject of the document, above Logo
+		title/.style={anchor=south west, full width, align=flush left},
+		%% Authors below logo
+		author/.style={anchor=north west, full width, align=flush left},
+		%% Publishers at bottom left
+		publisher/.style={anchor=south west, semi width, align=flush left},
+		%% Edition at bottom right
+		edition/.style={anchor=south east, semi width, align=flush right},
 	]%
+		% Common offsets
+		\def\leftMargin{1.5cm}%		Offset from left of page
+		\def\rightMargin{-0.5cm}%	Offset from right of page
+		\def\topRow{-0.5cm}%		Offset from top for top row
+		\def\bottomRow{0.5cm}%		Offset from bottom for bottom row
+		\def\rowSep{2mm}%			Separation between nodes
 		%% Main page background
 		\fill[background]
 			(current page.south east) -- (current page.south west)
 			-- (current page.north west) -- (current page.north east)
 			-- cycle;
 		%% Logo origin is at the center of the main page background
-		\path (current page.center) +(1.5cm,0) node[minimum size=13cm] (logo) {};
+		%% Logo is (13.5cm,13cm) hence the 6.5cm offset to north west corner
+		\path (current page.west) +(\leftMargin,6.5cm) node[logo] (logo) {};
 		\fill[logo background]
 			(logo.south east) -- (logo.south west)
 			-- (logo.north west) -- (logo.north east)
 			-- cycle;
-		\node at (logo) {\retep@cover@book@logo};
-		%% Subject title centered at top, author and publisher at the bottom
-		\path[foreground] (current page.north)
-			+(1.5cm,-1.5cm) node {\Large \retep@cover@book@subject}
-			+(1.5cm,-3cm) 	node {\Huge\textbf \retep@cover@book@title}
-			(current page.south)
-			+(1.5cm,+3cm)	node {\Huge\textbf \retep@cover@book@author}
-			+(1.5cm,+1.5cm)	node {\Large \retep@cover@book@publisher};
+		\node at (logo.center) {\retep@cover@book@logo};
+		%% Overlay text
+		\path[foreground]
+			(current page.north west)
+				+(\leftMargin,\topRow) node[org] {\normalsize\retep@cover@book@org}
+			(current page.north east)
+				+(\rightMargin,\topRow) node[volume] {\normalsize\retep@cover@book@volume}
+			(current page.south west)
+				+(\leftMargin,\bottomRow) node[publisher] {\Large\retep@cover@book@publisher}
+			(current page.south east)
+				+(\rightMargin,\bottomRow) node[edition] {\Large\retep@cover@book@edition}
+			(logo.north west)
+				node[above=\rowSep,title] (title) {\Huge\bfseries\retep@cover@book@title}
+			(title.north west)
+				node[above=\rowSep,title] {\large\bfseries\retep@cover@book@subject}
+			(logo.south west)
+				node[below=\rowSep,author] {\huge\bfseries\retep@cover@book@author};
 	\end{tikzpicture}
 }
 
@@ -276,7 +323,9 @@
 	title/.store in={\retep@cover@book@title},% Title
 	author/.store in={\retep@cover@book@author},% Author
 	publisher/.store in={\retep@cover@book@publisher},% Publisher
-	spine text/.store in={\retep@cover@book@spine@text},% Spine text
+	org/.store in={\retep@cover@book@org},% Spine text
+	volume/.store in={\retep@cover@book@volume},% Spine text
+	edition/.store in={\retep@cover@book@edition},% Spine text
 	%% Initial settings
 	blue/.style={
 		background={coverLightBlue},
@@ -296,7 +345,7 @@
 	},
 	green/.style={
 		background={titleborderfill},
-		text color={retepheadingred},
+		text color={black},
 		spine background={titleborderfill},
 		spine color={white},
 		logo color={black},
@@ -308,7 +357,9 @@
 	title={\docTitle},
 	author={\docAuthor},
 	publisher={\docPublishers},
-	spine text={},
+	org={},
+	volume={\docVolume},
+	edition={\docEdition},
 %%STOP
 }
 %%START

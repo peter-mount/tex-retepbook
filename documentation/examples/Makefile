@@ -26,3 +26,18 @@ clean:
 		*.nls \
 		*.xdy *.mw *.nlo *.bcf \
 		*.tlt
+
+# Used when developing cover pages
+work: coverpage1.pdf
+	@-$(RM) \
+		coverpage4.pdf \
+		*.log *.aux *.spl \
+		*.glo *.idx *.toc \
+		*.ilg *.ind *.out *.lof \
+		*.lol *.run.xml *.glg *.synctex* \
+		*.lot *.bbl *.blg *.gls \
+		*.dvi *.ps *.hd *.rpi *.notes \
+		*.nls \
+		*.xdy *.mw *.nlo *.bcf \
+		*.tlt
+	@make -s coverpage4.pdf

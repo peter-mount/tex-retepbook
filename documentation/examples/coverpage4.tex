@@ -3,45 +3,27 @@
 \RequirePackage{pgfornament}
 \RequirePackage{productbox}
 
-\subject{Some subject}
+\subject{Some book subject}
 \title{Example Book Title}
 \author{A. N. Other}
 \publishers{Some publisher}
+\edition{Example Edition}
+\volume{Volume 1}
 
-% Size of logo
-\def\framesize{2 cm}
-
-\def\demoLogo{
-    \begin{tikzpicture}[remember picture, overlay,color=white,transform shape,every node/.style={inner sep=0pt}]
-        % Origin is the center of the main page content
-        \node[minimum size=11cm] (vecbox) {\includegraphics{../media/a5books}};
-        \node[anchor=north west,color=MidnightBlue] at (vecbox.north west)
-            {\pgfornament[width=2cm]{61}};
-        \node[anchor=north east,color=MidnightBlue] at (vecbox.north east)
-            {\pgfornament[width=2cm,symmetry=v]{61}};
-        \node[anchor=south west,color=MidnightBlue] at (vecbox.south west)
-            {\pgfornament[width=2cm,symmetry=h]{61}};
-        \node[anchor=south east,color=MidnightBlue] at (vecbox.south east)
-            {\pgfornament[width=2cm,symmetry=c]{61}}
-    \end{tikzpicture}
-}
-
+% Logo for the cover, in this case a 3D version of coverpage1
 \def\demoBox{
     \begin{ProductBox}[width=59mm,height=80mm,depth=15mm,mirror]
-        % anoyingly this has a border around it but this seems to roughly fit with extra space in the left
-        % which we hide with the black spine
-        \begin{FrontFace}[bottom color=black,top color=black]\includegraphics[width=59mm]{coverpage1.pdf}\end{FrontFace}
-%        \begin{BackFace}[top color=yellow!30!red,bottom color=white]
-%        \end{BackFace}
+        % anoyingly this has a border around it but this seems
+        % to roughly fit with extra space in the left which we
+        % can hide with the black spine
+        \begin{FrontFace}[bottom color=black,top color=black]
+            \includegraphics[width=59mm]{coverpage1.pdf}
+        \end{FrontFace}
         \begin{TopFace}[left color=white!75!black,right color=white!50!black]
         \end{TopFace}
-%        \begin{BottomFace}[outer color=red,inner color=black]
-%        \end{BottomFace}
         \begin{LeftFace}[top color=black,bottom color=black]
             \rotatebox{-90}{\color{white}\bfseries\Large Example Book Title}
         \end{LeftFace}
-%        \begin{RightFace}[left color=white,right color=black]
-%        \end{RightFace}
     \end{ProductBox}
 }
 
@@ -51,6 +33,7 @@
         green,
         spine text={Spine text},
         logo={\demoBox},
+        org={My Organization\\Some House\\Some Street},
     ]
 
 \end{document}
