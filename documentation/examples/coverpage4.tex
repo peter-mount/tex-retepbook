@@ -3,7 +3,7 @@
 \RequirePackage{pgfornament}
 \RequirePackage{productbox}
 
-\subject{retep \LaTeX examples}
+\subject{retep \LaTeX\ examples}
 \title{\jobname.tex Book Example}
 \author{Peter T. Mount}
 \publishers{Project Area51}
@@ -27,8 +27,15 @@
     \end{ProductBox}
 }
 
+% Styles for each common file
+\csdef{style:coverpage4}{lime}
+\csdef{style:coverpage5}{red}
+\csdef{style:coverpage6}{green}
+\csdef{style:coverpage7}{light blue}
+\csdef{style:coverpage8}{blue}
+
 \bookCoverPage[%
-    lime,
+    \csuse{style:\jobname},
     logo={\demoBox},
     org={My Organization\\Some House\\Some Street},
 ]{retepBookCover}
@@ -44,8 +51,13 @@
     \chapter{Example book}
     This is an example of the \jobname.tex coverpage example.
 
-    \section{\jobname.tex source}
-    \retepinputlisting[caption={\jobname.tex},label={src:index.ist}]{\jobname.tex}
+    \section{\LaTeX\ source}
+
+    \ifthenelse{\equal{\jobname}{coverpage4}}{}{
+        \retepinputlisting[caption={\jobname.tex},label={src:index.ist}]{\jobname.tex}
+    }
+
+    \retepinputlisting[caption={coverpage4.tex},label={src:index.ist}]{coverpage4.tex}
 
     \backmatter[
         blank pages=intentionally blank,

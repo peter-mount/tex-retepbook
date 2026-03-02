@@ -38,6 +38,122 @@
 	}
 }
 
+%%SECTION Configuration Keys
+%%STOP
+\pgfkeys{
+%%START
+	/retep/covers/.cd,
+	%% Page colours
+	background/.store in={\retep@cover@background},%% The background colour of the cover page
+	text color/.store in={\retep@cover@foreground},%% The text colour in the body
+	%% Logo
+	logo/.store in={\retep@cover@logo},% Logo to display
+	logo background/.store in={\retep@cover@logo@bkg},% Logo background
+	logo color/.store in={\retep@cover@logo@col},% Logo color
+	%% Document fields
+	subject/.store in={\retep@cover@subject},% Subject
+	title/.store in={\retep@cover@title},% Title
+	author/.store in={\retep@cover@author},% Author
+	publisher/.store in={\retep@cover@publisher},% Publisher
+	org/.store in={\retep@cover@org},% Orginaization
+	volume/.store in={\retep@cover@volume},% Volume
+	edition/.store in={\retep@cover@edition},% Edition
+	%% For styles that render a spine
+	spine background/.store in={\retep@cover@spine@bkg},%% The spine background colour
+	spine color/.store in={\retep@cover@spine@col},%% The text colour in the spine
+	spine border/.store in={\retep@cover@spine@bdr},%% The border between the spine and body
+	spine text/.store in={\retep@cover@spine@text},% Spine text
+	%% Initial settings
+	logo={},
+	subject={\docSubject},
+	title={\docTitle},
+	author={\docAuthor},
+	publisher={\docPublishers},
+	org={},
+	volume={\docVolume},
+	edition={\docEdition},
+	spine text={},
+%%STOP
+}
+%%START
+
+%%SECTION Common Styles
+%% These styles are used to configure common colour schemes for the various cover page styles
+%%STOP
+\pgfkeys{
+%%START
+	/retep/covers/.cd,
+	%%
+	light blue/.style={
+		background={coverLightBlue},
+		text color={black},
+		logo color={black},
+		logo background={white},
+		spine color={black},
+		spine background={coverLightBlue},
+	},
+	%%
+	blue/.style={
+		background={MidnightBlue},
+		text color={black},
+		logo color={black},
+		logo background={white},
+		spine color={black},
+		spine background={MidnightBlue},
+	},
+	red/.style={
+		background={meeusRed},
+		text color={black},
+		logo color={black},
+		logo background={white},
+		spine color={white},
+		spine background={black},
+	},
+	green/.style={
+		background={green!50},
+		text color={black},
+		logo color={black},
+		logo background={white},
+		spine color={black},
+		spine background={green!50},
+	},
+	lime/.style={
+		background={retepLimeGreen},
+		text color={black},
+		logo color={black},
+		logo background={white},
+		spine color={black},
+		spine background={retepLimeGreen},
+	},
+	plain/.style={
+		background={white},
+		text color={black},
+		logo color={black},
+		logo background={white},
+		spine color={black},
+		spine background={white},
+	},
+	%% These two are more suited for simple layout
+	light blue logo/.style={% light blue paper with a dark blue spine. Text in dark blue and logo black with light blue background
+		background={coverLightBlue},
+		text color={MidnightBlue},
+		spine background={MidnightBlue},
+		spine color={coverLightBlue},
+		logo color={black},
+		logo background={coverLightBlue},
+	},
+	red logo/.style={% white paper with red text, dark red spine and logo in black with white background
+		background={white},
+		text color={retepheadingred},
+		spine background={meeusRed},
+		spine color={white},
+		logo color={black},
+		logo background={white},
+	},
+%%STOP
+}
+%%START
+
 %%STOPMACRO
 %% Show the subject, title and subtitle in a standard way used as a default in some cover styles
 \newcommand{\retepcovers@defaultTitle}{%
@@ -66,18 +182,24 @@
 %%      option {background} Background colour, default is white
 %%END
 \newcommand{\retepPlainCover}[1][]{
-\pgfkeys{/retep/covers/plain/.cd,#1}
-\begin{tikzpicture}[remember picture, overlay,scale=1, inner sep=0pt, background=white, #1]
-	\fill [color=\retep@cover@plain@background] (current page.north west) -- (current page.north east) -- (current page.south east) -- (current page.south west) -- cycle;
+\pgfkeys{/retep/covers/.cd,plain defaults,#1}
+\begin{tikzpicture}[%
+	remember picture, overlay,scale=1, inner sep=0pt,
+	background/.style={color=\retep@cover@background},
+]
+	%% Main page background
+	\fill[background]
+	(current page.south east) -- (current page.south west)
+	-- (current page.north west) -- (current page.north east)
+	-- cycle;
 \end{tikzpicture}
 }
 
 %%STOP
 \pgfkeys{
 %%START
-	/retep/covers/plain/.cd,
-	background/.store in={\retep@cover@plain@background},
-	background/.initial={white},
+	/retep/covers/.cd,
+	plain defaults/.style{plain},
 %%STOP
 }
 %%START
@@ -91,15 +213,16 @@
 %% syntax \retepMeeusCover[options]
 %%END
 \newcommand{\retepMeeusCover}[1][]{
-\pgfkeys{/retep/covers/meeus/.cd,#1}
+\pgfkeys{/retep/covers/.cd,meeus defaults,#1}
 \begin{tikzpicture}[%
 	remember picture, overlay,scale=1, inner sep=0pt,
 	font=\cabin,
-	background/.style={color=\retep@cover@meeus@background},
-	foreground/.style={color=\retep@cover@meeus@eq@foreground},
-	equation/.style={color=\retep@cover@meeus@eq@color},
-	spine background/.style={color=\retep@cover@meeus@spine@bkg},
-	spine foreground/.style={color=\retep@cover@meeus@spine@col, rotate=90},
+	background/.style={color=\retep@cover@background},
+	foreground/.style={color=\retep@cover@foreground},
+	equation/.style={color=\retep@cover@eq@color},
+	spine background/.style={color=\retep@cover@spine@bkg},
+	spine foreground/.style={color=\retep@cover@spine@col, rotate=90},
+	spine border/.style={color=\retep@cover@spine@bdr, line width=1mm},
 	align right/.style={align=flush right,anchor=east},
 ]%
 	%% Main page background
@@ -109,52 +232,40 @@
 		-- cycle;
 	%% The equation, repeated 3 times
 	\path[equation] (current page.north west)
-		+(6.3cm,-0.65cm) node {\HUGE\retep@cover@meeus@eq}
-		+(8.5cm,-3.375cm) node {\HUGE\retep@cover@meeus@eq}
-		+(11.25cm,-5.875cm) node {\HUGE\retep@cover@meeus@eq};
+		+(6.3cm,-0.65cm) node {\HUGE\retep@cover@eq}
+		+(8.5cm,-3.375cm) node {\HUGE\retep@cover@eq}
+		+(11.25cm,-5.875cm) node {\HUGE\retep@cover@eq};
 	%% Author is right aligned at the center of the page
 	\path[foreground,align right,anchor=mid east] (current page.east) +(-1cm,0) node {\Huge\textbf \docAuthor};
 	%% Logo origin is 1cm in from south east corner of the main content
-	\path[equation] (current page.south west) +(4cm,1cm) node {\retep@cover@meeus@logo};
+	\path[equation] (current page.south west) +(4cm,1cm) node {\retep@cover@logo};
 	%% The spine with the documents title centered and vertically drawn
 	\fill[spine background] (current page.south west) +(3cm,0)
 		-- (current page.south west)
 		-- (current page.north west)
 		-- +(3cm,0)
 		-- cycle;
-	\draw[color=white,line width=1mm] (current page.south west) +(3cm,0) -- +(3cm,21cm);
+	\draw[spine border] (current page.south west) +(3cm,0) -- +(3cm,21cm);
 	\path (current page.west) +(1.8cm,0) node[spine foreground] {\HUMONGOUS\textbf \docTitle};
 \end{tikzpicture}
 }
-
 %%STOP
 \pgfkeys{
 %%START
-	/retep/covers/meeus/.cd,
+	/retep/covers/.cd,
 	%%
-	background/.store in={\retep@cover@meeus@background},%% The background colour of the cover page
+	equation/.store in={\retep@cover@eq},%% The equation to show
+	equation color/.store in={\retep@cover@eq@color},%% The equation colour
 	%%
-	text color/.store in={\retep@cover@meeus@eq@foreground},%% The text colour in the body
-	%%
-	equation/.store in={\retep@cover@meeus@eq},%% The equation to show
-	%%
-	equation color/.store in={\retep@cover@meeus@eq@color},%% The equation colour
-	%%
-	spine background/.store in={\retep@cover@meeus@spine@bkg},%% The spine background colour
-	%%
-	spine color/.store in={\retep@cover@meeus@spine@col},%% The text colour in the spine
-	%%
-	spine border/.store in={\retep@cover@meeus@spine@bdr},%% The border between the spine and body
-	%%
-	logo/.store in={\retep@cover@meeus@logo},% Logo to display
-	%% Initial settings
-	background={meeusRed},
-	text color={black},
-	equation={$v = 42.1219\sqrt{\frac{1}{r}-\frac{1}{2a}}$},
-	equation color={white},
-	spine background={black},
-	spine color={white},
-	logo={},
+	meeus defaults/.style={
+		background={meeusRed},
+		text color={black},
+		equation={$v = 42.1219\sqrt{\frac{1}{r}-\frac{1}{2a}}$},
+		equation color={white},
+		spine background={black},
+		spine color={white},
+		logo={},
+	}
 %%STOP
 }
 %%START
@@ -168,14 +279,14 @@
 %% syntax \retepSimpleCover[options]
 %%END
 \newcommand{\retepSimpleCover}[1][]{
-	\pgfkeys{/retep/covers/simple/.cd,#1}
+	\pgfkeys{/retep/covers/.cd,simple defaults,#1}
 	\begin{tikzpicture}[%
 		remember picture, overlay,scale=1, inner sep=0pt,
 		font=\cabin,
-		background/.style={color=\retep@cover@simple@background},
-		foreground/.style={color=\retep@cover@simple@oreground,align=center},
-		spine background/.style={color=\retep@cover@simple@spine@bkg},
-		spine foreground/.style={color=\retep@cover@simple@spine@col, rotate=90},
+		background/.style={color=\retep@cover@background},
+		foreground/.style={color=\retep@cover@foreground,align=center},
+		spine background/.style={color=\retep@cover@spine@bkg},
+		spine foreground/.style={color=\retep@cover@spine@col, rotate=90},
 	]%
 		%% Main page background
 		\fill[background]
@@ -183,14 +294,14 @@
 			-- (current page.north west) -- (current page.north east)
 			-- cycle;
 		%% Logo origin is at the center of the main page background
-		\node[xshift=1.5cm] at (current page.center) {\retep@cover@simple@logo};
+		\node[xshift=1.5cm] at (current page.center) {\retep@cover@logo};
 		%% Subject title centered at top, author and publisher at the bottom
 		\path[foreground] (current page.north)
-			+(1.5cm,-1.5cm) node {\Large \retep@cover@simple@subject}
-			+(1.5cm,-3cm) 	node {\Huge\textbf \retep@cover@simple@title};
+			+(1.5cm,-1.5cm) node {\Large \retep@cover@subject}
+			+(1.5cm,-3cm) 	node {\Huge\textbf \retep@cover@title};
 		\path[foreground] (current page.south)
-			+(1.5cm,+3cm)	node {\Huge\textbf \retep@cover@simple@author}
-			+(1.5cm,+1.5cm)	node {\Large \retep@cover@simple@publisher};
+			+(1.5cm,+3cm)	node {\Huge\textbf \retep@cover@author}
+			+(1.5cm,+1.5cm)	node {\Large \retep@cover@publisher};
 		%% The spine with the documents title centered and vertically drawn
 		\fill[spine background] (current page.south west) +(3cm,0)
 			-- (current page.south west)
@@ -198,78 +309,38 @@
 			-- +(3cm,0)
 			-- cycle;
 		\path (current page.west) +(1.8cm,0)
-			node[spine foreground] {\HUMONGOUS\textbf \retep@cover@simple@spine@text};
+			node[spine foreground] {\HUMONGOUS\textbf \retep@cover@spine@text};
 	\end{tikzpicture}
 }
 
 %%STOP
 \pgfkeys{
 %%START
-	/retep/covers/simple/.cd,
+	/retep/covers/.cd,
 	%%
-	background/.store in={\retep@cover@simple@background},%% The background colour of the cover page
-	text color/.store in={\retep@cover@simple@foreground},%% The text colour in the body
-	%%
-	spine background/.store in={\retep@cover@simple@spine@bkg},%% The spine background colour
-	spine color/.store in={\retep@cover@simple@spine@col},%% The text colour in the spine
-	%%
-	logo/.store in={\retep@cover@simple@logo},% Logo to display
-	logo background/.store in={\retep@cover@simple@logo@bkg},% Logo background
-	logo color/.store in={\retep@cover@simple@logo@col},% Logo color
-	%%
-	subject/.store in={\retep@cover@simple@subject},% Subject
-	title/.store in={\retep@cover@simple@title},% Title
-	author/.store in={\retep@cover@simple@author},% Author
-	publisher/.store in={\retep@cover@simple@publisher},% Publisher
-	spine text/.store in={\retep@cover@simple@spine@text},% Spine text
-	%% Initial settings
-	blue/.style={
-		background={coverLightBlue},
-		text color={MidnightBlue},
-		spine background={MidnightBlue},
-		spine color={coverLightBlue},
-		logo color={black},
-		logo background={coverLightBlue},
-	},
-	red/.style={
-		background={white},
-		text color={retepheadingred},
-		spine background={meeusRed},
-		spine color={white},
-		logo color={black},
-		logo background={white},
-	},
-	green/.style={
-		background={titleborderfill},
-		text color={retepheadingred},
-		spine background={titleborderfill},
-		spine color={white},
-		logo color={black},
-		logo background={white},
-	},
-	blue,
-	logo={},
-	subject={\docSubject},
-	title={\docTitle},
-	author={\docAuthor},
-	publisher={\docPublishers},
-	spine text={},
+	simple defaults/.style={blue},
 %%STOP
 }
 %%START
 
+%%STOPMACRO
+%%DEFMACRO \retepBookCover
+%%SYNOPSIS
+%% description Our standard book style
+%% syntax \retepBookCover[options]
+%%END
 \newcommand{\retepBookCover}[1][]{
-	\pgfkeys{/retep/covers/book/.cd,#1}
+	\pgfkeys{/retep/covers/.cd,book defaults,#1}
 	\begin{tikzpicture}[%
 		remember picture, overlay,scale=1, inner sep=0pt,
 		font=\cabin,
 		%%
-		background/.style={color=\retep@cover@book@background},
-		foreground/.style={color=\retep@cover@book@foreground,align=center},
+		background/.style={color=\retep@cover@background},
+		foreground/.style={color=\retep@cover@foreground,align=center},
 		%%
-		logo background/.style={ fill=\retep@cover@book@logo@bkg, },
+		logo background/.style={ fill=\retep@cover@logo@bkg, },
 		logo/.style={
-			color=\retep@cover@book@logo@col,
+			color=\retep@cover@logo@col,
 			minimum width=13.5cm,
 			minimum height=13cm,
 			anchor=north west,
@@ -316,88 +387,31 @@
 			(logo.south east) -- (logo.south west)
 			-- (logo.north west) -- (logo.north east)
 			-- cycle;
-		\node at (logo.center) {\retep@cover@book@logo};
+		\node at (logo.center) {\retep@cover@logo};
 		%% Overlay text
 		\path[foreground]
 			(current page.north west)
-				+(\leftMargin,\topRow) node[org] {\normalsize\retep@cover@book@org}
+				+(\leftMargin,\topRow) node[org] {\normalsize\retep@cover@org}
 			(current page.north east)
-				+(\rightMargin,\topRow) node[volume] {\normalsize\retep@cover@book@volume}
+				+(\rightMargin,\topRow) node[volume] {\normalsize\retep@cover@volume}
 			(current page.south west)
-				+(\leftMargin,\bottomRow) node[publisher] {\Large\retep@cover@book@publisher}
+				+(\leftMargin,\bottomRow) node[publisher] {\Large\retep@cover@publisher}
 			(current page.south east)
-				+(\rightMargin,\bottomRow) node[edition] {\Large\retep@cover@book@edition}
+				+(\rightMargin,\bottomRow) node[edition] {\Large\retep@cover@edition}
 			(logo.north west)
-				node[above=\rowSep,title] (title) {\Huge\bfseries\retep@cover@book@title}
+				node[above=\rowSep,title] (title) {\Huge\bfseries\retep@cover@title}
 			(title.north west)
-				node[above=\rowSep,title] {\large\bfseries\retep@cover@book@subject}
+				node[above=\rowSep,title] {\large\bfseries\retep@cover@subject}
 			(logo.south west)
-				node[below=\rowSep,author] {\huge\bfseries\retep@cover@book@author};
+				node[below=\rowSep,author] {\huge\bfseries\retep@cover@author};
 	\end{tikzpicture}
 }
 
 %%STOP
 \pgfkeys{
 %%START
-	/retep/covers/book/.cd,
-	%%
-	background/.store in={\retep@cover@book@background},%% The background colour of the cover page
-	text color/.store in={\retep@cover@book@foreground},%% The text colour in the body
-	%%
-	spine background/.store in={\retep@cover@book@spine@bkg},%% The spine background colour
-	spine color/.store in={\retep@cover@book@spine@col},%% The text colour in the spine
-	%%
-	logo/.store in={\retep@cover@book@logo},% Logo to display
-	logo background/.store in={\retep@cover@book@logo@bkg},% Logo background
-	logo color/.store in={\retep@cover@book@logo@col},% Logo color
-	%%
-	subject/.store in={\retep@cover@book@subject},% Subject
-	title/.store in={\retep@cover@book@title},% Title
-	author/.store in={\retep@cover@book@author},% Author
-	publisher/.store in={\retep@cover@book@publisher},% Publisher
-	org/.store in={\retep@cover@book@org},% Spine text
-	volume/.store in={\retep@cover@book@volume},% Spine text
-	edition/.store in={\retep@cover@book@edition},% Spine text
-	%% Initial settings
-	light blue/.style={
-		background={coverLightBlue},
-		text color={black},
-		logo color={black},
-		logo background={white},
-	},
-	blue/.style={
-		background={MidnightBlue},
-		text color={black},
-		logo color={black},
-		logo background={white},
-	},
-	red/.style={
-		background={meeusRed},
-		text color={black},
-		logo color={black},
-		logo background={white},
-	},
-	green/.style={
-		background={green!50},
-		text color={black},
-		logo color={black},
-		logo background={white},
-	},
-	lime/.style={
-		background={retepLimeGreen},
-		text color={black},
-		logo color={black},
-		logo background={white},
-	},
-	lime,
-	logo={},
-	subject={\docSubject},
-	title={\docTitle},
-	author={\docAuthor},
-	publisher={\docPublishers},
-	org={},
-	volume={\docVolume},
-	edition={\docEdition},
+	/retep/covers/.cd,
+	book defaults/.style={lime},
 %%STOP
 }
 %%START
