@@ -371,6 +371,7 @@
 	publishers/.code={\publishers{#1}},% Set the documents publishers
 	edition/.code={\edition{#1}},% Set the documents edition
 	volume/.code={\volume{#1}},% Set the documents volume
+	organization/.code={\organization{#1}},% Set the documents organization
 	%%
 	front cover/.code 2 args={\@retep@fm@frontcover{#1}{#2}},% Sets the documents front cover
 	extratitle/.code={\@retep@fm@frontmatter\extratitle{#1}},% Set the documents extratitle page
