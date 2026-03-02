@@ -15,7 +15,11 @@
 \publishers{Project Area51}
 \date{\today}
 
-\bookCoverPage[lime]{retepBookCover}
+\bookCoverPage{%
+	lime,
+%	logo={\demoBox},
+	front cover={\retepBookCover},
+}
 
 % Set the page footers. Only set left as right/odd pages default to the left values
 \definePageLayout{
@@ -39,25 +43,6 @@
 	make index={environments}{Environment Index},
 	make index={macros}{Macro Index},
 ]
-
-\def\frontCoverPage{
-	\begin{tikzpicture}[remember picture, overlay,scale=1, inner sep=0pt]
-		\fill [color=red!70!black]
-		(current page.south east) -- (current page.south west)
-		-- (current page.north west) -- (current page.north east)
-		-- cycle;
-		\def\equation{$v = 42.1219\sqrt{\frac{1}{r}-\frac{1}{2a}}$}
-		\path (current page.north west)
-		+(8cm,-0.75cm) node [color=white] {\HUGE\equation}
-		+(10cm,-5.75cm) node [color=white] {\HUGE\equation}
-		+(15cm,-9.75cm) node [color=white] {\HUGE\equation}
-		\fill [color=black]
-		(current page.south west) +(3cm,0) -- (current page.south west) -- (current page.north west) -- +(3cm,0) -- cycle;
-		\draw [color=white,line width=1mm] (current page.south west) +(3cm,0) -- +(3cm,30cm);
-		\path (current page.south west) +(1.8cm,15cm) node [color=white, rotate=90] {\HUMONGOUS\textbf title};
-		\path (current page.south east) +(-1cm,15cm) node [color=black,align=flush right,anchor=east] {\Huge\textbf author};
-	\end{tikzpicture}
-}
 
 \begin{document}
 

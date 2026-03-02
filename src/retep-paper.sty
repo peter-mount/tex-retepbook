@@ -841,32 +841,35 @@
 }
 %%STOPMACRO
 %%DEFMACRO \@retep@pap@pad
+%% This implements the padding of a document up to a specific multiple of sheets.
 \def\@retep@pap@pad#1{
 	\begingroup
-		% Ensure current page is completed before we start.
-		%
-		% Sometimes this causes the last page of the index to lose its headers/footers
-		% and show as blank. Also an extra page can be added causing the \totalPageCount
-		% to be incorrect.
+		%% Ensure current page is completed before we start.
+		%%
+		%% Sometimes this causes the last page of the index to lose its headers/footers and show as blank.
+		%% Also an extra page can be added causing the totalPageCount to be incorrect.
 		\newpage
-		% As padding pages are outside the document, remove all page layout whilst in this group
+		%% As padding pages are outside the document, remove all page layout whilst in this group
 		\definePageLayout{blank,unruled}
-		% Calculate the number of pages to append
+		%% Calculate the number of pages to append
 		\tikzmath{
-			% From pgfkeys, factor usually 4
+			%% From pgfkeys, factor usually 4
 			\factor = #1;
+			% Number of cover pages added. Defaults to 0 but can be 2 as that means we will add 2 pages for the rear cover later. \ie they do not exist within totalpages
 			\coverPages = \@retep@pap@page@offset;
-			% total number of pages so far, usually > thepage as that gets reset at various points
+			%% total number of pages so far, usually > thepage as that gets reset at various points
 			\totalPageCount = \value{totalpages};
-			% Number of pages to include, always: 1 <= \pageCount <= \factor
+			%% Number of pages to include, always: 1 <= \pageCount <= \factor
 			\pageCount = \factor-mod(\totalPageCount+\coverPages,\factor));
 		}
-		% Add the pages
+		%% Add the pages
 		\@retep@pap@blank\pageCount
-		% new page so the last one keeps our current page layout
+		%% new page so the last one keeps our current page layout
 		\newpage
+	%%
 	\endgroup
 }
+
 %%STOPMACRO
 %%DEFMACRO \@retep@pap@page@offset
 %% Sets the offset to the total page count when calculating the total number of pages in a document.
