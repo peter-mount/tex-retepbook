@@ -9,10 +9,9 @@ all: $(patsubst %.tex, %.pdf, $(wildcard *.tex))
 	@# These make it easier to parse the build log
 	@echo
 	@echo "Compiling example $<"
-	@echo
 	@#
-	-$(PDFLATEX_DRAFT) $< || true
-	$(PDFLATEX) $< || true
+	@-$(PDFLATEX_DRAFT) $< >>make.log 2>&1 || true
+	@$(PDFLATEX) $< >>make.log 2>&1 || true
 
 clean:
 	-$(RM) \
