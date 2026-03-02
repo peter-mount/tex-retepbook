@@ -327,31 +327,37 @@
 	volume/.store in={\retep@cover@book@volume},% Spine text
 	edition/.store in={\retep@cover@book@edition},% Spine text
 	%% Initial settings
-	blue/.style={
+	light blue/.style={
 		background={coverLightBlue},
-		text color={MidnightBlue},
-		spine background={MidnightBlue},
-		spine color={coverLightBlue},
+		text color={black},
 		logo color={black},
-		logo background={coverLightBlue},
+		logo background={white},
+	},
+	blue/.style={
+		background={MidnightBlue},
+		text color={black},
+		logo color={black},
+		logo background={white},
 	},
 	red/.style={
-		background={white},
-		text color={retepheadingred},
-		spine background={meeusRed},
-		spine color={white},
+		background={meeusRed},
+		text color={black},
 		logo color={black},
 		logo background={white},
 	},
 	green/.style={
-		background={titleborderfill},
+		background={green!50},
 		text color={black},
-		spine background={titleborderfill},
-		spine color={white},
 		logo color={black},
 		logo background={white},
 	},
-	blue,
+	lime/.style={
+		background={retepLimeGreen},
+		text color={black},
+		logo color={black},
+		logo background={white},
+	},
+	lime,
 	logo={},
 	subject={\docSubject},
 	title={\docTitle},
