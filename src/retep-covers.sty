@@ -10,20 +10,19 @@
 %%DEFMACRO \bookCoverPage
 %%SYNOPSIS
 %% description Adds a cover page to the document
-%%      syntax \bookCoverPage[options]{cover style}[rear style][inside front][inside rear style]
+%%      syntax \bookCoverPage[options] rear style]
 %%    optional {options} tikz configuration for the styles:
 %%      option {cover style} Style for the front cover
 %%    optional {inside front} style for inside front, defaults to retepPlainCover
 %%END
-\NewDocumentCommand{\bookCoverPage}{omooo}{
+\def\bookCoverPage#1{
+	\pgfkeys{/retep/covers/.cd,#1}
 	\AtBeginDocument{
 		\KOMAoptions{cleardoublepage=plain}
 		\begin{titlepage}%
-			\csuse{#2}[#1]%
-			%% The cover's verso (reverse). the page style is to ensure we do not show page numbers on this page
-			\clearpage%
-			\pagestyle{empty}%
-			\IfNoValueOrEmptyTF{#4}{\retepPlainCover[#1]}{\csuse{#4}[#1]}%
+			\retep@cover@cover@outside%
+			\clearpage\pagestyle{empty}%
+			\retep@cover@cover@inside%
 		\end{titlepage}%
 		%% This notifies retep-paper to include the 2 extra pages for the rear cover when padding out the document as they appear after the padding.
 		\def\@retep@pap@page@offset{2}
@@ -31,9 +30,9 @@
 	\AtEndDocument{
 		\KOMAoptions{cleardoublepage=plain}
 		\begin{titlepage}%
-			\IfNoValueOrEmptyTF{#5}{\retepPlainCover[#1]}{\csuse{#5}[#1]}%
+			\retep@cover@rear@inside%
 			\clearpage\pagestyle{empty}%
-			\IfNoValueOrEmptyTF{#3}{\retepPlainCover[#1]}{\csuse{#3}[#1]}%
+			\retep@cover@rear@outside%
 		\end{titlepage}%
 	}
 }
@@ -43,9 +42,15 @@
 \pgfkeys{
 %%START
 	/retep/covers/.cd,
+	%%
+	front cover/.store in={\retep@cover@cover@outside},% The style for the front cover
+	front inside/.store in={\retep@cover@cover@inside},% The style for the inside of the front cover
+	rear inside/.store in={\retep@cover@rear@inside},% The style for the inside of the rear cover
+	rear cover/.store in={\retep@cover@rear@outside},% The style for the outside of the rear cover
 	%% Page colours
-	background/.store in={\retep@cover@background},%% The background colour of the cover page
-	text color/.store in={\retep@cover@foreground},%% The text colour in the body
+	background/.store in={\retep@cover@background},% The background colour of the cover page
+	text color/.store in={\retep@cover@foreground},% The text colour in the body
+	text background/.store in={\retep@cover@textbkg},% The text background when not the page background
 	%% Logo
 	logo/.store in={\retep@cover@logo},% Logo to display
 	logo background/.store in={\retep@cover@logo@bkg},% Logo background
@@ -64,12 +69,19 @@
 	spine border/.store in={\retep@cover@spine@bdr},%% The border between the spine and body
 	spine text/.store in={\retep@cover@spine@text},% Spine text
 	%% Initial settings
+	front cover={\retepPlainCover},
+	front inside={\retepPlainCover},
+	rear cover={\retepPlainCover},
+	rear inside={\retepPlainCover},
+	%%
+	text background={white},
+	%%
 	logo={},
 	subject={\docSubject},
 	title={\docTitle},
 	author={\docAuthor},
 	publisher={\docPublishers},
-	org={},
+	org={\docOrganization},
 	volume={\docVolume},
 	edition={\docEdition},
 	spine text={},
@@ -181,8 +193,7 @@
 %%    optional {options} tikz configuration where:
 %%      option {background} Background colour, default is white
 %%END
-\newcommand{\retepPlainCover}[1][]{
-\pgfkeys{/retep/covers/.cd,plain defaults,#1}
+\def\retepPlainCover{
 \begin{tikzpicture}[%
 	remember picture, overlay,scale=1, inner sep=0pt,
 	background/.style={color=\retep@cover@background},
@@ -210,10 +221,8 @@
 %% description Simple style based on the cover of Astronomical Algorithms by Jean Meeus.
 %% description This page has a red background with the title next to the spine, vertically in white with a black background.
 %% description Space for an image, author & some math on the red section.
-%% syntax \retepMeeusCover[options]
 %%END
-\newcommand{\retepMeeusCover}[1][]{
-\pgfkeys{/retep/covers/.cd,meeus defaults,#1}
+\def\retepMeeusCover{
 \begin{tikzpicture}[%
 	remember picture, overlay,scale=1, inner sep=0pt,
 	font=\cabin,
@@ -276,10 +285,8 @@
 %% description Simple style based loosly on the style used by the tkz-doc package by Alain Matthes.
 %% description This page has a light blue background with the subject and title at the top, author and publishers at the bottom. The spine is in a darker blue with optional text in light blue centered vertically.
 %% description There is space for an image at the cover's center.
-%% syntax \retepSimpleCover[options]
 %%END
-\newcommand{\retepSimpleCover}[1][]{
-	\pgfkeys{/retep/covers/.cd,simple defaults,#1}
+\def\retepSimpleCover{
 	\begin{tikzpicture}[%
 		remember picture, overlay,scale=1, inner sep=0pt,
 		font=\cabin,
@@ -327,10 +334,8 @@
 %%DEFMACRO \retepBookCover
 %%SYNOPSIS
 %% description Our standard book style
-%% syntax \retepBookCover[options]
 %%END
-\newcommand{\retepBookCover}[1][]{
-	\pgfkeys{/retep/covers/.cd,book defaults,#1}
+\def\retepBookCover{
 	\begin{tikzpicture}[%
 		remember picture, overlay,scale=1, inner sep=0pt,
 		font=\cabin,
@@ -418,36 +423,35 @@
 %%START
 
 %%STOPMACRO
-%%DEFMACRO \retepRearBordered
+%%DEFMACRO \retepBordered
 %%SYNOPSIS
-%% description Rear cover page
-%% syntax \retepBookCover[options]
+%% description Page style which uses the cover background but presents a bordered box which text can then be inserted.
 %%END
-\newcommand{\retepRearBordered}[1][]{
-	\pgfkeys{/retep/covers/.cd,plain defaults,#1}
+\def\retepRearBordered{
 	\begin{tikzpicture}[%
 		remember picture, overlay,scale=1, inner sep=0pt,
 		background/.style={color=\retep@cover@background},
+		text background/.style={color=\retep@cover@textbkg},
+		text content/.style={
+			fill=\retep@cover@textbkg,
+			anchor=north west,
+			align=left,
+			text width=125mm,
+			minimum height=180mm,
+		},
 	]%
-		\ifoddpage{
-			\def\rightMargin{-0.5cm}
-			\def\leftMargin{1.5cm}
-		}{
-			\def\rightMargin{-1.5cm}
-			\def\leftMargin{0.5cm}
-		}%
-		\def\vertMargin{1cm}
+ 		\ifodd\value{page}
+			\def\leftMargin{1.25cm}
+		\else
+			\def\leftMargin{0.75cm}
+		\fi
 		%% Main page background
 		\fill[background]
 			(current page.south east) -- (current page.south west)
 			-- (current page.north west) -- (current page.north east)
 			-- cycle;
 		%% text background
-		\fill[text background]
-			(current page.south east) +(\rightMargin,\vertMargin)
-			-- (current page.south west) +(\leftMargin,\vertMargin)
-			-- (current page.north west) +(\leftMargin,-\vertMargin)
-			-- (current page.north east) +(\rightMargin,-\vertMargin)
-			-- cycle;
+		\path (current page.north west) +(\leftMargin,-1.5cm)
+			node[text content] (text) {};
 	\end{tikzpicture}
 }
