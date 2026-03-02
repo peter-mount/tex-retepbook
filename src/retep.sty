@@ -1624,6 +1624,19 @@ November\or December\fi\space\number\year}
 %%END
 \newcommand{\setDocVersion}[1]{\renewcommand\@docVersion{#1}}
 
+%%STOPMACRO
+%%DEFMACRO \docOrganization
+%% The organization creating the document
+\newcommand{\docOrganization}{\@organization}
+\newcommand{\@organization}{}
+%%DEFMACRO \organization
+%%SYNOPSIS
+%% description Set the organization creating the document
+%%      syntax \organization{organization name}
+%%      option {organization name} to set
+%%END
+\newcommand{\organization}[1]{\renewcommand\@organization{#1}}
+
 %%CLEARPAGE
 %%SECTION Additional font sizes
 %%STOPMACRO
