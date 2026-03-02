@@ -854,11 +854,12 @@
 		% Calculate the number of pages to append
 		\tikzmath{
 			% From pgfkeys, factor usually 4
-			\factor = #1; 
+			\factor = #1;
+			\coverPages = \@retep@pap@page@offset;
 			% total number of pages so far, usually > thepage as that gets reset at various points
 			\totalPageCount = \value{totalpages};
 			% Number of pages to include, always: 1 <= \pageCount <= \factor
-			\pageCount = \factor-mod(\totalPageCount,\factor));
+			\pageCount = \factor-mod(\totalPageCount+\coverPages,\factor));
 		}
 		% Add the pages
 		\@retep@pap@blank\pageCount
@@ -866,6 +867,11 @@
 		\newpage
 	\endgroup
 }
+%%STOPMACRO
+%%DEFMACRO \@retep@pap@page@offset
+%% Sets the offset to the total page count when calculating the total number of pages in a document.
+%% This is usually 0 but gets set by retep-covers when it adds the rear cover page
+\def\@retep@pap@page@offset{0}
 
 %%SECTION Chapter headings
 %% This key exposes our chapter headings shown at the start of every chapter in the retepbook class.

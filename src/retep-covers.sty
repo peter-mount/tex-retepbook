@@ -10,7 +10,7 @@
 %%DEFMACRO \bookCoverPage
 %%SYNOPSIS
 %% description Adds a cover page to the document
-%%      syntax \bookCoverPage[options]{cover style}[inside front][rear style][inside rear style]
+%%      syntax \bookCoverPage[options]{cover style}[rear style][inside front][inside rear style]
 %%    optional {options} tikz configuration for the styles:
 %%      option {cover style} Style for the front cover
 %%    optional {inside front} style for inside front, defaults to retepPlainCover
@@ -18,22 +18,22 @@
 \NewDocumentCommand{\bookCoverPage}{omooo}{
 	\AtBeginDocument{
 		\KOMAoptions{cleardoublepage=plain}
-		%% Add the cover page. The titlepage environment is the one koma uses for maketitle's output.
 		\begin{titlepage}%
 			\csuse{#2}[#1]%
 			%% The cover's verso (reverse). the page style is to ensure we do not show page numbers on this page
 			\clearpage%
 			\pagestyle{empty}%
-			\IfNoValueOrEmptyTF{#3}{\retepPlainCover[#1]}{\csuse{#3}[#1]}%
+			\IfNoValueOrEmptyTF{#4}{\retepPlainCover[#1]}{\csuse{#4}[#1]}%
 		\end{titlepage}%
+		%% This notifies retep-paper to include the 2 extra pages for the rear cover when padding out the document as they appear after the padding.
+		\def\@retep@pap@page@offset{2}
 	}
 	\AtEndDocument{
 		\KOMAoptions{cleardoublepage=plain}
-		%% Add the cover page. The titlepage environment is the one koma uses for maketitle's output.
 		\begin{titlepage}%
 			\IfNoValueOrEmptyTF{#5}{\retepPlainCover[#1]}{\csuse{#5}[#1]}%
 			\clearpage\pagestyle{empty}%
-			\IfNoValueOrEmptyTF{#4}{\retepPlainCover[#1]}{\csuse{#4}[#1]}%
+			\IfNoValueOrEmptyTF{#3}{\retepPlainCover[#1]}{\csuse{#3}[#1]}%
 		\end{titlepage}%
 	}
 }
@@ -199,7 +199,7 @@
 \pgfkeys{
 %%START
 	/retep/covers/.cd,
-	plain defaults/.style{plain},
+	plain defaults/.style={plain},
 %%STOP
 }
 %%START
@@ -411,7 +411,43 @@
 \pgfkeys{
 %%START
 	/retep/covers/.cd,
+%%
 	book defaults/.style={lime},
 %%STOP
 }
 %%START
+
+%%STOPMACRO
+%%DEFMACRO \retepRearBordered
+%%SYNOPSIS
+%% description Rear cover page
+%% syntax \retepBookCover[options]
+%%END
+\newcommand{\retepRearBordered}[1][]{
+	\pgfkeys{/retep/covers/.cd,plain defaults,#1}
+	\begin{tikzpicture}[%
+		remember picture, overlay,scale=1, inner sep=0pt,
+		background/.style={color=\retep@cover@background},
+	]%
+		\ifoddpage{
+			\def\rightMargin{-0.5cm}
+			\def\leftMargin{1.5cm}
+		}{
+			\def\rightMargin{-1.5cm}
+			\def\leftMargin{0.5cm}
+		}%
+		\def\vertMargin{1cm}
+		%% Main page background
+		\fill[background]
+			(current page.south east) -- (current page.south west)
+			-- (current page.north west) -- (current page.north east)
+			-- cycle;
+		%% text background
+		\fill[text background]
+			(current page.south east) +(\rightMargin,\vertMargin)
+			-- (current page.south west) +(\leftMargin,\vertMargin)
+			-- (current page.north west) +(\leftMargin,-\vertMargin)
+			-- (current page.north east) +(\rightMargin,-\vertMargin)
+			-- cycle;
+	\end{tikzpicture}
+}
