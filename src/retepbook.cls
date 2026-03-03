@@ -534,7 +534,7 @@
 	%% Manually adjust the height of the ToC pages
 	\setlength{\textheight}{230\hscale}%
 	%% Turn on compatibility mode for the etoc package
-	\etocstandarddisplaystyle % "toc display" as if etoc was not loaded
+	\etocclasstocstyle % "toc display" as if etoc was not loaded
 	\etocstandardlines % "toc lines as if etoc was not loaded
 }
 
