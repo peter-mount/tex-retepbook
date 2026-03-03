@@ -1,12 +1,14 @@
-\chapter{Margins}
+\chapter{Pages and Margins}
 \label{retep:book:margins}
-Two page layouts are provided, the standard \vrefSide{Margin Layout}{retep:book:margins:margin} and the alternate \vrefSide{Wide Layout}{retep:book:margins:wide}.
 
+\section{Page Layouts}
+\label{retep:book:pageLayouts}
+Two page layouts are provided, the standard \vrefSide{Margin Layout}{retep:book:margins:margin} and the alternate \vrefSide{Wide Layout}{retep:book:margins:wide}.
 By default, the book will be using the Margin layout.
 
 Some features like tables, figures and listings can be told to use the wide layout if they require the extra room whilst the content stays within the normal layout.
 
-\section{Margin Layout}
+\subsection{Margin Layout}
 \label{retep:book:margins:margin}
 \index{retepbook!margin layout|indexdefinition}
 \index{page layout!margin|indexdefinition}
@@ -125,7 +127,7 @@ Some features like tables, figures and listings can be told to use the wide layo
 \end{figure*}
 
 \clearpage
-\section{Wide Layout}
+\subsection{Wide Layout}
 \label{retep:book:margins:wide}
 \index{retepbook!wide layout|indexdefinition}
 \index{page layout!wide|indexdefinition}
@@ -270,7 +272,7 @@ Some features like tables, figures and listings can be told to use the wide layo
 \end{table*}
 
 \clearpage
-\section{Selecting the page layout}
+\subsection{Selecting the page layout}
 \label{retep:book:margins:layout}
 
 By default the margin page layout is in use within the mainmatter of the book.
@@ -305,21 +307,6 @@ One example of changing layout is the Implementation Part of this book where the
 	\pagelayout{margin}
 \end{reteplst}
 
-\section{Wide Paragraphs}
-\label{retep:book:margins:widepar}
-In addition to selecting the general layout you can request wide paragraphs with the \programCommand{widepar} environment.
-\vref{retep:book:margins:widepar:example} shows this in use:
+\input{retepbook/marginnotes}
 
-\begin{reteplst}[caption={Wide Paragraph example},label={retep:book:margins:widepar:example}]
-	\begin{widepar}
-		These paragraphs will have access to the width of not only the normal text area but also that of the margin.
-		This paragraph itself is using the \programCommand{widepar} environment.
-	\end{widepar}
-\end{reteplst}
-
-\begin{widepar}
-	These paragraphs will have access to the width of not only the normal text area but also that of the margin.
-	This paragraph itself is using the \programCommand{widepar} environment.
-\end{widepar}
-
-The only downside to wide paragraphs is that you cannot place anything into the margin like notes or references.
+\input{retepbook/paragraphs}

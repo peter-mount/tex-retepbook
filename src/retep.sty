@@ -25,6 +25,13 @@
 %% Define \textbackslash Ifthispageodd (with a capital 'i') for compatibility with older KOMAScript versions
 \@ifpackagelater{scrbase}{2019/12/22}{}{\let\Ifthispageodd\ifthispageodd}
 
+%% PGF and TikZ
+\RequirePackage{pgfkeys}
+\RequirePackage{pgffor}
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,backgrounds,math,graphs,positioning,shadows,shapes.misc}
+\RequirePackage{tikzpeople}
+
 %% The packages we require
 \RequirePackage{retep-color}
 \RequirePackage{retep-math}
@@ -1280,12 +1287,14 @@ November\or December\fi\space\number\year}
 \NewDocumentCommand{\marginnotehighlighted}{ o o +m}{%
 	\marginnote[#2]{%
 		\begin{tikzpicture}[
+			outer sep=0pt,
+			inner sep=2pt,
 			fill=NoteGoldenRod,
 			color=black,
-			text width=\margintikzwidth,
+			text width=\margintikzwidth-1mm,% -1mm to ensure shadow doesn't encroach the main body
 			draw=NoteBorder,
 			anchor=north west,
-			align=flushleft,
+			align=flush left,
 		]
 			\IfNoValueOrEmptyTF{#1}{}{\pgfkeys{/tikz/.cd,#1}}
 			\node[fill=fill,draw=draw,drop shadow] {#3};
@@ -1351,6 +1360,121 @@ November\or December\fi\space\number\year}
 %%END
 \newcommand\wrappedpostit[2][]{%
 \begin{wrapit}[r]\postit[#1]{#2}\end{wrapit}%
+}
+
+%%CLEARPAGE
+%%SECTION Notices
+%% Notices are similar to Postit's and highlighted margin notes except that a logo representing the type of notice is also shown.
+%% For example, a notice telling the reader they should not do something might have the logo of a policeman visible.
+\NewDocumentCommand{\ShowNotice}{ o +m }{
+	/pgfkeys{/retep/retep/notice/.cd,#1}
+}
+
+\pgfkeys{
+	/retep/retep/notice/.cd,
+	Character/.store in={\@retep@notice@char},
+
+}
+
+%%STOPMACRO
+%%DEFMACRO \infobox
+%%SYNOPSIS
+%% description Display an informational box in the text body
+%%      syntax \marginnotehighlighted{content}
+%%      syntax \marginnotehighlighted[config]{content}
+%%    optional {config} Optional config
+%%      option {content} of the note
+%%END
+%%
+%% The options available are:
+%%SYNOPSIS
+%%	option {fill} Backrgound colour, default is noteGoldenRod
+%%	option {color} Text colour, default black
+%%  option {draw} Border colour, default black!50
+%%  option {align} Text alignment, default flushleft
+%%END
+%% Highlighted marginnote
+\NewDocumentCommand{\infobox}{ o +m }{%
+	%% Reset defaults
+	\undef\@retep@infobox@char
+	\pgfkeys{/retep/infobox/.cd,default}
+	%% Apply config if present
+	\IfNoValueOrEmptyTF{#1}{}{\pgfkeys{/retep/infobox/.cd,#1}}
+	%% Center the box
+	\begin{center}
+		\begin{tikzpicture}[
+			%% Background of the info box
+			background/.style={
+				fill=\@retep@infobox@fill,
+				draw=\@retep@infobox@draw,
+				drop shadow,
+			},
+			%% Common text styling
+			text common/.style={
+				color=\@retep@infobox@col,
+				align=flush left,
+			},
+			%% Style of plain info box with no avatar
+			text plain/.style={
+				text common,
+				text width=6cm,
+				minimum width=6cm,
+			},
+			%% Style of info box with avatar and title
+			avatar/.style={
+				minimum size=0.75cm,
+				yshift=-1mm,% This moves the avatar down 1mm so with the title theres some margin above it
+			},
+			avatar text/.style={
+				text common,
+				right=7mm,
+				anchor=north west,
+				text width=48mm,% 6cm-0.75cm-7mm
+			},
+			avatar title/.style={
+				avatar text,
+				anchor=south west,
+			},
+			%% Renders the box outline encompasing the content
+			execute at end picture={
+				\begin{pgfonlayer}{background}
+					\fill[background] (current bounding box.south west) rectangle (current bounding box.north east);
+				\end{pgfonlayer}
+			}]
+			%% Choose if plain or avatar
+			\ifundef{\@retep@infobox@char}{
+				\node[text plain] {#2};
+			}{%
+				\draw
+					node[\@retep@infobox@char,\@retep@infobox@char@alt, avatar] (A) {}
+					node (A.north east) [avatar title] {\textbf{\@retep@infobox@title}}
+					node (A.north east) [avatar text] {#2};
+			}
+			%%
+		\end{tikzpicture}%
+	\end{center}
+}
+
+%%STOP
+\pgfkeys{
+%%START
+	/retep/infobox/.cd,
+	character/.store in={\@retep@infobox@char},%% Character from tikzpeople
+	character alt/.store in={\@retep@infobox@char@alt},%% Character from tikzpeople
+	fill/.store in={\@retep@infobox@fill},% Color of infobox background
+	draw/.store in={\@retep@infobox@draw},% Color of infobox border
+	color/.store in={\@retep@infobox@col},% Color of infobox text
+	title/.store in={\@retep@infobox@title},% Title text
+	default/.style={% Set defaults
+		title={~},
+		character alt=,
+		fill=NoteGoldenRod,
+		draw=NoteBorder,
+		color=black,
+	},
+	note/.style={ title=Note, character=alice },% Style to show a note
+	important/.style={ title=Important, character=police },% Important note
+	advice/.style={ title=Advice, character=dave,character alt=monitor },% Advice
 }
 
 %%CLEARPAGE

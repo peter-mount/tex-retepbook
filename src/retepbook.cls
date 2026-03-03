@@ -23,14 +23,8 @@
 \LoadClass{\@baseclass}
 
 %%MINISEC Load the code common to all classes
-\RequirePackage{pgfkeys}
-\RequirePackage{pgffor}
 \RequirePackage{retep-common}
 \RequirePackage{retep}
-
-%% tikz and default libraries
-\RequirePackage{tikz}
-\usetikzlibrary{math,graphs,shapes.misc,positioning,arrows.meta,shadows}
 
 %%SUBSECTION Default modules
 \RequirePackage{retep-color}
