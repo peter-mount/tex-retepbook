@@ -10,7 +10,9 @@
 		\ifwidelayout%
 		\retep@lst@makecaption{#1}{#2}% Use original
 		\else%
-		\marginnote{\textbf{#1:~} #2}% Use margin note
+		\marginnote[1.8\baselineskip]{\textbf{#1:~} #2}% Use margin note
+%		\marginnote[0.2cm]{\textbf{#1:~} #2}% Use margin note
+%		\marginnote{\textbf{#1:~} #2}% Use margin note
 	}
 }
 
