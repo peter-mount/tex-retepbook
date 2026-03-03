@@ -1035,7 +1035,8 @@
 %%SECTION Environments
 
 % Productivity
-\RequirePackage{pdfpages} % Insert PDF pages
+\RequirePackage{pdfpages}
+\RequirePackage{retep} % Insert PDF pages
 \RequirePackage{subfiles} % Adopt a modular structure
 \RequirePackage{todonotes} % Add useful notes in the margins
 
@@ -1266,14 +1267,35 @@ November\or December\fi\space\number\year}
 %%SYNOPSIS
 %% description Display a note in the margin which is highlighted
 %%      syntax \marginnotehighlighted{content}
-%%      syntax \marginnotehighlighted[verticalOffset]{content}
+%%      syntax \marginnotehighlighted[config]{content}
+%%      syntax \marginnotehighlighted[config][verticalOffset]{content}
+%%    optional {config} Optional config
 %%    optional {verticalOffset} the optional vertical offset
 %%      option {content} of the note
 %%END
+%%
+%% The options available are:
+%%SYNOPSIS
+%%	option {fill} Backrgound colour, default is noteGoldenRod
+%%	option {color} Text colour, default black
+%%  option {draw} Border colour, default black!50
+%%  option {align} Text alignment, default flushleft
+%%END
 %% Highlighted marginnote
-\newcommand{\marginnotehighlighted}[2][]{% Highlighted margin note
-%% FIXME replace kaobox tcolorbox with postit?
-%	\marginnote{\begin{kaobox}[colback=Goldenrod!45!white,colbacktitle=Goldenrod!45!white,coltitle=black,colframe=black,#1]{#2}\end{kaobox}}%
+\NewDocumentCommand{\marginnotehighlighted}{ o o +m}{%
+	\marginnote[#2]{%
+		\begin{tikzpicture}[
+			fill=NoteGoldenRod,
+			color=black,
+			text width=\margintikzwidth,
+			draw=NoteBorder,
+			anchor=north west,
+			align=flushleft,
+		]
+			\IfNoValueOrEmptyTF{#1}{}{\pgfkeys{/tikz/.cd,#1}}
+			\node[fill=fill,draw=draw,drop shadow] {#3};
+		\end{tikzpicture}%
+	}%
 }
 
 %%STOP

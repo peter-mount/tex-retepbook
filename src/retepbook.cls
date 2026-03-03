@@ -30,7 +30,7 @@
 
 %% tikz and default libraries
 \RequirePackage{tikz}
-\usetikzlibrary{math,graphs,shapes.misc,positioning,arrows.meta}
+\usetikzlibrary{math,graphs,shapes.misc,positioning,arrows.meta,shadows}
 
 %%SUBSECTION Default modules
 \RequirePackage{retep-color}
