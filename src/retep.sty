@@ -797,32 +797,20 @@
 		margins=raggedright,% Overwrite the hangright setting from the `table' environment
 	%LTcapwidth=table,% Set the width of the caption equal to the table's
 	}%
-	\floatsetup[lstlisting]{% Captions for lstlisting
-		style=retepfloat,%
-		margins=hangright,%
-		facing=yes,%
-		capbesideposition={top,right},% Put captions in the margin
-	}%
-	\floatsetup[listing]{% Captions for listing (minted package)
-		style=retepfloat,%
-		margins=hangright,%
-		facing=yes,%
-		capbesideposition={top,right},% Put captions in the margin
-	}%
-	\floatsetup[widelisting]{ % Captions for wide listings (minted package)
-		margins=hangright,%
-		facing=no,%
-		capposition=above% Put captions above the listings
-	}%
+%	\floatsetup[lstlisting]{% Captions for lstlisting
+%		style=retepfloat,%
+%		margins=hangright,%
+%		facing=yes,%
+%		capbesideposition={top,right},% Put captions in the margin
+%	}%
 	\fi%
 	%%CLEARPAGE
 	%% For either single or two sided documents, setup the lstlisting captions
-	\captionsetup*[lstlisting]{%
-		format=llap,%
-		singlelinecheck=no,%
-		belowskip=-0.6cm,%
-	indention=-10pt,
-	}%
+%	\captionsetup*[lstlisting]{%
+%		format=llap,%
+%		singlelinecheck=no,%
+%		belowskip=-0.6cm,%
+%	}%
 }
 
 %%DEFMACRO \widefloatsetup
@@ -855,17 +843,11 @@
 		capposition=above%
 	}
 	%% Captions for lstlistings
-	\floatsetup[lstlisting]{%
-		capposition=above,%
-		margins=centering,%
-		floatwidth=\textwidth%
-	}
-	%% Captions for listings (minted package)
-	\floatsetup[listing]{%
-		capposition=above,%
-		margins=centering,%
-		floatwidth=\textwidth%
-	}
+%	\floatsetup[lstlisting]{%
+%		capposition=above,%
+%		margins=centering,%
+%		floatwidth=\textwidth%
+%	}
 	%% Captions style for lstlistings
 	\captionsetup*[lstlisting]{%
 		strut=no,%
@@ -1215,16 +1197,23 @@ November\or December\fi\space\number\year}
 %%    optional {verticalOffset} the optional vertical offset
 %%      option {content} of the note
 %%END
-\let\oldmarginnote\marginnote%
-\RenewDocumentCommand\marginnote{ o m }{%
-	\IfNoValueOrEmptyTF{#1}{%
-		\IfInFloatingEnvir{%
-			\oldmarginnote{#2}%
+%\let\oldmarginnote\marginnote%
+\RenewDocumentCommand\marginnote{ o +m }{%
+%	\IfInFloatingEnvir{%
+%		\oldmarginnote{#2}%
+%	}{%
+		\IfNoValueOrEmptyTF{#1}{%
+			\retep@marginnote@impl[\baselineskip]{#2}%
 		}{%
-			\marginpar{\@margin@par#2}%
+			\retep@marginnote@impl[#1]{#2}%
 		}%
-	}{%
-		\oldmarginnote{#2}[\retep@if@nblskip{#1}{\@cdr#1\@nil\baselineskip}{#1}]%
+%	}%
+}
+\NewDocumentCommand\retep@marginnote@impl{ o +m }{%
+	\marginpar{%
+		\@margin@par%
+		\IfNoValueOrEmptyTF{#1}{}{\vspace*{#1}}%
+		#2%
 	}%
 }
 
@@ -1266,9 +1255,9 @@ November\or December\fi\space\number\year}
 %% Redefine \textbackslash sidenotetext
 \RenewDocumentCommand\sidenotetext{ o o +m }{% number, offset, text
 	\IfNoValueOrEmptyTF{#1}{%
-		\marginnote[#2]{\textbf{\thesidenote:}\enskip#3}%
+		\retep@marginnote@impl[#2]{\textbf{\thesidenote:}\enskip#3}%
 	}{%
-		\marginnote[#2]{\textbf{#1:}\enskip#3}%
+		\retep@marginnote@impl[#2]{\textbf{#1:}\enskip#3}%
 	}%
 }
 
