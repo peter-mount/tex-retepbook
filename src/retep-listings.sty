@@ -1,14 +1,18 @@
 \ProvidesPackage{retep-listings}
 \RequirePackage{retep}
 \RequirePackage{retep-color}
-\RequirePackage{retep-lang}
-%----------------------------------------------------------------------------------------
-% lstlisting styles
-%----------------------------------------------------------------------------------------
 
-% Patch in our aspect to listings
-\newcommand\origlstaspectfiles\lstaspectfiles
-\renewcommand\lstaspectfiles{lstkao.sty,\origlstaspectfiles}
+%% Issue 50 Captions for listings in the margin get indented by half the margin width.
+%% Fix this by using marginnote instead of the lst@makecaption
+\AtBeginDocument{%
+	\let\retep@lst@makecaption\lst@makecaption% Copy existing
+	\def\lst@makecaption#1#2{%
+		\ifwidelayout%
+		\retep@lst@makecaption{#1}{#2}% Use original
+		\else%
+		\marginnote{\textbf{#1:~} #2}% Use margin note
+	}
+}
 
 %----------------------------------------------------------------------------------------
 % A fancy and plain style based on kaolst and kaolstplain
@@ -32,7 +36,6 @@
 %
 %----------------------------------------------------------------------------------------
 
-% Fancystyle based on kaolst
 \lstdefinestyle{reteplst}{
 	aboveskip=0.7\topskip,
 	belowskip=0.1\topskip,
