@@ -1,5 +1,4 @@
-\clearpage
-\section{Back matter}
+\chapter{Back matter}
 \label{retep:book:structure:backmatter}
 \index{retepbook!\textbackslash backmatter|indexdefinition}
 \index{\textbackslash backmatter|indexdefinition}
@@ -18,7 +17,7 @@ These keys are split into two sections.
 \end{reteplst}
 
 %\clearpage
-\subsection{Commands}
+\section{Commands}
 \label{retep:book:structure:backmatter:com}
 The first section consists of simple commands which cause something to be inserted into the back matter.
 These can only be executed once, so if they are repeated the subsequent invocations will do nothing.
@@ -35,13 +34,13 @@ When the back matter completes, it will ensure that any of the following command
 	\item[index] Main Index
 \end{itemize}
 
-\subsection{blank pages}
+\section{blank pages}
 \label{retep:book:structure:backmatter:bp}
 Like the front matter, this provides an integration with the \vrefSide{\textbf{retep-paper}}{retep:paper} package and declares the page style to use for any blank pages within the back matter.
 
 This is limited to style names, so as long as a style has been declared within \textbf{retep-paper}\sidenote{\eg blank pages=ruled} then it can be used here.
 
-\subsection{pad pages}
+\section{pad pages}
 \label{retep:book:structure:backmatter:pp}
 Pad pages will add after all back matter content but before any back cover between 1\dots4 blank pages using the given page style.
 
@@ -65,7 +64,7 @@ However here blank pages are ruled but the padding is using grid 1
 	]
 \end{reteplst}
 
-\subsection{pad pages multiple}
+\section{pad pages multiple}
 \label{retep:book:structure:backmatter:ppm}
 This is the same as \vrefSide{pad pages}{retep:book:structure:backmatter:pp} but it takes an additional argument which is the number of pages to account for.
 This number should be a multiple of 2.\marginnote{pad pages is effectively pad pages multiple=4}
@@ -88,7 +87,7 @@ However here blank pages are ruled but the padding is using grid 1
 	]
 \end{reteplst}
 
-\subsection{back cover}
+\section{back cover}
 \label{retep:book:structure:backmatter:backcover}
 If this command is issued then the backmatter will be completed then the code/macro provided to it will be executed.
 This should then generate any pages needed at the very end of the document, usually the back cover on a PDF document.

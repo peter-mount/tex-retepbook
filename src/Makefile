@@ -12,6 +12,7 @@ $(BUILD)/content.tex:\
 		retep-appendix.sty \
 		retep-color.sty \
 		retep-common.sty \
+		retep-covers.sty \
 		retep-identifiers.sty \
 		retep-index.sty \
 		retep-keys.sty \

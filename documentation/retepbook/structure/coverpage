@@ -1,0 +1,22 @@
+\chapter{Cover Page}
+\label{retep:book:structure:coverpage}
+\index{retepbook!\textbackslash bookCoverPage|indexdefinition}
+\index{\textbackslash bookCoverPage|indexdefinition}
+
+In the early days of books the main content was not protected by dirt with a cover.
+Protecting the book was done by the first page of the book, commonly known as the \emph{half-title}.
+Nowadays this extra page exists before the main title page with abbreviated content\sidenote{I have seen some books include graphics on this page, \eg on one about Beer it had a picture of a full pint glass}.
+
+As for the cover, these days this is usually distinct from the book content with either a paperback or hardback cover and dust cover.
+These are usually typeset separately from the book as they are independent of the books content.
+
+With the \KOMAScript package, this is provided by the extratitle and frontispiece pages, which we use for that purpose.
+
+\section{PDF Books}
+With books published in PDF format, they don't have the luxury of a separate cover and it is common for authors to include the cover inside the PDF document.
+
+With \KOMAScript authors use the extratitle page for the pseudo front cover.
+The down side of this is that we loose the extratitle page, especially if we want that to be present in a printed version of the book.
+
+To get around this, we provide the \vrefSize{\textbackslash bookCoverPage}{src:macro:def:bookCoverPage} macro which inserts\sidenote{This inserts 4 A5 pages or a single A4 sheet of paper to the books overall size} both a front and rear cover page.
+This includes the inside pages and does not affect the page numbering of the inner book.
