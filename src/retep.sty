@@ -417,14 +417,10 @@
 	\end{addmargin}%
 }
 
-%%CLEARPAGE
-%%SUBSECTION Full width paragraphs
-%%STOPMACRO
-%%DEFENVIRONMENT fullwidthpar
-%% Environment for a full width paragraph
-\NewDocumentEnvironment{fullwidthpar}{}%
-%%BEGINENV
-{%
+%%STOP
+% Environment for a full width paragraph. Deprecated but comes from kao.
+% Problem is that this does not respect the inner and outer margins, so can be cut off by either the printer or binding
+\NewDocumentEnvironment{fullwidthpar}{}{%
 	\if@twoside%
 	\Ifthispageodd{%
 		\begin{addmargin}[-1in-\hoffset-\oddsidemargin]{-\paperwidth+1in+\hoffset+\oddsidemargin+\textwidth}%
@@ -434,11 +430,10 @@
 	\else%
 		\begin{addmargin}[-1in-\hoffset-\oddsidemargin]{-\paperwidth+1in+\hoffset+\oddsidemargin+\textwidth}%
 	\fi%
-}%
-%%ENDENV
-{%
+}{%
 	\end{addmargin}%
 }
+%%START
 
 %%CLEARPAGE
 %%SECTION Figures, Tables and Listings

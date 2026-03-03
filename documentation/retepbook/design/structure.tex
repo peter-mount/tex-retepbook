@@ -36,17 +36,21 @@ Virtually all books follow roughly the following structure:
 
 There is some debate on if the List of sections should be in the front matter after the Table of Contents (the traditional location) or in the back matter (the more modern way).
 
-I do mention this in the \vrefSide{design choices section}{retep:book:design:lof} why I place these at the end, so I will not repeat that here, but for \textbf{retepbook} these go at the end in the Back Matter.
+I do mention this in the \vrefSide{design choices chapter}{retep:book:design:lof} why I place these at the end, so I will not repeat that here, but for \textbf{retepbook} these go at the end in the Back Matter.
 \clearpage
+\section{Creating a basic book}
+
 Now creating a book using the \textbf{retepbook} simply follows these rules.
-Listing \vref{retep:book:structure:newbook} shows a very basic \TeX\ book.
+\vref{retep:book:structure:newbook} shows a very basic \TeX\ book.
 
 \begin{reteplst}[caption={A basic \TeX\ book},label={retep:book:structure:newbook}]
 	\documentclass{retepbook}
 	\begin{document}
 		\frontmatter
 		\mainmatter
-		\input{mycontent.tex}
+		% Your book content goes here
 		\backmatter
 	\end{document}
 \end{reteplst}
+
+Each component of a book is described fully in subsequent chapters.
