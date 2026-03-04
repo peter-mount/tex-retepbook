@@ -1366,15 +1366,6 @@ November\or December\fi\space\number\year}
 %%SECTION Notices
 %% Notices are similar to Postit's and highlighted margin notes except that a logo representing the type of notice is also shown.
 %% For example, a notice telling the reader they should not do something might have the logo of a policeman visible.
-\NewDocumentCommand{\ShowNotice}{ o +m }{
-	/pgfkeys{/retep/retep/notice/.cd,#1}
-}
-
-\pgfkeys{
-	/retep/retep/notice/.cd,
-	Character/.store in={\@retep@notice@char},
-
-}
 
 %%STOPMACRO
 %%DEFMACRO \infobox
@@ -1394,46 +1385,40 @@ November\or December\fi\space\number\year}
 %%  option {align} Text alignment, default flushleft
 %%END
 %% Highlighted marginnote
-\NewDocumentCommand{\infobox}{ o +m }{%
-	%% Reset defaults
-	\undef\@retep@infobox@char
-	\pgfkeys{/retep/infobox/.cd,default}
-	%% Apply config if present
-	\IfNoValueOrEmptyTF{#1}{}{\pgfkeys{/retep/infobox/.cd,#1}}
+\NewDocumentCommand{\infobox}{ o o +m }{%
 	%% Center the box
 	\begin{center}
 		\begin{tikzpicture}[
 			%% Background of the info box
 			background/.style={
-				fill=\@retep@infobox@fill,
-				draw=\@retep@infobox@draw,
+				fill=NoteGoldenRod,
+				draw=NoteBorder,
 				drop shadow,
 			},
 			%% Common text styling
 			text common/.style={
-				color=\@retep@infobox@col,
-				align=flush left,
+				color=black,
 			},
 			%% Style of plain info box with no avatar
-			text plain/.style={
+			text body/.style={
 				text common,
 				text width=6cm,
 				minimum width=6cm,
+				anchor=north west,
+				align=justify,
 			},
 			%% Style of info box with avatar and title
 			avatar/.style={
 				minimum size=0.75cm,
 				yshift=-1mm,% This moves the avatar down 1mm so with the title theres some margin above it
 			},
-			avatar text/.style={
-				text common,
-				right=7mm,
-				anchor=north west,
-				text width=48mm,% 6cm-0.75cm-7mm
-			},
+			%% Style of text to the right of the avatar. This is indented 7mm from the left
 			avatar title/.style={
-				avatar text,
-				anchor=south west,
+				text common,
+				align=flush left,
+				anchor=west,
+				text width=48mm,% 6cm-0.75cm-7mm
+				minimum height=1cm,
 			},
 			%% Renders the box outline encompasing the content
 			execute at end picture={
@@ -1441,40 +1426,31 @@ November\or December\fi\space\number\year}
 					\fill[background] (current bounding box.south west) rectangle (current bounding box.north east);
 				\end{pgfonlayer}
 			}]
-			%% Choose if plain or avatar
-			\ifundef{\@retep@infobox@char}{
-				\node[text plain] {#2};
+			%% Select plain if optional 1 is missing, and if so then treat both param 3 and 4 as plain text
+			\IfNoValueOrEmptyTF{#1}{%
+				\IfNoValueOrEmptyTF{#2}{%
+					\node[text body] {#3};
+				}{%
+					\path[text body]
+						(0,0) node {#2}
+						(0,-15mm) node {#3};
+				}
 			}{%
-				\draw
-					node[\@retep@infobox@char,\@retep@infobox@char@alt, avatar] (A) {}
-					node (A.north east) [avatar title] {\textbf{\@retep@infobox@title}}
-					node (A.north east) [avatar text] {#2};
+				%% Full infobox with avatar. Choose if just plain text or with a title
+				\IfNoValueOrEmptyTF{#2}{%
+					\path
+						(0,0) node [#1, avatar] {}
+						(7.5mm,0) node [avatar title] {#3};
+				}{%
+					\path
+						(0,0) node [#1, avatar] {}
+						(7.5mm,0) node [avatar title] {#2}
+						(-4mm,-7.5mm) node [text body] {#3};
+				}
 			}
 			%%
 		\end{tikzpicture}%
 	\end{center}
-}
-
-%%STOP
-\pgfkeys{
-%%START
-	/retep/infobox/.cd,
-	character/.store in={\@retep@infobox@char},%% Character from tikzpeople
-	character alt/.store in={\@retep@infobox@char@alt},%% Character from tikzpeople
-	fill/.store in={\@retep@infobox@fill},% Color of infobox background
-	draw/.store in={\@retep@infobox@draw},% Color of infobox border
-	color/.store in={\@retep@infobox@col},% Color of infobox text
-	title/.store in={\@retep@infobox@title},% Title text
-	default/.style={% Set defaults
-		title={~},
-		character alt=,
-		fill=NoteGoldenRod,
-		draw=NoteBorder,
-		color=black,
-	},
-	note/.style={ title=Note, character=alice },% Style to show a note
-	important/.style={ title=Important, character=police },% Important note
-	advice/.style={ title=Advice, character=dave,character alt=monitor },% Advice
 }
 
 %%CLEARPAGE
