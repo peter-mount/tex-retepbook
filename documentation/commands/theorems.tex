@@ -1,0 +1,49 @@
+\section{Theorems}
+\label{sec:retep:theorems}
+
+The original kaobook provided for the display of Theorems as blocks within the text body with a shaded background.
+
+Here we have the same.
+However, unlike kaobook which used the thmtools package to manage the theorems, I've written the support from scratch to use a \vrefSide{infobox}{sec:retep:infobox} as the container.
+This proved pretty simple to implement and means that theorems can be implemented along with their associated list-of page automatically.
+\begin{example}
+    This example appears as an example, with the caption in the margin.
+\end{example}
+
+\vref{tab:retep:theorems} shows the predefined sets of theorems available.
+\begin{table}[ht]
+    \caption{The predefined theorem environments}
+    \label{tab:retep:theorems}
+    \begin{tabular}{ll}
+        \toprule
+        Environment & Purpose & Label prefix\\ \midrule
+        example & Examples & exam \\
+        theorem & Theorems & thm
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsection{Showing a theorem}
+
+To create the following theorem:
+\begin{theorem}
+    For every prime $p$, there is a prime $p'>p$.
+
+    In particular, the list of primes,
+    \begin{equation*}
+        2,3,5,7,\dots
+    \end{equation*}
+    is infinite.
+\end{theorem}
+You would use the following code:
+\begin{reteplst}
+    \begin{theorem}
+        For every prime $p$, there is a prime $p'>p$.
+
+        In particular, the list of primes,
+        \begin{equation*}
+            2,3,5,7,\dots
+        \end{equation*}
+        is infinite.
+    \end{theorem}
+\end{reteplst}

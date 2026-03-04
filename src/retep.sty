@@ -895,12 +895,17 @@
 \AtAddToTocList[]{\retep@toc@add{\@currext}}
 
 %% Show backmatter tocs
-\def\retep@toc@show{\let\do\retep@toc@show@toc\dolistcsloop{retep@toc@list}}
+\def\retep@toc@show{%
+	%% Hook to start the tocs, ensuring we don't have blank pages between them
+	\ifdef\@retep@bm@start@a{\@retep@bm@start@a}{}%
+	\let\do\retep@toc@show@toc%
+	\dolistcsloop{retep@toc@list}%
+}
 %% Shows a toc in retep@toc@show but only if we have an entry.
 %% This also hides it so it won't be seen again
 \def\retep@toc@show@toc#1{
 	\ifcsdef{retep@toc@entry#1}{
-		\csundef{retep@toc@entry#1}
+		\csgundef{retep@toc@entry#1}
 		\listoftoc{#1}
 	}{}
 }
