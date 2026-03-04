@@ -7,8 +7,8 @@ clean:
 	-$(RM) -rf $(BUILD)
 
 $(BUILD)/content.tex:\
-		retep.sty \
 		retepbook.cls \
+		retep.sty \
 		retep-appendix.sty \
 		retep-color.sty \
 		retep-common.sty \
