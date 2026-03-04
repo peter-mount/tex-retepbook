@@ -1367,6 +1367,25 @@ November\or December\fi\space\number\year}
 %% Notices are similar to Postit's and highlighted margin notes except that a logo representing the type of notice is also shown.
 %% For example, a notice telling the reader they should not do something might have the logo of a policeman visible.
 
+%% An environment which wraps its content with a par of paragraphs.
+%% Used for some object which need centering but the center environment is of no use due to the amount of extra space it uses vertically.
+\NewDocumentEnvironment{@retep@container}{}{\par}{\par}
+
+%%STOPMACRO
+%%DEFMACRO \ifArgNotPresent
+%%SYNOPSIS
+%% description execute code if the optional argument is present
+%% syntax \ifArgNotPresent{argument}{true code}{false code}
+%% option {argument} arg to test
+%% option {true code} to run if argument is undefined or blank
+%% option {false code} to run if argument is defined
+%% note: This is similar to \textbackslash IfNoValueOrEmptyTF used by some packages but that doesn't account for options that are defined but empty
+%%END
+\DeclareExpandableDocumentCommand{\@retep@ifArgNotPresent}{ m m m }
+{
+	\IfNoValueTF{#1}{#2}{\IfBlankTF{#1}{#2}{#3}}
+}
+
 %%STOPMACRO
 %%DEFMACRO \infobox
 %%SYNOPSIS
@@ -1387,7 +1406,8 @@ November\or December\fi\space\number\year}
 %% Highlighted marginnote
 \NewDocumentCommand{\infobox}{ o o +m }{%
 	%% Center the box
-	\begin{center}
+	\begin{@retep@container}%
+		\centering%
 		\begin{tikzpicture}[
 			%% Background of the info box
 			background/.style={
@@ -1398,7 +1418,6 @@ November\or December\fi\space\number\year}
 			%% Common text styling
 			text common/.style={
 				color=black,
-		draw=red
 			},
 			%% Style of plain info box with no avatar
 			text body/.style={
@@ -1428,17 +1447,17 @@ November\or December\fi\space\number\year}
 				\end{pgfonlayer}
 			}]
 			%% Select plain if optional 1 is missing, and if so then treat both param 3 and 4 as plain text
-			\IfNoValueOrEmptyTF{#1}{%
-				\IfNoValueOrEmptyTF{#2}{%
+			\@retep@ifArgNotPresent{#1}{%
+				\@retep@ifArgNotPresent{#2}{%
 					\node[text body] {#3};
 				}{%
 					\path[text body]
-						(0,0) node {#2}
-						(0,-15mm) node {#3};
+						(0,0) node (A) {#2}
+						(A) node[below=0.5em] {#3};
 				}
 			}{%
 				%% Full infobox with avatar. Choose if just plain text or with a title
-				\IfNoValueOrEmptyTF{#2}{%
+				\@retep@ifArgNotPresent{#2}{%
 					\path
 						(0,0) node [#1, avatar] {}
 						(7.5mm,0) node [avatar title] {#3};
@@ -1451,7 +1470,7 @@ November\or December\fi\space\number\year}
 			}
 			%%
 		\end{tikzpicture}%
-	\end{center}
+	\end{@retep@container}%
 }
 
 %%CLEARPAGE
@@ -1675,6 +1694,59 @@ November\or December\fi\space\number\year}
 %% Set the refname for subsections
 \crefname{subsection}{\subsectionname}{\subsectionnameplural}
 \Crefname{subsection}{\subsectionname}{\subsectionnameplural}
+
+%%CLEARPAGE
+%%SECTION Theorems
+%% These provide a series of environments to display theorems etc
+\RequirePackage{amsthm}
+%\RequirePackage{thmtools}
+
+\newsavebox\theoremCap
+\NewDocumentCommand{\createNewTheorem}{mm}{
+	%% Configuration keys
+	\pgfkeys{
+		/retep/theorem/.cd,
+		singular/.store in=\@retep@theorem@sing,
+		plural/.store in=\@retep@theorem@plural,
+		singular=#1,
+		plural=#1,
+		#2,
+	}
+	%% Persist the config
+	\csedef{retep:theorem:#1:singular}{\@retep@theorem@sing}
+	\csedef{retep:theorem:#1:plural}{\@retep@theorem@plural}
+
+	%% Dedicated counter which is reset per chapter
+	\expandafter\newcounter{ctr.#1}[chapter]
+
+	%% Create the environment
+	\NewDocumentEnvironment{#1}{}{%
+		%% Increment the counter
+		\expandafter\stepcounter{ctr.#1}%
+		%% Capture the content
+		\begin{lrbox}{\theoremCap}%
+		\begin{minipage}{78mm}%
+	}{
+		\end{minipage}%
+		\end{lrbox}%
+		%% Generate the infobox containing our content
+		\def\@retep@theorem@title{%
+			\bfseries%
+			\csuse{retep:theorem:#1:singular}~\thechapter.\arabic{ctr.#1}:%
+		}%
+		\infobox[][\@retep@theorem@title]{\usebox\theoremCap}%
+	}
+%%
+}
+
+\createNewTheorem{theorem}{singular=Theorem,plural=Theorems}
+%\declaretheorem[
+%	name=Theorem,
+%	style=reteptheoremstyle,
+%	refname={Theorem,Theorems},
+%	Refname={Theorem,Theorems},
+%	numberwithin=section,
+%]{theorem}
 
 %%CLEARPAGE
 %%SECTION Document meta data
