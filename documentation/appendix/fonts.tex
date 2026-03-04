@@ -1,4 +1,4 @@
-\pagelayout{wide}
+\usepackage{etoolbox}\pagelayout{wide}
 \chapter{Fonts}
 \label{ch:appendix:fonts}
 
@@ -14,24 +14,22 @@
 \section{Font Sizes}
 The following show the default available font sizes:
 \begin{fontList}
-    \foreach \fontSize in { tiny, scriptsize, footnotesize, normalsize, large, Large, LARGE, huge, Huge, HUGE } {
+    \foreach \fontSize in {tiny, scriptsize, footnotesize, normalsize, large, Large, LARGE, huge, Huge, HUGE, HUMONGOUS} {% Do not put a space after the last entry
         \item[\fontSize]{
             \index{Font size!\fontSize}
-            \index{\fontSize|see{Font size >> \fontSize}}
-            \csuse{\fontSize}The quick brown fox jumps over the lazy dog.
+            {\csuse{\fontSize}The quick brown fox jumps over the lazy dog.}
         }
     }
 \end{fontList}
 
-\clearpage
 \section{Font Families}
-\foreach \fontFamily / \fontDesc in { sffamily/Sans Serif, ttfamily/Typewriter, rmfamily/Roman, cabin/Font used in page headers and figures} {
+\foreach \fontFamily / \fontDesc / \fontClear in { sffamily/Sans Serif/, ttfamily/Typewriter/\clearpage, rmfamily/Roman/, cabin/Font used in page headers and figures/} {% Do not put a space after the last entry
+    \fontClear
     \subsection{\fontFamily}
     \index{Font!\fontFamily}
-    \index{\fontFamily!see{Font >> \fontFamily}}
     \fontDesc
     \begin{fontList}
-        \foreach \fontStyle / \fontStyleName in { textmd/Medium, textbf/Bold, textup/Upright, textit/Italics, textsl/Slanted, textsc/Small Caps } {
+        \foreach \fontStyle / \fontStyleName in { textmd/Medium, textbf/Bold, textup/Upright, textit/Italics, textsl/Slanted, textsc/Small Caps} {% Do not put a space after the last entry
             \item[\fontStyleName] {
                 \csuse{\fontFamily}
                 \csuse{\fontStyle}{The quick brown fox jumps over the lazy dog.}
