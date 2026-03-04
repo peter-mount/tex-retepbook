@@ -1,6 +1,6 @@
 
 # Max number of attempts to build a non-draft tex file
-TEX_ATTEMPTS=10
+TEX_ATTEMPTS=5
 
 # Minimum number of builds to run before testing to see if more builds
 # are required. TEX_MINBUILDS must be <= TEX_ATTEMPTS

@@ -51,7 +51,7 @@
 		blank pages=intentionally blank,
 		toc,
 		nomenclature,
-		titled preface={Acknowledgements}{\input{retepbook/acknowledgements.tex}}
+		titled preface={Acknowledgements}{\input{acknowledgements}}
 	]
 
 	\mainmatter[
@@ -62,23 +62,18 @@
 	\appendix[group=files,append={filesappendix.tex}]
 
 %	\input{overview}
-	\input{retepbook/design/structure}
-	\input{retepbook/design/content}
-	\input{retepbook/margins}
-	\input{retepbook/structure/content}
+	\input{design/content}
 
+	\beginPart{title=Primary Book Features}
+	\input{structure/frontmatter}
+	\input{structure/mainmatter}
+	\input{structure/backmatter}
 
-	\beginPart{title=Books}
-%	\input{retepbook/content}
-%	\input{retep/content}
-%
-%	\input{retep-appendix/content}
-%	\input{retep-common/content}
-%	\input{retep-index/content}
-%	\input{retep-listings/content}
-%	\input{retep-math/content}
-%	\input{retep-paper/content}
-%	\input{retep-refs/content}
+	\beginPart{title=Commands and Environments}
+	\input{structure/appendices}
+
+	\beginPart{title=Advanced Features}
+	\input{advanced/coverpage}
 
 	\beginPart{title={Implementation}}
 	\input{../build/content}
