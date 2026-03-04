@@ -617,9 +617,10 @@
 %% If any of these have already been run then they are ignored here but those not yet run will be handled now
 \def\@retep@bm@finish{
 	\@retep@bm@backmatter
-	\@retep@bm@lof%		1 List of Figures
-	\@retep@bm@lot%		2 List of Tables
-	\@retep@bm@lol%		3 List of Listings
+	\retep@toc@show%	Show registered toc's
+%	\@retep@bm@lof%		1 List of Figures
+%	\@retep@bm@lot%		2 List of Tables
+%	\@retep@bm@lol%		3 List of Listings
 	\@retep@bm@bib%		4 Bibliography
 	\@retep@bm@glos%	5 Glossary
 	\@retep@bm@index%	6 Index(es)

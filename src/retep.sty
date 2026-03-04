@@ -866,15 +866,51 @@
 %%SECTION Table of Contents, List of Figures and Tables
 %% Required to customise the TOC
 \RequirePackage[disablepatch=caption]{tocbasic}
+
+%%STOPMACRO
+
+%% Patch addcontentsline and addxcontentsline so we know if a toc has had content added to it.
+%% This allows us not to show empty tocs in the backmatter
+\pretocmd{\addcontentsline}{\csgdef{retep@toc@entry#1}{xx}}{}{\PackageWarning{retep}{Failed to patch addcontentsline}}
+\pretocmd{\addxcontentsline}{\csgdef{retep@toc@entry#1}{xx}}{}{\PackageWarning{retep}{Failed to patch addxcontentsline}}
+
+%% Add a toc to the backmatter list
+\def\retep@toc@add#1{
+	\ifcsundef{retep@toc@ig@#1}{%
+		\ifcsundef{retep@toc@ext@#1}{%
+			\csdef{retep@toc@ext@#1}{xx}%
+			\listcsxadd{retep@toc@list}{#1}%
+		}{}%
+	}{}%
+}
+%% Patch setuptoc to add the toc
+\pretocmd{\setuptoc}{\retep@toc@add{#1}}{}{\PackageWarning{retep}{Failed to patch setuptoc}}
+
+%% Toc extensions to ignore
+\def\retep@toc@ig@toc{}
+\def\retep@toc@ig@nlo{}
+\def\retep@toc@ig@nls{}
+
+%% This adds a hook so whenever a toc is added to a list it gets included in the backmatter
+\AtAddToTocList[]{\retep@toc@add{\@currext}}
+
+%% Show backmatter tocs
+\def\retep@toc@show{\let\do\retep@toc@show@toc\dolistcsloop{retep@toc@list}}
+%% Shows a toc in retep@toc@show but only if we have an entry.
+%% This also hides it so it won't be seen again
+\def\retep@toc@show@toc#1{
+	\ifcsdef{retep@toc@entry#1}{
+		\csundef{retep@toc@entry#1}
+		\listoftoc{#1}
+	}{}
+}
+
 %% Show an entry for the TOC in the TOC
 \setuptoc{toc}{totoc}
 %% Choose the levels in table of contents
 \setcounter{tocdepth}{\subsectiontocdepth}
 %% Customise the list of listings
-\newcommand{\lstlistingtocdepth}{\sectiontocdepth}% Set the depth
-\renewcommand{\lstlistlistingname}{List of Listings}% Change the title
-\newcommand{\listoflistings}{\lstlistoflistings}% Provide the alias \textbackslash listoflistings
-\newcommand{\listoflstlistings}{\lstlistoflistings}% Provide the alias \textbackslash listoflstlistings
+\newcommand{\listoflolname}{List of Listings}% Change the title
 
 %%CLEARPAGE
 %%SECTION Encoding and Fonts
@@ -1702,11 +1738,12 @@ November\or December\fi\space\number\year}
 %\RequirePackage{thmtools}
 
 \newcommand{\retep@theorem@caption}[2][]{%
-	\typeout{XXX Capt #1 #2}
 	\ifblank{#1}{}{\xdef\retep@theorem@caption@e{#1}}%
 	\xdef\retep@theorem@caption@t{#2}%
 }
-
+\newcommand{\retep@theorem@label}[1]{%
+	\ifblank{#1}{}{\xdef\retep@theorem@label@l{#1}}%
+}
 \def\retep@theorem@addCaption#1#2{
 	\ifblank{#2}{}{
 		\edef\codeA{ #2}
@@ -1743,7 +1780,7 @@ November\or December\fi\space\number\year}
 
 	%% Configure the TOC entry, first the title name, then the toc itself
 	\expandafter\setuptoc{\@retep@theorem@ext}{totoc, nobabel}
-	\expandafter\addtotoclist[float]{\@retep@theorem@ext}
+	\expandafter\addtotoclist[retep]{\@retep@theorem@ext}
 
 	%% Define \textbackslash listofXXXname macro with the list's title
 	\csedef{listof\@retep@theorem@ext name}{\@retep@theorem@title}
@@ -1761,14 +1798,16 @@ November\or December\fi\space\number\year}
 		\def\retep@theorem@type{\csuse{retep:theorem:#1:singular}}%
 		\def\retep@theorem@title{\textbf{\retep@theorem@type~\retep@theorem@ctr}}%
 
+		%% Clear state for captions and labels
 		\undef\retep@theorem@caption@e{}%
 		\undef\retep@theorem@caption@t{}%
+		\undef\retep@theorem@label@l{}%
+
 		%% Capture the content
 		\begin{lrbox}{\theoremCap}\begin{minipage}{78mm}%
-	  	%% Inside the minipage redefine caption and label so we capture them
-		\let\retep@theorem@caption@orig\caption
+	  	%% Inside the minipage redefine caption and label to capture the values
 		\let\caption\retep@theorem@caption
-%			\def\label#1{\gdef\retep@theorem@label{#1}}
+		\let\label\retep@theorem@label
 	}{
 		\end{minipage}\end{lrbox}%
 
@@ -1782,25 +1821,33 @@ November\or December\fi\space\number\year}
 		}{}%
 		%% Add the caption to the non-toc title, if defined
 		\ifdef\retep@theorem@caption@t{\retep@theorem@addCaption\retep@theorem@title\retep@theorem@caption@t}{}%
-		\typeout{XXX e \retep@theorem@caption@e}
-		\typeout{XXX t \retep@theorem@caption@t}
-		\typeout{XXX title \retep@theorem@title}
 		%% Add to the toc
 		\expandafter\addxcontentsline{\csuse{retep:theorem:#1:ext}}{section}[\retep@theorem@ctr]{\retep@theorem@caption@e}%
 
+		%% Set a label if not defined
+		\ifundef\retep@theorem@label@l{
+			\def\retep@theorem@label@l{\csuse{retep:theorem:#1:ext}:\retep@theorem@ctr}
+		}
+
 		%% Generate the infobox containing our content
-		\marginnote{\retep@theorem@title}%
-		\infobox[][\retep@theorem@title]{%
-%			\ifdef\retep@theorem@label{\expandafter\label{\retep@theorem@label}}{}%
-%			\expandafter\label{\csuse{retep:theorem:#1:ext}:\thechapter.\arabic{ctr.#1}}%
-			\usebox\theoremCap%
-		}%
-		%% Restore macros
-		\let\caption\retep@theorem@caption@orig%
+		\ifwidelayout
+			\infobox[][\retep@theorem@title]{%
+				\label{\retep@theorem@label@l}%
+				\usebox\theoremCap%
+			}%
+		\else
+			\marginnote{\retep@theorem@title}
+			\infobox{%
+				\label{\retep@theorem@label@l}%
+				\usebox\theoremCap%
+			}%
+		\fi
 	}
 %%
 }
 
+%% Create our default set
+\createNewTheorem{example}{extension=exam,singular=Example,plural=Examples}
 \createNewTheorem{theorem}{extension=thm,singular=Theorem,plural=Theorems}
 
 %%CLEARPAGE

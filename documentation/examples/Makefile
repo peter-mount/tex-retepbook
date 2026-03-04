@@ -40,3 +40,4 @@ work: coverpage1.pdf
 		*.xdy *.mw *.nlo *.bcf \
 		*.tlt
 	@make -s coverpage4.pdf
+	@../../texdebug debug coverpage4.log
