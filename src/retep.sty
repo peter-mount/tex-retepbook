@@ -1980,17 +1980,16 @@ November\or December\fi\space\number\year}
 
 %%SUBSECTION Show Part entries in our heading colours
 %% We want the part entries in the TOC to be in our header style, however hyperref forces the link colour so we have to override it so we can enforce the colour after it sets it.
+%%
+%% Note: do not indent this, any spaces in here introduces a small indentation of the part heading in the toc!
 \def\@retep@toc@part@entry#1{%
-	%% Save the existing macro then redefine to use it but then set the komafont to use
-	\let\@retep@temp\Hy@toclinkstart%
-	\def\Hy@toclinkstart{
-		\@retep@temp%
-		\usekomafont{partentry}%
-	}%
-	%% Include the content
-	#1%
-	%% Restore the original macro
-	\let\Hy@toclinkstart\@retep@temp%
+%% Save the existing macro then redefine to use it but then set the komafont to use
+\let\@retep@temp\Hy@toclinkstart%
+\def\Hy@toclinkstart{\@retep@temp\usekomafont{partentry}}%
+%% Include the content
+#1%
+%% Restore the original macro
+\let\Hy@toclinkstart\@retep@temp%
 }
 %% Set the entryformat for part to use our macro
 \DeclareTOCStyleEntries[entryformat=\@retep@toc@part@entry]{tocline}{part}%
