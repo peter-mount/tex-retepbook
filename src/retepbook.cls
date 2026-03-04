@@ -543,36 +543,6 @@
 	\let\cleardoublepage\clearpage%
 }
 
-%%DEFMACRO \@retep@bm@lof
-% Show the List of Figures via \listoffigures just once. This ensures that if the LOF are in the frontmatter then they are not included in the backmatter.
-\gdef\@retep@bm@lof{
-	%% Ensure we only run once
-	\gdef\@retep@bm@lof{}
-	%% Disable double pages then generate the list
-	\@retep@bm@start@a
-	\listoffigures
-}
-
-%%DEFMACRO \@retep@bm@lol
-% Show the List of Listings via \listoflstlistings just once, hence if in frontmatter then they are not included in the backmatter.
-\gdef\@retep@bm@lol{
-	%% Ensure we only run once
-	\gdef\@retep@bm@lol{}
-	%% Disable double pages then generate the list
-	\@retep@bm@start@a
-	\listoflstlistings
-}
-
-%%DEFMACRO \@retep@bm@lot
-% Show the List of Tables via \listoftables just once, hence if in frontmatter then they are not included in the backmatter.
-\gdef\@retep@bm@lot{
-	%% Ensure we only run once
-	\gdef\@retep@bm@lot{}
-	%% Disable double pages then generate the list
-	\@retep@bm@start@a
-	\listoftables
-}
-
 %%DEFMACRO \@retep@bm@bib
 %% handles the bibliography just once. If it was included in the frontmatter then it is not included in the backmatter.
 \gdef\@retep@bm@bib{
@@ -618,9 +588,6 @@
 \def\@retep@bm@finish{
 	\@retep@bm@backmatter
 	\retep@toc@show%	Show registered toc's
-%	\@retep@bm@lof%		1 List of Figures
-%	\@retep@bm@lot%		2 List of Tables
-%	\@retep@bm@lol%		3 List of Listings
 	\@retep@bm@bib%		4 Bibliography
 	\@retep@bm@glos%	5 Glossary
 	\@retep@bm@index%	6 Index(es)
