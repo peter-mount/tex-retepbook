@@ -1701,52 +1701,107 @@ November\or December\fi\space\number\year}
 \RequirePackage{amsthm}
 %\RequirePackage{thmtools}
 
+\newcommand{\retep@theorem@caption}[2][]{%
+	\typeout{XXX Capt #1 #2}
+	\ifblank{#1}{}{\xdef\retep@theorem@caption@e{#1}}%
+	\xdef\retep@theorem@caption@t{#2}%
+}
+
+\def\retep@theorem@addCaption#1#2{
+	\ifblank{#2}{}{
+		\edef\codeA{ #2}
+		\expandafter\expandafter\expandafter
+		\gdef\expandafter\expandafter\expandafter#1\expandafter\expandafter\expandafter
+		{\expandafter#1\codeA}
+	}
+}
+
 \newsavebox\theoremCap
 \NewDocumentCommand{\createNewTheorem}{mm}{
+	\undef\@retep@theorem@title
 	%% Configuration keys
 	\pgfkeys{
 		/retep/theorem/.cd,
 		singular/.store in=\@retep@theorem@sing,
 		plural/.store in=\@retep@theorem@plural,
+		extension/.store in=\@retep@theorem@ext,
+		list of title/.store in=\@retep@theorem@title,
 		singular=#1,
 		plural=#1,
+		extension=#1,
 		#2,
 	}
 	%% Persist the config
 	\csedef{retep:theorem:#1:singular}{\@retep@theorem@sing}
 	\csedef{retep:theorem:#1:plural}{\@retep@theorem@plural}
+	\csedef{retep:theorem:#1:ext}{\@retep@theorem@ext}
+
+	%% If not specifically defined, use the plural as part of the title
+	\ifundef{\@retep@theorem@title}{
+		\edef\@retep@theorem@title{List of \@retep@theorem@plural}
+	}
+
+	%% Configure the TOC entry, first the title name, then the toc itself
+	\expandafter\setuptoc{\@retep@theorem@ext}{totoc, nobabel}
+	\expandafter\addtotoclist[float]{\@retep@theorem@ext}
+
+	%% Define \textbackslash listofXXXname macro with the list's title
+	\csedef{listof\@retep@theorem@ext name}{\@retep@theorem@title}
 
 	%% Dedicated counter which is reset per chapter
 	\expandafter\newcounter{ctr.#1}[chapter]
 
 	%% Create the environment
 	\NewDocumentEnvironment{#1}{}{%
-		%% Increment the counter
+		%% Increment the counter and save a copy
 		\expandafter\stepcounter{ctr.#1}%
+		\edef\retep@theorem@ctr{\thechapter.\arabic{ctr.#1}}%
+
+		%% The initial title string
+		\def\retep@theorem@type{\csuse{retep:theorem:#1:singular}}%
+		\def\retep@theorem@title{\textbf{\retep@theorem@type~\retep@theorem@ctr}}%
+
+		\undef\retep@theorem@caption@e{}%
+		\undef\retep@theorem@caption@t{}%
 		%% Capture the content
-		\begin{lrbox}{\theoremCap}%
-		\begin{minipage}{78mm}%
+		\begin{lrbox}{\theoremCap}\begin{minipage}{78mm}%
+	  	%% Inside the minipage redefine caption and label so we capture them
+		\let\retep@theorem@caption@orig\caption
+		\let\caption\retep@theorem@caption
+%			\def\label#1{\gdef\retep@theorem@label{#1}}
 	}{
-		\end{minipage}%
-		\end{lrbox}%
+		\end{minipage}\end{lrbox}%
+
+		%% Workout the caption for the toc, using a default if unset
+		\ifundef\retep@theorem@caption@e{%
+			\ifundef\retep@theorem@caption@t{
+				\edef\retep@theorem@caption@e{\retep@theorem@type\ \retep@theorem@ctr}%
+			}{%
+				\let\retep@theorem@caption@e\retep@theorem@caption@t%
+			}%
+		}{}%
+		%% Add the caption to the non-toc title, if defined
+		\ifdef\retep@theorem@caption@t{\retep@theorem@addCaption\retep@theorem@title\retep@theorem@caption@t}{}%
+		\typeout{XXX e \retep@theorem@caption@e}
+		\typeout{XXX t \retep@theorem@caption@t}
+		\typeout{XXX title \retep@theorem@title}
+		%% Add to the toc
+		\expandafter\addxcontentsline{\csuse{retep:theorem:#1:ext}}{section}[\retep@theorem@ctr]{\retep@theorem@caption@e}%
+
 		%% Generate the infobox containing our content
-		\def\@retep@theorem@title{%
-			\bfseries%
-			\csuse{retep:theorem:#1:singular}~\thechapter.\arabic{ctr.#1}:%
+		\marginnote{\retep@theorem@title}%
+		\infobox[][\retep@theorem@title]{%
+%			\ifdef\retep@theorem@label{\expandafter\label{\retep@theorem@label}}{}%
+%			\expandafter\label{\csuse{retep:theorem:#1:ext}:\thechapter.\arabic{ctr.#1}}%
+			\usebox\theoremCap%
 		}%
-		\infobox[][\@retep@theorem@title]{\usebox\theoremCap}%
+		%% Restore macros
+		\let\caption\retep@theorem@caption@orig%
 	}
 %%
 }
 
-\createNewTheorem{theorem}{singular=Theorem,plural=Theorems}
-%\declaretheorem[
-%	name=Theorem,
-%	style=reteptheoremstyle,
-%	refname={Theorem,Theorems},
-%	Refname={Theorem,Theorems},
-%	numberwithin=section,
-%]{theorem}
+\createNewTheorem{theorem}{extension=thm,singular=Theorem,plural=Theorems}
 
 %%CLEARPAGE
 %%SECTION Document meta data
