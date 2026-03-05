@@ -873,12 +873,15 @@
 
 %%STOPMACRO
 
-%% Patch addcontentsline and addxcontentsline so we know if a toc has had content added to it.
+%% Patch addcontentsline so we know if a toc has had content added to it.
 %% This allows us not to show empty tocs in the backmatter
-\pretocmd{\addcontentsline}{\retep@toc@show@enable{#1}}
+\pretocmd{\addcontentsline}{
+	\retep@toc@show@enable{#1}
+	\ifthenelse{\equal{toc}{#1}}{\retep@toc@handlepart{#2}{#3}}{}
+}
 {}{\PackageWarning{retep}{Failed to patch addcontentsline}}
-\pretocmd{\addxcontentsline}{\retep@toc@show@enable{#1}}
-{}{\PackageWarning{retep}{Failed to patch addxcontentsline}}
+%\pretocmd{\addxcontentsline}{\retep@toc@show@enable{#1}}
+%{}{\PackageWarning{retep}{Failed to patch addxcontentsline}}
 
 %% Add a toc to the backmatter list
 \def\retep@toc@add#1{
@@ -915,7 +918,7 @@
 %% This adds a hook so whenever a toc is added to a list it gets included in the backmatter
 \AtAddToTocList[]{\retep@toc@add{\@currext}}
 
-%% Show backmatter tocs
+%% Show backmatter tocs.
 \def\retep@toc@show{%
 	%% Hook to start the tocs, ensuring we don't have blank pages between them
 	\ifdef\@retep@bm@start@a{\@retep@bm@start@a}{}%
@@ -925,11 +928,16 @@
 }
 %% Shows a toc in retep@toc@show but only if we have an entry.
 %% This also hides it so it won't be seen again
+%%
+%% retep@toc@entry@\#1 is set if the toc has entries
+%% retep@toc@part@#1 is unset for a toc, set if it's a part - i.e. don't show these at the end
 \def\retep@toc@show@toc#1{
 	\ifcsdef{retep@toc@entry@#1}{
-		\typeout{retep.sty show toc #1}
-		\listoftoc{#1}
-		\retep@toc@exclude{#1}
+		\ifcsundef{retep@toc@part@#1}{
+			\typeout{retep.sty show toc #1}
+			\listoftoc{#1}
+			\retep@toc@exclude{#1}
+		}{}
 	}{}
 }
 %% Mark a toc as containing entries so it would be shown
@@ -939,6 +947,42 @@
 		\csgdef{retep@toc@entry@#1}{}
 	}{}
 }
+
+%%STOPMACRO
+%% Counter used to give us a unique id for each part
+\newcounter{retep@part@counter}
+%% For every part increment our counter and create a toc for it.
+\AddtoDoHook{heading/endgroup/part}{
+	%% Increment the part number
+	\stepcounter{retep@part@counter}
+	%% Create the toc & mark it as being a part so it's not included in the backmatter
+	\edef\tocname{part\arabic{retep@part@counter}}
+	\expandafter\setuptoc{\tocname}
+	\expandafter\csgdef{retep@toc@part@\tocname}{}
+}
+
+\def\showPartToc{
+	{\usekomafont{chapter}\hfill Table of contents\hfill}
+	\vspace*{2\baselineskip}
+	\listoftoc*{part\arabic{retep@part@counter}}
+}
+
+%%SYNOPSIS
+%% description Handle part definitions
+%% syntax \retep@toc@handlepart{level}{text}
+%% option {level} section level
+%% option {text} text
+%%END
+\def\retep@toc@handlepart#1#2{
+	\ifcsdef{retep@toc@handlepart@#1}{
+		\edef\tocname{part\arabic{retep@part@counter}}
+		\addcontentsline{\tocname}{#1}{#2}
+	}{}
+}
+%% Levels we support in part tocs
+\def\retep@toc@handlepart@chapter{}
+\def\retep@toc@handlepart@section{}
+%\def\retep@toc@handlepart@subsection{}
 
 %% Show an entry for the TOC in the TOC
 \setuptoc{toc}{totoc}
@@ -1191,8 +1235,6 @@ November\or December\fi\space\number\year}
 \newcommand{\subsubsectionpaged}[1]{\clearpage\subsubsection{#1}}
 \newcommand{\subsubsectionpagedright}[1]{\cleardoublepage\subsubsection{#1}}
 \newcommand{\paragraphfit}[1]{\clearpagefit\paragraph{#1}}
-% TODO Commented out as this doesn't always work
-% *pagedleft clears so we appear on the left page
 \newcommand*\cleartoleftpage{\clearpage\ifodd\value{page}\hbox{}\newpage\fi}
 \newcommand{\sectionpagedleft}[1]{\cleartoleftpage\section{#1}}
 \newcommand{\subsectionpagedleft}[1]{\cleartoleftpage\subsection{#1}}

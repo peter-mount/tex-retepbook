@@ -780,6 +780,7 @@
 	/retep/paper/.cd,
 	int/partstyle/.initial={scrheadings},
 	int/partrevstyle/.initial={scrheadings},
+	int/partrevcontent/.store in=\retep@paper@part@rev@content,
 	% Copy the current page style to the part pages
 	copy to part/.code={%
 		% Note setevalue as we must expand else this key will automatically follow pagestyle
@@ -793,14 +794,30 @@
 		\pgfkeyssetevalue{/retep/paper/int/partrevstyle}{\pgfkeysvalueof{/retep/paper/int/pagestyle}}%
 	},
 }
+\def\retep@paper@part@rev@content{}
 
 % Now make the parts follow our styles
-%%REFMACRO \partpagestyle \partheademptypage
+%%REFMACRO \partpagestyle
+%%SYNOPSIS
+%%        name \partpagestyle
+%% description Set the pagestyle used on part pages
+%%END
 \renewcommand*{\partpagestyle}{\pgfkeysvalueof{/retep/paper/int/partstyle}}
+
+%%REFMACRO \partheademptypage
+%%SYNOPSIS
+%%        name \partheademptypage
+%% description Set the pagestyle used on the verso pages of parts. It also provides the ability to inject regular content onto that page like a table of contents
+%%        note To inject content onto the verso page either use a custom pagestyle or define the \retep@paper@part@rev@content macro with the content required.
+%%END
 \renewcommand*{\partheademptypage}{%
 	\if@twoside\if@openright
 	\null%
+	%% Set the page style
 	\thispagestyle{\pgfkeysvalueof{/retep/paper/int/partrevstyle}}%
+	%% The content for the reverse page
+	\retep@paper@part@rev@content
+	%% Finish off the page
 	\newpage
 	\fi\fi
 }

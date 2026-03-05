@@ -5,7 +5,6 @@
 \RequirePackage{pgffor}
 \RequirePackage{retep-common}
 \RequirePackage{retep-paper}
-\RequirePackage{retep-xref}
 \RequirePackage{calc}
 
 %%SECTION Utilities
@@ -32,6 +31,9 @@
 %%END
 \def\beginPart#1{%
 	\begingroup%
+	%% Reset the verso page content
+	\def\retep@paper@part@rev@content{}
+	%% Set the configuration
 	\pgfqkeys{/retep/book/part}{#1}%
 	%% Add the part using the configured page layout
 	\pagelayout{\@retep@part@valueof{internal/part type}}%
@@ -63,58 +65,13 @@
 	content type/margin/.code={\@retep@part@set{internal/content type}{margin}},% Select the default Margin layout
 	%%
 	title/.initial={Part},% Title of the part
-%	toc/.is if=parthastoc,% Show a table of contents on the verso page
-%	toc/.code={\pgfkeys{/retep/book/part/verso={\parttoc}}},
-	verso/.code={
-		\pgfkeys{
-			/tikz/partVerso/.pic={\node{#1};},
-			/retep/paper/int/partrevstyle={partVerso},
-		}
+	%%
+	verso/.forward to=/retep/paper/int/partrevcontent,
+	%%
+	toc/.style={% Display a table of contents on the verso page
+		verso={\showPartToc},
+		/retep/paper/int/partrevstyle=scrheadings,
 	},
 	%%STOP
 }
-\newcodepagestyle{partVerso}{\drawtikzpagecenter{partVerso}}
 %%START
-
-%%SECTION Part TOC's
-%% Because packages like minitoc insert erroneous text in the main toc I've had to implement part tocs myself.
-%%
-%% This is done using internal lists which are persisted in the aux file
-%%STOPMACRO
-%% Counter used to give us a unique id for each part
-\newcounter{retep@part@counter}
-
-%%STOPMACRO
-%%DEFMACRO \retep@part@addtoc
-%%SYNOPSIS
-%% description Internal macro to add an entry to the parts toc. It is called from .aux as well as the main macro
-%% syntax \retep@part@addtoc{partId}{sectionId}{title}{pageNo
-%% option {partId} The unique id of the part
-%% option {sectionId} The sectionId, e.g. 1 for chapter 1 or 1.2 for section 1.2
-%% option {title} Title of the section
-%% option {pageNo} Page number
-%%END
-\def\retep@part@addtoc#1#2#3#4{
-	\typeout{retep-part.sty toc #1 #2 #3 #4}
-	\listcsxadd{retep@part@toc@#1}{{#2}{#3}{#4}}
-}
-
-%% For every part increment our counter.
-%% We also persist the toc for the part at the end of the document.
-\AddtoDoHook{heading/endgroup/part}{
-	\stepcounter{retep@part@counter}
-	\edef\temp{retep@part@toc@\arabic{retep@part@counter}}
-	\expandafter\retepSaveList{\temp}
-	\typeout{retep-part.sty part retep@part@toc@\arabic{retep@part@counter}}
-}
-
-%% Every chapter add a toc entry
-\AddtoDoHook{heading/endgroup/chapter}{%
-	\retep@part@addtoc{\arabic{retep@part@counter}}{\thechapter}{}{\thepage}
-}%
-
-%% Every section add a toc entry
-\AddtoDoHook{heading/endgroup/section}{%
-	\retep@part@addtoc{\arabic{retep@part@counter}}{\thesection}{}{\thepage}
-}%
-
