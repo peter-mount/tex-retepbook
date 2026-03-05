@@ -74,6 +74,10 @@
 	prefix = retep@
 }
 
+%% Used for debugging so we know where other log entries appear
+\AtBeginDocument{\typeout{retep.sty begin document}}
+\AtEndDocument{\typeout{retep.sty end document}}
+
 %% If true, automatically add a space before printing the citation marker
 \DeclareBoolOption{addspace}
 
@@ -882,14 +886,14 @@
 	\ifcsundef{retep@toc@ig@#1}{%
 		%% Check if it's already present
 		\ifcsundef{retep@toc@ext@#1}{%
-			\typeout{retep.sty add toc >#1<}
+			\typeout{retep.sty add toc #1}
 			%% Add to the list and record so we don't add it again
 			\listcsxadd{retep@toc@list}{#1}%
 			\csdef{retep@toc@ext@#1}{}%
 			%% Add pgfkey to \textbackslash backmatter so it can be manually reordered
 			\pgfkeysdef{/retep/book/back/#1}{\retep@toc@show@toc{#1}}
 			%% and a pgfkey to exclude it
-			\pgfkeysdef{/retep/book/back/exclude #1}{\retep@toc@exclude{#1}}
+			\pgfkeysedef{/retep/book/back/exclude #1}{\retep@toc@exclude{#1}}
 		}{}%
 	}{}%
 }
@@ -899,7 +903,7 @@
 
 %% Mark a toc as excluded, so it will not appear in the backmatter
 \def\retep@toc@exclude#1{
-	\typeout{retep.sty exclude toc >#1<}
+	\typeout{retep.sty exclude toc #1}
 	\csgdef{retep@toc@ig@#1}{}
 	\csgundef{retep@toc@entry@#1}
 }
@@ -923,14 +927,17 @@
 %% This also hides it so it won't be seen again
 \def\retep@toc@show@toc#1{
 	\ifcsdef{retep@toc@entry@#1}{
-		\typeout{retep.sty show toc >#1<}
-		\csgundef{retep@toc@entry@#1}
+		\typeout{retep.sty show toc #1}
 		\listoftoc{#1}
+		\retep@toc@exclude{#1}
 	}{}
 }
 %% Mark a toc as containing entries so it would be shown
 \def\retep@toc@show@enable#1{
-	\csgdef{retep@toc@entry@#1}{}
+	\ifcsundef{retep@toc@entry@#1}{
+		\typeout{retep.sty enable toc #1}
+		\csgdef{retep@toc@entry@#1}{}
+	}{}
 }
 
 %% Show an entry for the TOC in the TOC
@@ -1875,8 +1882,10 @@ November\or December\fi\space\number\year}
 }
 
 %% Create our default set
-\createNewTheorem{example}{extension=exam,singular=Example,plural=Examples}
-\createNewTheorem{theorem}{extension=thm,singular=Theorem,plural=Theorems}
+\createNewTheorem{example}{extension=example,singular=Example,plural=Examples}
+\createNewTheorem{definition}{extension=definition,singular=Definition,plural=Definitions}
+\createNewTheorem{remark}{extension=remark,singular=Remark,plural=Remarks}
+\createNewTheorem{theorem}{extension=theorem,singular=Theorem,plural=Theorems}
 
 %%CLEARPAGE
 %%SECTION Document meta data

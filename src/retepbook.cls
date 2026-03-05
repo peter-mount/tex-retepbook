@@ -238,6 +238,7 @@
 %%         see Configuration \vref{key:retep:book:front}
 %%END
 \renewcommand{\frontmatter}[1][]{%
+	\typeout{retepbook.cls begin frontmatter}
 	%% Configure the front matter keys
 	\pgfqkeys{/retep/book/front}{#1}%
 	%% Ensure that frontmatter and maketitle run if they havent yet
@@ -421,6 +422,7 @@
 %%
 %% Redefine mainmatter to accept an optional parameter
 \renewcommand{\mainmatter}[1][]{
+	\typeout{retepbook.cls begin mainmatter}
 	%% Run the original mainmatter command
 	\retep@oldmainmatter%
 	%% Initial page styles for mainmatter pages
@@ -470,6 +472,7 @@
 \let\@retep@oldbackmatter\backmatter
 %%
 \renewcommand{\backmatter}[1][]{%
+	\typeout{retepbook.cls begin backmatter}
 	\pgfkeys{/retep/book/back/.cd,#1}
 	\@retep@bm@finish% cleanup
 }
