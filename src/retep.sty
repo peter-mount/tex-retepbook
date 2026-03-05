@@ -930,7 +930,7 @@
 %% This also hides it so it won't be seen again
 %%
 %% retep@toc@entry@\#1 is set if the toc has entries
-%% retep@toc@part@#1 is unset for a toc, set if it's a part - i.e. don't show these at the end
+%% retep@toc@part@\#1 is unset for a toc, set if it's a part - i.e. don't show these at the end
 \def\retep@toc@show@toc#1{
 	\ifcsdef{retep@toc@entry@#1}{
 		\ifcsundef{retep@toc@part@#1}{
