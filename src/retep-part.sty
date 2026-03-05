@@ -4,6 +4,7 @@
 \RequirePackage{pgfkeys}
 \RequirePackage{pgffor}
 \RequirePackage{retep-common}
+\RequirePackage{retep-paper}
 
 %%SECTION Utilities
 %%STARTMACRO
@@ -60,6 +61,43 @@
 	content type/margin/.code={\@retep@part@set{internal/content type}{margin}},% Select the default Margin layout
 	%%
 	title/.initial={Part},% Title of the part
+%	toc/.is if=parthastoc,% Show a table of contents on the verso page
+%	toc/.code={\pgfkeys{/retep/book/part/verso={\parttoc}}},
+	verso/.code={
+		\pgfkeys{
+			/tikz/partVerso/.pic={\node{#1};},
+			/retep/paper/int/partrevstyle={partVerso},
+		}
+	},
 	%%STOP
 }
+\newcodepagestyle{partVerso}{\drawtikzpagecenter{partVerso}}
 %%START
+
+%%SECTION Mini TOC's
+%\RequirePackage[hints]{minitoc}
+%\RequirePackage{minitoc}
+
+%% Configure part toc's
+%\setlength{\ptcindent}{0pt}
+%\renewcommand{\ptcoffset}{0pt}
+%\mtcsetoffset{parttoc}{0pt}
+%% Part tocs to section level
+%\mtcsetdepth{parttoc}{2}
+%\mtcsetfont{parttoc}{*}{\normalsize\rmfamily\upshape\mdseries}
+%\mtcsetfont{parttoc}{chapter}{\normalsize\rmfamily\upshape\bfseries}
+%\mtcsetfont{parttoc}{section}{\normalsize\rmfamily\upshape\mdseries}
+%% Enable part toc's
+%\doparttoc
+
+%% Configure chapter toc's
+%% Here we configure to fit into the margin
+%\setlength{\mtcindent}{24pt}
+%\renewcommand{\mtcoffset}{0pt}
+%\mtcsetoffset{minitoc}{0pt}
+%\setlength{\mtcskipamount}{\bigskipamount}
+%\mtcsetdepth{minitoc}{2}
+%\mtcsetfont{minitoc}{*}{\small\rmfamily\upshape\mdseries}
+%\mtcsetfont{minitoc}{section}{\small\rmfamily\upshape\bfseries}
+%% Enable chapter toc's
+%\dominitoc
