@@ -49,9 +49,87 @@ These are described in \vref{src:macro:def:title} but \vref{tab:retep:book:struc
         \textbackslash author           & Document Author(s)    &\\
         \textbackslash publishers       & Document publishers   &\\
         \textbackslash date             & Document date         &\\ \midrule
-        \textbackslash edition          & Document edition      & \vref{src:macro:def:edition} \\
-        \textbackslash volume           & Document volume       & \vref{src:macro:def:volume} \\
-        \textbackslash setDocVersion    & Document version      & \vref{src:macro:def:setDocVersion} \\
-        \textbackslash docOrganization  & Document organization & \vref{src:macro:def:docOrganization} \\
+        \textbackslash edition          & Document edition      & \ref{src:macro:def:edition} \\
+        \textbackslash volume           & Document volume       & \ref{src:macro:def:volume} \\
+        \textbackslash setDocVersion    & Document version      & \ref{src:macro:def:setDocVersion} \\
+        \textbackslash docOrganization  & Document organization & \ref{src:macro:def:docOrganization} \\
     \end{tabular}
 \end{table*}
+
+\clearpagefit
+\section{Bibliography}
+\label{sec:retep:book:structure:preamble:bibliography}
+Most books contain a bibliography listing all the citations used within the book.
+This is managed by Biber and requires a separate .bib file\sidenote{This file can be shared across documents as entries are used only when referenced} to be present containing all of the possible citations used.
+This file needs to be registered within the preamble.
+
+In \vref{lst:retep:book:structure:preamble:bibliography} we include the file \texttt{main.bib} from the same directory containing the root .tex file.
+
+\begin{reteplst}[caption={Including Bibliography file},label={lst:retep:book:structure:preamble:bibliography}]
+    % Bibliography file
+    \addbibresource{main.bib}
+\end{reteplst}
+\postit{You can have multiple .bib files and they do not need to be in the same directory as the main \TeX file.
+
+You can also keep them in a separate source repository to make it easier to share amongst documents if you need to.}
+
+\clearpage
+\section{Page Layout}
+\label{sec:retep:book:structure:preamble:pageLayout}
+The page layout is also defined within the preamble.
+This is where the page headers and footers are defined.
+\eg where the page number is shown, if to show the current chapter and section names in the headers.
+
+This is described in full in \vref{src:macro:def:pagelayout} but \vref{lst:retep:book:structure:preamble:pageLayout} shows what this document uses.
+
+\begin{reteplst}[caption={Page layout settings for this document},label={lst:retep:book:structure:preamble:pageLayout}]
+    \definePageLayout{
+        header/page number, (**\label{lst:retep:book:structure:preamble:pageLayout:header:page}*)
+        header/page mark, (**\label{lst:retep:book:structure:preamble:pageLayout:header:mark}*)
+        footer/left/title, (**\label{lst:retep:book:structure:preamble:pageLayout:footer:title}*)
+        footer/right/title,
+        header/ruled=true, (**\label{lst:retep:book:structure:preamble:pageLayout:header:ruled}*)
+        footer/ruled=true, (**\label{lst:retep:book:structure:preamble:pageLayout:footer:ruled}*)
+    }
+\end{reteplst}
+
+Here:
+\begin{itemize}
+\item[\ref{lst:retep:book:structure:preamble:pageLayout:header:page}] Sets the page number to be in the upper corner of the header on both sides of the page
+\item[\ref{lst:retep:book:structure:preamble:pageLayout:header:mark}] Sets the mark to be that of the page next to the page number in the header. On left/even pages this is the current chapter name, whilst on right/odd pages the section name or the chapter if no section has been defined.
+\item[\ref{lst:retep:book:structure:preamble:pageLayout:footer:title}] Sets the mark in the footer to be the document's title. This is optional, the default would be blank.
+\item[\ref{lst:retep:book:structure:preamble:pageLayout:header:ruled}] Indicates that a vertical rule should appear between the mark and the page number in the header.
+\item[\ref{lst:retep:book:structure:preamble:pageLayout:footer:ruled}] This is the same but for the footer. This is optional.
+\end{itemize}
+
+\clearpage
+\section{Indices}
+\label{sec:retep:book:structure:preamble:index}
+The main alphabetical index has been created already so normally there is nothing required.
+However you are not restricted to a single index.
+It is possible to create alternative indices dependent on the books requirements.
+For example, in this book we have multiple indices for different topics, for example one showing the colours defined and another the macros defined.
+
+\subsection{Creating a custom index}
+Creating a custom index is performed by the \vrefSide{\programCommand{\textbackslash manageindex}}{src:macro:def:manageindex} macro run in the preamble of the document.
+You pass it a single parameter delimited by [~] and include one or more \texttt{make index=} entries defining the index.
+Each one of these takes two parameters, the name and the title of the index.
+
+\vref{lst:retep:book:structure:preamble:index:create} shows how to create two custom indices, one ``called colours'' and the other ``macros''.
+\begin{reteplst}[caption={Creating a custom index},label={lst:retep:book:structure:preamble:index:create}]
+    \manageindex[
+        make index={colours}{Colour Index},
+        make index={macros}{Macro Index},
+    ]
+\end{reteplst}
+
+\subsection{Using a custom index}
+
+These additional indices are named and when inserting entries into them then an extra parameter is provided to the normal \programCommand{\textbackslash index} macro.
+
+\eg To insert an index entry titled ``This example'' into a custom index called ``myIndex'' then you would use:
+\begin{reteplstplain}
+ \textbackslash index[myIndex]\{This example\}
+\end{reteplstplain}
+
+To insert an index entry into multiple indices, including the main one, just include a \programCommand{\textbackslash index} macro for each one.
