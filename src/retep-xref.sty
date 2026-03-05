@@ -61,6 +61,7 @@
 % These write to the auxfile file
 \def\@retepSaveListEntry#1{#1,}
 \def\@retepSaveList#1{\ifcsdef{#1}{%
+\typeout{retep-xref.sty save list #1}%
 \retepWrite{\string\@retepPopulateList{#1}{\forlistcsloop{\@retepSaveListEntry}{#1}}}%
 }{}}
 
@@ -68,7 +69,10 @@
 
 % At the end of the document, write any lists to our auxfile file
 \AtEndDocument{
-	\ifcsdef{@retepSaveLists}{\forlistcsloop{\@retepSaveList}{@retepSaveLists}}
+	\ifcsdef{@retepSaveLists}{%
+		\typeout{retep-xref.sty save lists}%
+		\forlistcsloop{\@retepSaveList}{@retepSaveLists}%
+	}
 	%\ifcsdef{@retepWriteQueue}{\forlistcsloop{\@retepWriteLast}{@retepWriteQueue}}
 	%\if@retepreffileopen \closeout\@retepRefFile\fi
 }
