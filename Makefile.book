@@ -43,6 +43,7 @@ clean: $(BOOK_CLEAN)
 	-$(RM) \
 		*.pdf \
 		*.retep *.appendices *.html \
+		*.theorem *.remark *.example *.thm \
 		*.log *.aux *.spl \
 		*.glo *.idx *.toc \
 		*.ilg *.ind *.out *.lof \

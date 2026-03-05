@@ -1,0 +1,57 @@
+\chapter{Preamble}
+\label{ch:retep:book:structure:preamble}
+
+The preamble of the document is everything in the root \Tex{} file before the \textbf{\textbackslash begin\{document\}} line.
+This must always begin with selecting the document class, then include the required packages the document needs, set it's title and other material as required.
+\vref{lst:retep:book:structure:preamble} shows a minimal book preamble
+
+\begin{reteplst}[caption={Basic document preamble},label={lst:retep:book:structure:preamble}]
+    \documentclass{retepbook}[a5paper] (**\label{lst:retep:book:structure:preamble:class}*)
+
+    \title{The retepBook \LaTeX\xspace Document Class} (**\label{lst:retep:book:structure:preamble:title}*)
+    \author{Peter Mount}
+    \publishers{Project Area51} (**\label{lst:retep:book:structure:preamble:publishers}*)
+    \date{\today}
+
+    \begin{document} (**\label{lst:retep:book:structure:preamble:start}*)
+        % book content goes here
+    \end{document}
+\end{reteplst}
+
+Here we declare we want to use our \programCommand{retepbool} class on line \ref{lst:retep:book:structure:preamble:class}, whilst on lines \ref{lst:retep:book:structure:preamble:title} to \ref{lst:retep:book:structure:preamble:publishers} we set the documents title, author and publisher.
+The preamble ends on line \ref{lst:retep:book:structure:preamble:start}
+
+\section{documentclass}
+\label{sec:retep:book:structure:preamble:documentclass}
+\programSynopsis{
+    description = Declare the document's class,
+    syntax = \textbackslash documentclass\{class name\}[options\dots],
+}
+This is mandatory for \LaTeX{} documents and must be the first line.
+Here we declare we are using our document class and a set of options.
+The minimum options to declare is the paper\sidenote[][-1cm]{Although we default to A5 paper it's best to say \textbf{a5paper} here incase we support other sizes in the future} size.
+
+\clearpagefit
+\section{Document metadata}
+\label{sec:retep:book:structure:preamble:meta}
+The document metadata consists of the title, subject, authors \etc of the document.
+
+These are described in \vref{src:macro:def:title} but \vref{tab:retep:book:structure:preamble:meta} lists the available macros:
+\begin{table*}[h!]
+    \caption{Document metadata macros}
+    \label{tab:retep:book:structure:preamble:meta}
+    \begin{tabular}{ll}
+        \toprule
+        Macro & Description & Reference \\ \midrule
+        \textbackslash subject          & Document Subject      & \multirow{6}{*}{Standard \LaTeX} \\
+        \textbackslash title            & Document Title        &\\
+        \textbackslash subtitle         & Document subtitle     &\\
+        \textbackslash author           & Document Author(s)    &\\
+        \textbackslash publishers       & Document publishers   &\\
+        \textbackslash date             & Document date         &\\ \midrule
+        \textbackslash edition          & Document edition      & \vref{src:macro:def:edition} \\
+        \textbackslash volume           & Document volume       & \vref{src:macro:def:volume} \\
+        \textbackslash setDocVersion    & Document version      & \vref{src:macro:def:setDocVersion} \\
+        \textbackslash docOrganization  & Document organization & \vref{src:macro:def:docOrganization} \\
+    \end{tabular}
+\end{table*}

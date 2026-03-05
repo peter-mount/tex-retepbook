@@ -58,20 +58,55 @@
         copy to part reverse,
     ]
 
+    \appendix[append={../appendix/fonts.tex}]
+
+    \beginPart{title={Examples},verso={Hello}}
     \chapter{Example book}
+    \section{theorems}
     This is an example of the \jobname.tex coverpage example.
+    \begin{theorem}
+        Einstein $e = m c^2$
+    \end{theorem}
+    \begin{theorem}
+        \caption{Primes}
+        For every prime $p$, there is a prime $p'>p$.
+
+        In particular, the list of primes,
+        \begin{equation*}
+        2,3,5,7,\dots
+        \end{equation*}
+        is infinite.
+    \end{theorem}
+    This is some text to line up with the margin note.
+
+    \section{figures}
+
+%    \listoftoc{thm}
+\begin{figure}[ht]
+    \caption{Test fig}
+    \label{fig:test}
+    Hello World
+\end{figure}
+
+    \begin{table}[ht]
+        \caption{Test table}
+        \label{tab:test}
+        Hello World
+    \end{table}
 
     This is some text to line up with the margin note.
-    This is some text to line up with the margin note.
+    \begin{remark}
+        This is just a remark
+    \end{remark}
 %    \marginnotehighlighted{Highlighted margin note}
     This is some text to line up with the margin note.
+    \section{infobox}
     This is some text to line up with the margin note.
     \infobox[alice]{This is a simple info box}
     \infobox[police][It is not advised to use this functionality]{As it can cause issues where text is placed within either the outer margin clipped by the printer or in the inner margin where the binding will interfere with the content.}
     \infobox[bob,monitor]{This is a simple info box}
+    \infobox[][Titled]{This is a simple info box}
     \infobox{This is a simple info box}
-
-    \clearpage
     This is some text to line up with the margin note.
     This is some text to line up with the margin note.
 %    \marginnotehighlighted{Highlighted margin note}
@@ -79,6 +114,8 @@
     This is some text to line up with the margin note.
     This is some text to line up with the margin note.
 
+    \beginPart{title={Implementation}}
+    \chapter{Example book}
     \section{\LaTeX\ source}
 
     \retepinputlisting[caption={coverpage4.tex},label={src:index.ist}]{coverpage4.tex}

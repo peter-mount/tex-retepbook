@@ -11,7 +11,7 @@
 \PassOptionsToClass{fontsize=10pt}{\@baseclass}
 \PassOptionsToClass{twoside=true}{\@baseclass}
 \PassOptionsToClass{numbers=noenddot}{\@baseclass}
-\PassOptionsToClass{fontmethod=tex}{\@baseclass}
+%\PassOptionsToClass{fontmethod=tex}{\@baseclass}
 \PassOptionsToClass{titlepage=true}{\@baseclass}
 \PassOptionsToClass{parskip=half}{\@baseclass}
 \PassOptionsToClass{headings=optiontoheadandtoc}{\@baseclass}

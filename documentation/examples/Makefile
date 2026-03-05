@@ -16,6 +16,7 @@ all: $(patsubst %.tex, %.pdf, $(wildcard *.tex))
 clean:
 	-$(RM) \
 		*.pdf \
+		*.theorem *.remark *.example *.thm \
 		*.log *.aux *.spl \
 		*.glo *.idx *.toc \
 		*.ilg *.ind *.out *.lof \

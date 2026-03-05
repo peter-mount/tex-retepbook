@@ -1,0 +1,23 @@
+\def\structurePartToc{
+    \begin{table}[ht]
+        \label{tab:part:book:structure:toc}
+        \begin{tabular}{ll}
+            \toprule
+            \LaTeX{} line && Page \\ \midrule
+            \textbackslash documentclass\{retepbook\}[a5paper]          & \vref{ch:retep:book:structure:preamble} \\
+            & \\
+            \textbackslash title{The retepBook \LaTeX{} Document Class} & \\
+            \textbackslash author{Peter Mount}                          & \\
+            \textbackslash publishers{Project Area51}                   & \\
+            \textbackslash date{\textbackslash today}                   & \\
+            \bottomrule
+        \end{tabular}
+    \end{table}
+}
+\beginPart{title=Book Structure}
+%    verso={\structurePartToc},
+
+\input{structure/preamble}
+\input{structure/frontmatter}
+\input{structure/mainmatter}
+\input{structure/backmatter}
