@@ -613,12 +613,6 @@
 	part/title/.estore in=\@retep@bm@part@title,% Set the title of the part generated
 	part/title={Indices},% Default value of the part if shown
 	%%
-	lof/.code={\@retep@bm@lof},% Include list of Figures at the point this is called instead of the default position in the backmatter
-	%%
-	lol/.code={\@retep@bm@lol},% Include list of Listings at the point this is called instead of the default position in the backmatter
-	%%
-	lot/.code={\@retep@bm@lot},% Include list of Tables at the point this is called instead of the default position in the backmatter
-	%%
 	bibliography/.code={\@retep@bm@bib},% Include Bibliography at the point this is called instead of the default position in the backmatter
 	bib/.forward to=/retep/book/back/bibliography,
 	%%
@@ -628,6 +622,8 @@
 	index/.code={\@retep@bm@index},% Include Indices at the point this is called instead of the default position in the backmatter
 	%%
 	recursion/.is if=indexrecursion,% If set includes a recursion index entry.
+	%%
+	exclude toc/.code=\retep@toc@exclude,% Exclude the named toc from the backmatter
 	%%
 	blank pages/.code={\@retep@bm@backmatter\pgfqkeys{/retep/paper}{#1}},% Select a paper for the blank pages
 	%%
@@ -639,9 +635,8 @@
 	%%
 	pad pages multiple/.code 2 args={\@retep@bm@finish\@retep@bm@pad{#1}{#2}},% Pad to customisable number of pages
 	%% The first argument is the number of pages.
-	%% This should be a multiple of $4$ for this to be useful.
 	%%
-	back cover/.code={\@retep@bm@finish{#1}},% Back cover \TeX code
+	%% This should be a multiple of $4$ for this to be useful.
 %%STOP
 }
 %%START

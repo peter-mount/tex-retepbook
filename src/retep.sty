@@ -871,25 +871,42 @@
 
 %% Patch addcontentsline and addxcontentsline so we know if a toc has had content added to it.
 %% This allows us not to show empty tocs in the backmatter
-\pretocmd{\addcontentsline}{\csgdef{retep@toc@entry#1}{xx}}{}{\PackageWarning{retep}{Failed to patch addcontentsline}}
-\pretocmd{\addxcontentsline}{\csgdef{retep@toc@entry#1}{xx}}{}{\PackageWarning{retep}{Failed to patch addxcontentsline}}
+\pretocmd{\addcontentsline}{\retep@toc@show@enable{#1}}
+{}{\PackageWarning{retep}{Failed to patch addcontentsline}}
+\pretocmd{\addxcontentsline}{\retep@toc@show@enable{#1}}
+{}{\PackageWarning{retep}{Failed to patch addxcontentsline}}
 
 %% Add a toc to the backmatter list
 \def\retep@toc@add#1{
+	%% Check if it's one we want to ignore
 	\ifcsundef{retep@toc@ig@#1}{%
+		%% Check if it's already present
 		\ifcsundef{retep@toc@ext@#1}{%
-			\csdef{retep@toc@ext@#1}{xx}%
+			\typeout{retep.sty add toc >#1<}
+			%% Add to the list and record so we don't add it again
 			\listcsxadd{retep@toc@list}{#1}%
+			\csdef{retep@toc@ext@#1}{}%
+			%% Add pgfkey to \textbackslash backmatter so it can be manually reordered
+			\pgfkeysdef{/retep/book/back/#1}{\retep@toc@show@toc{#1}}
+			%% and a pgfkey to exclude it
+			\pgfkeysdef{/retep/book/back/exclude #1}{\retep@toc@exclude{#1}}
 		}{}%
 	}{}%
 }
-%% Patch setuptoc to add the toc
-\pretocmd{\setuptoc}{\retep@toc@add{#1}}{}{\PackageWarning{retep}{Failed to patch setuptoc}}
+%% Patch setuptoc to add the toc to the backmatter
+\pretocmd{\setuptoc}{\retep@toc@add{#1}}
+{}{\PackageWarning{retep}{Failed to patch setuptoc}}
 
-%% Toc extensions to ignore
-\def\retep@toc@ig@toc{}
-\def\retep@toc@ig@nlo{}
-\def\retep@toc@ig@nls{}
+%% Mark a toc as excluded, so it will not appear in the backmatter
+\def\retep@toc@exclude#1{
+	\typeout{retep.sty exclude toc >#1<}
+	\csgdef{retep@toc@ig@#1}{}
+	\csgundef{retep@toc@entry@#1}
+}
+%% default ToC extensions to ignore
+\retep@toc@exclude{toc}
+\retep@toc@exclude{nlo}
+\retep@toc@exclude{nls}
 
 %% This adds a hook so whenever a toc is added to a list it gets included in the backmatter
 \AtAddToTocList[]{\retep@toc@add{\@currext}}
@@ -898,23 +915,29 @@
 \def\retep@toc@show{%
 	%% Hook to start the tocs, ensuring we don't have blank pages between them
 	\ifdef\@retep@bm@start@a{\@retep@bm@start@a}{}%
+	%% Show each toc in sequence
 	\let\do\retep@toc@show@toc%
 	\dolistcsloop{retep@toc@list}%
 }
 %% Shows a toc in retep@toc@show but only if we have an entry.
 %% This also hides it so it won't be seen again
 \def\retep@toc@show@toc#1{
-	\ifcsdef{retep@toc@entry#1}{
-		\csgundef{retep@toc@entry#1}
+	\ifcsdef{retep@toc@entry@#1}{
+		\typeout{retep.sty show toc >#1<}
+		\csgundef{retep@toc@entry@#1}
 		\listoftoc{#1}
 	}{}
+}
+%% Mark a toc as containing entries so it would be shown
+\def\retep@toc@show@enable#1{
+	\csgdef{retep@toc@entry@#1}{}
 }
 
 %% Show an entry for the TOC in the TOC
 \setuptoc{toc}{totoc}
 %% Choose the levels in table of contents
 \setcounter{tocdepth}{\subsectiontocdepth}
-%% Customise the list of listings
+%% Customise the list of listings title from the default lol
 \newcommand{\listoflolname}{List of Listings}% Change the title
 
 %%CLEARPAGE
