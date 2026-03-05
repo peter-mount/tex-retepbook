@@ -44,6 +44,7 @@ clean: $(BOOK_CLEAN)
 		*.pdf \
 		*.retep *.appendices *.html \
 		*.theorem *.remark *.example *.thm \
+		*.part* \
 		*.log *.aux *.spl \
 		*.glo *.idx *.toc \
 		*.ilg *.ind *.out *.lof \
