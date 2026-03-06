@@ -596,7 +596,7 @@
 %%START
 	/retep/book/back/.cd,
 	%%
-	layout/.forward to=/retep/paper/layout,% Page layout during the backmatter. If this is used then it must be the first key declared.
+%	layout/.forward to=/retep/paper/layout,% Page layout during the backmatter. If this is used then it must be the first key declared.
 	%%
 	part/show/.code={\@retep@part@includedtrue},% Preprend indices with a part. Implied if a part has already been added
 	part/title/.estore in=\@retep@bm@part@title,% Set the title of the part generated

@@ -32,99 +32,134 @@ Table \vref{tab:retep:book:structure:backmatter:keys} lists the available keys, 
 	]
 \end{reteplst}
 
-%\clearpage
-\section{Commands}
-\label{sec:retep:book:structure:backmatter:com}
-The first section consists of simple commands which cause something to be inserted into the back matter.
-These can only be executed once, so if they are repeated the subsequent invocations will do nothing.
+\clearpage
+\section{Part for the backmatter}
+\label{sec:retep:book:structure:backmatter:part}
+\marginnotehighlighted{If this functionality is needed, it must be the first set of keys passed to the macro.}
+You can insert a part before the backmatter.
+This is useful in books which contain parts as it makes it obvious that the backmatter content is separate from the preceding part.
 
-If a command is requested but the required information is not available then the command also does nothing.
+By default, this is not enabled unless a part is included with the \programCommand{\textbackslash beginPart}\index{beginPart@\textbackslash beginPart}\index[macros]{beginPart@\textbackslash beginPart} macro as it enables this automatically.
 
-When the back matter completes, it will ensure that any of the following commands are run, if they have not already been used, in the following order:
-\begin{itemize}
-	\item[lof] List of Figures
-	\item[lol] List of Listings
-	\item[lot] List of Tables
-	\item[bib] Bibliography
-	\item[glos] Glossary
-	\item[index] Main Index
-\end{itemize}
+To enable the part you need to invoke the \programStatement{part/show} key.
+\index{retepbook!\textbackslash backmatter!part/show}
+\index{\textbackslash backmatter!part/show}
+This will turn the part page on.
+
+By default, the inserted part will have the title ``Indices''.
+You can change that with the \programStatement{part/title} key.
+
+\vref{lst:retep:book:structure:backmatter:part} shows how this works.
+
+\begin{reteplst}[caption={Example of forcing a part before the backmatter},label={lst:retep:book:structure:backmatter:part}]
+	\backmatter[part/show,part/title={The Backmatter}]
+\end{reteplst}
 
 \section{blank pages}
 \label{sec:retep:book:structure:backmatter:bp}
-Like the front matter, this provides an integration with the \vrefSide{\textbf{retep-paper}}{retep:paper} package and declares the page style to use for any blank pages within the back matter.
-
+\index{backmatter!blank pages|indexdefinition}
+\index{blank pages}
+The \programStatement{blank pages} key sets the page style for blank pages within the backmatter.
 This is limited to style names, so as long as a style has been declared within \textbf{retep-paper}\sidenote{\eg blank pages=ruled} then it can be used here.
 
-\section{pad pages}
+\clearpage
+\section{Bibliography}
+\label{sec:retep:book:structure:backmatter:bib}
+\index{backmatter!bibliography}
+\index{bibliography|see{backmatter}}
+
+The \programStatement{bibliography} key will insert the bibliography at the current location.
+
+\section{Glossary}
+\label{sec:retep:book:structure:backmatter:glos}
+\index{backmatter!glossary}
+\index{glossary|see{backmatter}}
+
+The \programStatement{glossary} key will insert the glossary at the current location.
+
+\section{Index}
+\label{sec:retep:book:structure:backmatter:index}
+\index{backmatter!index}
+\index{index|see{backmatter}}
+
+The \programStatement{index} key will insert the indices at the current location rather than at the default location in the backmatter.
+
+\section{exclude toc}
+\label{sec:retep:book:structure:backmatter:exclude:toc}
+\index{backmatter!exclude toc}
+\index{exclude toc|see{backmatter}}
+
+The \programStatement{exclude toc} key takes a Table of Contents name and will ensure that it is excluded from the backmatter.
+This is provided to ensure that an unwanted toc from being included.
+These toc's could be created by another package, but they would be included automatically in the backmatter.
+This key allows you to remove them.
+
+\clearpage
+\section{Inserting custom table of contents}
+\label{sec:retep:book:structure:backmatter:tocs}
+
+When a custom Table of Contents is created, it gets added to the backmatter so that if it has entries then it gets included, usually at the beginning of the backmatter.
+The default order these are included is defined by the order they were created.
+
+However, in addition to being added, a key is also included so you can use it to manually define the order that toc is inserted.
+The key is the name of the toc.
+
+\vref{tab:retep:book:structure:backmatter:tocs} shows the default tables in the sequence they are included by default.
+
+%\clearpage
+\section{Pad pages}
 \label{sec:retep:book:structure:backmatter:pp}
-Pad pages will add after all back matter content but before any back cover between 1\dots4 blank pages using the given page style.
+\index{backmatter!pad pages}
+\index{pad pages|see{backmatter}}
+\marginnotehighlighted{If this functionality is used, it must be the last key passed to the macro.}
+The \programStatement{pad pages} key will add $1\dots4$ blank pages after the backmatter content.
+The purpose of this is to make the total number of pages in the book a multiple of 4.
 
-This will effectively pad out the page count to a multiple of 4 - useful if printing the A5 content on A4 paper, \eg printing in a booklet format.
+This might seem strange, however this will make sense when the A5 book is converted into A4 for printing.
+Each A4 sheet of paper will contain 4~A5 pages, so this ensures that when we print the very first and last page of the book will be on the same A4 page.
 
-For example, here we have ruled titled paper for all blank pages and then we pad the document using the same page style:
-\begin{reteplst}
+When the \vrefSide{cover page}{ch:retep:book:adv:coverpage} is included, the first A4 sheet will hold just the front and rear cover pages.
+
+This key takes a style name to use for the extra pages.
+I tend to use ``ruled titled'' so we have lined pages at the end with the title ``Notes'' in bold at the top.
+
+\begin{reteplst}[caption={Example of forcing a part before the backmatter},label={lst:retep:book:structure:backmatter:pp}]
+	\backmatter[ pad pages=ruled titled ]
+\end{reteplst}
+
+\clearpage
+\section{Example}
+\label{sec:retep:book:structure:backmatter:example}
+
+\begin{reteplst}[caption={Example backmatter},label={lst:retep:book:structure:backmatter:example}]
 	\backmatter[
-		% Use the standard order but any blank pages are ruled.
-		blank pages=ruled titled,
-		pad pages
+		blank pages=intentionally blank,
+		lot,
+		lof,
+		lol,
+		bibliography,
+		pad pages=ruled titled,
 	]
 \end{reteplst}
 
-However here blank pages are ruled but the padding is using grid 1
-\begin{reteplst}
-	\backmatter[
-	% Use the standard order but any blank pages are ruled.
-	blank pages=ruled titled,
-	pad pages=grid 1,
-	]
-\end{reteplst}
-
-\section{pad pages multiple}
-\label{sec:retep:book:structure:backmatter:ppm}
-This is the same as \vrefSide{pad pages}{sec:retep:book:structure:backmatter:pp} but it takes an additional argument which is the number of pages to account for.
-This number should be a multiple of 2.\marginnote{pad pages is effectively pad pages multiple=4}
-
-For example, here we have ruled titled paper for all blank pages and then we pad the document using the same page style:
-\begin{reteplst}
-	\backmatter[
-	% Use the standard order but any blank pages are ruled.
-	blank pages=ruled titled,
-	pad pages multiple=8
-	]
-\end{reteplst}
-
-However here blank pages are ruled but the padding is using grid 1
-\begin{reteplst}
-	\backmatter[
-	% Use the standard order but any blank pages are ruled.
-	blank pages=ruled titled,
-	pad pages multiple={8}{grid 1},
-	]
-\end{reteplst}
-
-\section{back cover}
-\label{sec:retep:book:structure:backmatter:backcover}
-If this command is issued then the backmatter will be completed then the code/macro provided to it will be executed.
-This should then generate any pages needed at the very end of the document, usually the back cover on a PDF document.
-
-\begin{table*}[h!]
-	\caption{List of keys for \textbackslash backmatter}
-	\label{tab:retep:book:structure:backmatter:keys}
+% The vfill's center the table vertically below the example.
+% This hints the table is not part of the example and uses up the blank space.
+\vfill
+\begin{table}[ht]
+	\caption{The default Table of Contents included in the backmatter}
+	\label{tab:retep:book:structure:backmatter:tocs}
 	\begin{tabular}{ll}
 		\toprule
-		Key                & Description                       \\ \midrule
-		lof                & Insert List of Figures            \\
-		lol                & Insert List of Listings           \\
-		lot                & Insert List of Tables             \\
-		bibliography       & Insert bibliography               \\
-		bib                & Alias for bibliography            \\
-		glossary           & Insert glossary                   \\
-		glos               & Alias for glossary                \\
-		index              & Insert Index                      \\ \midrule
-		blank pages        & set blank pages to a paper type   \\
-		pad pages          & pad out pages before back cover   \\
-		pad pages multiple & pad out pages with custom value   \\
-		back cover         & Add pages at very end of document \\ \bottomrule
+		ToC name 	& Description \\ \midrule
+		example 	& Examples in the example environment \\
+		definition 	& Definitions in the definition environment \\
+		remark 		& Remarks in the remark environment \\
+		theorem 	& Theorems in the theorem environment \\
+		lof 		& List of Figures \\
+		lot 		& List of Tables \\
+		lol 		& List of Listings \\
+		\bottomrule
 	\end{tabular}
-\end{table*}
+	The order of these is the default order they will be included in the backmatter.
+\end{table}
+\vfill
