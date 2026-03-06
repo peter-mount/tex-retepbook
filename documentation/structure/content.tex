@@ -10,8 +10,8 @@
         \hspace{2em}\structureTocSelect{#1}{frontmatter}{\textbackslash frontmatter}\\
         \hspace{2em}\structureTocSelect{#1}{mainmatter}{\textbackslash mainmatter}\\
         \hspace{2em}{\color{black!70}\itshape\% Document content}\\
-        \hspace{2em}\structureTocSelect{#1}{appendix]}{\textbackslash appendix}\\
-        \hspace{2em}\structureTocSelect{#1}{part]}{\textbackslash beginPart}\\
+        \hspace{2em}\structureTocSelect{#1}{part}{\textbackslash beginPart}\\
+        \hspace{2em}\structureTocSelect{#1}{appendix}{\textbackslash appendix}\\
         \hspace{2em}{\color{black!70}\itshape\% Document content}\\
         \hspace{2em}\structureTocSelect{#1}{backmatter}{\textbackslash backmatter}\\
         {\color{black!70}\itshape\textbackslash end\{document\}}\\[\baselineskip]
@@ -22,4 +22,5 @@
 \input{structure/frontmatter}
 \input{structure/mainmatter}
 \input{structure/part}
+\input{structure/appendices}
 \input{structure/backmatter}
