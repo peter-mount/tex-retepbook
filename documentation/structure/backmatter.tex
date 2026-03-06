@@ -106,7 +106,30 @@ The key is the name of the toc.
 
 \vref{tab:retep:book:structure:backmatter:tocs} shows the default tables in the sequence they are included by default.
 
-%\clearpage
+% The vfill's center the table vertically below the example.
+% This hints the table is not part of the example and uses up the blank space.
+\vfill
+\begin{table*}[h!]
+	\caption{The default Table of Contents included in the backmatter}
+	\label{tab:retep:book:structure:backmatter:tocs}
+	\begin{tabular}{p{2cm}p{9cm}}
+		\toprule
+		ToC Name 	& Description \\ \midrule
+		example 	& Examples in the example environment \\
+		definition 	& Definitions in the definition environment \\
+		remark 		& Remarks in the remark environment \\
+		theorem 	& Theorems in the theorem environment \\
+		lof 		& List of Figures \\
+		lot 		& List of Tables \\
+		lol 		& List of Listings \\
+		\bottomrule
+	\end{tabular}
+
+	The order of these is the default order they will be included in the backmatter.
+\end{table*}
+\vfill
+
+\clearpage
 \section{Pad pages}
 \label{sec:retep:book:structure:backmatter:pp}
 \index{backmatter!pad pages}
@@ -127,7 +150,7 @@ I tend to use ``ruled titled'' so we have lined pages at the end with the title 
 	\backmatter[ pad pages=ruled titled ]
 \end{reteplst}
 
-\clearpage
+%\clearpage
 \section{Example}
 \label{sec:retep:book:structure:backmatter:example}
 
@@ -141,25 +164,3 @@ I tend to use ``ruled titled'' so we have lined pages at the end with the title 
 		pad pages=ruled titled,
 	]
 \end{reteplst}
-
-% The vfill's center the table vertically below the example.
-% This hints the table is not part of the example and uses up the blank space.
-\vfill
-\begin{table}[ht]
-	\caption{The default Table of Contents included in the backmatter}
-	\label{tab:retep:book:structure:backmatter:tocs}
-	\begin{tabular}{ll}
-		\toprule
-		ToC name 	& Description \\ \midrule
-		example 	& Examples in the example environment \\
-		definition 	& Definitions in the definition environment \\
-		remark 		& Remarks in the remark environment \\
-		theorem 	& Theorems in the theorem environment \\
-		lof 		& List of Figures \\
-		lot 		& List of Tables \\
-		lol 		& List of Listings \\
-		\bottomrule
-	\end{tabular}
-	The order of these is the default order they will be included in the backmatter.
-\end{table}
-\vfill
