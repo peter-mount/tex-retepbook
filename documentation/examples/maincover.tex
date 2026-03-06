@@ -1,0 +1,31 @@
+%% See page 252 of texlive/2025/texmf-dist/doc/generic/pstricks/pstricks-doc.pdf
+%% On how to get pstricks working with pdflatex
+%%
+%% Effectively run through as a separate document.
+%%
+%% Here retep.tex generates
+%%  maincover-fig1.ps       Postscript of image
+%%  maincover-fig1.pdf      PDF of image which can be included
+%%
+\documentclass{article}
+
+\usepackage{pdftricks}
+
+\begin{psinputs}
+    \usepackage{pst-geometrictools}
+    \usepackage{pst-node}
+    \usepackage{pstricks-add}
+\end{psinputs}
+
+\begin{document}
+
+    \begin{pdfpic}
+        \begin{pspicture}[showgrid=false](-6,-5.5)(10,7)
+            \psProtractor{0}(0,0)% origin of the protractor
+            \psRuler{0}(0,0)% origin of the ruler
+            \psPencil{-30}(6,0)% origin of the pencil
+            \psCompass{3}(2,0)% origin of the compass
+        \end{pspicture}%
+    \end{pdfpic}
+
+\end{document}

@@ -3,7 +3,10 @@ include ../../Makefile.common
 
 .PHONY: all clean
 
-all: $(patsubst %.tex, %.pdf, $(wildcard *.tex))
+all: maincover.pdf
+
+.PHONY: realall
+realall: $(patsubst %.tex, %.pdf, $(wildcard *.tex))
 
 %.pdf: %.tex
 	@# These make it easier to parse the build log
@@ -15,8 +18,10 @@ all: $(patsubst %.tex, %.pdf, $(wildcard *.tex))
 
 clean:
 	-$(RM) \
-		*.pdf \
+		*.pdf *.appendices\
 		*.theorem *.remark *.example *.thm \
+		*.part* \
+		*-fig*.tex *.inputs \
 		*.log *.aux *.spl \
 		*.glo *.idx *.toc \
 		*.ilg *.ind *.out *.lof \
@@ -28,7 +33,7 @@ clean:
 		*.tlt
 
 # Used when developing cover pages
-work: coverpage1.pdf
+work: maincover.pdf coverpage1.pdf
 	@-$(RM) \
 		coverpage4.pdf \
 		*.log *.aux *.spl \

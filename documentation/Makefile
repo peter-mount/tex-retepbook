@@ -9,7 +9,7 @@ include ../Makefile.book
 .PHONY:	examples cleanexamples
 
 examples:
-	@#$(MAKE) -C examples all
+	@$(MAKE) -C examples all
 
 cleanexamples:
-#	@$(MAKE) -C examples clean
+	@$(MAKE) -C examples clean
