@@ -53,7 +53,7 @@
 		\undef{#1}%
 		\newcommand*{#1}[2]{%
 			%% Mark as a reference so the caller can treat it as such
-			\retep@idx@reftrue%
+			\global\retep@idx@reftrue%
 			%% Pass it to the wrapped code for rendering
 			{#2}%
 		}
