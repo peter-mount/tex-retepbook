@@ -2,7 +2,7 @@
 
 % \structureToc shows where in the document a chapter is located
 \def\structureTocSelect#1#2#3{\ifthenelse{\equal{#1}{#2}}{\textbf{#3}}{#3}}
-\def\structureToc#1{
+\def\structureToc#1{%
     \marginnote{
         \underline{\bfseries Document Structure\hfill}\\[0.5\baselineskip]
         \structureTocSelect{#1}{preamble}{Preamble}\\
@@ -12,7 +12,7 @@
         \hspace{2em}{\color{black!70}\itshape\% Document content}\\
         \hspace{2em}\structureTocSelect{#1}{backmatter}{\textbackslash backmatter}\\
         {\color{black!70}\itshape\textbackslash end\{document\}}\\[\baselineskip]
-    }
+    }%
 }
 
 \input{structure/preamble}

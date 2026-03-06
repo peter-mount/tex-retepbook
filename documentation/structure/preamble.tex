@@ -2,9 +2,10 @@
 \label{ch:retep:book:structure:preamble}
 \structureToc{preamble}
 The preamble of the document is everything in the root \TeX{} file before the \textbf{\textbackslash begin\{document\}} line.
+
 This must always begin with selecting the document class, then include the required packages the document needs, set it's title and other material as required.
 
-\vref{lst:retep:book:structure:preamble} shows a minimal book preamble
+\vref{lst:retep:book:structure:preamble} shows a minimal book preamble.
 
 \begin{reteplst}[caption={Basic document preamble},label={lst:retep:book:structure:preamble}]
     \documentclass{retepbook}[a5paper] (**\label{lst:retep:book:structure:preamble:class}*)
@@ -24,7 +25,7 @@ This must always begin with selecting the document class, then include the requi
 
 Here the preamble is everything before line~\ref{lst:retep:book:structure:preamble:end}.
 
-We declare the use of our \programCommand{retepbool} class on line~\ref{lst:retep:book:structure:preamble:class}, whilst on lines~\ref{lst:retep:book:structure:preamble:title}~to~\ref{lst:retep:book:structure:preamble:publishers} we set the documents title, author and publisher.
+We declare the use of our \programCommand{retepbook} class on line~\ref{lst:retep:book:structure:preamble:class}, whilst on lines~\ref{lst:retep:book:structure:preamble:title}~to~\ref{lst:retep:book:structure:preamble:publishers} we set the documents title, author and publisher.
 
 \clearpage
 \section{documentclass}
@@ -58,7 +59,7 @@ These are described in \vref{src:macro:def:title} but \vref{tab:retep:book:struc
         \textbackslash edition          & Document edition      & \vref{src:macro:def:edition} \\
         \textbackslash volume           & Document volume       & \vref{src:macro:def:volume} \\
         \textbackslash setDocVersion    & Document version      & \vref{src:macro:def:setDocVersion} \\
-        \textbackslash docOrganization  & Document organization & \vref{src:macro:def:docOrganization} \\
+        \textbackslash organization     & Document organization & \vref{src:macro:def:organization} \\
         \bottomrule
     \end{tabular}
 \end{table*}

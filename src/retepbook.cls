@@ -372,17 +372,6 @@
 %%START
 	/retep/book/front/.cd,
 	%%
-	subject/.code={\subject{#1}},% Set the document's subject
-	titlehead/.code={\titlehead{#1}},% Set the documents titlehead
-	title/.code={\title{#1}},% Set the documents title
-	subtitle/.code={\subtitle{#1}},% Set the documents subtitle
-	author/.code={\author{#1}},% Set the documents author
-	date/.code={\date{#1}},% Set the documents date
-	publishers/.code={\publishers{#1}},% Set the documents publishers
-	edition/.code={\edition{#1}},% Set the documents edition
-	volume/.code={\volume{#1}},% Set the documents volume
-	organization/.code={\organization{#1}},% Set the documents organization
-	%%
 	extratitle/.code={\@retep@fm@frontmatter\extratitle{#1}},% Set the documents extratitle page
 	frontispiece/.code={\@retep@fm@frontmatter\frontispiece{#1}},% Set the documents frontispiece page
 	lowertitleback/.code={\@retep@fm@frontmatter\lowertitleback{#1}},% Set the lower portion of the back of the title page
