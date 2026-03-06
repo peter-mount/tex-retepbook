@@ -3,6 +3,7 @@
 
 The preamble of the document is everything in the root \Tex{} file before the \textbf{\textbackslash begin\{document\}} line.
 This must always begin with selecting the document class, then include the required packages the document needs, set it's title and other material as required.
+
 \vref{lst:retep:book:structure:preamble} shows a minimal book preamble
 
 \begin{reteplst}[caption={Basic document preamble},label={lst:retep:book:structure:preamble}]
@@ -13,14 +14,16 @@ This must always begin with selecting the document class, then include the requi
     \publishers{Project Area51} (**\label{lst:retep:book:structure:preamble:publishers}*)
     \date{\today}
 
-    \begin{document} (**\label{lst:retep:book:structure:preamble:start}*)
+    \begin{document} (**\label{lst:retep:book:structure:preamble:end}*)
         % book content goes here
     \end{document}
 \end{reteplst}
 
-Here we declare we want to use our \programCommand{retepbool} class on line \ref{lst:retep:book:structure:preamble:class}, whilst on lines \ref{lst:retep:book:structure:preamble:title} to \ref{lst:retep:book:structure:preamble:publishers} we set the documents title, author and publisher.
-The preamble ends on line \ref{lst:retep:book:structure:preamble:start}
+Here the preamble is everything before line \ref{lst:retep:book:structure:preamble:end}.
 
+We declare the use of our \programCommand{retepbool} class on line \ref{lst:retep:book:structure:preamble:class}, whilst on lines \ref{lst:retep:book:structure:preamble:title} to \ref{lst:retep:book:structure:preamble:publishers} we set the documents title, author and publisher.
+
+\clearpage
 \section{documentclass}
 \label{sec:retep:book:structure:preamble:documentclass}
 \programSynopsis{
@@ -29,18 +32,18 @@ The preamble ends on line \ref{lst:retep:book:structure:preamble:start}
 }
 This is mandatory for \LaTeX{} documents and must be the first line.
 Here we declare we are using our document class and a set of options.
-The minimum options to declare is the paper\sidenote[][-1cm]{Although we default to A5 paper it's best to say \textbf{a5paper} here incase we support other sizes in the future} size.
+The minimum options to declare is the paper\sidenote[][-1.5cm]{Although we default to A5 paper it's best to say \textbf{a5paper} here incase we support other sizes in the future} size.
 
-\clearpagefit
+%\clearpagefit
 \section{Document metadata}
 \label{sec:retep:book:structure:preamble:meta}
 The document metadata consists of the title, subject, authors \etc of the document.
 
-These are described in \vref{src:macro:def:title} but \vref{tab:retep:book:structure:preamble:meta} lists the available macros:
+These are described in \vref{src:macro:def:title} but \vref{tab:retep:book:structure:preamble:meta} lists the available macros.
 \begin{table*}[h!]
     \caption{Document metadata macros}
     \label{tab:retep:book:structure:preamble:meta}
-    \begin{tabular}{ll}
+    \begin{tabular}{lll}
         \toprule
         Macro & Description & Reference \\ \midrule
         \textbackslash subject          & Document Subject      & \multirow{6}{*}{Standard \LaTeX} \\
@@ -49,34 +52,36 @@ These are described in \vref{src:macro:def:title} but \vref{tab:retep:book:struc
         \textbackslash author           & Document Author(s)    &\\
         \textbackslash publishers       & Document publishers   &\\
         \textbackslash date             & Document date         &\\ \midrule
-        \textbackslash edition          & Document edition      & \ref{src:macro:def:edition} \\
-        \textbackslash volume           & Document volume       & \ref{src:macro:def:volume} \\
-        \textbackslash setDocVersion    & Document version      & \ref{src:macro:def:setDocVersion} \\
-        \textbackslash docOrganization  & Document organization & \ref{src:macro:def:docOrganization} \\
+        \textbackslash edition          & Document edition      & \vref{src:macro:def:edition} \\
+        \textbackslash volume           & Document volume       & \vref{src:macro:def:volume} \\
+        \textbackslash setDocVersion    & Document version      & \vref{src:macro:def:setDocVersion} \\
+        \textbackslash docOrganization  & Document organization & \vref{src:macro:def:docOrganization} \\
+        \bottomrule
     \end{tabular}
 \end{table*}
 
-\clearpagefit
+\clearpage
 \section{Bibliography}
 \label{sec:retep:book:structure:preamble:bibliography}
 Most books contain a bibliography listing all the citations used within the book.
-This is managed by Biber and requires a separate .bib file\sidenote{This file can be shared across documents as entries are used only when referenced} to be present containing all of the possible citations used.
+This is managed by Biber\index{Biber} and requires a separate .bib\index{.bib} file\sidenote{This file can be shared across documents as entries are used only when referenced} to be present containing all of the possible citations used.
 This file needs to be registered within the preamble.
 
-In \vref{lst:retep:book:structure:preamble:bibliography} we include the file \texttt{main.bib} from the same directory containing the root .tex file.
+In \vref{lst:retep:book:structure:preamble:bibliography} we include the file \texttt{main.bib}\index{main.bib} from the same directory containing the root .tex file.
 
 \begin{reteplst}[caption={Including Bibliography file},label={lst:retep:book:structure:preamble:bibliography}]
     % Bibliography file
     \addbibresource{main.bib}
 \end{reteplst}
-\postit{You can have multiple .bib files and they do not need to be in the same directory as the main \TeX file.
 
+\postit{You can have multiple .bib files and they do not need to be in the same directory as the main \TeX file.\\~\\
 You can also keep them in a separate source repository to make it easier to share amongst documents if you need to.}
 
 \clearpage
 \section{Page Layout}
 \label{sec:retep:book:structure:preamble:pageLayout}
 The page layout is also defined within the preamble.
+\marginpostit{This is not the same as margin or wide layout described in \vref{retep:design:pageLayouts} which deals with the page margins.}
 This is where the page headers and footers are defined.
 \eg where the page number is shown, if to show the current chapter and section names in the headers.
 
@@ -115,21 +120,34 @@ Creating a custom index is performed by the \vrefSide{\programCommand{\textbacks
 You pass it a single parameter delimited by [~] and include one or more \texttt{make index=} entries defining the index.
 Each one of these takes two parameters, the name and the title of the index.
 
-\vref{lst:retep:book:structure:preamble:index:create} shows how to create two custom indices, one ``called colours'' and the other ``macros''.
+\vref{lst:retep:book:structure:preamble:index:create} shows how to create a custom index called ``macros''.
 \begin{reteplst}[caption={Creating a custom index},label={lst:retep:book:structure:preamble:index:create}]
+    \manageindex[make index={macros}{Macro Index}]
+\end{reteplst}
+
+You can create more than one at the same time by separating them with a comma.
+\begin{reteplst}[caption={Creating multiple custom indices},label={lst:retep:book:structure:preamble:index:create2}]
     \manageindex[
         make index={colours}{Colour Index},
         make index={macros}{Macro Index},
     ]
 \end{reteplst}
 
+\clearpage
 \subsection{Using a custom index}
 
 These additional indices are named and when inserting entries into them then an extra parameter is provided to the normal \programCommand{\textbackslash index} macro.
 
 \eg To insert an index entry titled ``This example'' into a custom index called ``myIndex'' then you would use:
-\begin{reteplstplain}
+\begin{reteplst}
+    This example
     \textbackslash index[myIndex]\{This example\}
-\end{reteplstplain}
+\end{reteplst}
 
 To insert an index entry into multiple indices, including the main one, just include a \programCommand{\textbackslash index} macro for each one.
+\begin{reteplst}
+    This example
+    \textbackslash index[myIndex]\{This example\}
+    \textbackslash index[anotherIndex]\{This example\}
+    \textbackslash index\{This example\}
+\end{reteplst}
