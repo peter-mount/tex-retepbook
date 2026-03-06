@@ -1,5 +1,5 @@
-include ../../Makefile.inc
-include ../../Makefile.common
+include ../Makefile.inc
+include ../Makefile.common
 
 .PHONY: all clean
 
@@ -13,8 +13,8 @@ realall: $(patsubst %.tex, %.pdf, $(wildcard *.tex))
 	@echo
 	@echo "Compiling example $<"
 	@#
-	@-$(PDFLATEX_DRAFT) $< >>make.log 2>&1 || true
-	@$(PDFLATEX) $< >>make.log 2>&1 || true
+	@-$(PDFLATEX_DRAFT) $< #>>make.log 2>&1 || true
+	@$(PDFLATEX) $< #>>make.log 2>&1 || true
 
 clean:
 	-$(RM) \
@@ -46,4 +46,4 @@ work: maincover.pdf coverpage1.pdf
 		*.xdy *.mw *.nlo *.bcf \
 		*.tlt
 	@make -s coverpage4.pdf
-	@../../texdebug debug coverpage4.log
+	@../texdebug debug coverpage4.log

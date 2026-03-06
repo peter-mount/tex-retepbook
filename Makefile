@@ -11,6 +11,7 @@ all: clean build deploy
 clean:
 	@$(MAKE) -C go clean
 	@$(MAKE) -C src clean
+	@$(MAKE) -C examples clean
 	@$(MAKE) -C documentation clean
 	-rm -f $(LOG_FILE)
 
@@ -18,6 +19,7 @@ build:
 	$(RM) -f $(LOG_FILE)
 	@$(MAKE) -C go
 	@$(MAKE) -C src
+	@$(MAKE) -C examples all
 	@$(MAKE) -C documentation book
 	@$(MAKE) -C documentation print
 

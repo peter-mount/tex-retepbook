@@ -56,18 +56,16 @@
 \begin{document}
     \frontmatter
 
-    \mainmatter[
-        blank pages=intentionally blank,
-        copy to part reverse,
-    ]
+    \mainmatter[blank pages=intentionally blank]
 
-    \appendix[append={../appendix/fonts.tex}]
+    \appendix[append={../documentation/appendix/fonts.tex}]
 
 %    \beginPart{title={Examples},verso={Hello}}
     \beginPart{title={Examples},toc}
 %    \beginPart{title={Examples}}
     \chapter{Example book}
-
+    \index{example}
+    \index{example|see{hello}}
     \section{theorems}
     This is an example of the \jobname.tex coverpage example.
     \begin{theorem}
@@ -86,17 +84,21 @@
     This is some text to line up with the margin note.
 
     \section{figures}
+    \index{example}
 
 %    \listoftoc{thm}
 \begin{figure}[ht]
     \caption{Test fig}
     \label{fig:test}
+    \index{example}
     Hello World
 \end{figure}
+    \index{example}
 
     \begin{table}[ht]
         \caption{Test table}
         \label{tab:test}
+        \index{example}
         Hello World
     \end{table}
 
@@ -117,6 +119,7 @@
     This is some text to line up with the margin note.
 %    \marginnotehighlighted{Highlighted margin note}
     This is some text to line up with the margin note.
+    \index{example}
     This is some text to line up with the margin note.
     This is some text to line up with the margin note.
 
@@ -125,6 +128,7 @@
     \section{\LaTeX\ source}
 
     \retepinputlisting[caption={coverpage4.tex},label={src:index.ist}]{coverpage4.tex}
+    \index{example}
 
     \backmatter[
         blank pages=intentionally blank,

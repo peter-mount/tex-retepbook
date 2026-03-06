@@ -6,6 +6,7 @@
 *.blg
 /build
 /dist
+*-fig*.tex
 *.glg
 *.glo
 .idea
@@ -21,15 +22,19 @@ metadata.tex
 *.nlo
 *.nls
 notes/*
+*.part*
 *.pdf
 *-print.tex
+*.remark
 *.rf
 *.run.xml
 *.synctex*
 *.synctex.gz
+*.theorem
 *.tlt
 *.toc
 *.xdy
+tmp.inputs
 /parsedoc
 /work/
 /go/docs/macros/testoutput.tex
@@ -39,5 +44,5 @@ notes/*
 /go/docs/syntax/test
 /debugger
 /texdebug
-/documentation/retep-print.html
-/documentation/retep.html
+/documentation/*.html
+/documentation/*/*.html
