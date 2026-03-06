@@ -1,5 +1,5 @@
 \chapter{Front matter}
-\label{retep:book:structure:frontmatter}
+\label{ch:retep:book:structure:frontmatter}
 \index{retepbook!\textbackslash frontmatter|indexdefinition}
 \index{\textbackslash frontmatter|indexdefinition}
 The front matter is everything before your main content, including the title pages and the table of contents.
@@ -8,11 +8,11 @@ With \textbf{retepbook}, the \textbf{\textbackslash frontmatter} macro sets ever
 
 These details are provided as a set of keys to the macro.
 
-\vref{retep:book:structure:frontmatter:keys} lists the available keys.
+\vref{tab:retep:book:structure:frontmatter:keys} lists the available keys.
 These keys are split into four sections.
 
 \section{Document metadata}
-\label{retep:book:structure:frontmatter:meta}
+\label{sec:retep:book:structure:frontmatter:meta}
 The first section just exposes the usual macros\sidenote{\textbackslash volume and \textbackslash edition are new to retepbook.} used in books as keys for completeness.
 
 \eg the key title simply sets the existing \textbf{\textbackslash title} macro.
@@ -20,24 +20,24 @@ The first section just exposes the usual macros\sidenote{\textbackslash volume a
 You don't need to use these keys, you can use the traditional method of setting them in the preamble if you wish.
 
 \subsection{edition}
-\label{retep:book:structure:frontmatter:meta:edition}
+\label{subsec:retep:book:structure:frontmatter:meta:edition}
 This is new for \textbf{retepbook} and is used to convey the edition of the book.
 \eg Second edition
 
 \subsection{volume}
-\label{retep:book:structure:frontmatter:meta:volume}
+\label{subsec:retep:book:structure:frontmatter:meta:volume}
 This is new for \textbf{retepbook} and is used to convey the volume number when a book is in multiple parts
 
 \clearpage
 \section{Front Matter Pages}
-\label{retep:book:structure:frontmatter:fm}
+\label{sec:retep:book:structure:frontmatter:fm}
 The second section provides access to the optional pages that can be included in the front matter of the book.
 
 These settings take either content or a macro providing that content.
 However, you do not use the internal macro's for those pages, just the content as that is handled already internally.
 
 \subsection{extratitle}
-\label{retep:book:structure:frontmatter:fm:extratitle}
+\label{subsec:retep:book:structure:frontmatter:fm:extratitle}
 This sets the extratitle\sidenote{This is enabled by default and will show the subject, title and subtitle of the book} page content.
 
 This page is the very first page of the document and usually contains a brief version of the title page.
@@ -47,13 +47,13 @@ This is not required here as we provide a means of inserting both front and rear
 This is covered in the section \vrefSide{Cover Page}{retep:book:structure:coverpage}.
 
 \subsection{frontispiece}
-\label{retep:book:structure:frontmatter:fm:frontispiece}
-The frontispiece is the page behind the \vrefSide{extratitle}{retep:book:structure:frontmatter:fm:extratitle}.
+\label{subsec:retep:book:structure:frontmatter:fm:frontispiece}
+The frontispiece is the page behind the \vrefSide{extratitle}{subsec:retep:book:structure:frontmatter:fm:extratitle}.
 Like extratitle, it's sometimes abused to show the inside cover when in PDF documents.
 In this book it's used to show the git version of the repository.\marginnote{I sometimes include details of other books on the frontispiece}
 
 \subsection{uppertitleback and lowertitleback}
-\label{retep:book:structure:frontmatter:fm:titleback}
+\label{subsec:retep:book:structure:frontmatter:fm:titleback}
 These two provide content that appears behind the normal title page.
 This page is usually used to convey details about the book and copyright.
 \paragraph{uppertitleback} appears at the top left of the page.
@@ -62,17 +62,17 @@ This normally contains details like publisher name, ISBN etc.
 It's usually used to list the Author(s) and the Copyright details.
 
 \subsection{dedication}
-\label{retep:book:structure:frontmatter:fm:dedication}
+\label{subsec:retep:book:structure:frontmatter:fm:dedication}
 This key will generate a dedication page.
 The page will be included in the Table of Contents.
 
 \subsection{preface}
-\label{retep:book:structure:frontmatter:fm:preface}
+\label{subsec:retep:book:structure:frontmatter:fm:preface}
 This key will generate a preface page with the title "Preface".
-See \vrefSide{titled preface}{retep:book:structure:frontmatter:fm:preface:titled} for more details.
+See \vrefSide{titled preface}{subsec:retep:book:structure:frontmatter:fm:preface:titled} for more details.
 
 \subsection{titled preface}
-\label{retep:book:structure:frontmatter:fm:preface:titled}
+\label{subsec:retep:book:structure:frontmatter:fm:preface:titled}
 This key will generate a preface page with a customised title.
 It is used not just for custom prefaces, \eg I've seen one book with a preface per edition, but also for other custom pages you want to add to the front matter.
 
@@ -81,11 +81,11 @@ This is to allow for margin content within those prefaces.
 
 Do not start this content with a \textbf{\textbackslash chapter} as the title is included for you.
 
-For example Listing \vref{retep:book:structure:frontmatter:fm.preface:ex1} shows us including a tex file which will be inserted into the front matter under the title \emph{Acknowledgements}.
+For example Listing \vref{lst:retep:book:structure:frontmatter:fm.preface:ex1} shows us including a tex file which will be inserted into the front matter under the title \emph{Acknowledgements}.
 
 \begin{reteplst}[
 	caption={Example of \textbackslash frontmatter with preface},
-	label={retep:book:structure:frontmatter:fm.preface:ex1}]
+	label={lst:retep:book:structure:frontmatter:fm.preface:ex1}]
 	\frontmatter[
 		dedication={\large Some dedication text.\\Second line.\\
 			\flushright -- Attribution},
@@ -98,7 +98,7 @@ For example Listing \vref{retep:book:structure:frontmatter:fm.preface:ex1} shows
 \end{reteplst}
 
 \section{Nomenclature}
-\label{retep:book:structure:frontmatter:nm}
+\label{sec:retep:book:structure:frontmatter:nm}
 This section deals with the optional Nomenclature page.
 The three parameters allow for the name, preamble or the width of the label column to be changed from the default values.
 The nomenclature command will, if issued, insert the Nomenclature page into the front matter at that point.
@@ -109,11 +109,11 @@ The nomenclature command will, if issued, insert the Nomenclature page into the 
 
 \clearpage
 \section{Commands}
-\label{retep:book:structure:frontmatter:com}
+\label{sec:retep:book:structure:frontmatter:com}
 This section lists various additional commands that affect the front matter.
 
 \subsection{toc}
-\label{retep:book:structure:frontmatter:com:toc}
+\label{subsec:retep:book:structure:frontmatter:com:toc}
 This will insert the toc at the current point.
 If this isn't issued, the toc will be inserted at the end of the front matter automatically.
 This is present to allow for the order of entries to be manually defined.
@@ -122,19 +122,19 @@ This is present to allow for the order of entries to be manually defined.
 If you didn't then the toc will appear afterwards.
 
 \subsection{blank pages}
-\label{retep:book:structure:frontmatter:com:bp}
+\label{subsec:retep:book:structure:frontmatter:com:bp}
 This provides an integration with the \vrefSide{\textbf{retep-paper}}{retep:paper} package and declares the page style to use for any blank pages within the front matter.
 
 This is limited to style names, so as long as a style has been declared within \textbf{retep-paper}\sidenote{\eg blank pages=ruled} then it can be used here.
 
 \clearpage
 \section{Example}
-\label{retep:book:structure:frontmatter:exam}
-Listing \vref{retep:book:structure:frontmatter:example} shows a fairly complex example showing multiple features of frontmatter in action.
+\label{sec:retep:book:structure:frontmatter:exam}
+Listing \vref{lst:retep:book:structure:frontmatter:example} shows a fairly complex example showing multiple features of frontmatter in action.
 
 \begin{reteplst}[
 	caption={Example of \textbackslash frontmatter},
-	label={retep:book:structure:frontmatter:example}]
+	label={lst:retep:book:structure:frontmatter:example}]
 	\frontmatter[
 	title={The \texttt{retep} \LaTeX\xspace Package},
 	subtitle={Base class for all of my \LaTeX\xspace documents},
@@ -162,7 +162,7 @@ Listing \vref{retep:book:structure:frontmatter:example} shows a fairly complex e
 
 \begin{table*}[h!]
 	\caption{List of keys for \textbackslash frontmatter}
-	\label{retep:book:structure:frontmatter:keys}
+	\label{tab:retep:book:structure:frontmatter:keys}
 	\begin{tabular}{ll}
 		\toprule
 		Key                      & Description                                \\ \midrule
