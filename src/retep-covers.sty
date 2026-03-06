@@ -380,11 +380,6 @@
 		\def\topRow{-0.5cm}%		Offset from top for top row
 		\def\bottomRow{0.5cm}%		Offset from bottom for bottom row
 		\def\rowSep{2mm}%			Separation between nodes
-		%% Main page background
-		\fill[background]
-			(current page.south east) -- (current page.south west)
-			-- (current page.north west) -- (current page.north east)
-			-- cycle;
 		%% Logo origin is at the center of the main page background
 		%% Logo is (13.5cm,12cm) hence the 6cm offset to north west corner
 		\path (current page.west) +(\leftMargin,6cm) node[logo] (logo) {};
@@ -393,6 +388,15 @@
 			-- (logo.north west) -- (logo.north east)
 			-- cycle;
 		\node at (logo.center) {\retep@cover@logo};
+		%% Main background drawn after the logo so we effectively clip the logo if it exceeds the logo bounds
+		\fill[background]
+			(current page.north west)
+			-- (current page.north east)
+			-- (logo.north east) -- (logo.north west)
+			-- (logo.south west) -- (logo.south east)
+			-- (current page.south east)
+			-- (current page.south west)
+			-- cycle;
 		%% Overlay text
 		\path[foreground]
 			(current page.north west)
