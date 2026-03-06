@@ -1,7 +1,7 @@
 \chapter{Preamble}
 \label{ch:retep:book:structure:preamble}
-
-The preamble of the document is everything in the root \Tex{} file before the \textbf{\textbackslash begin\{document\}} line.
+\structureToc{preamble}
+The preamble of the document is everything in the root \TeX{} file before the \textbf{\textbackslash begin\{document\}} line.
 This must always begin with selecting the document class, then include the required packages the document needs, set it's title and other material as required.
 
 \vref{lst:retep:book:structure:preamble} shows a minimal book preamble
@@ -15,13 +15,16 @@ This must always begin with selecting the document class, then include the requi
     \date{\today}
 
     \begin{document} (**\label{lst:retep:book:structure:preamble:end}*)
+        \frontmatter   (**\marginnotelst{\vref{ch:retep:book:structure:frontmatter}}*)
+        \mainmatter    (**\marginnotelst{\vref{ch:retep:book:structure:mainmatter}}*)
         % book content goes here
+        \backmatter    (**\marginnotelst{\vref{ch:retep:book:structure:backmatter}}*)
     \end{document}
 \end{reteplst}
 
-Here the preamble is everything before line \ref{lst:retep:book:structure:preamble:end}.
+Here the preamble is everything before line~\ref{lst:retep:book:structure:preamble:end}.
 
-We declare the use of our \programCommand{retepbool} class on line \ref{lst:retep:book:structure:preamble:class}, whilst on lines \ref{lst:retep:book:structure:preamble:title} to \ref{lst:retep:book:structure:preamble:publishers} we set the documents title, author and publisher.
+We declare the use of our \programCommand{retepbool} class on line~\ref{lst:retep:book:structure:preamble:class}, whilst on lines~\ref{lst:retep:book:structure:preamble:title}~to~\ref{lst:retep:book:structure:preamble:publishers} we set the documents title, author and publisher.
 
 \clearpage
 \section{documentclass}
@@ -80,7 +83,7 @@ You can also keep them in a separate source repository to make it easier to shar
 \clearpage
 \section{Page Layout}
 \label{sec:retep:book:structure:preamble:pageLayout}
-\marginnote{This is not the same as margin or wide layout described in \vref{retep:design:pageLayouts} which deals with the page margins.}
+\marginnote{This is not the same as margin or wide layout described in \vref{sec:retep:design:pageLayouts} which deals with the page margins.}
 The page layout is also defined within the preamble.
 This is where the page headers and footers are defined.
 \eg where the page number is shown, if to show the current chapter and section names in the headers.
@@ -108,7 +111,7 @@ Here:
 \end{itemize}
 
 \clearpage
-\section{Indices}
+\section{Creating Custom Indices}
 \label{sec:retep:book:structure:preamble:index}
 The main alphabetical index has been created already so normally there is nothing required.
 However you are not restricted to a single index.
@@ -121,7 +124,7 @@ You pass it a single parameter delimited by [~] and include one or more \texttt{
 Each one of these takes two parameters, the name and the title of the index.
 
 Indices, once created, will automatically appear within the backmatter at the end of the book, in the order they were created.
-This is described in full in
+This is described in full in \vref{sec:retep:book:structure:backmatter:com}.
 
 \vref{lst:retep:book:structure:preamble:index:create} shows how to create a custom index called ``macros''.
 \begin{reteplst}[caption={Creating a custom index},label={lst:retep:book:structure:preamble:index:create}]

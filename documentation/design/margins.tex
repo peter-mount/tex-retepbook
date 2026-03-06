@@ -1,20 +1,95 @@
+\clearpage
 \section{Page Layouts}
-\label{retep:design:pageLayouts}
-Two page layouts are provided, the standard \vrefSide{Margin Layout}{retep:design:margins:margin} and the alternate \vrefSide{Wide Layout}{retep:design:margins:wide}.
-By default, the book will be using the Margin layout.
-
-Some features like tables, figures and listings can be told to use the wide layout if they require the extra room whilst the content stays within the normal layout.
-
-\subsection{Margin Layout}
-\label{retep:design:margins:margin}
-\index{retepbook!margin layout|indexdefinition}
+\label{sec:retep:design:pageLayouts}
 \index{page layout!margin|indexdefinition}
 \index{margin layout|indexdefinition}
-\vref{retep:design:margins:margin:area} shows the layout of the page when using the default margin layout, whilst \vref{retep:design:margins:tab} shows the main measurements for both A5 and A4 paper sizes.
+\index{page layout!wide|indexdefinition}
+\index{wide layout|indexdefinition}
+Two page layouts are provided, the standard \vrefSide{Margin Layout}{fig:retep:design:margins:margin:area} and the alternate \vrefSide{Wide Layout}{fig:retep:design:margins:wide:area}.
+
+By default, the book will be using the Margin layout.
+
+\vref{tab:retep:design:margins:tab} shows the dimensions of the two layouts whilst
+\vref{fig:retep:design:margins:margin:area} and \vref{fig:retep:design:margins:wide:area} shows the
+
+Some features like tables, figures and listings can be told to use the wide layout if they require the extra room whilst the content stays within the normal layout.
+The figures showing the page layouts are examples of this.
+
+The \programCommand{\textbackslash pagelayout} macro is used to switch between the two layouts, with the parameter \programOption{\{margin\}} for the margin layout and \programOption{\{wide\}} for the wide layout.
+\index{pagelayout@\textbackslash pagelayout}
+\index[macros]{pagelayout@\textbackslash pagelayout}
+
+\begin{reteplst}
+	\pagelayout{wide} % Switch to wide layout
+
+	\pagelayout{margin} % Switch to margin layout
+\end{reteplst}
+
+To take effect this requires a new page to follow, so the following macro should be one that creates a new page.
+If not then you should follow it with either \programCommand{\textbackslash clearpage} or \programCommand{\textbackslash cleardoublepage}.
+
+For example, switching to the wide layout before a chapter is done with the following:
+\begin{reteplst}
+	\pagelayout{wide}
+	\chapter{Some new chapter}
+\end{reteplst}
+
+However, if we are switching to a section then we have to clear the page first. \eg
+\begin{reteplst}
+	\pagelayout{margin}
+	\clearpage
+	\section{A new section}
+\end{reteplst}
+
+\clearpage
+\subsection{A word about the margin sizes}
+\label{subsec:retep:design:pageLayouts:margins}
+In normal typography, the four margins should be symmetrical.
+Specifically the top and bottom margins should match as should the left and right margins.
+However, here the top and bottom margins follow that rule, but we break that for the outer\sidenote{outer margin is the space to the outer edge, furthest from the books binding.\\~\\It's also the one next to this margin note} and inner margins.
+
+The reason is that if we kept the inner and outer margins the same we would not have enough space on A5 for the margin column.
+So we reduced\sidenote{we couldn't reduce the inner margin otherwise bindings like comb or hole punch would cut into the text} the outer margin slightly so we could have more room for the margin notes, and increase the text body as well.
+
+In most instances this change is not noticeable as most margins are blank.
+Elements like margin notes and the outer edge of the wide layout will appear closer to the outer edge of the page but to me this doesn't matter as much.
+
+\begin{table}[ht]
+	\caption{Dimensions within the margin layout for A5 paper}
+	\label{tab:retep:design:margins:tab}
+	\begin{tabular}{rrrrr}
+		\toprule
+		\multirow{2}{*}{Dimension}	& \multicolumn{2}{c}{margin layout} & \multicolumn{2}{c}{wide layout} \\
+		&      A5 &                      A4 &      A5 &                      A4 \\ \midrule
+		top							&  $19.3$ &                  $27.4$ &  $19.3$ &                  $27.4$ \\
+		bottom						&  $19.3$ &                  $27.4$ &  $19.3$ &                  $27.4$ \\
+		inner						&  $17.5$ &                  $24.8$ &  $17.5$ &                  $24.8$ \\
+		textwidth					&  $82.4$ &                 $117.0$ & $120.3$ &                 $170.9$ \\
+		textheight					& $171.4$ &                 $242.2$ & $171.4$ &                 $242.2$ \\
+		marginparsep				&   $4.4$ &                   $6.2$ &     \na &                     \na \\
+		marginparwidth				&  $33.6$ &                  $47.7$ &     \na &                     \na \\ \bottomrule
+		& \multicolumn{4}{r}{\scriptsize all dimensions in mm}
+	\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+	\caption{Dimensions of A4 and A5 paper}
+	\label{tab:retep:design:margins:a4a5}
+	\begin{tabular}{rrr}
+		\toprule
+				& \multicolumn{2}{c}{Paper Size} \\
+				&      A5 &                   A4 \\ \midrule
+		width	&   $148$ &                $210$ \\
+		height	&   $210$ &                $297$ \\ \bottomrule
+	\end{tabular}
+\end{table}
 
 \begin{figure*}[h!]
 	\caption{Available areas within the margin layout for A5 paper}
-	\label{retep:design:margins:margin:area}
+	\label{fig:retep:design:margins:margin:area}
+	\index{retepbook!margin layout|indexdefinition}
+	\index{page layout!margin|indexdefinition}
+	\index{margin layout|indexdefinition}
 	\begin{tikzpicture}[
 	scale=0.3,
 	main/.style={draw=black!80},
@@ -123,17 +198,12 @@ Some features like tables, figures and listings can be told to use the wide layo
 	\end{tikzpicture}
 \end{figure*}
 
-\clearpage
-\subsection{Wide Layout}
-\label{retep:design:margins:wide}
-\index{retepbook!wide layout|indexdefinition}
-\index{page layout!wide|indexdefinition}
-\index{wide layout|indexdefinition}
-\vref{retep:design:margins:wide:area} shows the layout of the page when using the alternate wide layout, whilst \vref{retep:design:margins:tab} shows the main measurements for both A5 and A4 paper sizes.
-
 \begin{figure*}[h!]
 	\caption{Available areas within the wide layout for A5 paper}
-	\label{retep:design:margins:wide:area}
+	\label{fig:retep:design:margins:wide:area}
+	\index{retepbook!wide layout|indexdefinition}
+	\index{page layout!wide|indexdefinition}
+	\index{wide layout|indexdefinition}
 	\begin{tikzpicture}[
 	scale=0.3,
 	main/.style={draw=black!80},
@@ -241,29 +311,3 @@ Some features like tables, figures and listings can be told to use the wide layo
 		%\draw[rule] (13.75,1.5) --  node[sloped,below] {180mm} +(0,18);
 	\end{tikzpicture}
 \end{figure*}
-
-%\clearpage
-\begin{table*}[h!]
-	\caption{Dimensions within the margin layout for A5 paper}
-	\label{retep:design:margins:tab}
-	\begin{tabular}{rrr}
-		\toprule
-				& \multicolumn{2}{c}{Paper Size} \\
-				&      A5 &                   A4 \\ \midrule
-		width	&   $148$ &                $210$ \\
-		height	&   $210$ &                $297$ \\ \bottomrule
-	\end{tabular}
-	\begin{tabular}{rrrrr}
-		\toprule
-		\multirow{2}{*}{Dimension}	& \multicolumn{2}{c}{margin layout} & \multicolumn{2}{c}{wide layout} \\
-									&      A5 &                      A4 &      A5 &                      A4 \\ \midrule
-		top							&  $19.3$ &                  $27.4$ &  $19.3$ &                  $27.4$ \\
-		bottom						&  $19.3$ &                  $27.4$ &  $19.3$ &                  $27.4$ \\
-		inner						&  $17.5$ &                  $24.8$ &  $17.5$ &                  $24.8$ \\
-		textwidth					&  $82.4$ &                 $117.0$ & $120.3$ &                 $170.9$ \\
-		textheight					& $171.4$ &                 $242.2$ & $171.4$ &                 $242.2$ \\
-		marginparsep				&   $4.4$ &                   $6.2$ &     \na &                     \na \\
-		marginparwidth				&  $33.6$ &                  $47.7$ &     \na &                     \na \\ \bottomrule
-									& \multicolumn{4}{r}{\scriptsize all dimensions in mm}
-	\end{tabular}
-\end{table*}

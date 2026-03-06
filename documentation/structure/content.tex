@@ -1,21 +1,19 @@
-\def\structurePartToc{
-%    \begin{table}[ht]
-        \label{tab:part:book:structure:toc}
-        \begin{tabular}{ll}
-            \toprule
-            \LaTeX{} line & Page \\ \midrule
-            \textbackslash documentclass\{retepbook\}[a5paper]          & \vref{ch:retep:book:structure:preamble} \\
-            & \\
-            \textbackslash title{The retepBook \LaTeX{} Document Class} & \\
-            \textbackslash author{Peter Mount}                          & \\
-            \textbackslash publishers{Project Area51}                   & \\
-            \textbackslash date{\textbackslash today}                   & \\
-            \bottomrule
-        \end{tabular}
-%    \end{table}
+\beginPart{title=Book Structure,toc}
+
+% \structureToc shows where in the document a chapter is located
+\def\structureTocSelect#1#2#3{\ifthenelse{\equal{#1}{#2}}{\textbf{#3}}{#3}}
+\def\structureToc#1{
+    \marginnote{
+        \underline{\bfseries Document Structure\hfill}\\[0.5\baselineskip]
+        \structureTocSelect{#1}{preamble}{Preamble}\\
+        {\color{black!70}\itshape\textbackslash begin\{document\}}\\
+        \hspace{2em}\structureTocSelect{#1}{frontmatter}{\textbackslash frontmatter}\\
+        \hspace{2em}\structureTocSelect{#1}{mainmatter}{\textbackslash mainmatter}\\
+        \hspace{2em}{\color{black!70}\itshape\% Document content}\\
+        \hspace{2em}\structureTocSelect{#1}{backmatter}{\textbackslash backmatter}\\
+        {\color{black!70}\itshape\textbackslash end\{document\}}\\[\baselineskip]
+    }
 }
-%\beginPart{title=Book Structure,verso={hello}}
-\beginPart{title=Book Structure,verso={\structurePartToc},toc}
 
 \input{structure/preamble}
 \input{structure/frontmatter}
