@@ -80,8 +80,8 @@ You can also keep them in a separate source repository to make it easier to shar
 \clearpage
 \section{Page Layout}
 \label{sec:retep:book:structure:preamble:pageLayout}
+\marginnote{This is not the same as margin or wide layout described in \vref{retep:design:pageLayouts} which deals with the page margins.}
 The page layout is also defined within the preamble.
-\marginpostit{This is not the same as margin or wide layout described in \vref{retep:design:pageLayouts} which deals with the page margins.}
 This is where the page headers and footers are defined.
 \eg where the page number is shown, if to show the current chapter and section names in the headers.
 
@@ -119,6 +119,9 @@ For example, in this book we have multiple indices for different topics, for exa
 Creating a custom index is performed by the \vrefSide{\programCommand{\textbackslash manageindex}}{src:macro:def:manageindex} macro run in the preamble of the document.
 You pass it a single parameter delimited by [~] and include one or more \texttt{make index=} entries defining the index.
 Each one of these takes two parameters, the name and the title of the index.
+
+Indices, once created, will automatically appear within the backmatter at the end of the book, in the order they were created.
+This is described in full in
 
 \vref{lst:retep:book:structure:preamble:index:create} shows how to create a custom index called ``macros''.
 \begin{reteplst}[caption={Creating a custom index},label={lst:retep:book:structure:preamble:index:create}]
