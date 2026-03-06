@@ -1,0 +1,55 @@
+\chapter{Parts}
+\label{ch:retep:book:structure:part}
+\index{\textbackslash beginPart|indexdefinition}
+\structureToc{part}
+\index{beginPart@\textbackslash beginPart}\index[macros]{beginPart@\textbackslash beginPart}
+\index{addpart@\textbackslash addpart}\index[macros]{addpart@\textbackslash addpart}
+\index{part@\textbackslash part}\index[macros]{part@\textbackslash part}
+Within \LaTeX{} book classes, parts are the top level of the sectioning commands and contain chapters\index{chapter@\textbackslash chapter}\index[macros]{chapter@\textbackslash chapter}.
+They break up books into logical segments.
+In this book we have parts for the various topics covered as well as one to separate the implementation documentation, followed by appendices and indices.
+
+When a part is inserted, a page is inserted which contains the part's title\sidenote{Also a number in Roman numerals if the part is numbered} followed by a blank page and then the part's content.
+The part is also inserted into the main Table of Contents, usually with additional spacing and highlighting to show the entry is a part rather than a chapter.
+
+\LaTeX{} provides the \programCommand{\textbackslash part} macro to perform this, although it is fairly basic.
+\KOMAScript{} supplements it with several macros, primarily the \programCommand{\textbackslash addpart} macro.
+
+We extend \KOMAScript's version with our own \vrefSide{\programCommand{\textbackslash beginPart}}{src:macro:def:beginPart} macro which accepts additional configuration as a set of keys which enable us to customize the part.
+
+\section{Inserting a Part}
+\label{sec:retep:book:structure:part:insert}
+Inserting a basic part is as simple as:
+\begin{reteplst}
+    \beginPart{title=My New Part}
+\end{reteplst}
+
+Here a new part is inserted with the title ``My New Part''.
+The verso page will pick up the blank pages style declared in the \programCommand{\textbackslash mainmatter}\index{mainmatter} macro.
+
+\clearpage
+\section{Configuring the Part verso page}
+\label{sec:retep:book:structure:part:verso}
+The part's verso page is usually blank, however we can configure it to have content if we wish.
+
+\subsection{Using a Page Style}
+\label{subsec:retep:book:structure:part:verso:style}
+A common use case is to use a custom page style for the verso page, \eg ``Page intentionally blank''.
+This can be achieved with the \programStatement{blank pages} key.
+
+\vref{lst:retep:book:structure:part:verso:style} shows an example where we use the ``ruled'' page style for the verso page.
+
+\begin{reteplst}[caption={Example of configuring the verso page of a part},label={lst:retep:book:structure:part:verso:style}]
+    \beginPart{
+        title=My New Part,
+        blank pages=ruled,
+    }
+\end{reteplst}
+
+Note: The default is to use the \programStatement{blank pages} setting from the \programCommand{\textbackslash mainmatter}\index{mainmatter} macro.
+
+\subsection{Table of Contents}
+\label{subsec:retep:book:structure:part:verso:toc}
+We can insert a Table of Contents on the verso page.
+This table would be limited to just the Chapters and Sections within the part.
+If the table spans multiple pages then it will do so.

@@ -4,16 +4,31 @@
 \index{\textbackslash backmatter|indexdefinition}
 \structureToc{backmatter}
 
-Similar to \vrefSide{\textbf{\textbackslash frontmatter}}{ch:retep:book:structure:frontmatter}, the back matter accepts an optional set of keys to determine what is to be included, or the order they appear within the backmatter.
+Similar to \vrefSide{\programCommand{\textbackslash frontmatter}}{ch:retep:book:structure:frontmatter}, the \programCommand{\textbackslash backmatter} macro accepts an optional set of keys to determine what is to be included, or the order they appear within the backmatter.
+
+When the backmatter starts, it closes off the mainmatter\index{mainmatter} by inserting any appendices
+\begin{itemize}
+	\item Inserting any appendices, including creating a part for them
+	\item Starts a part for the indices if the book has created parts
+	\item Insert the backmatter content, in the sequence defined in its config, then if not already inserted:
+	\begin{itemize}
+		\item Each index created by \programCommand{\textbackslash manageindex} in the preamble
+		\item The Bibliography
+		\item The Glossary, if used
+		\item The main index
+	\end{itemize}
+	\item The padding pages
+	\item The rear cover page
+\end{itemize}
+
+You can change the order of these, however if they are not manually inserted then when the backmatter finishes it will include each of the entities above in that sequence that were not already included.
 
 Table \vref{tab:retep:book:structure:backmatter:keys} lists the available keys, whilst Listing \vref{lst:retep:book:structure:backmatter:example} shows a simple example of the backmatter.
-These keys are split into two sections.
 
 \begin{reteplst}[caption={Example of \textbackslash backmatter},
 	label={lst:retep:book:structure:backmatter:example}]
 	\backmatter[
-	% Use the standard order but any blank pages are ruled.
-	blank pages=ruled titled,
+		blank pages=ruled titled,
 	]
 \end{reteplst}
 

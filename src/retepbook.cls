@@ -434,11 +434,8 @@
 %%START
 	/retep/book/main/.cd,
 	%%
-	blank pages/.code={\pgfqkeys{/retep/paper}{#1}},% Paper style to show on blank pages
-	%%
-	copy to part reverse/.forward to=/retep/paper/copy to part reverse,% Sets the reverse
-	%%
-	layout/.forward to=/retep/paper/layout,% Page layout during the mainmatter
+	blank pages/.code={\pgfqkeys{/retep/paper}{#1, copy to part reverse}},% Paper style to show on blank pages
+	%% The copy to part reverse is needed so parts which do not declare the verso style will use this one
 %%STOP
 }
 %%START
