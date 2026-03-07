@@ -3,13 +3,13 @@
 
 Postit notes are possible via the \textit{postit}\index{postit} package.
 
-In addition to the \programStatement{PostItNote}\index{PostItNote}\index[environments]{PostItNote} environment provided by the postit package, we provide two macros.
+In addition to the \programEnvironment{PostItNote}\index{PostItNote}\index[environments]{PostItNote} environment provided by the postit package, we provide two macros.
 
 \section{Margin PostIt note}
 \label{sec:retep:postit-notes:margin}
 \marginpostit{This is a simple example of a PostIt note in the margin.}
 
-The \programCommand{\textbackslash marginpostit} macro does all the work ensuring the note will fit into our margins.
+The \programMacro{textbackslash marginpostit} macro does all the work ensuring the note will fit into our margins.
 However, you can add configuration to it to change how it looks.
 
 The default is a Yellow PostIt with a pin on it.
@@ -24,11 +24,11 @@ All the options available for styling the PostIt are available, although it's be
 
 \section{PostIt note}
 \label{sec:retep:postit-notes:body}
-The \programCommand{\textbackslash postit} macro is the same as invoking the \programStatement{PostItNote} environment except that the postit is centered and defaults to a yellow background with a pin on it.
+The \programMacro{textbackslash postit} macro is the same as invoking the \programEnvironment{PostItNote} environment except that the postit is centered and defaults to a yellow background with a pin on it.
 The macro takes an optional parameter and if that is defined then the postit is given a title.
 
 All the options available for styling the PostIt are available.
-Unlike \programCommand{\textbackslash marginpostit} you are not restricted on changing the width.
+Unlike \programMacro{textbackslash marginpostit} you are not restricted on changing the width.
 
 \vref{lst:retep:postit-notes:body} shows how the following two postits are created.
 

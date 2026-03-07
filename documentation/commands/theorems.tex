@@ -86,13 +86,13 @@ By default, the caption is just the theorem's Singular name followed by its numb
 \clearpage
 \section{Creating a new theorem environment}
 \label{sec:retep:book:cmd:new}
-Creating a new theorem environment is simply invoking the \programCommand{\textbackslash createNewTheorem}.
+Creating a new theorem environment is simply invoking the \programMacro{textbackslash createNewTheorem}.
 This macro takes two parameters.
 The first is the name of the new environment, whilst the second the configuration as a set of keys.
 
 The name of the environment is also used as the name of the Table of Contents generated.
 
-\vref{lst:retep:book:cmd:new} shows how the \programStatement{example} environment is created.
+\vref{lst:retep:book:cmd:new} shows how the \programEnvironment{example} environment is created.
 
 This is the minimal configuration for a theorem environment.
 
@@ -103,23 +103,23 @@ This is the minimal configuration for a theorem environment.
 The following sections describe the available keys
 
 \minisec{extension}
-The \programStatement{extension} key defines the file extension of the aux file generated for this environment.
+The \programKey{extension} key defines the file extension of the aux file generated for this environment.
 If not declared this defaults to the environments name.
 
 \minisec{singular}
-The \programStatement{singular} key is the singular name of the environment, used in captions.
+The \programKey{singular} key is the singular name of the environment, used in captions.
 
-\eg for the \programStatement{example} environment, the singular is ``Example'' so the caption starts with ``\textbf{Example 1.1:}''.
+\eg for the \programEnvironment{example} environment, the singular is ``Example'' so the caption starts with ``\textbf{Example 1.1:}''.
 
 \minisec{plural}
-The \programStatement{plural} key is the plural name of the environment.
+The \programKey{plural} key is the plural name of the environment.
 It is used as part of the Table of Contents title.
 
-\eg for the \programStatement{example} environment, the plural is ``Examples'' so the Table of Contents title defaults to ``List of Examples''.
+\eg for the \programEnvironment{example} environment, the plural is ``Examples'' so the Table of Contents title defaults to ``List of Examples''.
 
 \minisec{list of title}
-The \programStatement{list of title} key defines the title of the Table of Contents pages.
-If this is not defined then it defaults to ``List of'' with the environments \programStatement{plural} key appended.
+The \programKey{list of title} key defines the title of the Table of Contents pages.
+If this is not defined then it defaults to ``List of'' with the environments \programKey{plural} key appended.
 
 \section{Theorem Table of Contents}
 \label{sec:retep:book:cmd:toc}

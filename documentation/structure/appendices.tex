@@ -6,7 +6,7 @@
 \index[macros]{appendix@\textbackslash appendix|indexdefinition}
 Traditionally, Appendices are a special type of \vrefSide{part}{ch:retep:book:structure:part} located at the end of a book, before the backmatter, which contains ancillary information which is used for reference and as such should not be in the main content as it would be a distraction.
 
-The normal \LaTeX{} macro \programCommand{\textbackslash appendix} would, when used, would perform the following actions:
+The normal \LaTeX{} macro \programMacro{textbackslash appendix} would, when used, would perform the following actions:
 \begin{itemize}
     \item Start a new part titled ``Appendices''
     \item Reset the chapter numbers, so they start from 1 on the next chapter
@@ -16,11 +16,11 @@ The normal \LaTeX{} macro \programCommand{\textbackslash appendix} would, when u
 The downside to this is that you need to manage the appendices by hand which, with a large book, be complex.
 
 What we have done is to extend the original macro to accept an optional parameter.
-If the \programCommand{\textbackslash appendix} is executed without the optional parameter then it acts as before.
+If the \programMacro{textbackslash appendix} is executed without the optional parameter then it acts as before.
 
 However, with the optional parameter it accepts a series of keys changing its behaviour.
 
-In this mode, \programCommand{\textbackslash appendix} will append the appendix until we get to the end of the document where the \programCommand{\textbackslash backmatter} macro will automatically insert the appendices to the book before it starts.
+In this mode, \programMacro{textbackslash appendix} will append the appendix until we get to the end of the document where the \programMacro{textbackslash backmatter} macro will automatically insert the appendices to the book before it starts.
 \index{backmatter@\textbackslash backmatter}
 \index[macros]{backmatter@\textbackslash backmatter}
 
@@ -31,7 +31,7 @@ In this mode, \programCommand{\textbackslash appendix} will append the appendix 
 A ``normal'' appendix is simply a chapter which appears within the Appendices part.
 This is the most common form of an appendix.
 
-To insert, you simply create a .tex file containing just the appendix and then insert it with the \programCommand{\textbackslash appendix}.
+To insert, you simply create a .tex file containing just the appendix and then insert it with the \programMacro{textbackslash appendix}.
 \vref{lst:retep:book:structure:appendices:normal} shows an example of inserting an appendix.
 \begin{reteplst}[caption={Inserting a normal Appendix},label={lst:retep:book:structure:appendices:normal}]
     \appendix[insert={myappendix.tex}]
@@ -92,7 +92,7 @@ To create one you just need to:
 \begin{itemize}
     \item Create the appendix group
     \item Create an initial entry in the group.
-          This contains just the \programCommand{\textbackslash chapter} for the title and perhaps some introductory text.
-    \item Then to add more content to this appendix, insert as normal into this group but instead of starting the appendix with \programCommand{\textbackslash chapter} you would use \programCommand{\textbackslash section} instead.
+          This contains just the \programMacro{textbackslash chapter} for the title and perhaps some introductory text.
+    \item Then to add more content to this appendix, insert as normal into this group but instead of starting the appendix with \programMacro{textbackslash chapter} you would use \programMacro{textbackslash section} instead.
 \end{itemize}
 

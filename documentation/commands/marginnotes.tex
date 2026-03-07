@@ -1,11 +1,16 @@
-\chapter{Margin Notes}
+\chapter{Margin and Side Notes}
 \label{ch:retep:margin-notes}
 
-Margin notes are blocks of text which go into the side margin.
+Margin and Side notes are blocks of text which go into the side margin.
+
+\section{Margin Notes}
+\label{sec:retep:margin-notes:margin}
 
 \clearpagefit
-\section{Plain margin notes}
-\label{sec:retep:margin-notes:plain}
+\subsection{Plain margin notes}
+\label{subsec:retep:margin-notes:margin:plain}
+\index{marginnote@\marginnote|indexdefinition}\index[macros]{marginnote@\marginnote|indexdefinition}
+
 \marginnote{This is a simple example of a plain margin note}
 This kind of note is for simple short notes which are intended to add information but not distract the reader away from the content.
 
@@ -13,13 +18,52 @@ This kind of note is for simple short notes which are intended to add informatio
     \marginnote{This is a simple example of a plain margin note}
 \end{reteplst}
 
-\clearpagefit
-\section{Simple highlighted notes}
-\label{sec:retep:margin-notes:highlighted}
+The \programMacro{textbackslash marginnote} macro accepts an optional parameter which, if provided, declares the offset in the margin.
+You can use this to move the note down by a custom amount, or up if negative.
+
+The usual reason to do this is if the note is close to the bottom of the page so moving it up moves it away from the bottom edge of the page.
+
+Examples of the offset could be \texttt{-2\textbackslash baselineskip} to move up two times the font size, or \texttt{-2cm} to move up 2~centimeters.
+
+\clearpage
+\subsection{Simple highlighted notes}
+\label{subsec:retep:margin-notes:margin:highlighted}
+\index{marginnotehighlighted@\marginnotehighlighted|indexdefinition}\index[macros]{marginnotehighlighted@\marginnotehighlighted|indexdefinition}
+
 \marginnotehighlighted{This is a simple example of a highlighted margin note}
 This is like the plain margin notes, except it is a simple plain coloured box.
-The default is Goldenrod but that can be changed as a parameter.
+The default background is Goldenrod but that can be changed as a parameter.
 
 \begin{reteplst}[caption={Simple margin note},label={lst:retep:margin-notes:highlighted}]
     \marginnotehighlighted{This is a simple example of a highlighted margin note}
 \end{reteplst}
+
+Like \programMacro{\textbackslash marginnote}\sidenote{\vref{subsec:retep:margin-notes:margin:plain}}, the \programMacro{\textbackslash marginnotehighlighted} accepts two optional parameters.\index{marginnote@\marginnote}\index[macros]{marginnote@\marginnote}
+
+The first parameter is the configuration of the box containing the note.
+If not provided then a number is generated\sidenote{This number is reset at the start of each chapter} automatically, however when provided it can be anything.
+\eg this sidenote\sidenote[X]{Example with non-numeric number} should show as an X.
+
+The second parameter is the offset to use in placing the marginnote.
+If you need to set the offset without setting the configuration then use \texttt{[]} for the first parameter.
+
+The configuration is a set of keys passed on to TikZ.
+They can be any of the following:
+
+\clearpagefit
+\minisec{fill}
+The \programKey{fill} key sets the background colour of the box.
+This defaults to NoteGoldenRod\sidenote{\colorSample{NoteGoldenRod} NoteGoldenRod\\\vref{src:retep:color:NoteGoldenRod}}
+
+\clearpagefit
+\section{Side Notes}
+\label{sec:retep:margin-notes:side}
+Side notes are like \vrefSide{margin notes}{sec:retep:margin-notes:margin} except that they are numbered along with the number appearing next to the location where they were inserted.
+The words ``margin notes'' in the preceding sentence is an example of a side note.
+
+The first parameter is the number to use with the sidenote.
+If not provided then a number is generated\sidenote{This number is reset at the start of each chapter} automatically, however when provided it can be anything.
+\eg this sidenote\sidenote[X]{Example with non-numeric number} should show as an X.
+
+The second parameter is the offset to use in placing the sidenote.
+If you need to set the offset without setting the number then use \texttt{[]} for the first parameter.

@@ -19,10 +19,10 @@ In this book we have parts for the various topics covered as well as one to sepa
 When a part is inserted, a page is inserted which contains the part's title\sidenote{Also a number in Roman numerals if the part is numbered} followed by a blank page and then the part's content.
 The part is also inserted into the main Table of Contents, usually with additional spacing and highlighting to show the entry is a part rather than a chapter.
 
-\LaTeX{} provides the \programCommand{\textbackslash part} macro to perform this, although it is fairly basic.
-\KOMAScript{} supplements it with several macros, primarily the \programCommand{\textbackslash addpart} macro.
+\LaTeX{} provides the \programMacro{textbackslash part} macro to perform this, although it is fairly basic.
+\KOMAScript{} supplements it with several macros, primarily the \programMacro{textbackslash addpart} macro.
 
-We extend \KOMAScript's version with our own \vrefSide{\programCommand{\textbackslash beginPart}}{src:macro:def:beginPart} macro which accepts additional configuration as a set of keys which enable us to customize the part.
+We extend \KOMAScript's version with our own \vrefSide{\programMacro{textbackslash beginPart}}{src:macro:def:beginPart} macro which accepts additional configuration as a set of keys which enable us to customize the part.
 
 \section{Inserting a Part}
 \label{sec:retep:book:structure:part:insert}
@@ -33,7 +33,7 @@ Inserting a basic part is as simple as:
 \end{reteplst}
 
 Here a new part is inserted with the title ``My New Part''.
-The verso page will pick up the blank pages style declared in the \programCommand{\textbackslash mainmatter}\index{mainmatter} macro.
+The verso page will pick up the blank pages style declared in the \programMacro{textbackslash mainmatter}\index{mainmatter} macro.
 
 \clearpage
 \section{Using a Page Style on the verso page}
@@ -44,7 +44,7 @@ The verso page will pick up the blank pages style declared in the \programComman
 The part's verso page is usually blank, however we can configure it to have content if we wish.
 
 A common use case is to use a custom page style for the verso page, \eg ``Page intentionally blank''.
-This can be achieved with the \programStatement{blank pages} key.
+This can be achieved with the \programKey{blank pages} key.
 
 \vref{lst:retep:book:structure:part:verso:style} shows an example where we use the ``ruled titled'' page style for the verso page.
 
@@ -55,7 +55,7 @@ This can be achieved with the \programStatement{blank pages} key.
     }
 \end{reteplst}
 
-Note: The default is to use the \programStatement{blank pages} setting from the \programCommand{\textbackslash mainmatter}\index{mainmatter} macro.
+Note: The default is to use the \programKey{blank pages} setting from the \programMacro{textbackslash mainmatter}\index{mainmatter} macro.
 
 \section{Table of Contents on verso page}
 \label{sec:retep:book:structure:part:verso:toc}

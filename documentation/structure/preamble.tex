@@ -123,7 +123,7 @@ It is possible to create alternative indices dependent on the books requirements
 For example, in this book we have multiple indices for different topics, for example one showing the colours defined and another the macros defined.
 
 \subsection{Creating a custom index}
-Creating a custom index is performed by the \vrefSide{\programCommand{\textbackslash manageindex}}{src:macro:def:manageindex} macro run in the preamble of the document.
+Creating a custom index is performed by the \vrefSide{\programMacro{textbackslash manageindex}}{src:macro:def:manageindex} macro run in the preamble of the document.
 You pass it a single parameter delimited by [~] and include one or more \texttt{make index=} entries defining the index.
 Each one of these takes two parameters, the name and the title of the index.
 
@@ -146,7 +146,7 @@ You can create more than one at the same time by separating them with a comma.
 \clearpage
 \subsection{Using a custom index}
 
-These additional indices are named and when inserting entries into them then an extra parameter is provided to the normal \programCommand{\textbackslash index} macro.
+These additional indices are named and when inserting entries into them then an extra parameter is provided to the normal \programMacro{textbackslash index} macro.
 
 \eg To insert an index entry titled ``This example'' into a custom index called ``myIndex'' then you would use:
 \begin{reteplst}
@@ -154,7 +154,7 @@ These additional indices are named and when inserting entries into them then an 
     \textbackslash index[myIndex]\{This example\}
 \end{reteplst}
 
-To insert an index entry into multiple indices, including the main one, just include a \programCommand{\textbackslash index} macro for each one.
+To insert an index entry into multiple indices, including the main one, just include a \programMacro{textbackslash index} macro for each one.
 \begin{reteplst}
     This example
     \textbackslash index[myIndex]\{This example\}

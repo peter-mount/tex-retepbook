@@ -15,7 +15,7 @@ By default, the book will be using the Margin layout.
 Some features like tables, figures and listings can be told to use the wide layout if they require the extra room whilst the content stays within the normal layout.
 The figures showing the page layouts are examples of this.
 
-The \programCommand{\textbackslash pagelayout} macro is used to switch between the two layouts, with the parameter \programOption{\{margin\}} for the margin layout and \programOption{\{wide\}} for the wide layout.
+The \programMacro{textbackslash pagelayout} macro is used to switch between the two layouts, with the parameter \programOption{\{margin\}} for the margin layout and \programOption{\{wide\}} for the wide layout.
 \index{pagelayout@\textbackslash pagelayout}
 \index[macros]{pagelayout@\textbackslash pagelayout}
 
@@ -26,7 +26,7 @@ The \programCommand{\textbackslash pagelayout} macro is used to switch between t
 \end{reteplst}
 
 To take effect this requires a new page to follow, so the following macro should be one that creates a new page.
-If not then you should follow it with either \programCommand{\textbackslash clearpage} or \programCommand{\textbackslash cleardoublepage}.
+If not then you should follow it with either \programMacro{textbackslash clearpage} or \programMacro{textbackslash cleardoublepage}.
 
 For example, switching to the wide layout before a chapter is done with the following:
 \begin{reteplst}

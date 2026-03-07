@@ -4,7 +4,7 @@
 \index{\textbackslash backmatter|indexdefinition}
 \structureToc{backmatter}
 
-Similar to \vrefSide{\programCommand{\textbackslash frontmatter}}{ch:retep:book:structure:frontmatter}, the \programCommand{\textbackslash backmatter} macro accepts an optional set of keys to determine what is to be included, or the order they appear within the backmatter.
+Similar to \vrefSide{\programMacro{textbackslash frontmatter}}{ch:retep:book:structure:frontmatter}, the \programMacro{textbackslash backmatter} macro accepts an optional set of keys to determine what is to be included, or the order they appear within the backmatter.
 
 When the backmatter starts, it closes off the mainmatter\index{mainmatter} by inserting any appendices
 \begin{itemize}
@@ -12,7 +12,7 @@ When the backmatter starts, it closes off the mainmatter\index{mainmatter} by in
 	\item Starts a part for the indices if the book has created parts
 	\item Insert the backmatter content, in the sequence defined in its config, then if not already inserted:
 	\begin{itemize}
-		\item Each index created by \programCommand{\textbackslash manageindex} in the preamble
+		\item Each index created by \programMacro{textbackslash manageindex} in the preamble
 		\item The Bibliography
 		\item The Glossary, if used
 		\item The main index
@@ -39,15 +39,15 @@ Table \vref{tab:retep:book:structure:backmatter:keys} lists the available keys, 
 You can insert a part before the backmatter.
 This is useful in books which contain parts as it makes it obvious that the backmatter content is separate from the preceding part.
 
-By default, this is not enabled unless a part is included with the \programCommand{\textbackslash beginPart}\index{beginPart@\textbackslash beginPart}\index[macros]{beginPart@\textbackslash beginPart} macro as it enables this automatically.
+By default, this is not enabled unless a part is included with the \programMacro{textbackslash beginPart}\index{beginPart@\textbackslash beginPart}\index[macros]{beginPart@\textbackslash beginPart} macro as it enables this automatically.
 
-To enable the part you need to invoke the \programStatement{part/show} key.
+To enable the part you need to invoke the \programKey{part/show} key.
 \index{retepbook!\textbackslash backmatter!part/show}
 \index{\textbackslash backmatter!part/show}
 This will turn the part page on.
 
 By default, the inserted part will have the title ``Indices''.
-You can change that with the \programStatement{part/title} key.
+You can change that with the \programKey{part/title} key.
 
 \vref{lst:retep:book:structure:backmatter:part} shows how this works.
 
@@ -59,7 +59,7 @@ You can change that with the \programStatement{part/title} key.
 \label{sec:retep:book:structure:backmatter:bp}
 \index{backmatter!blank pages|indexdefinition}
 \index{blank pages}
-The \programStatement{blank pages} key sets the page style for blank pages within the backmatter.
+The \programKey{blank pages} key sets the page style for blank pages within the backmatter.
 This is limited to style names, so as long as a style has been declared within \textbf{retep-paper}\sidenote{\eg blank pages=ruled} then it can be used here.
 
 \clearpage
@@ -68,28 +68,28 @@ This is limited to style names, so as long as a style has been declared within \
 \index{backmatter!bibliography}
 \index{bibliography|see{backmatter}}
 
-The \programStatement{bibliography} key will insert the bibliography at the current location.
+The \programKey{bibliography} key will insert the bibliography at the current location.
 
 \section{Glossary}
 \label{sec:retep:book:structure:backmatter:glos}
 \index{backmatter!glossary}
 \index{glossary|see{backmatter}}
 
-The \programStatement{glossary} key will insert the glossary at the current location.
+The \programKey{glossary} key will insert the glossary at the current location.
 
 \section{Index}
 \label{sec:retep:book:structure:backmatter:index}
 \index{backmatter!index}
 \index{index|see{backmatter}}
 
-The \programStatement{index} key will insert the indices at the current location rather than at the default location in the backmatter.
+The \programKey{index} key will insert the indices at the current location rather than at the default location in the backmatter.
 
 \section{exclude toc}
 \label{sec:retep:book:structure:backmatter:exclude:toc}
 \index{backmatter!exclude toc}
 \index{exclude toc|see{backmatter}}
 
-The \programStatement{exclude toc} key takes a Table of Contents name and will ensure that it is excluded from the backmatter.
+The \programKey{exclude toc} key takes a Table of Contents name and will ensure that it is excluded from the backmatter.
 This is provided to ensure that an unwanted toc from being included.
 These toc's could be created by another package, but they would be included automatically in the backmatter.
 This key allows you to remove them.
@@ -135,7 +135,7 @@ The key is the name of the toc.
 \index{backmatter!pad pages}
 \index{pad pages|see{backmatter}}
 \marginnotehighlighted{If this functionality is used, it must be the last key passed to the macro.}
-The \programStatement{pad pages} key will add $1\dots4$ blank pages after the backmatter content.
+The \programKey{pad pages} key will add $1\dots4$ blank pages after the backmatter content.
 The purpose of this is to make the total number of pages in the book a multiple of 4.
 
 This might seem strange, however this will make sense when the A5 book is converted into A4 for printing.

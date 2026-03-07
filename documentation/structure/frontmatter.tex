@@ -5,7 +5,7 @@
 \structureToc{frontmatter}%
 The front matter is everything before your main content, including the title pages and the table of contents.
 
-With \textbf{retepbook}, the \programCommand{\textbackslash frontmatter} macro sets everything up for you, so all you need to do is to provide extra details on what you want to be included in the front matter and it will handle it for you.
+With \textbf{retepbook}, the \programMacro{textbackslash frontmatter} macro sets everything up for you, so all you need to do is to provide extra details on what you want to be included in the front matter and it will handle it for you.
 
 These details are provided as a set of keys to the macro, listed in \vref{tab:retep:book:structure:frontmatter:keys}.
 
@@ -19,7 +19,7 @@ Known as the Half-title or bastard title, it is the page just before the main ti
 \index{half-title|indexdefinition}
 \index{bastard title|see{half-title}}
 
-In this class this is handled by the \programStatement{extratitle} key which sets the macro to use to generate the half-title page.
+In this class this is handled by the \programKey{extratitle} key which sets the macro to use to generate the half-title page.
 By default, this includes a standard half-title page which is shown in \vref{lst::retep:book:structure:frontmatter:fm:extratitle}.
 
 \begin{reteplst}[caption={Default half-title page},label={lst::retep:book:structure:frontmatter:fm:extratitle}]
@@ -42,7 +42,7 @@ By default, this includes a standard half-title page which is shown in \vref{lst
 In modern times it is common for PDF based books to have a cover page and a common method is to abuse the extratitle functionality to show a decent cover page.
 \KOMAScript{} even provides functionality to support this.
 
-However here I advise against that and suggest you use the \programCommand{\textbackslash bookCoverPage} described in \vref{ch:retep:book:adv:coverpage} which enables the inclusion of both front and rear cover pages to a book without affecting the books structure.
+However here I advise against that and suggest you use the \programMacro{textbackslash bookCoverPage} described in \vref{ch:retep:book:adv:coverpage} which enables the inclusion of both front and rear cover pages to a book without affecting the books structure.
 
 \section{Frontispiece}
 \label{sec:retep:book:structure:frontmatter:fm:frontispiece}
@@ -50,7 +50,7 @@ However here I advise against that and suggest you use the \programCommand{\text
 \index{frontispiece|see{frontmatter}}
 The frontispiece is the verso page behind the \vrefSide{extratitle}{sec:retep:book:structure:frontmatter:fm:extratitle}.
 Like extratitle, it's sometimes abused to show the inside cover when in PDF documents.
-Here the \programStatement{frontispiece} key defines a macro to show content on that page.
+Here the \programKey{frontispiece} key defines a macro to show content on that page.
 
 The default is not to show anything.
 
@@ -60,7 +60,7 @@ The default is not to show anything.
 \index{uppertitleback|see{frontmatter}}
 \index{frontmatter!lowertitleback|indexdefinition}
 \index{lowertitleback|see{frontmatter}}
-The \programStatement{uppertitleback} and \programStatement{lowertitleback} keys define the content on the verso page behind the main title page.
+The \programKey{uppertitleback} and \programKey{lowertitleback} keys define the content on the verso page behind the main title page.
 As the names suggest, uppertitleback contains content to go on the top of that page whilst lowertitleback at the bottom of the page.
 They are usually used to convey details about the book.
 
@@ -73,7 +73,7 @@ The lowertitleback would list the Author(s) and the books Copyright details.
 \label{sec:retep:book:structure:frontmatter:fm:dedication}
 \index{frontmatter!dedication|indexdefinition}
 \index{dedication|see{frontmatter}}
-The \programStatement{dedication} key defines the dedication page which will appear after the main title page and it's verso content.
+The \programKey{dedication} key defines the dedication page which will appear after the main title page and it's verso content.
 The page will be included in the Table of Contents.
 
 This can be raw content, although I prefer to set the dedication in it's own \TeX file and input it within the key.
@@ -115,8 +115,8 @@ The following are some examples of a dedication page.
 \index{frontmatter!acknowledgements|see{preface}}
 \index{acknowledgements|see{preface}}
 You can add prefaces which appear after the dedication.
-This is done with the \programStatement{titled preface} key.
-\marginnote{There is a \programStatement{preface} key which is deprecated.\\~\\~That key inserts a preface with the ``Preface'' title.}
+This is done with the \programKey{titled preface} key.
+\marginnote{There is a \programKey{preface} key which is deprecated.\\~\\~That key inserts a preface with the ``Preface'' title.}
 You are not limited on the number you add as you just repeat the keys, once for each preface.
 The preface will be included in the main Table of Contents with it's title.
 
@@ -138,7 +138,7 @@ A common pattern is to have a preface for each version of a book, describing wha
 \label{sec:retep:book:structure:frontmatter:nm}
 \index{frontmatter!nomenclature}
 \index{nomenclature|see{frontmatter}}
-The \programStatement{nomenclature} key inserts the nomenclature at this point in the front matter.
+The \programKey{nomenclature} key inserts the nomenclature at this point in the front matter.
 
 The nomenclature is an index of how certain entities like units, names etc are rendered within a book so that the reader can identify them.
 How the nomenclature is generated is described in full under \vref{ch:retep:book:adv:nomenclature}.
@@ -150,7 +150,7 @@ How the nomenclature is generated is described in full under \vref{ch:retep:book
 \index{table of contents}
 \index{table of contents!toc|see{frontmatter}}
 \index{toc|see{table of contents}}
-The \programStatement{toc} key inserts the Table of Contents at the current location.
+The \programKey{toc} key inserts the Table of Contents at the current location.
 
 If this isn't issued, the toc will be inserted at the end of the front matter automatically.
 This is present to allow for the order of entries to be manually defined.
@@ -162,7 +162,7 @@ If you didn't then the toc will appear afterwards.
 \label{sec:retep:book:structure:frontmatter:blankpages}
 \index{frontmatter!blank pages|indexdefinition}
 \index{blank pages}
-The \programStatement{blank pages} key defines the page style for blank pages within the front matter.
+The \programKey{blank pages} key defines the page style for blank pages within the front matter.
 These blank pages are those inserted to ensure that the following content starts on the next right/odd page.
 
 This only effects pages after the half-title and full title pages.
