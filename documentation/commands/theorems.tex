@@ -1,30 +1,48 @@
-\section{Theorems}
-\label{sec:retep:theorems}
+\chapter{Theorems}
+\label{ch:retep:book:cmd:theorems}
+\index{theorems}
 
 The original kaobook provided for the display of Theorems as blocks within the text body with a shaded background.
 
 Here we have the same.
-However, unlike kaobook which used the thmtools package to manage the theorems, I've written the support from scratch to use a \vrefSide{infobox}{sec:retep:infobox} as the container.
+However, unlike kaobook which used the thmtools package to manage the theorems, I've written the support from scratch to use a \vrefSide{infobox}{sec:retep:book:infobox} as the container.
 This proved pretty simple to implement and means that theorems can be implemented along with their associated list-of page automatically.
+
 \begin{example}
     This example appears as an example, with the caption in the margin.
 \end{example}
 
-\vref{tab:retep:theorems} shows the predefined sets of theorems available.
+In addition to using an infobox, theorems also create their own Table of Contents which automatically appear within the books backmatter, in the same way as List of Figures or List of Tables.
+
+\vref{tab:retep:book:cmd:theorems} shows the predefined sets of theorems available.
+
+When used in the margin layout, the theorem is captioned alongside in the margin.
+However, in the wide layout, the caption is inside the theorem, at the top before the content.
+
 \begin{table}[ht]
     \caption{The predefined theorem environments}
-    \label{tab:retep:theorems}
-    \begin{tabular}{ll}
+    \label{tab:retep:book:cmd:theorems}
+    \index{definition|indexdefinition}\index[environments]{definition|indexdefinition}
+    \index{example|indexdefinition}\index[environments]{example|indexdefinition}
+    \index{remark|indexdefinition}\index[environments]{remark|indexdefinition}
+    \index{theorem|indexdefinition}\index[environments]{theorem|indexdefinition}
+    \begin{tabular}{lll}
         \toprule
-        Environment & Purpose & Label prefix\\ \midrule
-        example & Examples & exam \\
-        theorem & Theorems & thm
+        Environment & Purpose       & Aux file  \\ \midrule
+        definition  & Definitions   & .defs      \\
+        example     & Examples      & .exam      \\
+        remark      & Remarks       & .remk      \\
+        theorem     & Theorems      & .thm       \\
         \bottomrule
     \end{tabular}
+    \\~\\
+    The Aux file is the file generated for the ToC.\\~\\
+    \eg For ``example'' this would be \texttt{\textbackslash jobname\textbf{.exm}}
 \end{table}
 
-\subsection{Showing a theorem}
-
+\clearpage
+\section{Showing a theorem}
+\label{sec:retep:book:cmd:show}
 To create the following theorem:
 \begin{theorem}
     For every prime $p$, there is a prime $p'>p$.
@@ -36,7 +54,7 @@ To create the following theorem:
     is infinite.
 \end{theorem}
 You would use the following code:
-\begin{reteplst}
+\begin{reteplst}[caption={Showing a theorem},label={lst:retep:book:cmd:theorem:show}]
     \begin{theorem}
         For every prime $p$, there is a prime $p'>p$.
 
@@ -47,3 +65,65 @@ You would use the following code:
         is infinite.
     \end{theorem}
 \end{reteplst}
+
+By default, the caption is just the theorem's Singular name followed by its number, but you can include a caption.
+\vref{lst:retep:book:cmd:theorem:show:cap} shows including the caption and label\sidenote{It's best to include the label when using caption and define it after, just like in tables or figures}.
+
+\begin{theorem}
+    \caption{Caption for a theorem}
+    \label{thm:theorem:caption}
+    e = mc^2
+\end{theorem}
+
+\begin{reteplst}[caption={Showing a theorem with a caption},label={lst:retep:book:cmd:theorem:show:cap}]
+    \begin{theorem}
+        \caption{Caption for a theorem}
+        \label{thm:theorem:caption}
+        e = mc^2
+    \end{theorem}
+\end{reteplst}
+
+\clearpage
+\section{Creating a new theorem environment}
+\label{sec:retep:book:cmd:new}
+Creating a new theorem environment is simply invoking the \programCommand{\textbackslash createNewTheorem}.
+This macro takes two parameters.
+The first is the name of the new environment, whilst the second the configuration as a set of keys.
+
+The name of the environment is also used as the name of the Table of Contents generated.
+
+\vref{lst:retep:book:cmd:new} shows how the \programStatement{example} environment is created.
+
+This is the minimal configuration for a theorem environment.
+
+\begin{reteplst}[caption={Example of creating a new theorem environment},label={lst:retep:book:cmd:new}]
+    \createNewTheorem{example}{extension=exam,singular=Example,plural=Examples}
+\end{reteplst}
+
+The following sections describe the available keys
+
+\minisec{extension}
+The \programStatement{extension} key defines the file extension of the aux file generated for this environment.
+If not declared this defaults to the environments name.
+
+\minisec{singular}
+The \programStatement{singular} key is the singular name of the environment, used in captions.
+
+\eg for the \programStatement{example} environment, the singular is ``Example'' so the caption starts with ``\textbf{Example 1.1:}''.
+
+\minisec{plural}
+The \programStatement{plural} key is the plural name of the environment.
+It is used as part of the Table of Contents title.
+
+\eg for the \programStatement{example} environment, the plural is ``Examples'' so the Table of Contents title defaults to ``List of Examples''.
+
+\minisec{list of title}
+The \programStatement{list of title} key defines the title of the Table of Contents pages.
+If this is not defined then it defaults to ``List of'' with the environments \programStatement{plural} key appended.
+
+\section{Theorem Table of Contents}
+\label{sec:retep:book:cmd:toc}
+As mentioned previously, when a new theorem environment is created it also creates a named Table of Contents.
+This toc will automatically appear in the backmatter.
+The order they appear in is determined by the order they are created, however you can change that ordering.
+How to do this is described in \vrefSide{\textbf{Inserting custom table of contents}}{sec:retep:book:structure:backmatter:tocs} with \vref{sec:retep:book:structure:backmatter:example} showing an example.
