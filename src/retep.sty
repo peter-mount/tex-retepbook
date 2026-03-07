@@ -1799,6 +1799,20 @@ November\or December\fi\space\number\year}
 %%END
 \newcommand{\vrefMargin}[2]{{#1}\vpagerefsamepage{#2}{}{\marginnote{\raggedright{#1: \vref{#2}}}}}
 
+%%STOPMACRO
+%%DEFMACRO \vrefMarginPlain
+%%SYNOPSIS
+%% description Show a reference in the margin as a marginnote.
+%% description this is similar to \vrefSidePlain except there's no note number attached.
+%% description The note will not be generated if the reference is on the same page.
+%%      syntax \vrefMargin{text}{reference}
+%%      option {text} in main body to receive the reference
+%%      option {reference} to refer to in the margin
+%%        note The text is placed in the body and at the start of the sidenote before the reference
+%%         see \vrefSidePlain
+%%END
+\newcommand{\vrefMarginPlain}[2]{{#1}\vpagerefsamepage{#2}{}{\marginnote{\raggedright{\vref{#2}}}}}
+
 %%SUBSECTION Customise CleverRef
 
 %%STOPMACRO
