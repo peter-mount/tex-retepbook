@@ -70,3 +70,74 @@ The \programMacro{\textbackslash vrefMarginPlain} macro is identical to \program
 \begin{reteplst}[caption={Example of vrefMarginPlain},label={lst:retep:refs:vrefMarginPlain}]
     \eg This link to \vrefMarginPlain{marginnote}{sec:retep:margin-notes:margin:plain}.
 \end{reteplst}
+
+\section{pageref}
+\label{sec:retep:refs:pageref}
+\index{pageref@\textbackslash pageref|indexdefinition}
+\index[macros]{pageref@\textbackslash pageref|indexdefinition}
+
+The \programMacro{\textbackslash pageref} macro returns the page number of the provided reference.
+
+\eg \programMacro{\textbackslash vrefMarginPlain} is on \pageref{sec:retep:refs:vrefMarginPlain} whilst this chapter began on \pageref{ch:retep:refs}.
+
+\clearpagefit
+\section{vpageref}
+\label{sec:retep:refs:vpageref}
+\index{vpageref@\textbackslash vpageref|indexdefinition}
+\index[macros]{vpageref@\textbackslash vpageref|indexdefinition}
+
+The \programMacro{\textbackslash vpageref} macro returns the page number of the provided reference.
+This page number would be either the literal page number, or text like ``on the following page'' or ``on the preceding page'' \etc.
+
+\eg \programMacro{\textbackslash vrefMarginPlain} is on \vpageref{sec:retep:refs:vrefMarginPlain} whilst this chapter began on \vpageref{ch:retep:refs}.
+
+\clearpagefit
+\section{vpagerefsamepage}
+\label{sec:retep:refs:vpagerefsamepage}
+\index{vpagerefsamepage@\textbackslash vpagerefsamepage|indexdefinition}
+\index[macros]{vpagerefsamepage@\textbackslash vpagerefsamepage|indexdefinition}
+
+The \programMacro{\textbackslash vpagerefsamepage} macro tests to see if provided reference is on the same page as the current position.
+If it is it executes the true parameter.
+If not the false parameter.
+
+\vref{lst:retep:refs:vpagerefsamepage} shows how the following works:
+\eg \programMacro{\textbackslash vrefMarginPlain} \vpagerefsamepage{sec:retep:refs:vrefMarginPlain}{on this page}{not on this page}.
+\programMacro{\textbackslash vpageref} \vpagerefsamepage{sec:retep:refs:vpageref}{on this page}{not on this page}.
+
+\begin{reteplst}[caption={Example of vpagerefsamepage},label={lst:retep:refs:vpagerefsamepage}]
+    \eg \programMacro{\textbackslash vrefMarginPlain} \vpagerefsamepage{sec:retep:refs:vrefMarginPlain}{on this page}{not on this page}.
+    \programMacro{\textbackslash vpageref} \vpagerefsamepage{sec:retep:refs:vpageref}{on this page}{not on this page}.
+\end{reteplst}
+
+\clearpagefit
+\section{vrefifdefined}
+\label{sec:retep:refs:vrefifdefined}
+\index{vrefifdefined@\textbackslash vrefifdefined|indexdefinition}
+\index[macros]{vrefifdefined@\textbackslash vrefifdefined|indexdefinition}
+
+The \programMacro{\textbackslash vrefifdefined} macro will call the \programMacro{\textbackslash vref} macro if the reference exists.
+If it does not exist then the macro does nothing.
+This is useful because if \programMacro{\textbackslash vref} is called on an undefined reference it returns \texttt{??}.
+In normal use that is prefered as you know that a reference needs resolving or correcting if mispelt, but in some macros the reference may not exist so is effectively optional, so this enables that.
+
+\clearpagefit
+\section{ifvrefdefined}
+\label{sec:retep:refs:ifvrefdefined}
+\index{ifvrefdefined@\textbackslash ifvrefdefined|indexdefinition}
+\index[macros]{ifvrefdefined@\textbackslash ifvrefdefined|indexdefinition}
+
+The \programMacro{\textbackslash ifvrefdefined} macro tests ti see if a reference exists.
+If it does exist then the true code is executed.
+If it does not exist then the false code is executed.
+
+\vref{lst:retep:refs:ifvrefdefined} shows how the following paragraph works.
+
+\eg The reference \texttt{this:does:not:exist} \ifvrefdefined{this:does:not:exist}{exists}{does not exist}.
+
+\begin{reteplst}[caption={Example of ifvrefdefined},label={lst:retep:refs:ifvrefdefined}]
+    \eg The reference \texttt{this:does:not:exist}
+    \ifvrefdefined{this:does:not:exist}
+        {exists}
+        {does not exist}.
+\end{reteplst}
