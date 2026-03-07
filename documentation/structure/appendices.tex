@@ -34,7 +34,7 @@ This is the most common form of an appendix.
 To insert, you simply create a .tex file containing just the appendix and then insert it with the \programMacro{textbackslash appendix}.
 \vref{lst:retep:book:structure:appendices:normal} shows an example of inserting an appendix.
 \begin{reteplst}[caption={Inserting a normal Appendix},label={lst:retep:book:structure:appendices:normal}]
-    \appendix[insert={myappendix.tex}]
+    \appendix[append={myappendix.tex}]
 \end{reteplst}
 
 When the appendices are finally included into the book they will be inserted in the same sequence they were inserted here.
@@ -56,7 +56,7 @@ You can set an alternate group name at the same time.
 \vref{lst:retep:book:structure:appendices:group} shows adding an appendix to an alternate group.
 
 \begin{reteplst}[caption={Inserting a normal Appendix into a custom group},label={lst:retep:book:structure:appendices:group}]
-    \appendix[group=mygroup, insert={myappendix.tex}]
+    \appendix[group=mygroup, append={myappendix.tex}]
 \end{reteplst}
 
 When the appendices are finally included then the order is by group, in order they were created, and then by the order they were inserted into the group.

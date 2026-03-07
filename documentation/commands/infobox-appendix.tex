@@ -1,0 +1,30 @@
+\chapter{Available Avatars for infobox}
+\label{ch:retep:infobox:avatar:appendix}
+These are the available avatars
+\retepTwoPages{
+    \begin{figure*}[h!]
+        \begin{tikzpicture}
+            \def\plot{
+                \tikzmath{
+                    \x = 3*mod(\ni-1,4);
+                    \y = -3*floor((\ni-1)/4);
+                }
+                \node[\name,minimum size=1.5cm] at (\x,\y) {\name};
+            }
+            \Ifthispageodd{
+                \foreach \name [count=\ni] in {
+                    alice, bob, bride, builder, businessman,
+                    charlie, chef, conductor, cowboy, criminal,
+                    dave, devil, duck,
+                    graduate, groom, guard} \plot;
+            } {
+                \foreach \name [count=\ni] in {
+                    jester, judge,
+                    maninblack, mexican,
+                    nun, nurse,
+                    physician, pilot, police, priest,
+                    sailor, santa, surgeon} \plot;
+            }
+        \end{tikzpicture}
+    \end{figure*}
+}
