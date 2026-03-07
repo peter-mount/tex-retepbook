@@ -1689,26 +1689,6 @@ November\or December\fi\space\number\year}
 \RequirePackage[capitalise,nameinlink,noabbrev]{cleveref}
 
 %%STOPMACRO
-%%DEFMACRO \refpage
-%%SYNOPSIS
-%% description Returns the Page number for the reference
-%% syntax \refpage{reference}
-%% option {reference} key to return the page number
-%% example \refpage{my:example:key} returns ``Page 84''
-%%END
-\newcommand{\refpage}[1]{\hyperref[#1]{\pagename}\xspace\pageref{page:#1}} % Page 84
-
-%%STOPMACRO
-%%DEFMACRO \vrefpage
-%%SYNOPSIS
-%% description Returns the Page number for the reference
-%% syntax \vrefpage{reference}
-%% option {reference} key to return the page number
-%% example \vrefpage{my:example:key} returns ``on page 84'', ``on the following page'' \etc
-%%END
-\newcommand{\vrefpage}[1]{\vpageref*{page:#1}} % on the following page, on page 84
-
-%%STOPMACRO
 %%DEFMACRO \vpagerefsamepage
 %%SYNOPSIS
 %% description like \vpagerefnearby in varioref but for just this page
