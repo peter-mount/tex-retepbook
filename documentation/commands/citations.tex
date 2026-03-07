@@ -1,0 +1,81 @@
+\chapter{Citations}
+\label{ch:retep:citations}
+
+In \LaTeX, citations are references to external material.
+This could be a book, article, website or a scientific journal.
+
+These citations are managed by external applications like \BibLaTeX\sidesupercite{biblatex} or its successor Biber\sidesupercite{biber} and stored in .bib files.
+
+The entries for the two citations above are in the \texttt{main.bib} file in this repository.
+\vref{lst::retep:citations@main.bib} shows some entries in that file.
+
+\begin{reteplst}[caption={Example citation definitions},label={lst::retep:citations@main.bib}]
+    @online{pgftikz,
+        title = {PGF-TikZ},
+        date = {2025-08-29},
+        url = {https://github.com/pgf-tikz/pgf},
+        publisher = {Till Tantau},
+        year = {2025},
+    }
+
+    @online{biber,
+    title = {biber, A backend bibliography processor for biblatex},
+    author = {Philip Kime and Francois Charette},
+    date = {2025-07-10},
+    publisher = {CTAN},
+    year = {2025},
+    }
+
+    @online{biblatex,
+    title = {The biblatex Package, Programmable Bibliographies and Citations},
+        date = {2025-07-10},
+        publisher = {CTAN},
+        year = {2025},
+    }
+\end{reteplst}
+
+We provide two macros to include citations within a book.
+
+\clearpagefit
+\section{sidesupercite}
+\label{sec:retep:citations:sidesupercite}
+\index{sidesupercite@\textbackslash sidesupercite|indexdefinition}
+\index[macros]{sidesupercite@\textbackslash sidesupercite|indexdefinition}
+The \programMacro{\textbackslash sidesupercite} macro is the normal one to use with citations.
+It produces a citation number which is in superscript at the place it's inserted and an entry in the margin  with the citation.
+
+For example, to cite biber\sidesupercite{biber} we used the macro as \vref{lst:retep:citations:sidesupercite} shows.
+
+\begin{reteplst}[caption={Basic usage of sitesupercite},label={lst:retep:citations:sidesupercite}]
+    to cite biber\sidesupercite{biber} we used
+\end{reteplst}
+
+In addition to the parameter containing the citation key, this macro takes two optional parameters.
+
+The first one is the vertical shift of the margin note.
+
+The second is a post-note which is appended to the citation.
+The purpose of this is to add context to the citation.
+\eg to include the page number being referred to for this specific citation.
+
+For example, to cite page 55 in the biber\sidesupercite[][p.55]{biber} documentation then \vref{lst:retep:citations:sidesupercite:postnote} shows how we did this.
+\begin{reteplst}[caption={Basic usage of sitesupercite},label={lst:retep:citations:sidesupercite:postnote}]
+    to cite page 55 in the biber\sidesupercite[][p.55]{biber} documentation
+\end{reteplst}
+
+\clearpage
+\section{sidecite}
+\label{sec:retep:citations:sidecite}
+\index{sidecite@\textbackslash sidecite|indexdefinition}
+\index[macros]{sidecite@\textbackslash sidecite|indexdefinition}
+The \programMacro{\textbackslash sidecite} macro is the alternate one compared to \programMacro{\textbackslash sidesupercite}.
+It is identical to \programMacro{\textbackslash sidesupercite} except that the citation number it inserts into the text is wrapped between \texttt{[]} rather than superscript.
+
+For example, to cite biber\sidecite{biber} we used the macro as \vref{lst:retep:citations:sidecite} shows.
+You can clearly see the difference in the previous sentence.
+
+\begin{reteplst}[caption={Basic usage of sitesupercite},label={lst:retep:citations:sidecite}]
+    to cite biber\sidecite{biber} we used
+\end{reteplst}
+
+The similarities also apply to the two optional parameters, which are identical to \programMacro{\textbackslash sidesupercite}.
