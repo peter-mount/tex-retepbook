@@ -1,0 +1,36 @@
+\chapter{Side Notes}
+\label{ch:retep:side-notes}
+\index{sidenote@\textbackslash sidenote|indexdefinition}
+\index[macros]{sidenote@\textbackslash sidenote|indexdefinition}
+
+Side notes are blocks of text which go into the side margin with a pointer to them in the text body where they are included.
+
+They are handled by the \programMacro{\textbackslash sidenote} macro.
+This macro takes a mandatory parameter consisting of the text of the note.
+When invoked it inserts a mark as superscript next to the location it was invoked and then a margin note is inserted into the margin prefixed with that mark.
+\index{marginnote@\textbackslash marginnote}\index[macros]{marginnote@\textbackslash marginnote}
+
+\vref{lst:retep:side-notes:insert} shows how the sidenote in the  following sentence works.
+
+This is an example of a sidenote\sidenote{Example sidenote}.
+\begin{reteplst}[caption={Example inserting a sidenote},label={lst:retep:side-notes:insert}]
+    This is an example of a sidenote\sidenote{Example sidenote}.
+\end{reteplst}
+
+The \programMacro{\textbackslash sidenote} macro accepts two optional parameters.
+
+The first parameter is the number to use with the sidenote.
+If not provided then a number is generated\sidenote{This number is reset at the start of each chapter} automatically, however when provided it can be anything.
+
+\eg this sidenote\sidenote[X]{Example with non-numeric number} should show as an X.
+
+The second parameter is the offset to use in placing the sidenote.
+If you need to set the offset without setting the number then use \texttt{[]} for the first parameter.
+
+\begin{reteplst}[caption={Example inserting a sidenote},label={lst:retep:side-notes:opts}]
+    % Sidenote with alternate number
+    \sidenote[X]{Example with non-numeric number}
+
+    % Shift sidenote 2cm up in the margin
+    \sidenote[][-2cm]{Sidenote}
+\end{reteplst}
