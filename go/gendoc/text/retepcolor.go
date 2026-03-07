@@ -23,22 +23,6 @@ func RetepColorPhase1(a task.Task) task.Task {
 				Comment("retepcolor.go").
 				// Add see also in main index
 				IndexMacro("", "colors", "see{retep-color}").NL().
-				// Show example color
-				Def().Macro(`\colorExample#1`).
-				Brace().                               // Start definition
-				BeginGroup().                          // start group
-				Macro(`\setlength{\fboxrule}{0.8pt}`). // border thickness
-				Macro(`\fcolorbox`).                   // The box
-				Brace().Macro(`keyBorder`).End().      // border colour
-				Brace().Macro(`#1`).End().             // background to color to test
-				Brace().Macro(`\makebox`).             // makebox
-				Square().Append("1em").End().          // width
-				Brace().                               // Content
-				Color(`#1`).Append(`M`).               // Single char in same colour to give height
-				End().                                 // content
-				End().                                 // end group
-				XSpace().                              // Ensure space follows if required
-				End().                                 //end definition
 				Build())
 		return nil
 	})
@@ -89,12 +73,13 @@ func indexRetepColorDef(ctx context.Context) error {
 		ctx,
 		builder.TeX().
 			MiniSec().Append(colorName).End().
+			Label("src:retep:color:"+colorName).
 			// Index at the MiniSec location
 			IndexMacro("colours", colorName, util.IndexDefinition).
 			IndexMacro("", colorName, util.IndexDefinition).
 			IndexMacro("", "retep-color!"+colorName, util.IndexDefinition).
 			// Show an example of the colour
-			Macro(`\colorExample`).Brace().Append(colorName).End().
+			Macro(`\colorSample`).Brace().Append(colorName).End().
 			Append(comment).NL())
 
 	return nil

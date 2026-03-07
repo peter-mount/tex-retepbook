@@ -10,6 +10,22 @@
 %% provided by it's main argument.
 \def\retepColor#1{\pgfkeys{/retep/color/.cd,#1}}
 
+%%STOPMACRO
+%%DEFMACRO \colorSample
+%%SYNOPSIS
+%% description Includes a 1em box filled with the specified colour. This is used to include a colour sample within the document.
+%%      syntax \colorSample{colour name}
+%%      option {colour name} The name of the colour to sample
+%%END
+\def\colorSample#1{
+	\begingroup%
+	\setlength{\fboxrule}{0.1em}%		Border thickness
+	\fcolorbox{keyBorder}{#1}{%			Border colour
+		\makebox[1em]{\color{#1}M}}%	Single M (hence 1em) in same colour to give the box content
+	\xspace%							Ensure space follows if required
+	\endgroup%
+}
+
 %%STOP
 \pgfkeys{%
 	%%START
