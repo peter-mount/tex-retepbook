@@ -23,22 +23,3 @@ The default is Goldenrod but that can be changed as a parameter.
 \begin{reteplst}[caption={Simple margin note},label={lst:retep:margin-notes:highlighted}]
     \marginnotehighlighted{This is a simple example of a highlighted margin note}
 \end{reteplst}
-
-\clearpage
-\section{Margin PostIt note}
-\label{sec:retep:margin-notes:postit}
-\marginpostit{This is a simple example of a PostIt note in the margin.}
-Postit notes are possible via the \textit{postit}\index{postit} package.
-
-The \programCommand{\textbackslash marginpostit} macro does all the work ensuring the note will fit into our margins.
-However, you can add configuration to it to change how it looks.
-
-The default is a Yellow PostIt with a pin on it.
-
-\begin{reteplst}[caption={Simple margin note},label={lst:retep:margin-notes:postit}]
-    \marginpostit{This is a simple example of a PostIt note in the margin.}
-\end{reteplst}
-
-All the options available for styling the PostIt are available, although it's best not to change Width or the text font otherwise it won't fit in the margin any more and potentially overlap content.
-
-\marginpostit[Pin=Scotch,Title={Titled PostIt},Color=orange,Rotate=-10]{This is a simple example of a PostIt note in the margin.}

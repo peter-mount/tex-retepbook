@@ -1,0 +1,56 @@
+\chapter{PostIt Notes}
+\label{ch:retep:postit-notes}
+
+Postit notes are possible via the \textit{postit}\index{postit} package.
+
+In addition to the \programStatement{PostItNote}\index{PostItNote}\index[environments]{PostItNote} environment provided by the postit package, we provide two macros.
+
+\section{Margin PostIt note}
+\label{sec:retep:postit-notes:margin}
+\marginpostit{This is a simple example of a PostIt note in the margin.}
+
+The \programCommand{\textbackslash marginpostit} macro does all the work ensuring the note will fit into our margins.
+However, you can add configuration to it to change how it looks.
+
+The default is a Yellow PostIt with a pin on it.
+
+\begin{reteplst}[caption={Simple margin note},label={lst:retep:postit-notes:margin}]
+    \marginpostit{This is a simple example of a PostIt note in the margin.}
+\end{reteplst}
+
+All the options available for styling the PostIt are available, although it's best not to change Width or the text font otherwise it won't fit in the margin any more and potentially overlap content.
+
+\marginpostit[Pin=Scotch,Title={Titled PostIt},Color=orange,Rotate=-10]{This is a simple example of a PostIt note in the margin.}
+
+\section{PostIt note}
+\label{sec:retep:postit-notes:body}
+The \programCommand{\textbackslash postit} macro is the same as invoking the \programStatement{PostItNote} environment except that the postit is centered and defaults to a yellow background with a pin on it.
+The macro takes an optional parameter and if that is defined then the postit is given a title.
+
+All the options available for styling the PostIt are available.
+Unlike \programCommand{\textbackslash marginpostit} you are not restricted on changing the width.
+
+\vref{lst:retep:postit-notes:body} shows how the following two postits are created.
+
+\postit{This is a simple example of a PostIt note in the margin.}
+\postit[Pin=Scotch,Title={Titled PostIt},Color=orange,Rotate=-10]{This is a simple example of a PostIt note in the margin.}
+
+\begin{reteplst}[caption={Simple margin note},label={lst:retep:postit-notes:body}]
+    \postit{This is a simple example of a PostIt note in the margin.}
+    \postit[Pin=Scotch,Title={Titled PostIt},Color=orange,Rotate=-10]{This is a simple example of a PostIt note in the margin.} (**\label{lst:retep:postit-notes:body:ex1}*)
+\end{reteplst}
+
+The postit shown in line~\ref{lst:retep:postit-notes:body:ex1} in \vref{lst:retep:postit-notes:body} above is the equivalent of \vref{lst:retep:postit-notes:body:exp}
+
+\begin{reteplst}[caption={Simple margin note},label={lst:retep:postit-notes:body:exp}]
+    \hfill
+    \begin{PostItNote}[Render=tikz,
+            FontTitle={\normalfont\normalsize\bfseries},
+            Pin=Scotch,
+            Title={Titled PostIt},
+            Color=orange,
+            Rotate=-10]
+        \normalfont\normalsize This is a simple example of a PostIt note in the margin.
+    \end{PostItNote}
+    \hfill
+\end{reteplst}
