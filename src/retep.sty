@@ -1718,14 +1718,14 @@ November\or December\fi\space\number\year}
 %%      option {false code} code to execute if label is not on the same page
 %%         see varioref.pdf P35
 %%END
-\DeclareRobustCommand\vpagerefsamepage[1]{
-	\leavevmode
-	\@tempskipa\lastskip \unskip
-	\global\advance\c@vrcnt\tw@    % keep oddness to not disturb \vrefvario
+\DeclareRobustCommand\vpagerefsamepage[1]{%
+	\leavevmode%
+	\@tempskipa\lastskip \unskip%
+	\global\advance\c@vrcnt\tw@% keep oddness to not disturb \vrefvario
 	\vref@label{\the\c@vrcnt @vn}%
-	\ifdim\@tempskipa=\z@ \else
-	\hskip\@tempskipa
-	\fi
+	\ifdim\@tempskipa=\z@ \else%
+	\hskip\@tempskipa%
+	\fi%
 	\vref@pagenum\@tempa{\the\c@vrcnt @vn}%
 	\is@pos@number\@tempa{%
 		\vrefpagenum\@tempb{#1}%
