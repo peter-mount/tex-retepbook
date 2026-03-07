@@ -1,0 +1,219 @@
+\chapter{Figures and Tables}
+\label{ch:retep:book:figures}
+%Both \programEnvironment{figures} and \programEnvironment{tables} are supported.
+%In the normal margin layout the captions appear in the margin, whilst in wide layout they appear either above, for tables, or below, for figures.
+
+\section{Normal tables}
+\label{sec:retep:book:figures:table}
+\index{table|indexdefinition}\index[environments]{table|indexdefinition}
+A normal table is one which fits the main text body.
+It's caption, if provided, goes into the margin.
+
+\vref{lst:retep:book:figures:table} shows how to insert \vref{tab:retep:book:figures:table}.
+
+\begin{reteplst}[caption={Example of normal table},label={lst:retep:book:figures:table}]
+    \begin{table}[ht]
+        \caption{Example table}
+        \label{tab:retep:book:figures:table}
+        \begin{tabular}{ll}
+            \toprule
+            First Col & Second Col \\ \midrule
+            r1 c1 & r1 c2 \\
+            r2 c1 & r2 c2 \\
+            r3 c1 & r3 c2 \\
+            r4 c1 & r4 c2 \\
+            \bottomrule
+        \end{tabular}
+    \end{table}
+\end{reteplst}
+
+\vfill
+\begin{table}[ht]
+    \caption{Example table}
+    \label{tab:retep:book:figures:table}
+    \begin{tabular}{ll}
+        \toprule
+        First Col & Second Col \\ \midrule
+        r1 c1 & r1 c2 \\
+        r2 c1 & r2 c2 \\
+        r3 c1 & r3 c2 \\
+        r4 c1 & r4 c2 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+\vfill
+
+\clearpage
+\section{Wide tables}
+\label{sec:retep:book:figures:widetable}
+\index{table*|indexdefinition}\index[environments]{table*|indexdefinition}
+A wide table is one which expands to fit the entire width of the page.
+\vref{lst:retep:book:figures:widetable} shows how to insert \vref{tab:retep:book:figures:widetable}.
+
+\begin{reteplst}[caption={Example of wide table},label={lst:retep:book:figures:widetable}]
+    \begin{table*}[h!]
+        \caption{Example wide table}
+        \label{tab:retep:book:figures:widetable}
+        \begin{tabular}{p{2cm}p{2cm}p{3cm}p{3cm}}
+            \toprule
+            Col 1 & Col 2 & Col 3 & Col 4 \\ \midrule
+            r1 c1 & r1 c2 & r1 c3 & r1 c4 \\
+            r2 c1 & r2 c2 & r2 c3 & r2 c4 \\
+            r3 c1 & r3 c2 & r3 c3 & r3 c4 \\
+            r4 c1 & r4 c2 & r4 c3 & r4 c4 \\
+            \bottomrule
+        \end{tabular}
+    \end{table*}
+\end{reteplst}
+
+\vfill
+\begin{table*}[h!]
+    \caption{Example wide table}
+    \label{tab:retep:book:figures:widetable}
+    \begin{tabular}{p{2cm}p{2cm}p{3cm}p{3cm}}
+        \toprule
+        Col 1 & Col 2 & Col 3 & Col 4 \\ \midrule
+        r1 c1 & r1 c2 & r1 c3 & r1 c4 \\
+        r2 c1 & r2 c2 & r2 c3 & r2 c4 \\
+        r3 c1 & r3 c2 & r3 c3 & r3 c4 \\
+        r4 c1 & r4 c2 & r4 c3 & r4 c4 \\
+        \bottomrule
+    \end{tabular}
+\end{table*}
+\vfill
+
+\clearpage
+\section{Normal figures}
+\label{sec:retep:book:figures:figure}
+\index{figure|indexdefinition}\index[environments]{figure|indexdefinition}
+\marginnote{The figure used in these examples is from the PGF/TikZ manual\\\cite{pgftikz}}
+A normal figure is one which fits the main text body.
+It's caption, if provided, goes into the margin.
+
+\vref{lst:retep:book:figures:figure} shows how to insert \vref{fig:retep:book:figures:figure}.
+
+\def\pythagorasFigure#1{
+    \begin{tikzpicture}[scale=3,line cap=round,
+        % Styles
+        axes/.style=,
+        important line/.style={very thick},
+        information text/.style={rounded corners,fill=red!10,inner sep=1ex}]
+        #1
+        % Colors
+        \colorlet{anglecolor}{green!50!black}
+        \colorlet{sincolor}{red}
+        \colorlet{tancolor}{orange!80!black}
+        \colorlet{coscolor}{blue}
+        % The graphic
+        \draw[help lines,step=0.5cm] (-1.4,-1.4) grid (1.4,1.4);
+        \draw (0,0) circle [radius=1cm];
+        \begin{scope}[axes]
+            \draw[->] (-1.5,0) -- (1.5,0) node[right] {$x$} coordinate(x axis);
+            \draw[->] (0,-1.5) -- (0,1.5) node[above] {$y$} coordinate(y axis);
+            \foreach \x/\xtext in {-1, -.5/-\frac{1}{2}, 1}
+            \draw[xshift=\x cm] (0pt,1pt) -- (0pt,-1pt) node[below,fill=white] {$\xtext$};
+            \foreach \y/\ytext in {-1, -.5/-\frac{1}{2}, .5/\frac{1}{2}, 1}
+            \draw[yshift=\y cm] (1pt,0pt) -- (-1pt,0pt) node[left,fill=white] {$\ytext$};
+        \end{scope}
+        \filldraw[fill=green!20,draw=anglecolor] (0,0) -- (3mm,0pt) arc [start angle=0, end angle=30, radius=3mm];
+        \draw (15:2mm) node[anglecolor] {$\alpha$};
+        \draw[important line,sincolor] (30:1cm) -- node[left=1pt,fill=white] {$\sin \alpha$} (30:1cm |- x axis);
+        \draw[important line,coscolor] (30:1cm |- x axis) -- node[below=2pt,fill=white] {$\cos \alpha$} (0,0);
+        \draw (0,0) -- (30:1cm);
+    \end{tikzpicture}
+}
+
+\begin{reteplst}[caption={Example of normal figure},label={lst:retep:book:figures:figure}]
+    \begin{figure}[hb]
+        \caption{Example figure}
+        \label{fig:retep:book:figures:figure}
+        \pythagorasFigure{\clip (-0.25,-0.25) rectangle (1.5,1.25);}
+    \end{figure}
+\end{reteplst}
+
+\vfill
+\begin{figure}[hb]
+    \caption{Example figure}
+    \label{fig:retep:book:figures:figure}
+    \pythagorasFigure{\clip (-0.25,-0.25) rectangle (1.5,1.25);}
+\end{figure}
+\vfill
+
+\clearpage
+\section{Wide figures}
+\label{sec:retep:book:figures:widefigure}
+\index{figure*|indexdefinition}\index[environments]{figure*|indexdefinition}
+A wide table is one which expands to fit the entire width of the page.
+
+\vref{lst:retep:book:figures:widefigure} shows how to insert \vref{fig:retep:book:figures:widefigure}.
+
+\begin{reteplst}[caption={Example of wide figure},label={lst:retep:book:figures:widefigure}]
+    \begin{figure*}[h!]
+        \caption{Example wide figure}
+        \label{fig:retep:book:figures:widefigure}
+        \pythagorasFigure{\clip (-1.5,-1.15) rectangle (1.5,1.2);}
+    \end{figure*}
+\end{reteplst}
+
+\vfill
+\begin{figure*}[h!]
+    \caption{Example wide figure}
+    \label{fig:retep:book:figures:widefigure}
+    \pythagorasFigure{\clip (-1.5,-1.15) rectangle (1.5,1.2);}
+\end{figure*}
+\vfill
+
+\clearpage
+\section{Margin tables}
+\label{sec:retep:book:figures:margintable}
+\index{margintable|indexdefinition}\index[environments]{margintable|indexdefinition}
+\begin{margintable}
+    \caption{Example margin table}
+    \label{tab:retep:book:figures:margintable}
+    \begin{tabular}{ll}
+        \toprule
+        Col 1 & Col 2 \\ \midrule
+        r1 c1 & r1 c2 \\
+        r2 c1 & r2 c2 \\
+        \bottomrule
+    \end{tabular}
+\end{margintable}
+A margin table is a table which is small enough that it fits into the margin of the book.
+This is handled by the \programEnvironment{margintable} environment.
+
+\vref{lst:retep:book:figures:margintable} shows how to insert \vref{tab:retep:book:figures:margintable}.
+
+\begin{reteplst}[caption={Example of margin table},label={lst:retep:book:figures:margintable}]
+    \begin{margintable}
+        \caption{Example margin table}
+        \label{tab:retep:book:figures:margintable}
+        \begin{tabular}{ll}
+            \toprule
+            Col 1 & Col 2 \\ \midrule
+            r1 c1 & r1 c2 \\
+            r2 c1 & r2 c2 \\
+            \bottomrule
+        \end{tabular}
+    \end{margintable}
+\end{reteplst}
+
+\section{Margin figures}
+\label{sec:retep:book:figures:marginfigure}
+\index{marginfigure|indexdefinition}\index[environments]{marginfigure|indexdefinition}
+\begin{marginfigure}
+    \caption{Example margin figure}
+    \label{tab:retep:book:figures:marginfigure}
+    \pythagorasFigure{\clip (-0.05,-0.2) rectangle (1,1);}
+\end{marginfigure}
+A margin marginfigure is a figure which is small enough that it fits into the margin of the book.
+This is handled by the \programEnvironment{marginfigure} environment.
+
+\vref{lst:retep:book:figures:marginfigure} shows how to insert \vref{tab:retep:book:figures:marginfigure}.
+
+\begin{reteplst}[caption={Example of margin figure},label={lst:retep:book:figures:marginfigure}]
+    \begin{marginfigure}
+        \caption{Example margin figure}
+        \label{tab:retep:book:figures:marginfigure}
+        \pythagorasFigure{\clip (-0.05,-0.2) rectangle (1,1);}
+    \end{marginfigure}
+\end{reteplst}
