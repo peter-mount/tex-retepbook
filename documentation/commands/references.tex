@@ -1,0 +1,72 @@
+\chapter{References}
+\label{ch:retep:refs}
+
+In \LaTeX, references are where you would refer to a section like chapter, section \etc or a label like a table or listing, from a location in the document.
+
+The usual macros for this are \programMacro{\textbackslash ref} and \programMacro{\textbackslash vref}.
+We extend these with a series of macros which enable these references to be placed in the margin as margin~notes or side~notes.
+
+Due to using hyperref, these links when included in the margin are clickable so in a PDF it would take you to to that page.
+
+If the PDF viewer being used supports it, just hovering the mouse over the link will show a preview of the page, allowing you to decide to click or not.
+
+\section{vrefSide}
+\label{sec:retep:refs:vrefSide}
+\index{vrefSide@\textbackslash vrefSide|indexdefinition}
+\index[macros]{vrefSide@\textbackslash vrefSide|indexdefinition}
+The main macro is \programMacro{\textbackslash vrefSide} which accepts two parameters, the name and the reference to link to.
+The name is then inserted into the text, followed by a sidenote.
+\index{sidenote@\textbackslash sidenote}\index[macros]{sidenote@\textbackslash sidenote}
+The sidenote will show its number as usual followed by the name in bold.
+Then in the normal font the description of the reference.
+
+If the target reference is on the same page then this macro does nothing.
+
+\eg This link to \vrefSide{marginnote}{sec:retep:margin-notes:margin:plain}.
+
+\begin{reteplst}[caption={Example of vrefSide},label={lst:retep:refs:vrefSide}]
+    \eg This link to \vrefSide{marginnote}{sec:retep:margin-notes:margin:plain}.
+\end{reteplst}
+
+\clearpagefit
+\section{vrefSidePlain}
+\label{sec:retep:refs:vrefSidePlain}
+\index{vrefSidePlain@\textbackslash vrefSidePlain|indexdefinition}
+\index[macros]{vrefSidePlain@\textbackslash vrefSidePlain|indexdefinition}
+\programMacro{\textbackslash vrefSidePlain} is similar to \programMacro{\textbackslash vrefSide} except that it does not include the name in the sidenote, only the reference.
+\index{vrefSide@\textbackslash vrefSide}\index[macros]{vrefSide@\textbackslash vrefSide}
+
+If the target reference is on the same page then this macro does nothing.
+
+\eg This link to \vrefSidePlain{marginnote}{sec:retep:margin-notes:margin:plain}.
+
+\begin{reteplst}[caption={Example of vrefSidePlain},label={lst:retep:refs:vrefSidePlain}]
+    \eg This link to \vrefSidePlain{marginnote}{sec:retep:margin-notes:margin:plain}.
+\end{reteplst}
+
+\clearpagefit
+\section{vrefMargin}
+\label{sec:retep:refs:vrefMargin}
+\index{vrefMargin@\textbackslash vrefMargin|indexdefinition}
+
+The \programMacro{\textbackslash vrefMargin} macro is identical to \programMacro{\textbackslash vrefSide} except that it uses a \programMacro{\textbackslash marginnote} instead of a \programMacro{\textbackslash sidenote}.
+
+\eg This link to \vrefMargin{marginnote}{sec:retep:margin-notes:margin:plain}.
+
+\begin{reteplst}[caption={Example of vrefMargin},label={lst:retep:refs:vrefMargin}]
+    \eg This link to \vrefMargin{marginnote}{sec:retep:margin-notes:margin:plain}.
+\end{reteplst}
+
+\clearpagefit
+\section{vrefMarginPlain}
+\label{sec:retep:refs:vrefMarginPlain}
+\index{vrefMarginPlain@\textbackslash vrefMarginPlain|indexdefinition}
+
+The \programMacro{\textbackslash vrefMarginPlain} macro is identical to \programMacro{\textbackslash vrefSidePlain} except that it uses a \programMacro{\textbackslash marginnote} instead of a \programMacro{\textbackslash sidenote}.
+
+
+\eg This link to \vrefMarginPlain{marginnote}{sec:retep:margin-notes:margin:plain}.
+
+\begin{reteplst}[caption={Example of vrefMarginPlain},label={lst:retep:refs:vrefMarginPlain}]
+    \eg This link to \vrefMarginPlain{marginnote}{sec:retep:margin-notes:margin:plain}.
+\end{reteplst}
