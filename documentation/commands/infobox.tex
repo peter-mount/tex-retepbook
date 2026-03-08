@@ -23,30 +23,12 @@ If a title is provided with a basic box then the title is just included before t
 Titles really come into play with \vrefSide{Avatars}{sec:retep:infobox:avatar}.
 
 \clearpage
-\section{Customising the infobox}
-\label{sec:retep:infobox:config}
-The first optional parameter consists of keys defining how the infobox is created.
-There are four main keys which define the box.
-The others define the avatars, described later
-
-\minisec{fill}
-The \programKey{fill} key defines the background colour.
-This defaults to NoteGoldenRod\marginnote{\colorSample{NoteGoldenRod} NoteGoldenRod}.
-
-\minisec{color}
-The \programKey{color} key defines the text colour.
-This defaults to black\marginnote{\colorSample{black} black}.
-
-\minisec{draw}
-The \programKey{draw} key defines the border colour.
-This defaults to NoteBorder\marginnote{\colorSample{NoteBorder} NoteBorder}.
-
 \section{Avatars}
 \label{sec:retep:infobox:avatar}
-
 Infoboxes support the use of an avatar to show how important the information is.
 
-This is easy as we use the tikzpeople\sidesupercite{tikzpeople} package to provide the avatars and as such we have just include the avatar names in the config parameter.
+This is easy as we use the tikzpeople\sidesupercite{tikzpeople} package to provide the avatars and as such we have just include the avatar names in the
+optional config parameter.
 
 For example, we want an important informational box using a Police Officer to indicate this is really important.
 \vref{ch:retep:infobox:avatar} shows how this box is generated.
@@ -66,5 +48,22 @@ For example to have bob looking at a computer monitor we would pass \texttt{[bob
 You may have noticed the macro accepts a second optional parameter.
 This is the optional title of the infobox.
 
-The available avatars are listed in Appendix \vref{ch:retep:infobox:avatar:appendix}.
+The available avatars are listed in \vref{ch:retep:infobox:avatar:appendix}.
 \appendix[append={commands/infobox-appendix.tex}]
+
+\clearpage
+\section{Customizing the infobox}
+\label{sec:retep:infobox:config}
+The first optional parameter also supports additional configuration of keys defining how the infobox appears.
+
+\minisec{fill}
+The \programKey{fill} key defines the background colour.\\
+This defaults to NoteGoldenRod\marginnote{\colorSample{NoteGoldenRod} NoteGoldenRod}.
+
+\minisec{color}
+The \programKey{color} key defines the text colour.\\
+This defaults to black\marginnote{\colorSample{black} black}.
+
+\minisec{draw}
+The \programKey{draw} key defines the border colour.\\
+This defaults to NoteBorder\marginnote{\colorSample{NoteBorder} NoteBorder}.
