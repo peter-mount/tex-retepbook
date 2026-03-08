@@ -58,6 +58,41 @@
 
     \mainmatter[blank pages=intentionally blank]
 
+    \chapter{tests}
+    \label{ch:tests}
+
+    The available avatars are listed in Appendix:
+
+    \begin{table}[ht]
+        \caption{Tests}
+        \label{tab:tests}
+        \begin{tabular}{r|l}
+            \toprule
+            ref     & \ref{ch:retep:infobox:avatar:appendix} \\
+            vref    & \vref{ch:retep:infobox:avatar:appendix} \\
+            vref*   & \vref*{ch:retep:infobox:avatar:appendix} \\
+            Vref    & \Vref{ch:retep:infobox:avatar:appendix} \\
+            Vref*   & \Vref*{ch:retep:infobox:avatar:appendix} \\
+            cref    & \cref{ch:retep:infobox:avatar:appendix} \\
+            \bottomrule
+        \end{tabular}
+    \end{table}
+
+    See \vref{exam:example} or \ref{exam:example}
+
+    \begin{example}
+        \caption{Example table}
+        \label{exam:example}
+        \begin{tabular}{r|l}
+            ref     & \ref{ch:retep:infobox:avatar:appendix} \\
+            vref    & \vref{ch:retep:infobox:avatar:appendix} \\
+            vref*   & \vref*{ch:retep:infobox:avatar:appendix} \\
+            Vref    & \Vref{ch:retep:infobox:avatar:appendix} \\
+            Vref*   & \Vref*{ch:retep:infobox:avatar:appendix} \\
+            cref    & \cref{ch:retep:infobox:avatar:appendix} \\
+        \end{tabular}
+\end{example}
+
     \appendix[append={../documentation/commands/infobox-appendix.tex}]
 
     \backmatter[

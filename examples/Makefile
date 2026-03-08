@@ -13,8 +13,8 @@ realall: $(patsubst %.tex, %.pdf, $(wildcard *.tex))
 	@echo
 	@echo "Compiling example $<"
 	@#
-	@-$(PDFLATEX_DRAFT) $< #>>make.log 2>&1 || true
-	@$(PDFLATEX) $< #>>make.log 2>&1 || true
+	@-$(PDFLATEX_DRAFT) $<  || true
+	@$(PDFLATEX) $<  || true
 
 clean:
 	-$(RM) \
@@ -33,9 +33,9 @@ clean:
 		*.tlt
 
 # Used when developing cover pages
-work: maincover.pdf coverpage1.pdf
+work:
 	@-$(RM) \
-		coverpage4.pdf \
+		*.pdf \
 		*.log *.aux *.spl \
 		*.glo *.idx *.toc \
 		*.ilg *.ind *.out *.lof \
@@ -45,5 +45,6 @@ work: maincover.pdf coverpage1.pdf
 		*.nls \
 		*.xdy *.mw *.nlo *.bcf \
 		*.tlt
+	@make -s coverpage1.pdf
 	@make -s coverpage4.pdf
 	@../texdebug debug coverpage4.log
