@@ -1647,6 +1647,20 @@ November\or December\fi\space\number\year}
 	\cite{#3}\retepbiblio@sidecite{#3}%
 }
 
+\NewDocumentCommand{\inlinecite}{o m}{
+	\DeclareCiteCommand{\retepbiblio@inline}{%
+	}{%
+		\formatinlinecitation{\thefield{entrykey}}\IfNoValueTF{#1}{}{\xspace#1}%
+	}{%
+		\\% separator between multiple citations
+	}{%
+	}%
+	\retepbiblio@inline{#2}%
+}
+\NewDocumentCommand{\formatinlinecitation}{m}{% The parameter is a single citation key
+	\parencite{#1} \citefield{#1}[emph]{title}, \citeauthor*{#1} (\iffieldundef{year}{\bibsstring{nodate}}{\printfield{year}})%
+}
+
 %%STOPMACRO
 %%DEFMACRO \sidesupercite
 %%SYNOPSIS

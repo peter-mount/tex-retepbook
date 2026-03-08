@@ -4,7 +4,7 @@
 In \LaTeX, citations are references to external material.
 This could be a book, article, website or a scientific journal.
 
-These citations are managed by external applications like \BibLaTeX\sidesupercite{biblatex} or its successor Biber\sidesupercite{biber} and stored in .bib files.
+These citations are managed by external applications like \BibLaTeX\sidesupercite{biblatex} or its successor Biber\sidesupercite[5mm]{biber} and stored in .bib files.
 
 The entries for the two citations above are in the \texttt{main.bib} file in this repository.
 \vref{lst::retep:citations@main.bib} shows some entries in that file.
@@ -79,3 +79,23 @@ You can clearly see the difference in the previous sentence.
 \end{reteplst}
 
 The similarities also apply to the two optional parameters, which are identical to \programMacro{\textbackslash sidesupercite}.
+
+\clearpagefit
+\section{inlinecite}
+\label{sec:retep:citations:inlinecite}
+\index{inlinecite@\textbackslash inlinecite|indexdefinition}
+\index[macros]{inlinecite@\textbackslash inlinecite|indexdefinition}
+The \programMacro{\textbackslash inlinecite} macro inserts a citation into the location where the macro executes.
+
+For example, we cite biber and get \inlinecite{biber} included in the same paragraph.
+\begin{reteplst}[caption={Basic usage of inlinecite},label={lst:retep:citations:inlinecite}]
+    we cite biber and get \inlinecite{biber}.
+\end{reteplst}
+
+Another instance where this macro is preferable to the others is including them in the margin.
+In \vref{sec:retep:book:figures:figure} we included a margin note mentioning where the figure used in that section came from.
+In this instance we used \programMacro{\textbackslash inlinecite} inside an existing marginnote.
+\begin{reteplst}[caption={Basic usage of inlinecite},label={lst:retep:citations:inlinecite:margin}]
+    from the PGF/TikZ manual\\\inlinecite[p. 48]{pgftikz}
+\end{reteplst}
+The \emph{p. 48} in the macro is like the others, it is appended to the citation, in this instance it refers to page 48.
