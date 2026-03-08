@@ -34,7 +34,7 @@ The entries for the two citations above are in the \texttt{main.bib} file in thi
     }
 \end{reteplst}
 
-We provide two macros to include citations within a book.
+We provide three macros to include citations within a book.
 
 \clearpagefit
 \section{sidesupercite}
@@ -95,7 +95,9 @@ For example, we cite biber and get \inlinecite{biber} included in the same parag
 Another instance where this macro is preferable to the others is including them in the margin.
 In \vref{sec:retep:book:figures:figure} we included a margin note mentioning where the figure used in that section came from.
 In this instance we used \programMacro{\textbackslash inlinecite} inside an existing marginnote.
-\begin{reteplst}[caption={Basic usage of inlinecite},label={lst:retep:citations:inlinecite:margin}]
-    from the PGF/TikZ manual\\\inlinecite[p. 48]{pgftikz}
+\index{marginnote@\textbackslash marginnote}
+\index[macros]{marginnote@\textbackslash marginnote}
+\begin{reteplst}[caption={Use of inlinecite in a marginnote},label={lst:retep:citations:inlinecite:margin}]
+    \marginnote{from the PGF/TikZ manual\\\inlinecite[p. 48]{pgftikz}}
 \end{reteplst}
 The \emph{p. 48} in the macro is like the others, it is appended to the citation, in this instance it refers to page 48.
