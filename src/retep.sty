@@ -2463,3 +2463,37 @@ November\or December\fi\space\number\year}
 }
 {\multicitedelim}
 {\usebibmacro{postnote}}
+
+%% At start of the document, save the top sectioning commands
+%% so we have a reference to those overridden by other packages
+\AtBeginDocument{
+	\let\retep@sect@chapter\chapter
+	\let\retep@sect@section\section
+	\let\retep@sect@subsection\subsection
+	\let\retep@sect@label\label
+	%% Reset sectionings to state at the begining of the document
+	\def\retep@sect@reset{%
+		\let\chapter\retep@sect@chapter%
+		\let\section\retep@sect@section%
+		\let\subsection\retep@sect@subsection%
+		\let\label\retep@sect@label%
+	}
+	\def\retep@newlabel#1{%
+		\def\label##1{\cref@label[#1]{##1}}%
+	}
+	%% Set sectioning to use the given ids for chapter, section and subsection
+	\def\retep@sect@set#1#2#3{%
+		\renewcommand{\chapter}[2][]{%
+			\retep@sect@chapter[##1]{##2}%
+			\retep@newlabel{#1}%
+		}%
+		\renewcommand{\section}[2][]{%
+			\retep@sect@section[##1]{##2}%
+			\retep@newlabel{#2}%
+		}%
+		\renewcommand{\subsection}[2][]{%
+			\retep@sect@subsection[##1]{##2}%
+			\retep@newlabel{#3}%
+		}%
+	}
+}

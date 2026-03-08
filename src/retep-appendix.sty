@@ -100,8 +100,12 @@
 		\fi
 		%% call original /appendix
 		\@retep@appdx@oldAppendix%
+		%% Override sectioning to use the appendix prefixes so cleverref shows them correctly
+		\retep@sect@set{appendix}{subappendix}{subsubappendix}
 		%% loop through each group in order they were added
 		\forlistcsloop{\@retep@appdx@ex}{@retep@appdx@list}%
+		%% Reset sectioning
+		\retep@sect@reset%
 	}{}%
 }
 %%DEFMACRO \@retep@appdx@ex
