@@ -1332,7 +1332,7 @@ November\or December\fi\space\number\year}
 %\let\oldmarginnote\marginnote%
 \RenewDocumentCommand\marginnote{ o +m }{%
 		\@retep@ifArgNotPresent{#1}{%
-			\retep@marginnote@impl[\baselineskip]{#2}%
+			\retep@marginnote@impl{#2}%
 		}{%
 			\retep@marginnote@impl[#1]{#2}%
 		}%
@@ -1341,7 +1341,7 @@ November\or December\fi\space\number\year}
 \NewDocumentCommand\retep@marginnote@impl{ o +m }{%
 	\marginpar{%
 		\@margin@par%
-		\IfNoValueOrEmptyTF{#1}{}{\vspace*{#1}}%
+		\IfNoValueOrEmptyTF{#1}{\vspace*{-\baselineskip}}{\vspace*{#1}}%
 		#2%
 	}%
 }
