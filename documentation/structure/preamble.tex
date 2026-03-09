@@ -84,6 +84,15 @@ In \vref{lst:retep:book:structure:preamble:bibliography} we include the file \te
 \postit{You can have multiple .bib files and they do not need to be in the same directory as the main \TeX{} file.\\~\\
 You can also keep them in a separate source repository to make it easier to share amongst documents if you need to.}
 
+\section{Indices}
+\label{sec:retep:book:structure:preamble:index}
+The main alphabetical index has been created already so normally there is nothing required.
+However, you are not restricted to a single index.
+It is possible to create alternative indices dependent on the books requirements.
+For example, in this book we have multiple indices for different topics, for example one showing the colours defined and another the macros defined.
+
+\vref{ch:retep:book:index} covers Indices in full, however they are mentioned here as you would create new indices within the preamble with the \vrefSide{\programMacro{\textbackslash manageindex}}{sec:retep:book:index:new} macro.
+
 \clearpage
 \section{Page Layout}
 \label{sec:retep:book:structure:preamble:pageLayout}
@@ -105,7 +114,7 @@ This is described in full in \vref{src:macro:def:pagelayout} but \vref{lst:retep
     }
 \end{reteplst}
 
-Here:
+Here for each line in \vref{lst:retep:book:structure:preamble:pageLayout}:
 \begin{itemize}
 \item[\ref{lst:retep:book:structure:preamble:pageLayout:header:page}] Sets the page number to be in the upper corner of the header on both sides of the page
 \item[\ref{lst:retep:book:structure:preamble:pageLayout:header:mark}] Sets the mark to be that of the page next to the page number in the header. On left/even pages this is the current chapter name, whilst on right/odd pages the section name or the chapter if no section has been defined.
@@ -113,51 +122,3 @@ Here:
 \item[\ref{lst:retep:book:structure:preamble:pageLayout:header:ruled}] Indicates that a vertical rule should appear between the mark and the page number in the header.
 \item[\ref{lst:retep:book:structure:preamble:pageLayout:footer:ruled}] This is the same but for the footer. This is optional.
 \end{itemize}
-
-\clearpage
-\section{Creating Custom Indices}
-\label{sec:retep:book:structure:preamble:index}
-The main alphabetical index has been created already so normally there is nothing required.
-However you are not restricted to a single index.
-It is possible to create alternative indices dependent on the books requirements.
-For example, in this book we have multiple indices for different topics, for example one showing the colours defined and another the macros defined.
-
-\subsection{Creating a custom index}
-Creating a custom index is performed by the \vrefSide{\programMacro{textbackslash manageindex}}{src:macro:def:manageindex} macro run in the preamble of the document.
-You pass it a single parameter delimited by [~] and include one or more \texttt{make index=} entries defining the index.
-Each one of these takes two parameters, the name and the title of the index.
-
-Indices, once created, will automatically appear within the backmatter at the end of the book, in the order they were created.
-This is described in full in \vref{sec:retep:book:structure:backmatter:com}.
-
-\vref{lst:retep:book:structure:preamble:index:create} shows how to create a custom index called ``macros''.
-\begin{reteplst}[caption={Creating a custom index},label={lst:retep:book:structure:preamble:index:create}]
-    \manageindex[make index={macros}{Macro Index}]
-\end{reteplst}
-
-You can create more than one at the same time by separating them with a comma.
-\begin{reteplst}[caption={Creating multiple custom indices},label={lst:retep:book:structure:preamble:index:create2}]
-    \manageindex[
-        make index={colours}{Colour Index},
-        make index={macros}{Macro Index},
-    ]
-\end{reteplst}
-
-\clearpage
-\subsection{Using a custom index}
-
-These additional indices are named and when inserting entries into them then an extra parameter is provided to the normal \programMacro{textbackslash index} macro.
-
-\eg To insert an index entry titled ``This example'' into a custom index called ``myIndex'' then you would use:
-\begin{reteplst}
-    This example
-    \textbackslash index[myIndex]\{This example\}
-\end{reteplst}
-
-To insert an index entry into multiple indices, including the main one, just include a \programMacro{textbackslash index} macro for each one.
-\begin{reteplst}
-    This example
-    \textbackslash index[myIndex]\{This example\}
-    \textbackslash index[anotherIndex]\{This example\}
-    \textbackslash index\{This example\}
-\end{reteplst}

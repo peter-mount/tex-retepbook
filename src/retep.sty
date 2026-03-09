@@ -1922,13 +1922,13 @@ November\or December\fi\space\number\year}
 		%% Generate the infobox containing our content
 		\ifwidelayout
 			\infobox[][\retep@theorem@title]{%
-				\label{\retep@theorem@label@l}%
+				\cref@label[\retep@theorem@caption@t]{\retep@theorem@label@l}%
 				\usebox\theoremCap%
 			}%
 		\else
 			\marginnote[5mm]{\retep@theorem@title}
 			\infobox{%
-				\label{\retep@theorem@label@l}%
+				\cref@label[\retep@theorem@caption@t]{\retep@theorem@label@l}%
 				\usebox\theoremCap%
 			}%
 		\fi

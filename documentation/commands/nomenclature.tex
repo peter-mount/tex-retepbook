@@ -45,7 +45,7 @@ In the case of line~\ref{lst:retep:book:adv:nomenclature:bit} the symbol is math
 \section{Nomenclature groups}
 \label{sec:retep:book:adv:nomenclature:group}
 There are times when you need to group entries in the nomenclature together.
-For example, you might group mathematical entries together whilst other about computer programming into a secon.
+For example, you might group mathematical entries together whilst other about computer programming into a second.
 
 You can see an example of this in the nomenclature of this book where we have grouped entries for keys, listings \etc into separate groups.
 
@@ -79,8 +79,8 @@ This macro must appear in the book's preamble.
     }
 \end{reteplst}
 
-Here:
-\begin{programSynopList}
+Here, for each line in \vref{lst:retep:book:adv:nomenclature:group}:
+\begin{itemize}
     \item[\ref{lst:retep:book:adv:nomenclature:group:reset}] Resets the configuration, removing any previous configuration
     \item[\ref{lst:retep:book:adv:nomenclature:group:width}] Sets the width of the labels.
     The default is 1cm.
@@ -93,7 +93,7 @@ Here:
     If absent then the group takes the key as its value.
     \item[\ref{lst:retep:book:adv:nomenclature:group:suffix}] If present this text is inserted just after the group heading and before any entries.
     It is used to give some context on what the group is defining.
-\end{programSynopList}
+\end{itemize}
 
 \vref{sec:retep:book:adv:nomenclature:appendix} shows the actual nomenclature used in this book.
 \appendix[group=files,append={commands/nomenclature-appendix.tex}]

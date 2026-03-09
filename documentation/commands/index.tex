@@ -1,11 +1,84 @@
-\chapter{indices}
+\chapter{Indices}
 \label{ch:retep:book:index}
-
 Indices are handled just like any other \LaTeX{} book, with the \programMacro{\textbackslash index} macro.
+\index{index@\textbackslash index}\index[macros]{index@\textbackslash index}
 However, we extend how they are managed so that it is easy to add custom indices to the book as well as making them fit in with our styles.
 
+\section{Creating Custom Indices}
+\label{sec:retep:book:index:new}
+Creating a custom index is performed by the \vrefSide{\programMacro{\textbackslash manageindex}}{src:macro:def:manageindex} macro run in the preamble of the document.
+You pass it a single parameter delimited by [~] and include one or more \texttt{make index=} entries defining the index.
+Each one of these takes two parameters, the name and the title of the index.
+
+Indices, once created, will automatically appear within the backmatter at the end of the book, in the order they were created.
+This is described in full in \vref{sec:retep:book:structure:backmatter:com}.
+
+\vref{lst:retep:book:structure:preamble:index:create} shows how to create a custom index called ``macros''.
+\begin{reteplst}[caption={Creating a custom index},label={lst:retep:book:structure:preamble:index:create}]
+    \manageindex[make index={macros}{Macro Index}]
+\end{reteplst}
+
+You can create more than one at the same time by separating them with a comma.
+\begin{reteplst}[caption={Creating multiple custom indices},label={lst:retep:book:structure:preamble:index:create2}]
+    \manageindex[
+        make index={colours}{Colour Index},
+        make index={macros}{Macro Index},
+    ]
+\end{reteplst}
+
+\clearpagefit
+\section{Using a custom index}
+\label{sec:retep:book:index:use}
+These additional indices are named and when inserting entries into them then an extra parameter is provided to the normal \programMacro{textbackslash index} macro.
+
+\eg To insert an index entry titled ``This example'' into a custom index called ``myIndex'' then you would use:
+\begin{reteplst}
+    This example
+    \textbackslash index[myIndex]\{This example\}
+\end{reteplst}
+
+To insert an index entry into multiple indices, including the main one, just include a \programMacro{textbackslash index} macro for each one.
+\begin{reteplst}
+    This example
+    \textbackslash index[myIndex]\{This example\}
+    \textbackslash index[anotherIndex]\{This example\}
+    \textbackslash index\{This example\}
+\end{reteplst}
+
+\clearpagefit
+\section{Formatting the index in the backmatter}
+\label{sec:retep:book:index:fmt}
+We do provide an alternate format for the index which, when used with our custom \texttt{index.ist} file ensures that the index conforms to our layout and styling.
+
+This is almost identical to the normal styles, except that we include the group headings, so entries are grouped by the first letter of the top level.
+
+The important difference, however, is that we split page numbers and references like \programMacro{\textbackslash see} or \programMacro{\textbackslash seealso} so they always go after any page numbers.
+\index{see@\textbackslash see}\index[macros]{see@\textbackslash see}
+\index{seealso@\textbackslash seealso}\index[macros]{seealso@\textbackslash seealso}
+
+\clearpage
+\vref{fig:retep:book:index:fmt} shows a snippet of the index.
+
+The BBC~Micro entry shows it on page `332' followed by an ``\see{\textbackslash BBCMicro}'' entry.
+
+The difference here is that those two entries were declared in the reverse order and, in the normal index would appear as the see followed by the page number.
+
+Changing the order here makes the index cleaner, easier to read as the references\sidenote{references here are anything that prints something other than a page number like \programMacro{\textbackslash see} or \programMacro{\textbackslash seealso}} are inserted on their own line in the index.
+
+\begin{figure}[hb]
+    \caption{Example index}
+    \label{fig:retep:book:index:fmt}
+    \raggedright
+    \retepIdxItem{a}{BBC Basic}{\hyperxindexformat{\see{\textbackslash BBCBasic}}{285}}
+    \retepIdxItem{a}{BBC Micro}{\hyperxindexformat{\see{\textbackslash BBCMicro}}{284}\hyperpage{332}}
+    \retepIdxItem{a}{\textbackslash bbcCopyKey}{\hyperxindexformat{\indexdefinition}{334}}
+    \retepIdxItem{a}{bbcCursorBackground}{\hyperxindexformat{\indexdefinition}{325}}
+    \retepIdxItem{a}{\textbackslash bbcCursorDown}{\hyperxindexformat{\indexdefinition}{333}}
+    \retepIdxItem{a}{bbcCursorForeground}{\hyperxindexformat{\indexdefinition}{326}}
+    \retepIdxItem{a}{\textbackslash bbcCursorKey}{\hyperxindexformat{\indexdefinition}{333}}
+\end{figure}
 
 
 
-\vref{sec:retep:book:index:appendix} shows the actual nomenclature used in this book.
+\vref{sec:retep:book:index:appendix} describes the custom \texttt{index.ist} file we use for our indices.
 \appendix[group=files,append={commands/index-appendix.tex}]
