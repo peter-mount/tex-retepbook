@@ -2492,7 +2492,15 @@ November\or December\fi\space\number\year}
 		\let\label\retep@sect@label%
 	}
 	\def\retep@newlabel#1{%
-		\def\label##1{\cref@label[#1]{##1}}%
+%		\def\label##1{\cref@label[#1]{##1}}%
+		\RenewDocumentCommand{\label}{om}{%
+			\@retep@ifArgNotPresent{##1}{%
+				\cref@label[#1]{##2}%
+			}{%
+				\cref@label[##1]{##2}%
+			}%
+			\let\label\retep@sect@label%
+		}%
 	}
 	%% Set sectioning to use the given ids for chapter, section and subsection
 	\def\retep@sect@set#1#2#3{%
