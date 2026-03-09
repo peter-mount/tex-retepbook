@@ -1,0 +1,28 @@
+\chapter{Nomenclature}
+\label{ch:retep:book:adv:nomenclature}
+\index{\textbackslash nomenclature|indexdefinition}
+
+How often did you try to understand a theorem, equation or computer listing in a book, but just couldn't figure out what all those strange symbols were all about?
+This is what the nomenclature solves.
+The nomenclature is a list which appears in the frontmatter of the book describing the various symbols that appear in a book.
+
+Unlike the other lists like those for tables, listings \etc, I prefer this one at the beginning as it is visible to the new reader\sidenote{Providing the reader starts from the beginning} what they are before the reader gets to those symbols.
+\marginpostit{The Nomenclature is actually a type of Index, so its behaviour is similar.}
+
+Some example entries would look like:
+\begin{itemize}
+    \item[$1010_2$]Binary number, base 2
+    \item[$1234_8$]Octal number, base 8
+    \item[$1234_{10}$]Decimal number, base 10
+    \item[$12FE_{16}$]Hexadecimal number, base 16
+    \item[$\wedge$]Bitwise and
+    \item[$\barwedge$]Bitwise nand
+    \item[$\neg$]Bitwise Not / Negation
+ \end{itemize}
+
+The nomenclature is automatically included as part of the \vrefSide{frontmatter}{sec:retep:book:structure:frontmatter:nm}.
+
+\section{Adding a nomenclature entry}
+\label{sec:retep:book:adv:nomenclature:entry}
+You can add an entry into the nomenclature with the \programMacro{\textbackslash nomenclature} macro.
+Whenever this macro is invoked, it includes an entry into the nomenclature, so when \LaTeX{} performs its second pass the entry appears in the nomenclature.
