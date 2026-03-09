@@ -10,7 +10,7 @@ Unlike the other lists like those for tables, listings \etc, I prefer this one a
 \marginpostit{The Nomenclature is actually a type of Index, so its behaviour is similar.}
 
 Some example entries would look like:
-\begin{itemize}
+\begin{programSynopList}
     \item[$1010_2$]Binary number, base 2
     \item[$1234_8$]Octal number, base 8
     \item[$1234_{10}$]Decimal number, base 10
@@ -18,11 +18,82 @@ Some example entries would look like:
     \item[$\wedge$]Bitwise and
     \item[$\barwedge$]Bitwise nand
     \item[$\neg$]Bitwise Not / Negation
- \end{itemize}
+ \end{programSynopList}
 
 The nomenclature is automatically included as part of the \vrefSide{frontmatter}{sec:retep:book:structure:frontmatter:nm}.
 
+\clearpage
 \section{Adding a nomenclature entry}
 \label{sec:retep:book:adv:nomenclature:entry}
 You can add an entry into the nomenclature with the \programMacro{\textbackslash nomenclature} macro.
 Whenever this macro is invoked, it includes an entry into the nomenclature, so when \LaTeX{} performs its second pass the entry appears in the nomenclature.
+
+The macro accepts two mandatory parameters.
+The first is the symbol the entry represents, whilst the second the description.
+\vref{lst:retep:book:adv:nomenclature} shows a couple of examples.
+
+\begin{reteplst}[caption={Examples of nomenclature entries},label={lst:retep:book:adv:nomenclature}]
+    \nomenclature[bitAnd]{$\wedge$}{Bitwise and} (**\label{lst:retep:book:adv:nomenclature:bit}*)
+    \nomenclature{M}{Memory location or register}
+\end{reteplst}
+
+Line~\ref{lst:retep:book:adv:nomenclature:bit} shows the use of the optional parameter which provides the sort key for this entry.
+
+Normally a nomenclature would be sorted and grouped by the symbol, but this doesn't work well if the symbol is not plain text.
+In the case of line~\ref{lst:retep:book:adv:nomenclature:bit} the symbol is mathematical, so we give it a name for it to be sorted under.
+
+\section{Nomenclature groups}
+\label{sec:retep:book:adv:nomenclature:group}
+There are times when you need to group entries in the nomenclature together.
+For example, you might group mathematical entries together whilst other about computer programming into a secon.
+
+You can see an example of this in the nomenclature of this book where we have grouped entries for keys, listings \etc into separate groups.
+
+This is pretty simple to implement as the nomenclature is just a custom index.
+
+Here each group is actually a letter of the alphabet, so all we have to do is select a letter for each group, give them a custom title then ensure that each nomenclature entry has a sort key defined which starts with that letter.
+
+\vref{lst:retep:book:adv:nomenclature:g1} shows the changes to \vref{lst:retep:book:adv:nomenclature} to make those entries belong to a group.
+Here `q' is selected as that's what I use for the ``Synopsis function'' group in the nomenclature group in this book.
+
+\begin{reteplst}[caption={Examples of group nomenclature entries},label={lst:retep:book:adv:nomenclature:g1}]
+    \nomenclature[qBitAnd]{$\wedge$}{Bitwise and}
+    \nomenclature[qM]{M}{Memory location or register}
+\end{reteplst}
+
+Next we need to configure the groups.
+This is done with the \programMacro{\textbackslash nomenclconfig} macro which accepts a set of configuration keys.
+
+This macro must appear in the book's preamble.
+
+\begin{reteplst}[caption={Example of nomenclature group configuration},label={lst:retep:book:adv:nomenclature:group}]
+    \nomenclconfig{
+        reset,                  (**\label{lst:retep:book:adv:nomenclature:group:reset}*)
+        label width=2cm,        (**\label{lst:retep:book:adv:nomenclature:group:width}*)
+        group = {               (**\label{lst:retep:book:adv:nomenclature:group:group}*)
+            key		= Q,        (**\label{lst:retep:book:adv:nomenclature:group:key}*)
+            clear page,         (**\label{lst:retep:book:adv:nomenclature:group:clearpage}*)
+            label	= Synopsis Function,    (**\label{lst:retep:book:adv:nomenclature:group:label}*)
+            suffix	= {These appear within the \textbf{Function} section of a Synopsis.},(**\label{lst:retep:book:adv:nomenclature:group:suffix}*)
+        },
+    }
+\end{reteplst}
+
+Here:
+\begin{programSynopList}
+    \item[\ref{lst:retep:book:adv:nomenclature:group:reset}] Resets the configuration, removing any previous configuration
+    \item[\ref{lst:retep:book:adv:nomenclature:group:width}] Sets the width of the labels.
+    The default is 1cm.
+    \item[\ref{lst:retep:book:adv:nomenclature:group:group}] Contains the settings for an individual groupResets the configuration, removing any previous configuration \\
+    \item[\ref{lst:retep:book:adv:nomenclature:group:key}] The key, specifically an arabic letter between `A' and `Z' in upper case.
+    This must be the first configuration key in the groups configuration.
+    \item[\ref{lst:retep:book:adv:nomenclature:group:clearpage}] If present it causes the group to start a new page in the book.
+    This must be the first key after ``key''.
+    \item[\ref{lst:retep:book:adv:nomenclature:group:label}] This defines the title of the group.
+    If absent then the group takes the key as its value.
+    \item[\ref{lst:retep:book:adv:nomenclature:group:suffix}] If present this text is inserted just after the group heading and before any entries.
+    It is used to give some context on what the group is defining.
+\end{programSynopList}
+
+\vref{sec:retep:book:adv:nomenclature:appendix} shows the actual nomenclature used in this book.
+\appendix[group=files,append={commands/nomenclature-appendix.tex}]

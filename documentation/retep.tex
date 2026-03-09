@@ -16,7 +16,7 @@
 \date{\today}
 
 \bookCoverPage{%
-	retepGreen,
+	retep,
 	logo={\includegraphics[width=14cm]{../examples/maincover-fig1.pdf}},
 	front cover={\retepBookCover},
 }
@@ -45,6 +45,11 @@
 ]
 
 \begin{document}
+
+	\appendix[
+		declare group=main,
+		declare group=files,
+	]
 
 	\frontmatter[
 		dedication={\input{dedication}},
