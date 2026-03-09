@@ -1,18 +1,19 @@
-\chapter{Cover Page}
+\chapter{Cover pages}
 \label{ch:retep:book:adv:coverpage}
 \index{retepbook!\textbackslash bookCoverPage|indexdefinition}
 \index{\textbackslash bookCoverPage|indexdefinition}
 
 In the early days of books the main content was not protected by dirt with a cover.
 Protecting the book was done by the first page of the book, commonly known as the \emph{half-title}.
-Nowadays, this extra page exists before the main title page with abbreviated content\sidenote{I have seen some books include graphics on this page, \eg on one book about Beer it had a picture of a full pint glass}.
+Nowadays, this extra page exists before the main title page with just the title.
+
+In one book I have, the \emph{half-title} page has the title with a picture of a full pint of beer below it\sidesupercite{morrisseyPerfectPint}.
 
 As for the cover, these days this is usually distinct from the book content with either a paperback or hardback cover and dust cover.
 These are usually typeset separately from the book as they are independent of the books content.
+Within the \TeXLive{} environment there's packages to produce these covers as separate documents.
 
-With the \KOMAScript\ package, this is provided by the extratitle and frontispiece pages, which we use for that purpose.
-
-\section{PDF Books}
+\section{PDF book covers and \textbackslash bookCoverPage}
 \label{sec:retep:book:structure:coverpage:pdf}
 \index{PDF Books}
 With books published in PDF format, they don't have the luxury of a separate cover and it is common for authors to include the cover inside the PDF document.
@@ -20,17 +21,45 @@ With books published in PDF format, they don't have the luxury of a separate cov
 With \KOMAScript, authors use the extratitle page for the pseudo front cover.
 The downside of this is that we loose the extratitle page, especially if we want that to be present in a printed version of the book.
 
-To get around this, we provide the \vrefSide{\textbackslash bookCoverPage}{src:macro:def:bookCoverPage} macro which inserts\sidenote{This inserts 4 A5 pages or a single A4 sheet of paper to the books overall size} both a front and rear cover page.
+To get around this, we provide the \vrefSide{\programMacro{\textbackslash bookCoverPage}}{src:macro:def:bookCoverPage} macro which inserts\sidenote[][2mm]{This inserts 4 A5~pages or a single A4~sheet of paper to the books overall size} both a front and rear cover page.
 This includes the inside pages and does not affect the page numbering of the inner book.
 
 There are several styles available to choose from but, as these styles are all tikz pictures you can create your own.
 
 \section{Adding a cover page}
+\label{sec:retep:book:structure:coverpage:add}
 
-To add a coverpage is as simple as including the \textbackslash bookCoverPage macro in the books preamble:
+To add a coverpage is as simple as including the \programMacro{\textbackslash bookCoverPage} macro in the books preamble:
 \begin{reteplst}[caption={Basic book cover},label={retep:book:structure:coverpage:basic}]
     \bookCoverPage{%
-        lime,
+        retep,
         front cover={\retepBookCover},
     }
 \end{reteplst}
+
+Here we selected the retep colour scheme and the retepBook cover, \eg the cover used for all of my books.
+
+This macro accepts several keys.
+If any of these are not used then a blank page is inserted.
+All the macros share the same colour scheme for consistency.
+
+\subsection{Page selection keys}
+\label{subsec:retep:book:structure:coverpage:add:prim}
+These keys select a macro which is used to create each of the four pages created by the \programMacro{\textbackslash bookCoverPage} macro.
+
+\minisec{front cover}
+This sets a macro to create the front cover page.
+
+\minisec{front inside}
+This sets a macro to create the inside of the front cover page.
+
+\minisec{rear inside}
+This sets a macro to create the inside of the rear cover page.
+
+\minisec{rear cover}
+This sets a macro to create the rear cover page.
+
+\subsection{Configuration keys}
+\label{subsec:retep:book:structure:coverpage:add:cfg}
+
+The other configuration keys are
