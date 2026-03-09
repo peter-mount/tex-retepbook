@@ -1,0 +1,75 @@
+\chapter{Pagination}
+\label{ch:retep:book:pagination}
+The pagination macros enable you to manage when a page break occurs within the book.
+Many of these are the standard ones provided by either \LaTeX{} or \KOMAScript, but some are new or are modified slightly so in this chapter we cover all of them.
+
+When blank pages are inserted by any of these macros, they are blank unless the `blank pages' key in \vrefSide{\programMacro{\textbackslash mainmatter}}{sec:retep:book:structure:mainmatter:blankpages} has been set to style them.
+\index{mainmatter!blank pages}
+
+\clearpagefit
+\section{The standard macros}
+\label{sec:retep:book:pagination:standard}
+The standard \LaTeX{} and \KOMAScript{} macros are still available to start new pages:
+
+\subsection{\textbackslash clearpage}
+\label{subsec:retep:book:pagination:clearpage}
+\index{clearpage@\textbackslash clearpage}\index[macros]{clearpage@\textbackslash clearpage}
+Standard \LaTeX{} macro to starts a new page.
+
+\clearpagefit
+\subsection{\textbackslash cleardoubleoddpage}
+\label{subsec:retep:book:pagination:cleardoubleoddpage}
+\index{cleardoubleoddpage@\textbackslash cleardoubleoddpage}\index[macros]{cleardoubleoddpage@\textbackslash cleardoubleoddpage}
+Starts a new page ensuring the next page is odd, or on the recto side.
+If the next page is not odd then a blank page is inserted on the verso side.
+
+\clearpagefit
+\subsection{\textbackslash cleardoubleevenpage}
+\label{subsec:retep:book:pagination:cleardoubleevenpage}
+\index{cleardoubleevenpage@\textbackslash cleardoubleevenpage}\index[macros]{cleardoubleevenpage@\textbackslash cleardoubleevenpage}
+Starts a new page ensuring the next page is even, or on the verso side.
+If the next page is not even then a blank page is inserted on the recto side.
+
+\clearpagefit
+\subsection{\textbackslash cleardoublepage}
+\label{subsec:retep:book:pagination:cleardoublepage}
+\index{cleardoublepage@\textbackslash cleardoublepage}\index[macros]{cleardoublepage@\textbackslash cleardoublepage}
+\LaTeX{} standard macro which is the same as\programMacro{\textbackslash cleardoubleoddpage}.
+If the next page is not odd then a blank page is inserted on the verso side.
+
+\clearpagefit
+\section{\textbackslash clearpagefit}
+\label{sec:retep:book:pagination:clearpagefit}
+\index{clearpagefit@\textbackslash clearpagefit|indexdefinition}\index[macros]{clearpagefit@\textbackslash clearpagefit|indexdefinition}
+\index{clearpage@\textbackslash clearpage}\index[macros]{clearpage@\textbackslash clearpage}
+In addition to the standard macros, we provide the \programMacro{\textbackslash clearpagefit} macro which will start a new page using \programMacro{\textbackslash clearpage} if there is less than 10 lines remaining\sidenote{It's actually 10*\textbackslash baselineskip} on the page.
+
+This is useful before sectioning macros like \programMacro{\textbackslash section}, \programMacro{\textbackslash subsection} \etc to ensure we don't break a section needlessly.
+
+\vref{lst:retep:book:pagination:clearpagefit} shows how part of this section is written with the macro.
+We insert the it before the sectioning macro so if there isn't enough room then it starts on a new page.
+\begin{reteplst}[caption={clearpagefit example},label={lst:retep:book:pagination:clearpagefit}]
+    \clearpagefit
+    \section{clearpagefit}
+    \label{sec:retep:book:pagination:clearpagefit:example}
+    In addition to the standard macros, we provide the \programMacro{\textbackslash clearpagefit} macro which will start a new page using
+\end{reteplst}
+
+\clearpage
+\section{\textbackslash Needspace}
+\label{sec:retep:book:pagination:Needspace}
+\index{Needspace@\textbackslash Needspace}\index[macros]{Needspace@\textbackslash Needspace}
+The \programMacro{\textbackslash Needspace} macro is provided by the \textbf{needspace} package and will start a new page if the remaining amount of space on the page is less than the provided length.
+
+\vref{lst:retep:book:pagination:Needspace} shows the actual definition of \vrefSide{\programMacro{\textbackslash clearpagefit}}{sec:retep:book:pagination:clearpagefit} which actually implemented using the \programMacro{\textbackslash Needspace} macro.
+
+\begin{reteplst}[caption={Needspace and clearpagefit example},label={lst:retep:book:pagination:Needspace}]
+    \newcommand{\clearpagefit}{
+        \Needspace{10\baselineskip}
+    }
+\end{reteplst}
+
+In general the use of \programMacro{\textbackslash clearpagefit} is enough but there are times when using \programMacro{\textbackslash Needspace} directly is preferable.
+
+If you look at the Implementation part of this book, which is generated from the \Tex{} source, I use \programMacro{\textbackslash Needspace} directly.
+In some places it's using a figure less than the default amount, and in others larger -- depending on what is following.
