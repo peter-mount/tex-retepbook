@@ -43,7 +43,6 @@
 \RequirePackage{cabin}
 %% Post-It notes
 \RequirePackage{postit}
-\RequirePackage{wrapstuff}
 
 %% For footnotes, marginnotes and sidenotes
 \RequirePackage[section]{placeins} % Prevent floats to cross sections
@@ -1445,6 +1444,17 @@ November\or December\fi\space\number\year}
 
 %%CLEARPAGE
 %%SECTION PostIt notes
+
+%%STOPMACRO
+%%DEFENVIRONMENT compactSpacing
+%% This reduces the line spacing of its content to fit the font.
+%% This is used in cases where the content has too much spacing, like postit's
+\NewDocumentEnvironment{compactSpacing}{}
+%%BEGINENV
+{\begingroup\renewcommand{\baselinestretch}{0.75}\selectfont}
+%%ENDENV
+{\endgroup}
+
 %%STOPMACRO
 %%DEFMACRO \postit
 %%SYNOPSIS
@@ -1457,9 +1467,11 @@ November\or December\fi\space\number\year}
 %%END
 \newcommand\postit[2][]{%
 \hfill%
+\begin{compactSpacing}%
 \begin{PostItNote}[Render=tikz,Color=yellow,FontTitle={\normalfont\normalsize\bfseries},#1]%
-\normalfont\normalsize#2%
+\normalfont\normalsize\raggedright#2%
 \end{PostItNote}%
+\end{compactSpacing}%
 \hfill%
 }
 
@@ -1474,26 +1486,13 @@ November\or December\fi\space\number\year}
 %%         see \postit \marginpostit
 %%END
 \newcommand\marginpostit[2][]{%
-	\begin{marginfigure}%
-		\begin{PostItNote}[Render=tikz,Color=yellow,Width=\margintikzwidth,FontTitle={\normalfont\footnotesize\bfseries},#1]%
-			\normalfont\footnotesize\raggedright#2%
-		\end{PostItNote}%
-	\end{marginfigure}%
-}
-
-%%CLEARPAGE
-%%STOPMACRO
-%%DEFMACRO \wrappedpostit
-%%SYNOPSIS
-%% description Inserts a PostIt note into the page body.
-%%        note This only works with plain text. Environments like itemize will break.
-%%      syntax \wrappedpostit[options]{content}
-%%      option {options} Optional options to configure the postit
-%%      option {content} of the note
-%%         see \postit
-%%END
-\newcommand\wrappedpostit[2][]{%
-\begin{wrapit}[r]\postit[#1]{#2}\end{wrapit}%
+\begin{marginfigure}%
+\begin{compactSpacing}%
+\begin{PostItNote}[Render=tikz,Color=yellow,Width=\margintikzwidth,FontTitle={\normalfont\footnotesize\bfseries},#1]%
+\normalfont\footnotesize\raggedright#2%
+\end{PostItNote}%
+\end{compactSpacing}%
+\end{marginfigure}%
 }
 
 %%CLEARPAGE
