@@ -9,7 +9,7 @@ These citations are managed by external applications like \BibLaTeX\sidesupercit
 The entries for the two citations above are in the \texttt{main.bib} file in this repository.
 \vref{lst::retep:citations@main.bib} shows some entries in that file.
 
-\begin{reteplst}[caption={Example citation definitions},label={lst::retep:citations@main.bib}]
+\begin{reteplst}[caption={Example citation definitions},label=lst::retep:citations@main.bib]
     @online{pgftikz,
         title = {PGF-TikZ},
         date = {2025-08-29},
@@ -46,7 +46,7 @@ It produces a citation number which is in superscript at the place it's inserted
 
 For example, to cite biber\sidesupercite{biber} we used the macro as \vref{lst:retep:citations:sidesupercite} shows.
 
-\begin{reteplst}[caption={Basic usage of sitesupercite},label={lst:retep:citations:sidesupercite}]
+\begin{reteplst}[caption={Basic usage of sitesupercite},label=lst:retep:citations:sidesupercite]
     to cite biber\sidesupercite{biber} we used
 \end{reteplst}
 
@@ -59,7 +59,7 @@ The purpose of this is to add context to the citation.
 \eg to include the page number being referred to for this specific citation.
 
 For example, to cite page 55 in the biber\sidesupercite[][p.55]{biber} documentation then \vref{lst:retep:citations:sidesupercite:postnote} shows how we did this.
-\begin{reteplst}[caption={Basic usage of sitesupercite},label={lst:retep:citations:sidesupercite:postnote}]
+\begin{reteplst}[caption={Basic usage of sitesupercite},label=lst:retep:citations:sidesupercite:postnote]
     to cite page 55 in the biber\sidesupercite[][p.55]{biber} documentation
 \end{reteplst}
 
@@ -74,7 +74,7 @@ It is identical to \programMacro{\textbackslash sidesupercite} except that the c
 For example, to cite biber\sidecite{biber} we used the macro as \vref{lst:retep:citations:sidecite} shows.
 You can clearly see the difference in the previous sentence.
 
-\begin{reteplst}[caption={Basic usage of sitesupercite},label={lst:retep:citations:sidecite}]
+\begin{reteplst}[caption={Basic usage of sitesupercite},label=lst:retep:citations:sidecite]
     to cite biber\sidecite{biber} we used
 \end{reteplst}
 
@@ -88,7 +88,7 @@ The similarities also apply to the two optional parameters, which are identical 
 The \programMacro{\textbackslash inlinecite} macro inserts a citation into the location where the macro executes.
 
 For example, we cite biber and get \inlinecite{biber} included in the same paragraph.
-\begin{reteplst}[caption={Basic usage of inlinecite},label={lst:retep:citations:inlinecite}]
+\begin{reteplst}[caption={Basic usage of inlinecite},label=lst:retep:citations:inlinecite]
     we cite biber and get \inlinecite{biber}.
 \end{reteplst}
 
@@ -97,7 +97,7 @@ In \vref{sec:retep:book:figures:figure} we included a margin note mentioning whe
 In this instance we used \programMacro{\textbackslash inlinecite} inside an existing marginnote.
 \index{marginnote@\textbackslash marginnote}
 \index[macros]{marginnote@\textbackslash marginnote}
-\begin{reteplst}[caption={Use of inlinecite in a marginnote},label={lst:retep:citations:inlinecite:margin}]
+\begin{reteplst}[caption={Use of inlinecite in a marginnote},label=lst:retep:citations:inlinecite:margin]
     \marginnote{from the PGF/TikZ manual\\\inlinecite[p. 48]{pgftikz}}
 \end{reteplst}
 The \emph{p. 48} in the macro is like the others, it is appended to the citation, in this instance it refers to page 48.

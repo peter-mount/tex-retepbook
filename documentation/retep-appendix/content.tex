@@ -20,7 +20,7 @@ Here the file retep-paper/available-styles.tex gets added to the list of appendi
 This is actually how Appendix \vref{ch:retep:paper:styles} is included within this book.
 
 \begin{reteplst}[caption={Example of \textbackslash appendix},
-	label={retep:appendix:add:example}]
+	label=retep:appendix:add:example]
 	\appendix[append={retep-paper/available-styles.tex}]
 \end{reteplst}
 
@@ -30,7 +30,7 @@ This is actually how Appendix \vref{ch:retep:paper:styles} is included within th
 When you want to output the appendices, you issue the insert command within the macro.
 When you do this, the appendices are inserted at that point
 \begin{reteplst}[caption={Inserting the Appendices into the document},
-	label={retep:appendix:insert:example}]
+	label=retep:appendix:insert:example]
 	\appendix[insert]
 \end{reteplst}
 
@@ -43,13 +43,13 @@ By default, when the appendices are included in the document, then a part is inc
 
 This can be disabled by setting \textbf{show part=false}:
 \begin{reteplst}[caption={Inserting the Appendices into the document},
-	label={retep:appendix:part:example}]
+	label=retep:appendix:part:example]
 	\appendix[show part=false]
 \end{reteplst}
 
 However, if you do want the part to be included but to change the title, then use \textbf{part title} instead.
 \begin{reteplst}[caption={Inserting the Appendices into the document},
-	label={retep:appendix:part:example:2}]
+	label=retep:appendix:part:example:2]
 	\appendix[part title={Appendices}]
 \end{reteplst}
 
@@ -70,7 +70,7 @@ In normal use, appendices are inserted into the document in the order they are d
 If you want to ensure that a group, or groups are always first or in a specific order, you can do so with the declare group command, as shown in listing \vref{retep:appendixgroup:declare:example}.
 
 \begin{reteplst}[caption={Predeclaring an appendix group},
-	label={retep:appendixgroup:declare:example}]
+	label=retep:appendixgroup:declare:example]
 	\appendix[declare group=mygroup]
 \end{reteplst}
 

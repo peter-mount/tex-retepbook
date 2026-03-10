@@ -8,7 +8,7 @@ This must always begin with selecting the document class, then include the requi
 
 \vref{lst:retep:book:structure:preamble} shows a minimal book preamble.
 
-\begin{reteplst}[caption={Basic document preamble},label={lst:retep:book:structure:preamble}]
+\begin{reteplst}[caption={Basic document preamble},label=lst:retep:book:structure:preamble]
     \documentclass{retepbook}[a5paper] (**\label{lst:retep:book:structure:preamble:class}*)
 
     \title{The retepBook \LaTeX\xspace Document Class} (**\label{lst:retep:book:structure:preamble:title}*)
@@ -76,7 +76,7 @@ This file needs to be registered within the preamble.
 
 In \vref{lst:retep:book:structure:preamble:bibliography} we include the file \texttt{main.bib}\index{main.bib} from the same directory containing the root .tex file.
 
-\begin{reteplst}[caption={Including Bibliography file},label={lst:retep:book:structure:preamble:bibliography}]
+\begin{reteplst}[caption={Including Bibliography file},label=lst:retep:book:structure:preamble:bibliography]
     % Bibliography file
     \addbibresource{main.bib}
 \end{reteplst}
@@ -103,7 +103,7 @@ This is where the page headers and footers are defined.
 
 This is described in full in \vref{src:macro:def:pagelayout} but \vref{lst:retep:book:structure:preamble:pageLayout} shows what this document uses.
 
-\begin{reteplst}[caption={Page layout settings for this document},label={lst:retep:book:structure:preamble:pageLayout}]
+\begin{reteplst}[caption={Page layout settings for this document},label=lst:retep:book:structure:preamble:pageLayout]
     \definePageLayout{
         header/page number, (**\label{lst:retep:book:structure:preamble:pageLayout:header:page}*)
         header/page mark, (**\label{lst:retep:book:structure:preamble:pageLayout:header:mark}*)

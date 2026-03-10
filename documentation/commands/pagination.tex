@@ -48,7 +48,7 @@ This is useful before sectioning macros like \programMacro{\textbackslash sectio
 
 \vref{lst:retep:book:pagination:clearpagefit} shows how part of this section is written with the macro.
 We insert the it before the sectioning macro so if there isn't enough room then it starts on a new page.
-\begin{reteplst}[caption={clearpagefit example},label={lst:retep:book:pagination:clearpagefit}]
+\begin{reteplst}[caption={clearpagefit example},label=lst:retep:book:pagination:clearpagefit]
     \clearpagefit
     \section{clearpagefit}
     \label{sec:retep:book:pagination:clearpagefit:example}
@@ -63,7 +63,7 @@ The \programMacro{\textbackslash Needspace} macro is provided by the \textbf{nee
 
 \vref{lst:retep:book:pagination:Needspace} shows the actual definition of \vrefSide{\programMacro{\textbackslash clearpagefit}}{sec:retep:book:pagination:clearpagefit} which actually implemented using the \programMacro{\textbackslash Needspace} macro.
 
-\begin{reteplst}[caption={Needspace and clearpagefit example},label={lst:retep:book:pagination:Needspace}]
+\begin{reteplst}[caption={Needspace and clearpagefit example},label=lst:retep:book:pagination:Needspace]
     \newcommand{\clearpagefit}{
         \Needspace{10\baselineskip}
     }

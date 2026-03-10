@@ -26,7 +26,7 @@ You can change the order of these, however if they are not manually inserted the
 Table \vref{tab:retep:book:structure:backmatter:keys} lists the available keys, whilst Listing \vref{lst:retep:book:structure:backmatter:example} shows a simple example of the backmatter.
 
 \begin{reteplst}[caption={Example of \textbackslash backmatter},
-	label={lst:retep:book:structure:backmatter:example}]
+	label=lst:retep:book:structure:backmatter:example]
 	\backmatter[
 		blank pages=ruled titled,
 	]
@@ -51,7 +51,7 @@ You can change that with the \programKey{part/title} key.
 
 \vref{lst:retep:book:structure:backmatter:part} shows how this works.
 
-\begin{reteplst}[caption={Example of forcing a part before the backmatter},label={lst:retep:book:structure:backmatter:part}]
+\begin{reteplst}[caption={Example of forcing a part before the backmatter},label=lst:retep:book:structure:backmatter:part]
 	\backmatter[part/show,part/title={The Backmatter}]
 \end{reteplst}
 
@@ -148,15 +148,15 @@ When the \vrefSide{cover page}{ch:retep:book:adv:coverpage} is included, the fir
 This key takes a style name to use for the extra pages.
 I tend to use ``ruled titled'' so we have lined pages at the end with the title ``Notes'' in bold at the top.
 
-\begin{reteplst}[caption={Example of forcing a part before the backmatter},label={lst:retep:book:structure:backmatter:pp}]
+\begin{reteplst}[caption={Example of forcing a part before the backmatter},label=lst:retep:book:structure:backmatter:pp]
 	\backmatter[ pad pages=ruled titled ]
 \end{reteplst}
 
 %\clearpage
 \section{Example}
-\label{sec:retep:book:structure:backmatter:example}
+\label{sec:retep:book:structure:backmatter:example2}
 
-\begin{reteplst}[caption={Example backmatter},label={lst:retep:book:structure:backmatter:example}]
+\begin{reteplst}[caption={Example backmatter},label=lst:retep:book:structure:backmatter:example2]
 	\backmatter[
 		blank pages=intentionally blank,
 		lot,

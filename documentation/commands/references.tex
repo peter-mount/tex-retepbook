@@ -24,7 +24,7 @@ If the target reference is on the same page then this macro does nothing.
 
 \eg This link to \vrefSide{marginnote}{sec:retep:margin-notes:margin:plain}.
 
-\begin{reteplst}[caption={Example of vrefSide},label={lst:retep:refs:vrefSide}]
+\begin{reteplst}[caption={Example of vrefSide},label=lst:retep:refs:vrefSide]
     \eg This link to \vrefSide{marginnote}{sec:retep:margin-notes:margin:plain}.
 \end{reteplst}
 
@@ -40,7 +40,7 @@ If the target reference is on the same page then this macro does nothing.
 
 \eg This link to \vrefSidePlain{marginnote}{sec:retep:margin-notes:margin:plain}.
 
-\begin{reteplst}[caption={Example of vrefSidePlain},label={lst:retep:refs:vrefSidePlain}]
+\begin{reteplst}[caption={Example of vrefSidePlain},label=lst:retep:refs:vrefSidePlain]
     \eg This link to \vrefSidePlain{marginnote}{sec:retep:margin-notes:margin:plain}.
 \end{reteplst}
 
@@ -53,7 +53,7 @@ The \programMacro{\textbackslash vrefMargin} macro is identical to \programMacro
 
 \eg This link to \vrefMargin{marginnote}{sec:retep:margin-notes:margin:plain}.
 
-\begin{reteplst}[caption={Example of vrefMargin},label={lst:retep:refs:vrefMargin}]
+\begin{reteplst}[caption={Example of vrefMargin},label=lst:retep:refs:vrefMargin]
     \eg This link to \vrefMargin{marginnote}{sec:retep:margin-notes:margin:plain}.
 \end{reteplst}
 
@@ -67,7 +67,7 @@ The \programMacro{\textbackslash vrefMarginPlain} macro is identical to \program
 
 \eg This link to \vrefMarginPlain{marginnote}{sec:retep:margin-notes:margin:plain}.
 
-\begin{reteplst}[caption={Example of vrefMarginPlain},label={lst:retep:refs:vrefMarginPlain}]
+\begin{reteplst}[caption={Example of vrefMarginPlain},label=lst:retep:refs:vrefMarginPlain]
     \eg This link to \vrefMarginPlain{marginnote}{sec:retep:margin-notes:margin:plain}.
 \end{reteplst}
 
@@ -105,7 +105,7 @@ If not the false parameter.
 \eg \programMacro{\textbackslash vrefMarginPlain} \vpagerefsamepage{sec:retep:refs:vrefMarginPlain}{on this page}{not on this page}.
 \programMacro{\textbackslash vpageref} \vpagerefsamepage{sec:retep:refs:vpageref}{on this page}{not on this page}.
 
-\begin{reteplst}[caption={Example of vpagerefsamepage},label={lst:retep:refs:vpagerefsamepage}]
+\begin{reteplst}[caption={Example of vpagerefsamepage},label=lst:retep:refs:vpagerefsamepage]
     \eg \programMacro{\textbackslash vrefMarginPlain} \vpagerefsamepage{sec:retep:refs:vrefMarginPlain}{on this page}{not on this page}.
     \programMacro{\textbackslash vpageref} \vpagerefsamepage{sec:retep:refs:vpageref}{on this page}{not on this page}.
 \end{reteplst}
@@ -135,7 +135,7 @@ If it does not exist then the false code is executed.
 
 \eg The reference \texttt{this:does:not:exist} \ifvrefdefined{this:does:not:exist}{exists}{does not exist}.
 
-\begin{reteplst}[caption={Example of ifvrefdefined},label={lst:retep:refs:ifvrefdefined}]
+\begin{reteplst}[caption={Example of ifvrefdefined},label=lst:retep:refs:ifvrefdefined]
     \eg The reference \texttt{this:does:not:exist}
     \ifvrefdefined{this:does:not:exist}
         {exists}

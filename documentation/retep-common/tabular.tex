@@ -16,7 +16,7 @@ This macro begins a tabular environment. However, the regular tabular cannot tak
 This macro gets around this limitation by using a trick that I found in CircuiTikZ\sidesupercite{texliveCircuiTikZ}.
 
 Listing \vref{retep:math:retepTabular:src} shows the source with the trick:
-\begin{reteplst}[caption={retepTabular source},label={retep:math:retepTabular:src}]
+\begin{reteplst}[caption={retepTabular source},label=retep:math:retepTabular:src]
 	\def\retepTabular#1{%
 		\def\@retep@temp@tabular@x{\tabular}%
 		\expandafter\@retep@temp@tabular@x\expandafter{#1}%

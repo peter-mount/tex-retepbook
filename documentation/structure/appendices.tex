@@ -33,14 +33,14 @@ This is the most common form of an appendix.
 
 To insert, you simply create a .tex file containing just the appendix and then insert it with the \programMacro{textbackslash appendix}.
 \vref{lst:retep:book:structure:appendices:normal} shows an example of inserting an appendix.
-\begin{reteplst}[caption={Inserting a normal Appendix},label={lst:retep:book:structure:appendices:normal}]
+\begin{reteplst}[caption={Inserting a normal Appendix},label=lst:retep:book:structure:appendices:normal]
     \appendix[append={myappendix.tex}]
 \end{reteplst}
 
 When the appendices are finally included into the book they will be inserted in the same sequence they were inserted here.
 
 Here the \texttt{myappendix.tex} file would look like:
-\begin{reteplst}[caption={Example appendix},label={lst:retep:book:structure:appendices:normal:ex}]
+\begin{reteplst}[caption={Example appendix},label=lst:retep:book:structure:appendices:normal:ex]
     \chapter{My Appendix}
     This is an example appendix
 \end{reteplst}
@@ -55,7 +55,7 @@ By default, when an appendix is inserted it is actually inserted into the group 
 You can set an alternate group name at the same time.
 \vref{lst:retep:book:structure:appendices:group} shows adding an appendix to an alternate group.
 
-\begin{reteplst}[caption={Inserting a normal Appendix into a custom group},label={lst:retep:book:structure:appendices:group}]
+\begin{reteplst}[caption={Inserting a normal Appendix into a custom group},label=lst:retep:book:structure:appendices:group]
     \appendix[group=mygroup, append={myappendix.tex}]
 \end{reteplst}
 
@@ -70,7 +70,7 @@ If you need to enforce the order, you need to declare the groups before they are
 \vref{lst:retep:book:structure:appendices:declaregroup} declares three groups.
 When the appendices are included in the book then these groups will be first and in this order.
 Any additional groups created\sidenote{The default ``main'' group is actually created on first use so unless you declare it here then it will appear as if it was any other group} will then follow.
-\begin{reteplst}[caption={Example of declaring appendix groups in the preamble},label={lst:retep:book:structure:appendices:declaregroup}]
+\begin{reteplst}[caption={Example of declaring appendix groups in the preamble},label=lst:retep:book:structure:appendices:declaregroup]
     \appendix[
         declare group=mygroup,
         declare group=ports,

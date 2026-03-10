@@ -32,7 +32,7 @@ The macro accepts two mandatory parameters.
 The first is the symbol the entry represents, whilst the second the description.
 \vref{lst:retep:book:adv:nomenclature} shows a couple of examples.
 
-\begin{reteplst}[caption={Examples of nomenclature entries},label={lst:retep:book:adv:nomenclature}]
+\begin{reteplst}[caption={Examples of nomenclature entries},label=lst:retep:book:adv:nomenclature]
     \nomenclature[bitAnd]{$\wedge$}{Bitwise and} (**\label{lst:retep:book:adv:nomenclature:bit}*)
     \nomenclature{M}{Memory location or register}
 \end{reteplst}
@@ -56,7 +56,7 @@ Here each group is actually a letter of the alphabet, so all we have to do is se
 \vref{lst:retep:book:adv:nomenclature:g1} shows the changes to \vref{lst:retep:book:adv:nomenclature} to make those entries belong to a group.
 Here `q' is selected as that's what I use for the ``Synopsis function'' group in the nomenclature group in this book.
 
-\begin{reteplst}[caption={Examples of group nomenclature entries},label={lst:retep:book:adv:nomenclature:g1}]
+\begin{reteplst}[caption={Examples of group nomenclature entries},label=lst:retep:book:adv:nomenclature:g1]
     \nomenclature[qBitAnd]{$\wedge$}{Bitwise and}
     \nomenclature[qM]{M}{Memory location or register}
 \end{reteplst}
@@ -66,7 +66,7 @@ This is done with the \programMacro{\textbackslash nomenclconfig} macro which ac
 
 This macro must appear in the book's preamble.
 
-\begin{reteplst}[caption={Example of nomenclature group configuration},label={lst:retep:book:adv:nomenclature:group}]
+\begin{reteplst}[caption={Example of nomenclature group configuration},label=lst:retep:book:adv:nomenclature:group]
     \nomenclconfig{
         reset,                  (**\label{lst:retep:book:adv:nomenclature:group:reset}*)
         label width=2cm,        (**\label{lst:retep:book:adv:nomenclature:group:width}*)

@@ -22,7 +22,7 @@ Known as the Half-title or bastard title, it is the page just before the main ti
 In this class this is handled by the \programKey{extratitle} key which sets the macro to use to generate the half-title page.
 By default, this includes a standard half-title page which is shown in \vref{lst::retep:book:structure:frontmatter:fm:extratitle}.
 
-\begin{reteplst}[caption={Default half-title page},label={lst::retep:book:structure:frontmatter:fm:extratitle}]
+\begin{reteplst}[caption={Default half-title page},label=lst::retep:book:structure:frontmatter:fm:extratitle]
 	\def\exampleExtraTitle{
 		\vspace*{4\baselineskip}
 		\begin{center}
@@ -79,7 +79,7 @@ The page will be included in the Table of Contents.
 This can be raw content, although I prefer to set the dedication in it's own \TeX file and input it within the key.
 \vref{lst:retep:book:structure:frontmatter:fm:dedication} shows this where the dedication is in the file \texttt{dedication.tex} in the same directory as the books .tex file.
 
-\begin{reteplst}[caption={Including a dedication page from a separate .tex file},label={lst:retep:book:structure:frontmatter:fm:dedication}]
+\begin{reteplst}[caption={Including a dedication page from a separate .tex file},label=lst:retep:book:structure:frontmatter:fm:dedication]
 	\frontmatter[
 		dedication={\input{dedication}},
 	]
@@ -87,7 +87,7 @@ This can be raw content, although I prefer to set the dedication in it's own \Te
 
 The following are some examples of a dedication page.
 
-\begin{reteplst}[caption={Example dedication page - Coding},label={lst:retep:book:structure:frontmatter:fm:dedication:example1}]
+\begin{reteplst}[caption={Example dedication page - Coding},label=lst:retep:book:structure:frontmatter:fm:dedication:example1]
 	\large Always code as if the person who ends up\\
 	maintaining your code will be a violent psychopath\dots\\[0.75\baselineskip]
 	who knows where you live.
@@ -96,7 +96,7 @@ The following are some examples of a dedication page.
 	\end{flushright}
 \end{reteplst}
 
-\begin{reteplst}[caption={Example dedication page - Blade Runner},label={lst:retep:book:structure:frontmatter:fm:dedication:example1}]
+\begin{reteplst}[caption={Example dedication page - Blade Runner},label=lst:retep:book:structure:frontmatter:fm:dedication:example2]
 	\large I've seen things you people wouldn't believe.\\
 	Attack ships on fire off shoulder of Orion.\\
 	I watched C-beams glitter in the dark near the Tannh\"auser Gate.\\
@@ -122,7 +122,7 @@ The preface will be included in the main Table of Contents with it's title.
 
 \vref{lst:retep:book:structure:frontmatter:fm:preface} shows an example of including both preface and acknowledgements pages.
 
-\begin{reteplst}[caption={Including preface and acknowledgements to a book},label={lst:retep:book:structure:frontmatter:fm:preface}]
+\begin{reteplst}[caption={Including preface and acknowledgements to a book},label=lst:retep:book:structure:frontmatter:fm:preface]
 	\frontmatter[
 		titled preface={Preface}{\input{preface}},
 		titled preface={Acknowledgements}{\input{acknowledgements}}
@@ -172,7 +172,7 @@ The available styles are listed in \vref{tab:retep:paper:styles:list}.
 
 \vref{lst:retep:book:structure:frontmatter:blankpages} shows an example where we show the text ``Intentionally blank'' on the blank pages.
 
-\begin{reteplst}[caption={Example of blank pages in frontmatter},label={lst:retep:book:structure:frontmatter:blankpages}]
+\begin{reteplst}[caption={Example of blank pages in frontmatter},label=lst:retep:book:structure:frontmatter:blankpages]
 	\frontmatter[
 		blank pages=intentionally blank,
 	]
@@ -185,7 +185,7 @@ Listing \vref{lst:retep:book:structure:frontmatter:example} shows a fairly compl
 
 \begin{reteplst}[
 	caption={Example of \textbackslash frontmatter},
-	label={lst:retep:book:structure:frontmatter:example}]
+	label=lst:retep:book:structure:frontmatter:example]
 	\frontmatter[
 		dedication={\input{dedication}},
 		blank pages=intentionally blank,
