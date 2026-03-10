@@ -30,7 +30,7 @@ There are several styles available to choose from but, as these styles are all t
 \label{sec:retep:book:structure:coverpage:add}
 
 To add a coverpage is as simple as including the \programMacro{\textbackslash bookCoverPage} macro in the books preamble:
-\begin{reteplst}[caption={Basic book cover},label={retep:book:structure:coverpage:basic}]
+\begin{reteplst}[caption={Basic book cover},label=retep:book:structure:coverpage:basic]
     \bookCoverPage{%
         retep,
         front cover={\retepBookCover},
@@ -39,27 +39,77 @@ To add a coverpage is as simple as including the \programMacro{\textbackslash bo
 
 Here we selected the retep colour scheme and the retepBook cover, \eg the cover used for all of my books.
 
-This macro accepts several keys.
-If any of these are not used then a blank page is inserted.
-All the macros share the same colour scheme for consistency.
+\section{Configuration keys}
+\label{sec:retep:book:structure:coverpage:add:cfg}
+The \programMacro{\textbackslash bookCoverPage} macro accepts a set of configuration keys.
+The keys are split into three types: Cover type, Colour scheme, Options and Styles.
 
-\subsection{Page selection keys}
-\label{subsec:retep:book:structure:coverpage:add:prim}
-These keys select a macro which is used to create each of the four pages created by the \programMacro{\textbackslash bookCoverPage} macro.
+\subsection{Cover type}
+\label{subsec:retep:book:structure:coverpage:key:type}
 
-\minisec{front cover}
-This sets a macro to create the front cover page.
+\subsubsection{Cover selection keys}
+The \programKey{front cover} and \programKey{rear cover} keys select a macro which is used to create the front and rear outer pages.
+These are the very first and last physical page in the book.
 
-\minisec{front inside}
-This sets a macro to create the inside of the front cover page.
+If any of these are absent then a blank page is used in its place.
 
-\minisec{rear inside}
-This sets a macro to create the inside of the rear cover page.
+\subsubsection{Inside Cover selection keys}
+Normally the inside pages of the two covers are blank, but the \programKey{front inside} and \programKey{rear inside} keys allow you to place content on those pages if you want.
+The default is to use the same background colour as the covers.
+\clearpage
+Most books I've come across have blank pages here but not all.
+The CAMRA Good Beer Guide\sidesupercite{camraGoodBeerGuide} uses the front inside page with a how to use this guide whilst the rear inside cover is a map of the United Kingdom.
 
-\minisec{rear cover}
-This sets a macro to create the rear cover page.
+\clearpagefit
+\subsection{Colour scheme}
+\label{subsec:retep:book:structure:coverpage:key:scheme}
+These keys are used by all cover styles to define the overall colour scheme for the pages.
 
-\subsection{Configuration keys}
-\label{subsec:retep:book:structure:coverpage:add:cfg}
+\programKey{background} sets the colour of the page background.\marginnote{\colorSample{white} Default: white}
+Think of this as the colour of the paper being printed on.
 
-The other configuration keys are
+\programKey{text color} sets the colour of the text on the page.\marginnote{\colorSample{black} Default: black}
+
+\programKey{text background} sets the text background when not the page background.\marginnote{\colorSample{white} Default: white}
+
+For styles which use a logo:
+
+\programKey{logo color} sets the colour of text in the logo.\marginnote{\colorSample{black} Default: black}
+
+\programKey{logo background} sets the background of the logo.\marginnote{\colorSample{white} Default: white}
+
+For styles which use a spine:
+
+\programKey{spine color} sets the colour of text in the spine.\marginnote{\colorSample{black} Default: black}
+
+\programKey{spine background} sets the background of the spine.\marginnote{\colorSample{white} Default: white}
+
+\clearpagefit
+\subsection{Options}
+\label{subsec:retep:book:structure:coverpage:key:opts}
+
+\clearpagefit
+\subsection{Styles}
+\label{subsec:retep:book:structure:coverpage:key:styles}
+The styles are a set of pgfkeys styles with predefined colours which work well together.
+\vref{tab:retep:book:structure:coverpage:key:styles} shows all the provided styles.
+
+\begin{landscape}
+\begin{table*}[h!]
+    \caption{Cover page styles}
+    \label{tab:retep:book:structure:coverpage:key:styles}
+    \begin{tabular}{lllllll}
+        \toprule
+        \multirow{2}{*}{Style}  & \multicolumn{2}{c}{} & \multicolumn{2}{c}{Logo}   & \multicolumn{2}{c}{Spine} \\
+                                & color & background   & color & background         & color & background        \\ \midrule
+        light blue              & \colorSample{black} black & \colorSample{coverLightBlue} coverLightBlue & \colorSample{black} black & \colorSample{white} white & \colorSample{black} black & \colorSample{coverLightBlue} coverLightBlue \\
+        blue                    & \colorSample{}  & \colorSample{}  & \colorSample{}  & \colorSample{}  & \colorSample{}  & \colorSample{}  \\
+        red                     & \colorSample{}  & \colorSample{}  & \colorSample{}  & \colorSample{}  & \colorSample{}  & \colorSample{}  \\
+        green                   & \colorSample{}  & \colorSample{}  & \colorSample{}  & \colorSample{}  & \colorSample{}  & \colorSample{}  \\
+        lime                    & \colorSample{}  & \colorSample{}  & \colorSample{}  & \colorSample{}  & \colorSample{}  & \colorSample{}  \\
+        plain                   & \colorSample{}  & \colorSample{}  & \colorSample{}  & \colorSample{}  & \colorSample{}  & \colorSample{}  \\
+        retep                   & \colorSample{}  & \colorSample{}  & \colorSample{}  & \colorSample{}  & \colorSample{}  & \colorSample{}  \\
+        \bottomrule
+    \end{tabular}
+\end{table*}
+\end{landscape}
