@@ -19,6 +19,7 @@
 \RequirePackage{afterpage} % Run commands after specific pages
 \RequirePackage[splitindex]{imakeidx} % For the index; must be loaded before the 'caption' and 'hyperref' packages
 \RequirePackage{varioref} % For the cross-references; must be loaded before the 'hyperref' and 'cleveref' packages
+\RequirePackage{lscapeenhanced}% For landscape
 %% Make some packages compatible with KOMAScript
 \AtEndPreamble{\RequirePackage{scrhack}}
 
@@ -441,6 +442,33 @@
 %%ENDENV
 {%
 	\end{addmargin}%
+}
+
+%%CLEARPAGE
+%%SUBSECTION Landscape
+%%STOPMACRO
+%%DEFENVIRONMENT landscape
+%% Environment for landscape pages.
+%% These are all in the wide layout so starts a new page.
+%% If the current layout is margin then this will also start a new page when the environment ends.
+\let\retep@landscape@beg@orig\landscape
+\let\retep@landscape@end@orig\endlandscape
+\def\landscape{
+	\ifwidelayout
+		\def\endlandscape{
+			\clearpage%
+			\let\endlandscape\retep@landscape@end@orig%
+			\endlandscape%
+		}
+	\else
+		\def\endlandscape{
+			\pagelayout{margin}\clearpage%
+			\let\endlandscape\retep@landscape@end@orig%
+			\endlandscape%
+		}
+	\fi
+	\pagelayout{wide}\clearpage%
+	\retep@landscape@beg@orig%
 }
 
 %%STOP
