@@ -1,9 +1,10 @@
-\chapter{retep-paper}
-\label{retep:paper}
+\chapter{Page styles}
+\label{ch:retep:paper}
 The \textbf{retep-paper} package provides functionality that manages whole pages, especially how they look with page numbering but also how to add content to automatically inserted pages or for any other custom full page graphics.
 
-The main macro involved here is \textbf{\textbackslash retepPaper} which takes a set of keys which either define new page styles or invoke actions against them.
-
+The main macro involved here is \programMacro{\textbackslash retepPaper} which takes a set of keys which either define new page styles or invoke actions against them.
+\index{retepPaper@\textbackslash retepPaper|indexdefinition}
+\index[macros]{retepPaper@\textbackslash retepPaper|indexdefinition}
 Note:
 \begin{reteplstplain}
 	\retepPaper{\#1}
@@ -20,12 +21,12 @@ For example, the following lines are identical:
 	\pgfkeys{/retep/paper/title={Hello World}}
 \end{reteplst}
 
-Figure~\vref{retep:paper:usage:example} shows some examples of how to use this package in a document.
-Section~\vref{ch:retep:paper:styles} lists the styles available by default whilst section~\vref{retep:paper:newstyles} shows how to create new styles.
+\vref{fig:retep:paper:usage:example} shows some examples of how to use this package in a document.
+\vref{ch:retep:paper:styles} lists the styles available by default whilst section~\vref{retep:paper:newstyles} shows how to create new styles.
 
 \begin{figure}[hb]
 	\caption{Example retep-paper usage in a document}
-	\label{retep:paper:usage:example}
+	\label{fig:retep:paper:usage:example}
 	\begin{reteplst}[gobble=8]
 		\usepackage{retep-paper}
 		
