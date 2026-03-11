@@ -5,9 +5,9 @@
 \index{margin layout|indexdefinition}
 \index{page layout!wide|indexdefinition}
 \index{wide layout|indexdefinition}
-Three page layouts are provided, the standard \vrefSide{Margin Layout}{fig:retep:design:margins:margin:area} and the alternate \vrefSide{Wide Layout}{fig:retep:design:margins:wide:area} are the most commonly used whilst the third \vrefSide{Landscape Layout}{fig:retep:design:margins:landscape:area}
+Three page layouts are provided, the standard \vrefSide{Margin Layout}{fig:retep:design:margins:margin:area} and the alternate \vrefSide{Wide Layout}{fig:retep:design:margins:wide:area} are the most commonly used whilst the third \vrefSide{Landscape Layout}{fig:retep:design:margins:landscape:area} is available for extra-wide content.
 
-By default, the book will be using the Margin layout.
+By default, the book uses the Margin layout.
 
 \vref{tab:retep:design:margins:tab} shows the dimensions of the three layouts whilst
 \vref{fig:retep:design:margins:margin:area}, \vref{fig:retep:design:margins:wide:area} and \vref{fig:retep:design:margins:landscape:area} shows how the layouts appear on the page.
@@ -83,7 +83,7 @@ When you end the environment, it resets the book back to the margin layout and s
 \index{endlandscapelayout@\textbackslash endlandscapelayout|indexdefinition}
 \index[macros]{endlandscapelayout@\textbackslash endlandscapelayout|indexdefinition}
 \marginpostit{This environment replaces the lscape and lscapeenhanced packages}
-The \programEnvironment{landscapelayout} changes the page so that all content is rotated by $90\deg$, leaving the page headers in the usual place.
+The \programEnvironment{landscapelayout} environment changes the page so that all content is rotated by $90^\circ$, leaving the page headers in the usual place.
 
 This is usually done for when you need a \programEnvironment{figure} or \programEnvironment{table} needs even more width than width of the page allows.
 \index{figure@\textbackslash figure}\index[environments]{figure@\textbackslash figure}
@@ -102,18 +102,21 @@ The \programEnvironment{longtable} environment also benefits from the extra widt
 	\end{landscapelayout}
 \end{reteplst}
 
-\subsection{The lscape, lscapeenhanced and pdflscape packages}
-\label{subsec:retep:design:lscape}
-The \programEnvironment{landscapelayout} replaces the \textbf{lscape}, \textbf{lscapeenhanced} and \textbf{pdflscape} packages as, for some unknown reason those packages do not work well with our pargins.
+\subsection{Landscape in PDF documents}
+\label{subsec:retep:design:lscape:pdf}
+The majority of PDF document readers will automatically rotate a landscape page so that the reader does not have to rotate their head to view the content on screen.
 
-The real oddity here is that our environment is based on the \programEnvironment{landscape} environment in the \textbf{lscape} package.
-\index{landscape@\textbackslash landscape|indexdefinition}
-\index[environments]{landscape@\textbackslash landscape|indexdefinition}
-\index[macros]{landscape@\textbackslash landscape|indexdefinition}
-\index{endlandscape@\textbackslash endlandscape|indexdefinition}
-\index[macros]{endlandscape@\textbackslash endlandscape|indexdefinition}
+This ability is enabled by default, however it can be disabled if required.
 
-To ensure that the \programEnvironment{landscape} environment works as expected, we replace it at the start of the document with our environment.
+If you insert \programMacro{\textbackslash landscapepdfrotatefalse} into the book then every landscape environment after that point will not auto-rotate in the pdf viewer.
+\index{landscapepdfrotatefalse@\textbackslash landscapepdfrotatefalse|indexdefinition}
+\index[macros]{landscapepdfrotatefalse@\textbackslash landscapepdfrotatefalse|indexdefinition}
+
+Using \programMacro{\textbackslash landscapepdfrotatetrue} at a later point wil re-enable it.
+\index{landscapepdfrotatetrue@\textbackslash landscapepdfrotatetrue|indexdefinition}
+\index[macros]{landscapepdfrotatetrue@\textbackslash landscapepdfrotatetrue|indexdefinition}
+
+These can be placed anywhere but usually, for consistency, it's best to use this just once placing it in the books preamble.
 
 \clearpage
 \begin{figure*}[h!]
@@ -229,7 +232,7 @@ To ensure that the \programEnvironment{landscape} environment works as expected,
 		%\draw[rule] (13.75,1.5) --  node[sloped,below] {180mm} +(0,18);
 	\end{tikzpicture}
 \end{figure*}
-
+\vfill
 \begin{figure*}[h!]
 	\caption{Available areas within the wide layout for A5 paper}
 	\label{fig:retep:design:margins:wide:area}
@@ -345,6 +348,7 @@ To ensure that the \programEnvironment{landscape} environment works as expected,
 \end{figure*}
 
 \clearpage
+
 \begin{table*}[h!]
 	\caption{Dimensions within the margin layout for A5 paper}
 	\label{tab:retep:design:margins:tab}
@@ -353,6 +357,8 @@ To ensure that the \programEnvironment{landscape} environment works as expected,
 		\multirow{3}{*}{Dimension}	& \multicolumn{6}{c}{Page Layout Environment} \\
 									& \multicolumn{2}{c}{marginlayout} & \multicolumn{2}{c}{widelayout} & \multicolumn{2}{c}{landscapelayout} \\
 									&      A5 &                      A4 &      A5 &                      A4 &      A5 &                      A4 \\ \midrule
+		width						&   $148$ &                   $210$ &   $148$ &                   $210$ &   $148$ &                   $210$ \\
+		height						&   $210$ &                   $297$ &   $210$ &                   $297$ &   $210$ &                   $297$ \\ \midrule
 		top							&  $19.3$ &                  $27.4$ &  $19.3$ &                  $27.4$ &  $19.3$ &                  $27.4$ \\
 		bottom						&  $19.3$ &                  $27.4$ &  $19.3$ &                  $27.4$ &  $19.3$ &                  $27.4$ \\
 		inner						&  $17.5$ &                  $24.8$ &  $17.5$ &                  $24.8$ &  $17.5$ &                  $24.8$ \\
@@ -363,19 +369,7 @@ To ensure that the \programEnvironment{landscape} environment works as expected,
 		& \multicolumn{4}{r}{\scriptsize all dimensions in mm}
 	\end{tabular}
 \end{table*}
-
-\begin{table}[ht]
-	\caption{Dimensions of A4 and A5 paper}
-	\label{tab:retep:design:margins:a4a5}
-	\begin{tabular}{rrr}
-		\toprule
-		%& \multicolumn{2}{c}{Paper Size} \\
-		&      A5 &                   A4 \\ \midrule
-		width	&   $148$ &                $210$ \\
-		height	&   $210$ &                $297$ \\ \bottomrule
-	\end{tabular}
-\end{table}
-
+\vfill
 \begin{figure*}[h!]
 	\caption{Available areas within the landscape layout for A5 paper}
 	\label{fig:retep:design:margins:landscape:area}
@@ -489,3 +483,16 @@ To ensure that the \programEnvironment{landscape} environment works as expected,
 		%\draw[rule] (13.75,1.5) --  node[sloped,below] {180mm} +(0,18);
 	\end{tikzpicture}
 \end{figure*}
+
+\clearpage
+\subsection{The lscape, lscapeenhanced and pdflscape packages}
+\label{subsec:retep:design:lscape}
+The \programEnvironment{landscapelayout} environment replaces the \textbf{lscape}, \textbf{lscapeenhanced} and \textbf{pdflscape} packages as, for some unknown reason those packages do not work well with our margins.
+\marginnote{The real oddity here is that our environment is based on the \programEnvironment{landscape} environment in the \textbf{lscape} package.}
+
+To ensure that the \programEnvironment{landscape} environment works as expected, we replace it at the start of the document with our environment.
+\index{landscape@\textbackslash landscape|indexdefinition}
+\index[environments]{landscape@\textbackslash landscape|indexdefinition}
+\index[macros]{landscape@\textbackslash landscape|indexdefinition}
+\index{endlandscape@\textbackslash endlandscape|indexdefinition}
+\index[macros]{endlandscape@\textbackslash endlandscape|indexdefinition}
