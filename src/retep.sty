@@ -2581,15 +2581,27 @@ November\or December\fi\space\number\year}
 	%% Set sectioning to use the given ids for chapter, section and subsection
 	\def\retep@sect@set#1#2#3{%
 		\renewcommand{\chapter}[2][]{%
-			\retep@sect@chapter[##1]{##2}%
+			\@retep@ifArgNotPresent{##1}{%
+				\retep@sect@chapter{##2}%
+			}{%
+				\retep@sect@chapter[##1]{##2}%
+			}
 			\retep@newlabel{#1}%
 		}%
 		\renewcommand{\section}[2][]{%
-			\retep@sect@section[##1]{##2}%
+			\@retep@ifArgNotPresent{##1}{%
+				\retep@sect@section{##2}%
+			}{%
+				\retep@sect@section[##1]{##2}%
+			}
 			\retep@newlabel{#2}%
 		}%
 		\renewcommand{\subsection}[2][]{%
-			\retep@sect@subsection[##1]{##2}%
+			\@retep@ifArgNotPresent{##1}{%
+				\retep@sect@subsection{##2}%
+			}{%
+				\retep@sect@subsection[##1]{##2}%
+			}
 			\retep@newlabel{#3}%
 		}%
 	}
