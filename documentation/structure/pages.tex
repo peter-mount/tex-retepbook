@@ -1,0 +1,124 @@
+\chapter{Page Layouts}
+\label{ch:retep:structure:pageLayouts}
+As mentioned in \vref{sec:retep:design:pageLayouts}, the default page layout for books is the margin layout, where the content is split up to the text content and a side~margin to contain notes and other miscellaneous information.
+Each one of these layouts is implemented by an environment which is described below.
+
+\section{Margin layout}
+\label{sec:retep:design:margincontent}
+\index{marginlayout@\textbackslash marginlayout|indexdefinition}
+\index[environments]{marginlayout@\textbackslash marginlayout|indexdefinition}
+\index[macros]{marginlayout@\textbackslash marginlayout|indexdefinition}
+\index{endmarginlayout@\textbackslash endmarginlayout|indexdefinition}
+\index[macros]{endmarginlayout@\textbackslash endmarginlayout|indexdefinition}
+The default layout is handled by the \programEnvironment{marginlayout} environment.
+In normal use you do not need to use this environment as it's used internally to select the default layout, configuring the side~margin and the text~body to their correct dimensions.
+
+\vref{fig:retep:design:margins:margin:area} shows how the margin layout appears.
+
+\clearpagefit
+\section{Wide layout}
+\label{sec:retep:design:widecontent}
+\index{widelayout@\textbackslash widelayout|indexdefinition}
+\index[environments]{widelayout@\textbackslash widelayout|indexdefinition}
+\index[macros]{widelayout@\textbackslash widelayout|indexdefinition}
+\index{endwidelayout@\textbackslash endwidelayout|indexdefinition}
+\index[macros]{endwidelayout@\textbackslash endwidelayout|indexdefinition}
+There are times when you need to use the full width of the page, specifically the side~margin and the text~body.
+
+Some environments like \programEnvironment{figure} and \programEnvironment{table} support wide tables as they can float across the margins.
+\index{figure@\textbackslash figure}\index[environments]{figure@\textbackslash figure}
+\index{table@\textbackslash table}\index[environments]{table@\textbackslash table}
+
+For one or two paragraphs there is the \vrefSide{\programEnvironment{widepar}}{ch:retep:book:margins:widepar} environment which enables some text to span across the content.
+\index{widepar@\textbackslash widepar}\index[environments]{widepar@\textbackslash widepar}
+
+However, when you have content using the entire page, then you need to use the \programEnvironment{widelayout} environment.
+
+When this environment is used, it switches the entire page layout to be wide, removing the side~margins, then starts a new page.
+Any content within the environment will use the full width and captions that would appear in the body as there is no margin to place them.
+
+When you end the environment, it resets the book back to the margin layout and starts a new page ready for the following content.
+
+\vref{fig:retep:design:margins:margin:area} shows how the margin layout appears.
+
+\vref{lst:retep:design:pageLayouts:wide} shows the environment in action.
+\begin{reteplst}[caption={Example of using the widelayout environment},label=lst:retep:design:pageLayouts:wide]
+    \begin{widelayout}
+        \chapter{Some new chapter}
+        % Content thats spans the full width of the page
+    \end{widelayout}
+\end{reteplst}
+
+Common uses of the \programEnvironment{widelayout} environment are:
+\begin{itemize}
+    \item Wrapping a \programMacro{\textbackslash chapter} or \programMacro{\textbackslash section} where it contains mostly wide content
+    \item Wrapping an entire \programMacro{\textbackslash part} where every chapter within that part contains wide content.
+\end{itemize}
+
+The \textbf{Implementation} part of this book uses the \programEnvironment{widelayout} through its entirety due to the listings within it requiring as much space as is possible.
+
+\infobox[police][Important note about wide floats\\ with widelayout or landscapelayout]{
+    When using either \programEnvironment{widelayout} or \programEnvironment{landscapelayout}, do not use the \texttt{\textbackslash begin{figure*}[h!]} or \texttt{\textbackslash begin{table*}[h!]} versions.
+    \\~\\
+    Use \texttt{\textbackslash begin\{figure\}[hb]} or  \texttt{\textbackslash begin\{table\}[ht]} instead.
+    Using the others can cause the float to be incorrectly placed on the page.
+}
+
+\clearpage
+\section{Landscape layout}
+\label{sec:retep:design:landscape}
+\index{landscapelayout@\textbackslash landscapelayout|indexdefinition}
+\index[environments]{landscapelayout@\textbackslash landscapelayout|indexdefinition}
+\index[macros]{landscapelayout@\textbackslash landscapelayout|indexdefinition}
+\index{endlandscapelayout@\textbackslash endlandscapelayout|indexdefinition}
+\index[macros]{endlandscapelayout@\textbackslash endlandscapelayout|indexdefinition}
+\marginpostit[Pin=Scotch]{This environment replaces the \textbf{lscape} and \textbf{lscapeenhanced} packages}
+The \programEnvironment{landscapelayout} environment changes the page so that all content is rotated by $90^\circ$, leaving the page headers in the usual place.
+
+This is usually done for when you need a \programEnvironment{figure} or \programEnvironment{table} needs even more width than width of the page allows.
+\index{figure@\textbackslash figure}\index[environments]{figure@\textbackslash figure}
+\index{table@\textbackslash table}\index[environments]{table@\textbackslash table}
+
+The \programEnvironment{longtable} environment also benefits from the extra width.
+\index{longtable@\textbackslash longtable}\index[environments]{longtable@\textbackslash longtable}
+
+\vref{fig:retep:design:margins:landscape:area} shows how the landscape layout appears.
+
+\vref{lst:retep:design:pageLayouts:landscape} shows the environment in action.
+\begin{reteplst}[caption={Example of using the landscapelayout environment},label=lst:retep:design:pageLayouts:landscape]
+    \begin{landscapelayout}
+        \begin{table}[ht]
+        % Content thats spans the full width of the page
+        \end{table}
+    \end{landscapelayout}
+\end{reteplst}
+
+\clearpagefit
+\subsection{Landscape in PDF documents}
+\label{subsec:retep:design:lscape:pdf}
+The majority of PDF document readers will automatically rotate a landscape page so that the reader does not have to rotate their head to view the content on screen.
+
+This ability is enabled by default, however it can be disabled if required.
+
+If you insert \programMacro{\textbackslash landscapepdfrotatefalse} into the book then every landscape environment after that point will not auto-rotate in the PDF reader.
+\index{landscapepdfrotatefalse@\textbackslash landscapepdfrotatefalse|indexdefinition}
+\index[macros]{landscapepdfrotatefalse@\textbackslash landscapepdfrotatefalse|indexdefinition}
+
+Using \programMacro{\textbackslash landscapepdfrotatetrue} at a later point wil re-enable it.
+\index{landscapepdfrotatetrue@\textbackslash landscapepdfrotatetrue|indexdefinition}
+\index[macros]{landscapepdfrotatetrue@\textbackslash landscapepdfrotatetrue|indexdefinition}
+
+These can be placed anywhere but usually, for consistency, it's best to use this just once placing it in the books preamble.
+
+\clearpagefit
+\subsection{The lscape, lscapeenhanced and pdflscape packages}
+\label{subsec:retep:design:lscape}
+The \programEnvironment{landscapelayout} environment replaces the \textbf{lscape}, \textbf{lscapeenhanced} and \textbf{pdflscape} packages as, for some unknown reason those packages do not work well with our margins.
+\marginnote{The real oddity here is that our environment is based on the \programEnvironment{landscape} environment in the \textbf{lscape} package.}
+
+To ensure that the \programEnvironment{landscape} environment works as expected, we replace it at the start of the document with our environment.
+\index{landscape@\textbackslash landscape|indexdefinition}
+\index[environments]{landscape@\textbackslash landscape|indexdefinition}
+\index[macros]{landscape@\textbackslash landscape|indexdefinition}
+\index{endlandscape@\textbackslash endlandscape|indexdefinition}
+\index[macros]{endlandscape@\textbackslash endlandscape|indexdefinition}
