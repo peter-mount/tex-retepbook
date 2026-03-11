@@ -22,14 +22,13 @@ For example, the following lines are identical:
 \end{reteplst}
 
 \vref{fig:retep:paper:usage:example} shows some examples of how to use this package in a document.
-\vref{ch:retep:paper:styles} lists the styles available by default whilst section~\vref{retep:paper:newstyles} shows how to create new styles.
+\vref{ch:retep:paper:styles} lists the styles available by default whilst \vref{retep:paper:newstyles} shows how to create new styles.
 
 \begin{figure}[hb]
 	\caption{Example retep-paper usage in a document}
 	\label{fig:retep:paper:usage:example}
 	\begin{reteplst}[gobble=8]
-		\usepackage{retep-paper}
-		
+
 		\retepPaper{draft}(**\label{retep:paper:usage:example:1}*)
 		
 		\begin{document}
@@ -37,7 +36,7 @@ For example, the following lines are identical:
 			\mainmatter
 			\retepPaper{intentionally blank}(**\label{retep:paper:usage:example:2}*)
 			
-			\input{retep-paper/content.tex}
+			\input{commands/retep-paper/content.tex}
 			
 			\retepPaper{default}(**\label{retep:paper:usage:example:3}*)
 			\backmatter
@@ -52,14 +51,14 @@ For example, the following lines are identical:
 	\end{itemize}
 \end{figure}
 
-\appendix[append={retep-paper/available-styles.tex}]
+\appendix[append={commands/retep-paper/available-styles.tex}]
 
-\input{retep-paper/part-styles.tex}
-\input{retep-paper/creating-styles.tex}
-\input{retep-paper/available-area.tex}
-
-\section{Utilities}
-\input{retep-paper/blank-pages.tex}
-\input{retep-paper/pad-pages.tex}
-\input{retep-paper/repeat.tex}
-\input{retep-paper/repeat-n.tex}
+%\input{commands/retep-paper/part-styles}
+%\input{commands/retep-paper/creating-styles}
+%\input{commands/retep-paper/available-area}
+%
+%\section{Utilities}
+%\input{commands/retep-paper/blank-pages}
+%\input{commands/retep-paper/pad-pages}
+%\input{commands/retep-paper/repeat}
+%\input{commands/retep-paper/repeat}

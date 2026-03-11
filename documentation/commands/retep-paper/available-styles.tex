@@ -1,11 +1,7 @@
-%This needs to be on an odd page for the examples following to work
-%\cleardoublepage
-\chapter{Page Style Examples}
+\chapter{Page Styles}
 \label{ch:retep:paper:styles}
-The \textbf{retep-paper} package provides numerous predefined styles which are listed in Table \vref{tab:retep:paper:styles:list}.
-
-Some of these are also described in more detail in later sections.
-
+The \textbf{retep-paper} package provides numerous predefined styles which are listed in \vref{tab:retep:paper:styles:list}.
+\vfill
 \begin{table*}[h!]
 	\caption{Default retep-paper styles}
 	\label{tab:retep:paper:styles:list}
@@ -36,7 +32,7 @@ Some of these are also described in more detail in later sections.
 		Square Titled                & square titled          & \vref{retep:paper:styles:square:titled}          \\ \bottomrule
 	\end{tabular}
 \end{table*}
-
+\vfill
 % Macro to generate the common stub for the page styles
 %
 % \pageStyleExample{description}{style}{refid}{description}{section}
@@ -74,7 +70,7 @@ Some of these are also described in more detail in later sections.
 %\end{figure}
 }
 
-\pageStyleExample{$2\times10\times20 mm$}{graphpaper}{retep:paper:styles:graphX}{Graph Paper with a 2x10x20mm grid}{\section{Graph Paper}}
+\pageStyleExample{$2\times10\times20 mm$}{graphpaper}{retep:paper:styles:graphX}{Graph Paper with a 2x10x20mm grid}{\section{Graph Paper}\label{retep:paper:styles:graphpaper}}
 This is like traditional graph paper, with each small square $2mm^2$.
 
 A semithick grid is also present at a $1cm^2$ interval and then a larger grid at $2cm^2$.
@@ -94,7 +90,7 @@ This is a custom graph paper with the small grid using $2mm^2$ squares but the n
 
 These intervals match up to 8-bit bytes so this grid is useful for tranditional bitmap graphics.
 
-\pageStyleExample{$1 cm$}{grid 1}{retep:paper:styles:grid1}{Grid 1cm squares}{\section{Grids}}
+\pageStyleExample{$1 cm$}{grid 1}{retep:paper:styles:grid1}{Grid 1cm squares}{\section{Grids}\label{retep:paper:styles:grids}}
 \pageStyleExample{$1 cm$ Titled}{grid 1 titled}{retep:paper:styles:grid1:titled}{Grid 1cm squares with title}{}
 
 \pageStyleExample{$2 cm$}{grid 2}{retep:paper:styles:grid2}{Grid 2cm squares}{}
@@ -112,7 +108,7 @@ The source for this is shown in section \vref{retep:paper:square}.
 \pageStyleExample{Square Titled}{square titled}{retep:paper:styles:square:titled}{A single square outlining the available area with title text at the top.}{}
 The source for this is shown in section \vref{retep:paper:square}.
 
-\pageStyleExample{Ruled}{ruled}{retep:paper:styles:ruled}{Ruled paper with lines every 8mm}{\section{Ruled paper}}
+\pageStyleExample{Ruled}{ruled}{retep:paper:styles:ruled}{Ruled paper with lines every 8mm}{\section{Ruled paper}\label{retep:paper:styles:ruledpaper}}
 
 \pageStyleExample{Ruled Titled}{ruled titled}{retep:paper:styles:ruled:titled}{Ruled paper with lines every 8mm with titled text}{}
 
@@ -123,12 +119,12 @@ This one is only here for completeness.
 
 It's not that useful as the title is still in portrait whilst the main landscape rules could be used by the reader in either orientation.
 
-\pageStyleExample{Draft Diagonal}{draft}{retep:paper:styles:draft}{Shows Draft diagonally across the page}{\section{Text}}
+\pageStyleExample{Draft Diagonal}{draft}{retep:paper:styles:draft}{Shows Draft diagonally across the page}{\section{Text}\label{retep:paper:styles:text}}
 
 \pageStyleExample{Intentionally Blank}{intentionally blank}{retep:paper:styles:intBlank}{Show Intentionally Blank in the middle of the page}{}
 The source for this is shown in section \vref{retep:paper:intentblank}.
 
-\pageStyleExample{Plain Titled}{titled}{retep:paper:styles:notes:titled}{Blank page with a title}{\section{Miscelaneous}}
+\pageStyleExample{Plain Titled}{titled}{retep:paper:styles:notes:titled}{Blank page with a title}{\section{Miscelaneous}\label{retep:paper:styles:misc}}
 This one is here as it's actually used by all of the styles that display a title.
 It is an example of using one tikz picture within another.
 

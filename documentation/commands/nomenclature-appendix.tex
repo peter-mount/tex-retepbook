@@ -1,11 +1,14 @@
-\pagelayout{wide}
-\section{Nomemclature example}
-\label{sec:retep:book:adv:nomenclature:appendix}
+\begin{widelayout}
+\chapter{Nomemclature}
+\label{ch:retep:book:adv:nomenclature:appendix}
 The following listing shows the actual nomenclature used by this book.
 
-Note that I tend to put the nomenclature definitions, those lines with the \programMacro{\textbackslash nomenclature} macro in one place, you can place them anywhere.
+\infobox[alice]{
+    Note that I tend to put the nomenclature definitions, those lines with the \programMacro{\textbackslash nomenclature} macro in one place.
+    However, you can place them anywhere within the document.
 
-However, the \programMacro{\textbackslash nomenclconfig} macro should be invoked in the books preamble.
+    The \programMacro{\textbackslash nomenclconfig} macro should only be invoked in the books preamble.
+}
 
 What I do is have this as a separate \texttt{.tex} file and then include it in the books preamble.
 \eg
@@ -14,4 +17,4 @@ What I do is have this as a separate \texttt{.tex} file and then include it in t
 \end{reteplst}
 
 \retepinputlisting[caption={nomenclature.tex},label=src:nomenclature.tex]{nomenclature.tex}
-\pagelayout{margin}
+\end{widelayout}
