@@ -1,47 +1,21 @@
-\clearpage
-\section{Page Layouts}
+%\clearpage
+\section{Page Layouts Overview}
 \label{sec:retep:design:pageLayouts}
 \index{page layout!margin|indexdefinition}
 \index{margin layout|indexdefinition}
 \index{page layout!wide|indexdefinition}
 \index{wide layout|indexdefinition}
-Two page layouts are provided, the standard \vrefSide{Margin Layout}{fig:retep:design:margins:margin:area} and the alternate \vrefSide{Wide Layout}{fig:retep:design:margins:wide:area}.
+Three page layouts are provided, the standard \vrefSide{Margin Layout}{fig:retep:design:margins:margin:area} and the alternate \vrefSide{Wide Layout}{fig:retep:design:margins:wide:area} are the most commonly used whilst the third \vrefSide{Landscape Layout}{fig:retep:design:margins:landscape:area}
 
 By default, the book will be using the Margin layout.
 
-\vref{tab:retep:design:margins:tab} shows the dimensions of the two layouts whilst
-\vref{fig:retep:design:margins:margin:area} and \vref{fig:retep:design:margins:wide:area} shows the
+\vref{tab:retep:design:margins:tab} shows the dimensions of the three layouts whilst
+\vref{fig:retep:design:margins:margin:area}, \vref{fig:retep:design:margins:wide:area} and \vref{fig:retep:design:margins:landscape:area} shows how the layouts appear on the page.
 
 Some features like tables, figures and listings can be told to use the wide layout if they require the extra room whilst the content stays within the normal layout.
 The figures showing the page layouts are examples of this.
 
-The \programMacro{\textbackslash pagelayout} macro is used to switch between the two layouts, with the parameter \programOption{\{margin\}} for the margin layout and \programOption{\{wide\}} for the wide layout.
-\index{pagelayout@\textbackslash pagelayout}
-\index[macros]{pagelayout@\textbackslash pagelayout}
-
-\begin{reteplst}
-	\pagelayout{wide} % Switch to wide layout
-
-	\pagelayout{margin} % Switch to margin layout
-\end{reteplst}
-
-To take effect this requires a new page to follow, so the following macro should be one that creates a new page.
-If not then you should follow it with either \programMacro{textbackslash clearpage} or \programMacro{textbackslash cleardoublepage}.
-
-For example, switching to the wide layout before a chapter is done with the following:
-\begin{reteplst}
-	\pagelayout{wide}
-	\chapter{Some new chapter}
-\end{reteplst}
-
-However, if we are switching to a section then we have to clear the page first. \eg
-\begin{reteplst}
-	\pagelayout{margin}
-	\clearpage
-	\section{A new section}
-\end{reteplst}
-
-\clearpage
+\clearpagefit
 \subsection{A word about the margin sizes}
 \label{subsec:retep:design:pageLayouts:margins}
 In normal typography, the four margins should be symmetrical.
@@ -54,42 +28,100 @@ So we reduced\sidenote[][-1mm]{we couldn't reduce the inner margin otherwise bin
 In most instances this change is not noticeable as most margins are blank.
 Elements like margin notes and the outer edge of the wide layout will appear closer to the outer edge of the page but to me this doesn't matter as much.
 
-\begin{table}[ht]
-	\caption{Dimensions within the margin layout for A5 paper}
-	\label{tab:retep:design:margins:tab}
-	\begin{tabular}{rrrrr}
-		\toprule
-		\multirow{2}{*}{Dimension}	& \multicolumn{2}{c}{margin layout} & \multicolumn{2}{c}{wide layout} \\
-		&      A5 &                      A4 &      A5 &                      A4 \\ \midrule
-		top							&  $19.3$ &                  $27.4$ &  $19.3$ &                  $27.4$ \\
-		bottom						&  $19.3$ &                  $27.4$ &  $19.3$ &                  $27.4$ \\
-		inner						&  $17.5$ &                  $24.8$ &  $17.5$ &                  $24.8$ \\
-		textwidth					&  $82.4$ &                 $117.0$ & $120.3$ &                 $170.9$ \\
-		textheight					& $171.4$ &                 $242.2$ & $171.4$ &                 $242.2$ \\
-		marginparsep				&   $4.4$ &                   $6.2$ &     \na &                     \na \\
-		marginparwidth				&  $33.6$ &                  $47.7$ &     \na &                     \na \\ \bottomrule
-		& \multicolumn{4}{r}{\scriptsize all dimensions in mm}
-	\end{tabular}
-\end{table}
+\section{Margin content}
+\label{sec:retep:design:margincontent}
+\index{marginlayout@\textbackslash marginlayout|indexdefinition}
+\index[environments]{marginlayout@\textbackslash marginlayout|indexdefinition}
+\index[macros]{marginlayout@\textbackslash marginlayout|indexdefinition}
+\index{endmarginlayout@\textbackslash endmarginlayout|indexdefinition}
+\index[macros]{endmarginlayout@\textbackslash endmarginlayout|indexdefinition}
+The default layout is handled by the \programEnvironment{marginlayout} environment.
+In normal you you do not need to use this environment as it's used internally to select the default layout, configuring the side~margin and the text~body to their correct dimensions.
 
-\begin{table}[ht]
-	\caption{Dimensions of A4 and A5 paper}
-	\label{tab:retep:design:margins:a4a5}
-	\begin{tabular}{rrr}
-		\toprule
-				& \multicolumn{2}{c}{Paper Size} \\
-				&      A5 &                   A4 \\ \midrule
-		width	&   $148$ &                $210$ \\
-		height	&   $210$ &                $297$ \\ \bottomrule
-	\end{tabular}
-\end{table}
+\vref{fig:retep:design:margins:margin:area} shows how the wide layout appears.
 
+\clearpage
+\section{Wide content}
+\label{sec:retep:design:widecontent}
+\index{widelayout@\textbackslash widelayout|indexdefinition}
+\index[environments]{widelayout@\textbackslash widelayout|indexdefinition}
+\index[macros]{widelayout@\textbackslash widelayout|indexdefinition}
+\index{endwidelayout@\textbackslash endwidelayout|indexdefinition}
+\index[macros]{endwidelayout@\textbackslash endwidelayout|indexdefinition}
+There are times where you need to use the full width of the page, specifically the side~margin and the text~body.
+
+Some environments like \programEnvironment{figure} and \programEnvironment{table} support wide tables as they can float across the margins.
+\index{figure@\textbackslash figure}\index[environments]{figure@\textbackslash figure}
+\index{table@\textbackslash table}\index[environments]{table@\textbackslash table}
+
+For one or two paragraphs there is the \vrefSide{\programEnvironment{widepar}}{ch:retep:book:margins:widepar} environment which enables some text to span across the content.
+\index{widepar@\textbackslash widepar}\index[environments]{widepar@\textbackslash widepar}
+
+However when you content using the entire page, or pages, then you need to use the \programEnvironment{widelayout} environment.
+
+When this environment is used, it switches the entire page layout to be wide, removing the side~margins, then starts a new page.
+Any content within the environment will use the full width and captions that would appear in the body as there is no margin to place them.
+
+When you end the environment, it resets the book back to the margin layout and starts a new page ready for the following content.
+
+\vref{fig:retep:design:margins:margin:area} shows how the margin layout appears.
+
+\vref{lst:retep:design:pageLayouts:wide} shows the environment in action.
+\begin{reteplst}[caption={Example of using the widelayout environment},label=lst:retep:design:pageLayouts:wide]
+	\begin{widelayout}
+		\chapter{Some new chapter}
+		% Content thats spans the full width of the page
+	\end{widelayout}
+\end{reteplst}
+
+\clearpagefit
+\section{Landscape content}
+\label{sec:retep:design:landscape}
+\index{landscapelayout@\textbackslash landscapelayout|indexdefinition}
+\index[environments]{landscapelayout@\textbackslash landscapelayout|indexdefinition}
+\index[macros]{landscapelayout@\textbackslash landscapelayout|indexdefinition}
+\index{endlandscapelayout@\textbackslash endlandscapelayout|indexdefinition}
+\index[macros]{endlandscapelayout@\textbackslash endlandscapelayout|indexdefinition}
+\marginpostit{This environment replaces the lscape and lscapeenhanced packages}
+The \programEnvironment{landscapelayout} changes the page so that all content is rotated by $90\deg$, leaving the page headers in the usual place.
+
+This is usually done for when you need a \programEnvironment{figure} or \programEnvironment{table} needs even more width than width of the page allows.
+\index{figure@\textbackslash figure}\index[environments]{figure@\textbackslash figure}
+\index{table@\textbackslash table}\index[environments]{table@\textbackslash table}
+
+The \programEnvironment{longtable} environment also benefits from the extra width.
+\index{longtable@\textbackslash longtable}\index[environments]{longtable@\textbackslash longtable}
+
+\vref{fig:retep:design:margins:landscape:area} shows how the landscape layout appears.
+
+\vref{lst:retep:design:pageLayouts:landscape} shows the environment in action.
+\begin{reteplst}[caption={Example of using the landscapelayout environment},label=lst:retep:design:pageLayouts:landscape]
+	\begin{landscapelayout}
+		\chapter{Some new chapter}
+		% Content thats spans the full width of the page
+	\end{landscapelayout}
+\end{reteplst}
+
+\subsection{The lscape, lscapeenhanced and pdflscape packages}
+\label{subsec:retep:design:lscape}
+The \programEnvironment{landscapelayout} replaces the \textbf{lscape}, \textbf{lscapeenhanced} and \textbf{pdflscape} packages as, for some unknown reason those packages do not work well with our pargins.
+
+The real oddity here is that our environment is based on the \programEnvironment{landscape} environment in the \textbf{lscape} package.
+\index{landscape@\textbackslash landscape|indexdefinition}
+\index[environments]{landscape@\textbackslash landscape|indexdefinition}
+\index[macros]{landscape@\textbackslash landscape|indexdefinition}
+\index{endlandscape@\textbackslash endlandscape|indexdefinition}
+\index[macros]{endlandscape@\textbackslash endlandscape|indexdefinition}
+
+To ensure that the \programEnvironment{landscape} environment works as expected, we replace it at the start of the document with our environment.
+
+\clearpage
 \begin{figure*}[h!]
 	\caption{Available areas within the margin layout for A5 paper}
 	\label{fig:retep:design:margins:margin:area}
-	\index{retepbook!margin layout|indexdefinition}
+	\index{retepbook!marginlayout|indexdefinition}
 	\index{page layout!margin|indexdefinition}
-	\index{margin layout|indexdefinition}
+	\index{marginlayout|indexdefinition}
 	\begin{tikzpicture}[
 	scale=0.3,
 	main/.style={draw=black!80},
@@ -201,14 +233,160 @@ Elements like margin notes and the outer edge of the wide layout will appear clo
 \begin{figure*}[h!]
 	\caption{Available areas within the wide layout for A5 paper}
 	\label{fig:retep:design:margins:wide:area}
-	\index{retepbook!wide layout|indexdefinition}
+	\index{retepbook!widelayout|indexdefinition}
 	\index{page layout!wide|indexdefinition}
-	\index{wide layout|indexdefinition}
+	\index{widelayout|indexdefinition}
 	\begin{tikzpicture}[
 	scale=0.3,
 	main/.style={draw=black!80},
 	avail/.style={draw=graphpaperFine},
 	availText/.style={color=graphpaperFine},
+	availTextR/.style={availText,align=center,font=\small},
+	headerText/.style={color=black!80,font=\tiny\scshape,inner sep=1mm},
+	outline/.style={draw=red!60!black},
+	outlineTitle/.style={avail,dashed},
+	outlineText/.style={availText,font=\small},
+	rule/.style={outline,<->,font=\tiny},
+	]
+	\tikzmath{% We prefix with our so we don't screw up the actual current values in use!
+		\ourScale=0.704; 									% Scale to convert A4 to A5
+		\ourPageWidth = 14.8;						% A5 page size
+		\ourPageHeight = 21.0;
+		%
+		\ourTopMargin = 2.74*\ourScale;						% From \marginlayout but in cm not mm
+		\ourBottomMargin = 2.74*\ourScale;
+		\ourInnerMargin = 2.48*\ourScale;					% Margin between binding and text area
+		\ourTextWidth = 17.09*\ourScale;						% width of text area
+		\ourMarginSep = 0;						% Gap between margin & text
+		\ourMarginWidth = 0;					% width of margin area
+		\ourTextHeight = \ourPageHeight-\ourTopMargin-\ourBottomMargin;	% Calculate the text/margin height
+		\ourTextWidthH = \ourTextWidth*.5;					% Needed for center of each area
+		\ourTextHeightH = \ourTextHeight*.5;
+		\ourMarginWidthH = \ourMarginWidth*.5;
+		%
+		\leftPageLX = 0; % X coord of lhs of left page
+		\leftPageRX = \ourPageWidth;	% X coord of rhs of left page
+		\ourLeftTextX = \leftPageRX-\ourInnerMargin-\ourTextWidth;
+		\ourLeftMarginX = \leftPageRX-\ourInnerMargin-\ourTextWidth-\ourMarginSep-\ourMarginWidth;
+		%
+		\rightPageLX = \ourPageWidth+0.2; % X coord of lhs of right page
+		\rightPageRX = \rightPageLX + \ourPageWidth;
+		\ourRightTextX = \rightPageLX+\ourInnerMargin;
+		\ourRightMarginX = \rightPageLX+\ourInnerMargin+\ourTextWidth+\ourMarginSep;
+		\ourRightMarginXi = \ourRightMarginX+\ourMarginWidth;
+		%
+		\ourTextY = \ourBottomMargin+\ourTextHeight-1.5; % Used for rules
+		% Work out the left and right page numbers using the actual one this figure is on
+		\leftPageNo = 2*int(\thepage/2);
+		\rightPageNo = \leftPageNo+1;
+	}
+	% --------------------------------------------------
+	% A5 dimensions
+	% left even page
+	\draw[main] (\leftPageLX,0) rectangle +(\ourPageWidth,\ourPageHeight);
+	% right odd page
+	\draw[main] (\rightPageLX,0) rectangle +(\ourPageWidth,\ourPageHeight);
+	% --------------------------------------------------
+	% Left text area
+	\draw[avail] (\ourLeftTextX,\ourBottomMargin) rectangle +(\ourTextWidth,\ourTextHeight);
+	\node[availText] at (\ourLeftTextX+\ourTextWidthH,\ourBottomMargin+\ourTextHeightH) {Text Area};
+	% Left margin area
+	%\draw[avail] (\ourLeftMarginX,\ourBottomMargin) rectangle +(\ourMarginWidth,\ourTextHeight);
+	%\node[availTextR] at (\ourLeftMarginX+\ourMarginWidthH,\ourBottomMargin+\ourTextHeightH) {Margin\\notes};
+	% left page headers
+	\retepDecimalToString{\temp}{\leftPageNo}
+	\node[headerText] (LP) at (\ourLeftMarginX,20.5) [anchor=east] {\temp};
+	\node[headerText] (LT) at (\ourLeftMarginX,20.5) [anchor=west] {\leftmark};
+	% --------------------------------------------------
+	% Right text area
+	\draw[avail] (\ourRightTextX,\ourBottomMargin) rectangle +(\ourTextWidth,\ourTextHeight);
+	\node[availText] at (\ourRightTextX+\ourTextWidthH,\ourBottomMargin+\ourTextHeightH) {Text Area};
+	% Right margin area
+	%\draw[avail] (\ourRightMarginX,\ourBottomMargin) rectangle +(\ourMarginWidth,\ourTextHeight);
+	%\node[availTextR] at (\ourRightMarginX+\ourMarginWidthH,\ourBottomMargin+\ourTextHeightH) {Margin\\notes};
+	% Right page headers
+	\retepDecimalToString{\temp}{\rightPageNo}
+	\node[headerText] (LP) at (\ourRightMarginXi,20.5) [anchor=west] {\temp};
+	\node[headerText] (LT) at (\ourRightMarginXi,20.5) [anchor=east] {\rightmark};
+	% The vertical rules in the header
+	\draw[main] (\ourLeftMarginX,20) -- +(0,1) (\ourRightMarginXi,20) -- +(0,1);
+	% --------------------------------------------------
+	% The "Binding" - so for effect ring binding holes
+	\foreach \y in {0.75,2.05,...,21} {
+		\draw[main]
+		(\leftPageRX-0.75,\y) circle[radius=0.25]
+		(\rightPageLX+0.75,\y) circle[radius=0.25]
+		;
+	};
+	% --------------------------------------------------
+	% Draw the various dimensions - here so they are on top of everything else
+	% A5 dimensions
+	\draw[rule] (0,\ourPageHeight+.5) -- node[midway,sloped,above] {147} +(14.8,0);
+	\draw[rule] (-0.5,0) -- node[midway,sloped,above] {210} +(0,21);
+	% area widths
+	\draw[rule] (\ourLeftTextX,\ourTextY)-- node[sloped,above] {120.3} +(\ourTextWidth,0);
+	%\draw[rule] (\ourLeftMarginX,\ourTextY)-- node[sloped,above] {33.6} +(\ourMarginWidth,0);
+	% Inner margin
+	\draw[rule] (\leftPageRX-\ourInnerMargin,\ourTextY-3.75) -- node[sloped,above] {17.5} +(\ourInnerMargin,0);
+	\draw[rule] (\rightPageLX,\ourTextY-3.75) -- node[sloped,above] {17.5} +(\ourInnerMargin,0);
+	% Outer margin
+	\draw[rule] (\leftPageLX,\ourTextY-3.75) -- node[sloped,above] {9.1} +(.91,0);
+	\draw[rule] (\rightPageRX-.91,\ourTextY-3.75) -- node[sloped,above] {9.1} +(.91,0);
+	% Between text and margin
+	%\draw[rule] (\ourLeftTextX-.44,\ourTextY-3.75) -- node[sloped,above] {4.4} +(.44,0);
+	%\draw[rule] (\ourRightMarginX-.44,\ourTextY-3.75) -- node[sloped,above] {4.4} +(.44,0);
+	% area height
+	\draw[rule] (\ourRightTextX+\ourTextWidthH,0)-- node[sloped,above] {19.3} +(0,\ourBottomMargin);
+	\draw[rule] (\ourRightTextX+\ourTextWidthH,\ourPageHeight)-- node[sloped,above] {19.3} +(0,-\ourTopMargin);
+	\draw[rule] (\ourRightTextX+1.5,\ourBottomMargin)-- node[sloped,above] {171.4} +(0,\ourTextHeight);
+		%\draw[rule] (1.74,20)-- node[sloped,above] {114mm} +(11.4,0);
+		%\draw[rule] (13.75,1.5) --  node[sloped,below] {180mm} +(0,18);
+	\end{tikzpicture}
+\end{figure*}
+
+\clearpage
+\begin{table*}[h!]
+	\caption{Dimensions within the margin layout for A5 paper}
+	\label{tab:retep:design:margins:tab}
+	\begin{tabular}{rrrrrrr}
+		\toprule
+		\multirow{3}{*}{Dimension}	& \multicolumn{6}{c}{Page Layout Environment} \\
+									& \multicolumn{2}{c}{marginlayout} & \multicolumn{2}{c}{widelayout} & \multicolumn{2}{c}{landscapelayout} \\
+									&      A5 &                      A4 &      A5 &                      A4 &      A5 &                      A4 \\ \midrule
+		top							&  $19.3$ &                  $27.4$ &  $19.3$ &                  $27.4$ &  $19.3$ &                  $27.4$ \\
+		bottom						&  $19.3$ &                  $27.4$ &  $19.3$ &                  $27.4$ &  $19.3$ &                  $27.4$ \\
+		inner						&  $17.5$ &                  $24.8$ &  $17.5$ &                  $24.8$ &  $17.5$ &                  $24.8$ \\
+		textwidth					&  $82.4$ &                 $117.0$ & $120.3$ &                 $170.9$ & $171.4$ &                 $242.2$ \\
+		textheight					& $171.4$ &                 $242.2$ & $171.4$ &                 $242.2$ & $120.3$ &                 $170.9$ \\
+		marginparsep				&   $4.4$ &                   $6.2$ &     \na &                     \na &     \na &                     \na \\
+		marginparwidth				&  $33.6$ &                  $47.7$ &     \na &                     \na &     \na &                     \na \\ \bottomrule
+		& \multicolumn{4}{r}{\scriptsize all dimensions in mm}
+	\end{tabular}
+\end{table*}
+
+\begin{table}[ht]
+	\caption{Dimensions of A4 and A5 paper}
+	\label{tab:retep:design:margins:a4a5}
+	\begin{tabular}{rrr}
+		\toprule
+		%& \multicolumn{2}{c}{Paper Size} \\
+		&      A5 &                   A4 \\ \midrule
+		width	&   $148$ &                $210$ \\
+		height	&   $210$ &                $297$ \\ \bottomrule
+	\end{tabular}
+\end{table}
+
+\begin{figure*}[h!]
+	\caption{Available areas within the landscape layout for A5 paper}
+	\label{fig:retep:design:margins:landscape:area}
+	\index{retepbook!landscapelayout|indexdefinition}
+	\index{page layout!landscapelayout|indexdefinition}
+	\index{landscapelayout|indexdefinition}
+	\begin{tikzpicture}[
+	scale=0.3,
+	main/.style={draw=black!80},
+	avail/.style={draw=graphpaperFine},
+	availText/.style={color=graphpaperFine,rotate=90},
 	availTextR/.style={availText,align=center,font=\small},
 	headerText/.style={color=black!80,font=\tiny\scshape,inner sep=1mm},
 	outline/.style={draw=red!60!black},

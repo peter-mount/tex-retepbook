@@ -95,21 +95,27 @@ The styles are a set of pgfkeys styles with predefined colours which work well t
 \vref{tab:retep:book:structure:coverpage:key:styles} shows all the provided styles.
 
 \begin{landscape}
-\begin{table*}[h!]
-    \caption{Cover page styles}
-    \label{tab:retep:book:structure:coverpage:key:styles}
-    \begin{tabular}{lllllll}
-        \toprule
-        \multirow{2}{*}{Style}  & \multicolumn{2}{c}{} & \multicolumn{2}{c}{Logo}   & \multicolumn{2}{c}{Spine} \\
-                                & color & background   & color & background         & color & background        \\ \midrule
-        light blue              & \colorSample{black} black & \colorSample{coverLightBlue} coverLightBlue & \colorSample{black} black & \colorSample{white} white & \colorSample{black} black & \colorSample{coverLightBlue} coverLightBlue \\
-        blue                    & \colorSample{}  & \colorSample{}  & \colorSample{}  & \colorSample{}  & \colorSample{}  & \colorSample{}  \\
-        red                     & \colorSample{}  & \colorSample{}  & \colorSample{}  & \colorSample{}  & \colorSample{}  & \colorSample{}  \\
-        green                   & \colorSample{}  & \colorSample{}  & \colorSample{}  & \colorSample{}  & \colorSample{}  & \colorSample{}  \\
-        lime                    & \colorSample{}  & \colorSample{}  & \colorSample{}  & \colorSample{}  & \colorSample{}  & \colorSample{}  \\
-        plain                   & \colorSample{}  & \colorSample{}  & \colorSample{}  & \colorSample{}  & \colorSample{}  & \colorSample{}  \\
-        retep                   & \colorSample{}  & \colorSample{}  & \colorSample{}  & \colorSample{}  & \colorSample{}  & \colorSample{}  \\
-        \bottomrule
-    \end{tabular}
-\end{table*}
+    \section{landscape content}
+
+    \begin{table}[ht]
+        \caption{Cover page styles}
+        \label{tab:retep:book:structure:coverpage:key:styles}
+        \begin{tabular}{lllllll}
+            \toprule
+            \multirow{2}{*}{Style}  & \multicolumn{2}{c}{Page/Paper}                                                & \multicolumn{2}{c}{Logo}                              & \multicolumn{2}{c}{Spine} \\
+                                    & color                         & background                                    & color                     & background                & color                     & background \\ \midrule
+            light blue              & \colorSample{black} black     & \colorSample{coverLightBlue} coverLightBlue   & \colorSample{black} black & \colorSample{white} white & \colorSample{black} black & \colorSample{coverLightBlue} coverLightBlue \\
+            blue                    & \colorSample{black} black     & \colorSample{MidnightBlue} MidnightBlue       & \colorSample{black} black & \colorSample{white} white & \colorSample{black} black & \colorSample{MidnightBlue} MidnightBlue \\
+            red                     & \colorSample{black} black     & \colorSample{meeusRed} meeusRed               & \colorSample{black} black & \colorSample{white} white & \colorSample{white} white & \colorSample{black} black \\
+            green                   & \colorSample{black} black     & \colorSample{green!50} green!50               & \colorSample{black} black & \colorSample{white} white & \colorSample{black} black & \colorSample{white} white \\
+            lime                    & \colorSample{black} black     & \colorSample{retepLimeGreen} retepLimeGreen   & \colorSample{black} black & \colorSample{white} white & \colorSample{black} black & \colorSample{retepLimeGreen} retepLimeGreen \\
+            plain                   & \colorSample{black} black     & \colorSample{white} white                     & \colorSample{black} black & \colorSample{white} white & \colorSample{black} black & \colorSample{white} white \\
+            retep                   & \colorSample{white} white     & \colorSample{retepGreen} retepGreen           & \colorSample{black} black & \colorSample{white} white & \colorSample{black} black & \colorSample{retepGreen} retepGreen \\ \midrule
+            \bottomrule
+        \end{tabular}
+    \end{table}
 \end{landscape}
+
+\section{test}
+this should be in margin
+\marginnote{margin note}

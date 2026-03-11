@@ -19,7 +19,6 @@
 \RequirePackage{afterpage} % Run commands after specific pages
 \RequirePackage[splitindex]{imakeidx} % For the index; must be loaded before the 'caption' and 'hyperref' packages
 \RequirePackage{varioref} % For the cross-references; must be loaded before the 'hyperref' and 'cleveref' packages
-\RequirePackage{lscapeenhanced}% For landscape
 %% Make some packages compatible with KOMAScript
 \AtEndPreamble{\RequirePackage{scrhack}}
 
@@ -239,9 +238,9 @@
 %%      option {layoutName} Name of the layout, one of ``margin'', ``wide'' or ``fullwidth''
 %%END
 \DeclareDocumentCommand{\pagelayout}{m}{%
-	\ifthenelse{\equal{margin}{#1}}{\marginlayout\marginfloatsetup}{}%
-	\ifthenelse{\equal{wide}{#1}}{\widelayout\widefloatsetup}{}%
-	\ifthenelse{\equal{fullwidth}{#1}}{\fullwidthlayout\widefloatsetup}{}%
+	\ifthenelse{\equal{margin}{#1}}{\marginlayout}{}%
+	\ifthenelse{\equal{wide}{#1}}{\widelayout}{}%
+	\ifthenelse{\equal{fullwidth}{#1}}{\fullwidthlayout}{}%
 }
 
 %%STOPMACRO
@@ -267,7 +266,7 @@
 %% description Defines the primary layout of all books.
 %%         see Table \vref{src:macro:def:marginlayout:table}
 %%END
-\newcommand{\marginlayout}{%
+\NewDocumentEnvironment{marginlayout}{}{%
 	\newgeometry{
 		top=27.4\vscale,
 		bottom=27.4\vscale,
@@ -278,7 +277,8 @@
 	}%
 	\recalchead%
 	\widelayoutfalse%
-}
+	\marginfloatsetup%
+}{}
 %%
 %%POSTIT {Width=8cm} We had to reduce the margins by 1cm to give us a bit more room for content with A5 paper.\\~\\We were able to add 10mm to textwidth by pushing the unchanged margin towards the outer edge of the page.
 
@@ -288,7 +288,9 @@
 %% description Secondary Layout with small, symmetric margins
 %%         see Table \vref{src:macro:def:marginlayout:table}
 %%END
-\newcommand{\widelayout}{%
+\NewDocumentEnvironment{widelayout}{}
+%%BEGINENV
+{%
 	\newgeometry{
 		top=27.4\vscale,
 		bottom=27.4\vscale,
@@ -299,7 +301,11 @@
 	}%
 	\recalchead%
 	\widelayouttrue%
-}
+	\widefloatsetup%
+	\clearpage%
+}%
+%%ENDENV
+{\marginLayout\clearpage}
 
 %%STOPMACRO
 %%DEFMACRO \fullwidthpage
@@ -307,7 +313,9 @@
 %% description Layout with no margins and no space above or below the body
 %%         see Table \vref{src:macro:def:marginlayout:table}
 %%END
-\newcommand{\fullwidthpage}{%
+\NewDocumentEnvironment{fullwidthpage}{}
+%%BEGINENV
+{%
 	\newgeometry{
 		top=0mm,
 		bottom=0mm,
@@ -318,11 +326,74 @@
 	}%
 	\recalchead%
 	\widelayouttrue%
+	\widefloatsetup%
+	\clearpage%
+}%
+%%ENDENV
+{\marginLayout\clearpage}
+
+%%STOPMACRO
+%%DEFMACRO \landscapelayout
+%%SYNOPSIS
+%% description Wide layout with the page rotated 90 degrees but the page headers are in the normal location/orientation.
+%% description PDF viewers supporting it will rotate the page but printers will print it normally.
+%%         see Table \vref{src:macro:def:marginlayout:table}
+%%        note Based on lscape and lscapeenhanced packages but for some reason those do not work as the content does not rotate.
+%%END
+\RequirePackage{graphics}
+\def\retep@LS@rot{%
+	\setbox\@outputbox\vbox{\hbox{\rotatebox{90}{\box\@outputbox}}}%
 }
 
-%% Set the default page layout at the start of the document
+\newif\iflandscapepdfrotate\landscapepdfrotatetrue% Rotate landscape pages in PDF viewers
+
+\newenvironment{landscapelayout}
+%%BEGINENV
+{%
+	\PackageInfo{retep}{Start landscape}
+	%% Switch to wide layout.
+	\widelayout
+	%% Start landscape mode by rotating 90 degrees and switch width/height
+	\let\retep@LS@makecol=\@makecol
+	\let\retep@LS@makefcolumn=\@makefcolumn
+	\begingroup
+	\vsize=\textwidth
+	\hsize=\textheight
+	\linewidth=\hsize
+	\columnwidth=\hsize
+	\textwidth=\hsize
+	\@colroom=\vsize
+	\textheight=\vsize% From lscapeenhanced, ensure textheight is changed accordingly
+	\@colht=\vsize
+	\def\@makecol{\retep@LS@makecol\retep@LS@rot}%
+	\def\@makefcolumn##1{\retep@LS@makefcolumn{##1}\retep@LS@rot}
+}%
+%%ENDENV
+{
+	\PackageInfo{retep}{End landscape}
+	%% Rotate the page 90 degrees in PDF viewers
+	\iflandscapepdfrotate
+	\pdfpageattr{/Rotate 90}
+	\fi
+	%% End the environment. The clearpage is important.
+	%% Without it the content will NOT be rotated!
+	\clearpage%
+	\endgroup
+	%% Switch back to margin layout. No need to clear page as it's been done
+	\marginLayout%
+	\global\@colht=\textheight
+	\global\vsize=\textheight
+	\global\@colroom=\textheight
+}
+
 %%REFMACRO \AtBeginDocument \pagelayout
-\AtBeginDocument{\pagelayout{margin}}
+\AtBeginDocument{
+	%% At the start of the document, point the landscape environment to ours
+	\let\landscape\landscapelayout
+	\let\endlandscape\endlandscapelayout
+	%% Set the default page layout to margin
+	\marginlayout
+}
 
 %%TABLE src:macro:def:marginlayout:table Dimensions for each of the page layouts
 %% \begin{tabular}{p{30mm}p{25mm}p{20mm}p{25mm}} \toprule
@@ -442,33 +513,6 @@
 %%ENDENV
 {%
 	\end{addmargin}%
-}
-
-%%CLEARPAGE
-%%SUBSECTION Landscape
-%%STOPMACRO
-%%DEFENVIRONMENT landscape
-%% Environment for landscape pages.
-%% These are all in the wide layout so starts a new page.
-%% If the current layout is margin then this will also start a new page when the environment ends.
-\let\retep@landscape@beg@orig\landscape
-\let\retep@landscape@end@orig\endlandscape
-\def\landscape{
-	\ifwidelayout
-		\def\endlandscape{
-			\clearpage%
-			\let\endlandscape\retep@landscape@end@orig%
-			\endlandscape%
-		}
-	\else
-		\def\endlandscape{
-			\pagelayout{margin}\clearpage%
-			\let\endlandscape\retep@landscape@end@orig%
-			\endlandscape%
-		}
-	\fi
-	\pagelayout{wide}\clearpage%
-	\retep@landscape@beg@orig%
 }
 
 %%STOP
@@ -1370,6 +1414,7 @@ November\or December\fi\space\number\year}
 		\@margin@par%
 		\IfNoValueOrEmptyTF{#1}{\vspace*{-\baselineskip}}{\vspace*{#1}}%
 		#2%
+		\vspace*{8pt}%
 	}%
 }
 
