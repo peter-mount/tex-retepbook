@@ -1,0 +1,25 @@
+\chapter{Lists}
+\label{ch:retep:common:lists}
+The following macros extend the lists in etoolbox\sidesupercite{texliveEToolBox}
+
+\section{\textbackslash listlength}
+\label{sec:retep:math:listlength}
+\index{listlength@\textbackslash listlength|indexdefinition}
+\index[macros]{listlength@\textbackslash listlength|indexdefinition}
+\programSynopsis{
+	name={\textbackslash listlength},
+	syntax={\textbackslash listlength\{count\}\{macro\}},
+	description={Set the value of a count to the number of entries in a list},
+}
+This is like \vrefSide{\textbackslash listcslength}{sec:retep:math:listcslength} except it takes a macro for the list.
+
+\section{\textbackslash listcslength}
+\label{sec:retep:math:listcslength}
+\index{listcslength@\textbackslash listcslength|indexdefinition}
+\index[macros]{listcslength@\textbackslash listcslength|indexdefinition}
+\programSynopsis{
+	name={\textbackslash listcslength},
+	syntax={\textbackslash listcslength\{count\}\{csname\}},
+	description={Set the value of a count to the number of entries in a list.},
+}
+This is like \vrefSide{\textbackslash listlength}{sec:retep:math:listlength} except it takes a csname for the list.
