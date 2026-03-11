@@ -114,7 +114,8 @@ These can be placed anywhere but usually, for consistency, it's best to use this
 \subsection{The lscape, lscapeenhanced and pdflscape packages}
 \label{subsec:retep:design:lscape}
 The \programEnvironment{landscapelayout} environment replaces the \textbf{lscape}, \textbf{lscapeenhanced} and \textbf{pdflscape} packages as, for some unknown reason those packages do not work well with our margins.
-\marginnote{The real oddity here is that our environment is based on the \programEnvironment{landscape} environment in the \textbf{lscape} package.}
+
+The real oddity here is that our environment is based on the \programEnvironment{landscape} environment in the \textbf{lscape} package.
 
 To ensure that the \programEnvironment{landscape} environment works as expected, we replace it at the start of the document with our environment.
 \index{landscape@\textbackslash landscape|indexdefinition}
@@ -122,3 +123,5 @@ To ensure that the \programEnvironment{landscape} environment works as expected,
 \index[macros]{landscape@\textbackslash landscape|indexdefinition}
 \index{endlandscape@\textbackslash endlandscape|indexdefinition}
 \index[macros]{endlandscape@\textbackslash endlandscape|indexdefinition}
+
+This means that you do not need to include any of those packages but if they do get used, by another package, then our working version is used.
