@@ -1600,6 +1600,8 @@ November\or December\fi\space\number\year}
 	\begin{@retep@container}%
 		\centering%
 		\begin{tikzpicture}[
+			%% The infobox font
+			font=\normalfont\normalsize,
 			%% Background of the info box
 			background/.style={
 				fill=NoteGoldenRod,
@@ -1616,7 +1618,8 @@ November\or December\fi\space\number\year}
 				text width=79mm,
 				minimum width=79mm,
 				anchor=north west,
-				align=justify,
+				align=flush left,
+%				align=justify,
 			},
 			%% Style of info box with avatar and title
 			avatar/.style={
@@ -1655,7 +1658,7 @@ November\or December\fi\space\number\year}
 				}{%
 					\path
 						(0,0) node [#1, avatar] {}
-						(7.5mm,0) node [avatar title] {#2}
+						(7.5mm,0) node [avatar title] {\bfseries #2}
 						(-4mm,-7.5mm) node [text body] {#3};
 				}
 			}
