@@ -1,0 +1,19 @@
+\section{blank pages}
+\label{sec:retep:paper:blank-pages}
+\index{blank pages}
+This command will generate the specified number of blank pages in the document.
+Each of these blank pages will consist of the current blank page style.
+
+Do not confuse this with \vrefSide{repeat n}{sec:retep:paper:repeat:n} which takes a macro.
+This command deals with generating blank pages.
+
+\begin{reteplst}
+	% Generate 3 blank ruled pages
+	\retepPaper{ruled, blank pages=3}
+\end{reteplst}
+
+See also:
+\begin{itemize}
+	\item \vrefSide{pad pages}{sec:retep:paper:padpages}
+	\item \vrefSide{pad pages multiple}{sec:retep:paper:padpages:mult}
+\end{itemize}

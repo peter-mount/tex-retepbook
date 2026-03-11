@@ -1,17 +1,16 @@
-\clearpage
-\section{Available drawing area}
+\chapter{Available drawing area}
 \label{retep:paper:available:area}
 With A5 paper this gives you the coordinate range\sidenote{The default tikz coordinates without a unit are equivalent to centimetres} of (0,0)--(11.4,18) which fits the area used by both the main content and the margin.
 \marginnote{
 You can go outside of this area, just that you would be rendering in an area which could be clipped by a printer or caught within the documents binding or worse, overwrite the pages headers or footers.
 }
 
-Figure \vref{retep:paper:style:page:area} shows the overall page layout, whilst Table \vref{retep:book:margins:wide:tab} lists the important measurements for the \vrefSide{wide layout}{retep:book:margins:wide} which also applies here.
+\vref{fig:retep:paper:style:page:area} shows the overall page layout, whilst \vref{tab:retep:design:margins:tab} lists the important measurements for the \vrefSide{widelayout}{sec:retep:design:widecontent} which also applies here.
 
-You might also want to look at \vrefSide{Margin Layout}{retep:book:margins:margin} for the margin layout dimensions.
+You might also want to look at \vrefSide{Margin Layout}{sec:retep:design:pageLayouts} for the margin layout dimensions.
 \begin{figure}[hb]
 	\caption{Available area within a page}
-	\label{retep:paper:style:page:area}
+	\label{fig:retep:paper:style:page:area}
 	\begin{tikzpicture}[
 		scale=0.3,
 		main/.style={draw=black!80},
@@ -46,11 +45,10 @@ You might also want to look at \vrefSide{Margin Layout}{retep:book:margins:margi
 		\draw[rule] (5,0) -- node[sloped,below] {15mm} +(0,1.5);
 		\draw[outline] (1.74, 1.5) circle [radius=0.25];
 	\end{tikzpicture}
+
+	\begin{itemize}
+		\item The origin for most pages is at the bottom left of the available area, marked with a $\circ$.
+		\item Page styles which are centered to the page will have their origin at that location.
+		\item The Title is optional and takes the top \mbox{1 cm} as this then aligns with section titles on the main content
+	\end{itemize}
 \end{figure}
-%\paragraph{Notes for Figure \vref{retep:paper:style:page:area}}
-\begin{itemize}
-	\item The origin for most pages is at the bottom left of the available area, marked with a $\circ$.
-	\item Page styles which are centered to the page will have their origin at that location.
-	\item The Title is optional and takes the top \mbox{1 cm} as this then aligns with section titles on the main content
-\end{itemize}
-\clearpage

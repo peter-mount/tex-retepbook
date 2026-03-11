@@ -1,10 +1,20 @@
-\chapter{Page styles}
+
+\chapter{introduction}
 \label{ch:retep:paper}
 The \textbf{retep-paper} package provides functionality that manages whole pages, especially how they look with page numbering but also how to add content to automatically inserted pages or for any other custom full page graphics.
+
+This functionality is used in many places like \programMacro{\textbackslash frontmatter}, \programMacro{\textbackslash mainmatter} and \programMacro{\textbackslash backmatter} for handling the blank page content.
+\index{frontmatter@\textbackslash frontmatter}
+\index[macros]{frontmatter@\textbackslash frontmatter}
+\index{mainmatter@\textbackslash mainmatter}
+\index[macros]{mainmatter@\textbackslash mainmatter}
+\index{backmatter@\textbackslash backmatter}
+\index[macros]{backmatter@\textbackslash backmatter}
 
 The main macro involved here is \programMacro{\textbackslash retepPaper} which takes a set of keys which either define new page styles or invoke actions against them.
 \index{retepPaper@\textbackslash retepPaper|indexdefinition}
 \index[macros]{retepPaper@\textbackslash retepPaper|indexdefinition}
+
 Note:
 \begin{reteplstplain}
 	\retepPaper{\#1}
@@ -30,14 +40,14 @@ For example, the following lines are identical:
 	\begin{reteplst}[gobble=8]
 
 		\retepPaper{draft}(**\label{retep:paper:usage:example:1}*)
-		
+
 		\begin{document}
 			\frontmatter
 			\mainmatter
 			\retepPaper{intentionally blank}(**\label{retep:paper:usage:example:2}*)
-			
+
 			\input{commands/retep-paper/content.tex}
-			
+
 			\retepPaper{default}(**\label{retep:paper:usage:example:3}*)
 			\backmatter
 		\end{document}
@@ -50,15 +60,3 @@ For example, the following lines are identical:
 		\item[\vref{retep:paper:usage:example:3}]	Reset to defaults (usually blank pages) before the backmatter begins
 	\end{itemize}
 \end{figure}
-
-\appendix[append={commands/retep-paper/available-styles.tex}]
-
-%\input{commands/retep-paper/part-styles}
-%\input{commands/retep-paper/creating-styles}
-%\input{commands/retep-paper/available-area}
-%
-%\section{Utilities}
-%\input{commands/retep-paper/blank-pages}
-%\input{commands/retep-paper/pad-pages}
-%\input{commands/retep-paper/repeat}
-%\input{commands/retep-paper/repeat}

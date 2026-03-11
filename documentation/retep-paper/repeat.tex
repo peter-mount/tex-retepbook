@@ -1,0 +1,39 @@
+\clearpagefit
+\section{repeat twice}
+\label{sec:retep:paper:repeat:twice}
+\index{repeat twice|indexdefinition}
+There are occasions where a page needs to be repeated twice with a \programMacro{\textbackslash clearpage} between them.
+
+\postit{
+	This is based on old functionality.\\~\\
+	You might find \programKey{repeat} described in section \vref{sec:retep:paper:repeat:n} more flexible.
+}
+
+An example is with my retro assembly language manuals where I have a table split across two pages, the left hand side contains one half and the right hand side the other - both forming one logical table.
+
+In that instance the same tikzpicture is used, but it knows what side of the paper it is on each run so generates the appropriate data accordingly.
+
+In this instance this is where \programKey{repeat twice} comes in to play.
+
+\vref{fig:retep:paper:repeat:twice:example} shows an example of a macro being repeated on two separate pages:
+
+\clearpagefit
+\begin{figure*}[h!]
+	\caption{repeat twice example}
+	\label{fig:retep:paper:repeat:twice:example}
+	\begin{reteplst}[gobble=8]
+		% A simple macro to repeat twice
+		\def\helloWorld{Hello World!}
+
+		% Repeat it twice on two pages
+		\retepPaper{repeat twice={\helloWorld}}
+
+		% Alternate using the full key path
+		\pgfkeys{/retep/paper/repeat twice={\helloWorld}}
+	\end{reteplst}
+\end{figure*}
+
+You can see the effect here, where the same paragraph will be repeated on two separate pages:
+
+\def\helloWorld{\paragraph{Hello World}Example of repeat twice}
+\retepPaper{repeat twice={\helloWorld}}

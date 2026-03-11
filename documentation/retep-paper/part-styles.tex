@@ -1,0 +1,42 @@
+\chapter{Part Styles}
+\label{ch:retep:paper:part}
+The part pages which separate sections of a book consist of a different set of page styles to the rest of the book.
+
+We do change these so that they get the page numbers visible on them, but it is possible to change the page style for both the front (containing the part name) and the reverse (usually blank).
+
+\section{Part reverse page}
+\label{sec:retep:paper:part:rev}
+\index{copy to part reverse|indexdefinition}
+To change the part reverse page to a different style you first need to select a style to use then issue the \textbf{copy to part reverse} command.
+
+\vref{lst:retep:paper:part:example:1} shows how to set the reverse of the part pages to be ruled titled but then all blank pages in the document to be intentionally blank.
+Here each line does:
+\begin{programSynopList}
+	\item[\vref{retep:paper:part:example:1:select}] Selects the paper style we want
+	\item[\vref{retep:paper:part:example:1:copy}] Copies the current style to the part reverse page
+	\item[\vref{retep:paper:part:example:1:select}] Selects the new paper style we want for normal blank pages
+\end{programSynopList}
+
+\begin{reteplst}[caption={Set reverse of part pages},label=lst:retep:paper:part:example:1]
+	\retepPaper{%
+		ruled titled,(**\label{retep:paper:part:example:1:select}*)
+		copy to part reverse,(**\label{retep:paper:part:example:1:copy}*)
+		intentionally blank(**\label{retep:paper:part:example:1:new}*)
+	}
+\end{reteplst}
+
+\clearpage
+\section{Part front page}
+\label{sec:retep:paper:part:front}
+\index{copy to part|indexdefinition}
+Normally the Part front page is left alone, but if you wanted to change the style of this, then this is the same as setting the \vrefSide{reverse}{sec:retep:paper:part:rev} just use the \textbf{copy to part} command instead.
+
+You can use this to add some fancy graphics to the front of each part page.
+
+\begin{reteplst}[caption={Set front of part pages},label=lst:retep:paper:part:example:2]
+	\retepPaper{%
+		ruled titled,
+		copy to part,
+		intentionally blank
+	}
+\end{reteplst}

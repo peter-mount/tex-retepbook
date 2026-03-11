@@ -1,5 +1,4 @@
-\clearpage
-\section{Creating new page styles}
+\chapter{Creating new page styles}
 \label{retep:paper:newstyles}
 Page styles consist of content, usually a tikzpicture anchored to the page, that is included along with the existing page headers.
 
@@ -15,12 +14,14 @@ Creating a new style is as simple as:
 Creating the tikz pic's is fully documented within the pgf/tikz documentation, but will be shown in the following sections.
 
 Creating the new page style is supported with two commands:
-\label{retep:paper:newtikzpagestyle}
-\index{retep-paper!newtikzpagestyle|indexdefinition}
-\index{newtikzpagestyle|indexdefinition}
+
+\section{\textbackslash newtikzpagestyle}
+\label{sec:retep:paper:newtikzpagestyle}
+\index{newtikzpagestyle@\textbackslash newtikzpagestyle|indexdefinition}
+\index[macros]{newtikzpagestyle@\textbackslash newtikzpagestyle|indexdefinition}
 \programSynopsis{
-	name={newtikzpagestyle},
-	syntax={newtikzpagestyle=\{style id\}\{tikz pic name\}\{false\}},
+	name={\textbackslash newtikzpagestyle},
+	syntax={\textbackslash newtikzpagestyle=\{style id\}\{tikz pic name\}\{false\}},
 	description={Create a new KOMA page style with the supplied id which will use the named tikz pic.},
 	blank item={It's origin will be at the lower left of the page.},
 }
@@ -28,17 +29,18 @@ This is the most common format used.
 The location of the origin is shown in the \vrefSide{Available Area}{retep:paper:available:area} page.
 
 \clearpage
+\section{\textbackslash newtikzcenterpagestyle}
 \label{retep:paper:newtikzcenterpagestyle}
-\index{retep-paper!newtikzcenterpagestyle|indexdefinition}
-\index{newtikzcenterpagestyle|indexdefinition}
+\index{newtikzcenterpagestyle@\textbackslash newtikzcenterpagestyle|indexdefinition}
+\index[macros]{newtikzcenterpagestyle@\textbackslash newtikzcenterpagestyle|indexdefinition}
 \programSynopsis{
-	name={newtikzcenterpagestyle},
-	syntax={newtikzcenterpagestyle=\{style id\}\{tikz pic name\}\{false\}},
+	name={\textbackslash newtikzcenterpagestyle},
+	syntax={\textbackslash newtikzcenterpagestyle=\{style id\}\{tikz pic name\}\{false\}},
 	description={Create a new KOMA page style with the supplied id which will use the named tikz pic.},
 	blank item={It's origin will be at the center of the page.},
 }
 This format is usually used for text like "Intentionally Blank" or for graphics which revolve around the origin.
 
-\input{retep-paper/example-intentblank.tex}
-\input{retep-paper/example-square.tex}
-\input{retep-paper/example-notestitle.tex}
+\input{retep-paper/example-intentblank}
+\input{retep-paper/example-square}
+\input{retep-paper/example-notestitle}

@@ -1,0 +1,60 @@
+\clearpagefit
+\section{repeat n}
+\label{sec:retep:paper:repeat:n}
+\index{repeat n|indexdefinition}
+This command allows for a macro to be executed \emph{n} times, each time on a separate page.
+
+It is similar to \vrefSide{repeat twice}{sec:retep:paper:repeat:twice} except that this repeats for a customizable number of times, and it exposes the iteration number in the \programMacro{\textbackslash iteration} macro.
+
+For example, here we will repeat some content 3 times.
+Each iteration will appear on its own page.
+\vref{fig:retep:paper:repeat:n:example} shows the code we will use.
+
+\def\helloWorld{
+	\paragraph{Hello World \#\iteration}Example of repeat n.
+
+	\vspace*{1cm}
+	Here \textbf{\textbackslash iteration} = \iteration
+	\ifnumless{\iteration}{3}{
+		\ifnumgreater{\iteration}{1}{
+
+			\vspace*{1cm}
+			This is part of the example in Section \vref{sec:retep:paper:repeat:n}
+		}{}
+
+		\vspace*{1cm}
+		The rest of this page is blank
+	}{}
+}
+\retepPaper{repeat={3}{\helloWorld}}
+
+As you can see, we can customize the output based on the value of \programMacro{\textbackslash iteration}
+
+\begin{figure*}[h!]
+	\caption{repeat n example}
+	\label{fig:retep:paper:repeat:n:example}
+	\begin{reteplst}[gobble=8]
+		\def\helloWorld{
+			\paragraph{Hello World \#\iteration}Example of repeat n.
+
+			\vspace*{1cm}
+			Here \textbf{\textbackslash iteration} = \iteration
+			\ifnumless{\iteration}{3}{
+				\ifnumgreater{\iteration}{1}{
+
+					\vspace*{1cm}
+					This is part of the example in Section \vref{sec:retep:paper:repeat:n}
+				}{}
+
+				\vspace*{1cm}
+				The rest of this page is blank
+			}{}
+		}
+		\retepPaper{
+			repeat={3}{\helloWorld},
+		}
+		
+		% Alternate using the full key path
+		\pgfkeys{/retep/paper/repeat={3}{\helloWorld}}
+	\end{reteplst}
+\end{figure*}
