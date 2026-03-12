@@ -3,14 +3,12 @@
 \label{ch:retep:book:adv:nomenclature:appendix}
 The following listing shows the actual nomenclature used by this book.
 
-\infobox[alice]{
-    Note that I tend to put the nomenclature definitions, those lines with the \programMacro{\textbackslash nomenclature} macro in one place.
-    However, you can place them anywhere within the document.
+%\infobox[alice][What I tend to do]{
+\paragraph{Note} I tend to put the nomenclature definitions, those lines with the \programMacro{\textbackslash nomenclature} macro in one place.
+However, you can place them anywhere within the document.
 
-    The \programMacro{\textbackslash nomenclconfig} macro should only be invoked in the books preamble.
-}
+The \programMacro{\textbackslash nomenclconfig} macro should only be invoked in the books preamble.
 
-What I do is have this as a separate \texttt{.tex} file and then include it in the books preamble.
 \eg
 \begin{reteplst}[caption={Example of including nomenclature.tex in the preamble},label=lst:retep:book:adv:nomenclature:appendix]
     \input{nomenclature}
