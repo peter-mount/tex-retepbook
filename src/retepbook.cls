@@ -656,3 +656,7 @@
 %%
 %%REFMACRO \KOMAoptions
 \KOMAoptions{cleardoublepage=scrheadings}
+
+%% Ancilary packages
+\RequirePackage{retep-covers}
+\RequirePackage{retep-programming}
