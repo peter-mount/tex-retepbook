@@ -350,13 +350,13 @@
 \extratitle{
 	\vspace*{4\baselineskip}
 	\begin{center}
-	\ifx\@subject\@empty \else
-	{\usekomafont{subject}{\@subject\par}}%
-	\vskip 3em
-	\fi
+%	\ifx\@subject\@empty \else
+%	{\usekomafont{subject}{\@subject\par}}%
+%	\vskip 3em
+%	\fi
 	{\usekomafont{title}{\huge \@title\par}}%
-	\vskip 1em
-	{\ifx\@subtitle\@empty\else\usekomafont{subtitle}{\@subtitle\par}\fi}%
+%	\vskip 1em
+%	{\ifx\@subtitle\@empty\else\usekomafont{subtitle}{\@subtitle\par}\fi}%
 	\end{center}\par
 }
 
