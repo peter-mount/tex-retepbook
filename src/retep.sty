@@ -509,9 +509,12 @@
 	\else%
 		\begin{addmargin}[0cm]{-\marginparwidth-\marginparsep}%
 	\fi%
+	%% Tell floats we are effectively in wide layout so captions are placed correctly
+	\widelayouttrue%
 }%
 %%ENDENV
 {%
+	\widelayoutfalse%
 	\end{addmargin}%
 }
 
