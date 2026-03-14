@@ -14,8 +14,8 @@ var (
 		{find: `%`, replace: `\%`},
 		{find: `{`, replace: `\{`},
 		{find: `}`, replace: `\}`},
-		{find: `[`, replace: `\[`},
-		{find: `]`, replace: `\]`},
+		{find: `[`, replace: `{[}`}, // {[} not \\[ as latter is shorthand for displaymath env
+		{find: `]`, replace: `{]}`}, // {]} not \\] as latter is shorthand for displaymath env
 		{find: `~`, replace: TextAsciiTilde + ` `},
 		{find: `^`, replace: TextAsciiCircum + ` `},
 		{find: `...`, replace: Dots + ` `},
