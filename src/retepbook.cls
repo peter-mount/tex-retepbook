@@ -384,6 +384,7 @@
 	%% The normal order is: preface, toc, nomenclature
 	preface/.code={\@retep@fm@maketitle\addPreface{Preface}{#1}},% Add a preface page with the title ``Preface''
 	titled preface/.code 2 args={\@retep@fm@maketitle\addPreface{#1}{#2}},% Add a preface page with the specified title
+	prefaces/.code={\@retep@fm@maketitle\cleardoubleoddpage\pagelayout{wide}{#1}\pagelayout{margin}\cleardoubleoddpage},
 	toc/.code={\@retep@fm@toc},% Include the toc at this point
 	nomenclature/.code={\@retep@fm@nom},% Include the nomenclature at this point
 	%%
