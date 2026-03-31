@@ -10,6 +10,10 @@
 \RequirePackage[xindy,toc,numberedsection=nameref]{glossaries}
 
 %%STOPMACRO
+%%SECTION Show a glossary entry inline as a sidenote
+\NewDocumentCommand{\sidegls}{m}{\sidenote{\gls{#1}}}
+
+%%STOPMACRO
 %%SECTION retepgloss glossary style
 %% based on index and indexgroup with group headings highlighted like nomenclature
 \newglossarystyle{retepgloss}{%
@@ -32,25 +36,41 @@
     %% subglossentry level entry-label number-list
     \renewcommand{\subglossentry}[3]{%
         %% Select the appropriate level
+        \def\retep@gloss@num{}
         \ifcase##1 % level 0
-        \glstreeitem
+%        \glstreeitem
+        \let\retep@gloss@left\glsRetepLevi
         \or        % level 1
-        \glstreesubitem
-        \glssubentryitem{##2}%
+        \let\retep@gloss@left\glsRetepLevii
+        \def\retep@gloss@num{\glssubentryitem{##2}}%
         \else      % all other levels
+        \let\retep@gloss@left\glsRetepLeviii
         \glstreesubsubitem
         \fi
-        %% Now format the entry
-        \glstreenamefmt{\glstarget{##2}{\glossentryname{##2}}}%
-        \ifglshassymbol{##2}{\space(\glossentrysymbol{##2})}{}%
-        \ifglshasfield{fullName}{##2}{\space \glossFullName{##2}\\}{}%\\%
+        %% calculate the width of the label
+        \settowidth{\@retep@idx@len@label}{\glossentryname{##2}}%
+        %% Now format the entry with name and symbol if present
+        \LabelledParagraph[\retep@gloss@left]{\glsRetepLevWidth}{%
+            \retep@gloss@num% Include the number for 1st level
+            \glstreenamefmt{\glstarget{##2}{\glossentryname{##2}}}%
+            \ifglshassymbol{##2}{\space(\glossentrysymbol{##2})}{}%
+        }%
+        %% Now the full name on the same line.
+        \ifglshasfield{fullName}{##2}{\glsFullNameFmt{\glossFullName{##2}}}{}\par%
         \glstreechildpredesc\glossentrydesc{##2}\glspostdescription\space ##3%
     }
-    %% Change indentation levels and allow for multi-paragraph descriptions
-%    \renewcommand{\glstreeitem}{%
-%        \parindent0pt\par\hangindent60pt
-%        \everypar{\parindent50pt\hangindent40pt}}%
 }
+
+% Width of label & left indent for glossary text
+\def\glsRetepLevWidth{40pt}
+% left indent of label for each of the 3 levels
+\def\glsRetepLevi{0}
+\def\glsRetepLevii{20pt}
+\def\glsRetepLeviii{30pt}
+
+%%STOPMACRO
+%%DEFMACRO \glsFullNameFmt format the full name
+\newcommand*{\glsFullNameFmt}[1]{\textbf{#1}}
 
 %%STOPMACRO
 %%SECTION Additional glossary storage keys

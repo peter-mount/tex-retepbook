@@ -2609,3 +2609,34 @@ November\or December\fi\space\number\year}
 		}%
 	}
 }
+
+%%STOPMACRO
+%%DEFMACRO \LabelledParagraph
+%%SYNOPSIS
+%% description Starts a new paragraph with the given indent. However a label will be placed in that space. Paragraph will then start at the indent or 1 space after the label if it overlaps.
+%% syntax \LabelledParagraph[left]{indent}{label}
+%% optional {left} Size of the indent of first line, eg before label
+%% option {indent} Size of the indent of the paragraph
+%% option {label} Label to place in the indent
+%%END
+\NewDocumentCommand{\LabelledParagraph}{omm}{
+	%% calculate the width of the label
+	\settowidth{\@retep@idx@len@label}{#3}%
+	%% calculate remaining space to indent
+	\@retep@ifArgNotPresent{#1}{%
+		\dimdef\@retep@idx@len@remain{#2 - \@retep@idx@len@label}%
+		\parindent0%
+	}{%
+		\dimdef\@retep@idx@len@remain{#2 - #1 - \@retep@idx@len@label}%
+		\parindent#1%
+	}%
+	%% Configure the paragraphs, first indent done above
+	\par\hangindent#2
+	%% Now output the entry
+	{#3}%
+	%% If this is positive then pad to that amount, otherwise add a space to the end of the label
+	\ifdimcomp{\@retep@idx@len@remain}{<}{1em}{\space}{\hspace{\@retep@idx@len@remain}}
+	%% Now configure subsequent paragraphs
+	\parindent#2\hangindent#2%
+	\everypar{\parskip0.5\baselineskip\parindent#2\hangindent#2}%
+}
