@@ -32,6 +32,7 @@
 \RequirePackage{retep-appendix}
 \RequirePackage{retep-index}
 \RequirePackage{retep-nomencl}
+\RequirePackage{retep-glossary}
 \RequirePackage{retep-paper}
 \RequirePackage{retep-listings}
 \RequirePackage{retep-console}
@@ -553,8 +554,8 @@
 	\gdef\@retep@bm@glos{}
 	%% End the backmatter
 	\@retep@bm@end
-	%% Set the style of the glossary (see https://en.wikibooks.org/wiki/LaTeX/Glossary for a reference)
-	\setglossarystyle{listgroup}%
+	%% Set the style of the glossary to be our own
+	\setglossarystyle{retepgloss}%
 	%% Output the glossary, 'title' is the chapter heading for the glossary, toctitle is the table of contents heading
 	\printglossaries
 %	\printglossary[title=Special Terms, toctitle=List of Terms]%

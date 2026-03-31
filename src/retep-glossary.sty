@@ -1,0 +1,61 @@
+%% This package extends the glossary packages to output glossaries with our document styling.
+%%
+%% Unlike nomanclature, glossaries are a fair bit simpler to configure.
+\ProvidesPackage{retep-glossary}
+
+\RequirePackage{retep-color}%	Color definitions
+\RequirePackage{etoolbox}
+\RequirePackage{pgfkeys}
+\RequirePackage{pgffor}
+\RequirePackage[xindy,toc,numberedsection=nameref]{glossaries}
+
+%%STOPMACRO
+%%SECTION retepgloss glossary style
+%% based on index and indexgroup with group headings highlighted like nomenclature
+\newglossarystyle{retepgloss}{%
+    %% inherit index
+    \setglossarystyle{index}%
+    %% Change group heading so we show the heading in our section styling
+    \renewcommand*{\glsgroupheading}[1]{%
+        %% Like nomenclature, ensure we have 10 lines remaining on the page when starting a group
+        \Needspace{10\baselineskip}%
+        %% Section heading using our styling.
+        %% Use addsec* rather than section to exclude the group from the TOC
+        \addsec*{\glstreegroupheaderfmt{\glsgetgrouptitle{##1}}}%
+    }%
+    %%
+%    \let\item\glstreeitem
+%    \let\subitem\glstreesubitem
+%    \let\subsubitem\glstreesubsubitem
+    %% redirect glossentry to subglossentry level 0
+    \renewcommand{\glossentry}[2]{\subglossentry{0}{##1}{##2}}%
+    %% subglossentry level entry-label number-list
+    \renewcommand{\subglossentry}[3]{%
+        %% Select the appropriate level
+        \ifcase##1 % level 0
+        \glstreeitem
+        \or        % level 1
+        \glstreesubitem
+        \glssubentryitem{##2}%
+        \else      % all other levels
+        \glstreesubsubitem
+        \fi
+        %% Now format the entry
+        \glstreenamefmt{\glstarget{##2}{\glossentryname{##2}}}%
+        \ifglshassymbol{##2}{\space(\glossentrysymbol{##2})}{}%
+        \ifglshasfield{fullName}{##2}{\space \glossFullName{##2}\\}{}%\\%
+        \glstreechildpredesc\glossentrydesc{##2}\glspostdescription\space ##3%
+    }
+    %% Change indentation levels and allow for multi-paragraph descriptions
+%    \renewcommand{\glstreeitem}{%
+%        \parindent0pt\par\hangindent60pt
+%        \everypar{\parindent50pt\hangindent40pt}}%
+}
+
+%%STOPMACRO
+%%SECTION Additional glossary storage keys
+%% key fullName, used do show the full name of a key in the glossary.
+\glsaddstoragekey
+    {fullName}% Key/Field name
+    {}% Default value if not set
+    {\glossFullName}% Command to access value
