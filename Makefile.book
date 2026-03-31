@@ -25,7 +25,7 @@ all: book print
 # Generates the book by doing a draft, then any auxfile files, another draft then final pdf generation
 book: $(GENERATE_TARGETS) $(BOOK_DEPS)
 	@$(MAKEQUIET) $(BOOK)-draft
-	@$(MAKEQUIET) $(BOOK).nls $(BOOK).bbl $(BOOK).glo
+	@$(MAKEQUIET) $(BOOK).nls $(BOOK).bbl $(BOOK).gls
 	@$(MAKEQUIET) $(BOOK)-draft
 	@$(MAKEQUIET) $(BOOK)-final
 	@$(MAKEQUIET) $(BOOK).html
@@ -100,7 +100,7 @@ $(BOOK).nls: $(BOOK).tex
 	-makeindex $(BOOK).nlo -s nomencl.ist -o $@
 
 # Build the glossary for a root tex file
-$(BOOK).glo: $(BOOK).tex
+$(BOOK).gls:
 	-makeglossaries -o $@ $(BOOK).tex
 
 # Run our debugging tool

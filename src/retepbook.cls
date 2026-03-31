@@ -556,7 +556,8 @@
 	%% Set the style of the glossary (see https://en.wikibooks.org/wiki/LaTeX/Glossary for a reference)
 	\setglossarystyle{listgroup}%
 	%% Output the glossary, 'title' is the chapter heading for the glossary, toctitle is the table of contents heading
-	\printglossary[title=Special Terms, toctitle=List of Terms]%
+	\printglossaries
+%	\printglossary[title=Special Terms, toctitle=List of Terms]%
 }
 
 %%DEFMACRO \@retep@bm@index
