@@ -22,10 +22,15 @@
 
 all: book print
 
-# Generates the book by doing a draft, then any auxfile files, another draft then final pdf generation
+# Generates the book by doing a draft, then any auxfile files like nomenclature, bibliography and glossary.
+# This is followed by another draft then the final pdf generation
+#
+# NB: A second run of the glossary .gls is done after the second draft in case glossary entries have internal references
+#
 book: $(GENERATE_TARGETS) $(BOOK_DEPS)
 	@$(MAKEQUIET) $(BOOK)-draft
 	@$(MAKEQUIET) $(BOOK).nls $(BOOK).bbl $(BOOK).gls
+	@rm -f $(BOOK).gls;$(MAKEQUIET) $(BOOK).gls
 	@$(MAKEQUIET) $(BOOK)-draft
 	@$(MAKEQUIET) $(BOOK)-final
 	@$(MAKEQUIET) $(BOOK).html
@@ -46,7 +51,7 @@ clean: $(BOOK_CLEAN)
 		*.theorem *.remark *.example *.thm \
 		*.part* \
 		*.log *.aux *.spl \
-		*.glo *.idx *.toc \
+		*.gls *.glo *.idx *.toc \
 		*.ilg *.ind *.out *.lof \
 		*.lol *.run.xml *.glg *.synctex* \
 		*.lot *.bbl *.blg *.gls \
@@ -73,6 +78,8 @@ $(BOOK)-final:
 	@ATTEMPT=1 $(MAKEQUIET) $(BOOK)-attempt
 
 $(BOOK)-attempt:
+	@# Another run of the glossary, this can take a few attempts to finalise for deeply nested references
+	@rm -f $(BOOK).gls;$(MAKEQUIET) $(BOOK).gls
 	@# These make it easier to parse the build log
 	@echo
 	@echo "Attempt $${ATTEMPT} of $(TEX_ATTEMPTS) for $(BOOK)"
