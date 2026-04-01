@@ -2578,7 +2578,10 @@ November\or December\fi\space\number\year}
 			}{%
 				\cref@label[##1]{##2}%
 			}%
-			\let\label\retep@sect@label%
+			% Originally restored label after first use but this broke
+			% table references within appendix, specifically cleveref \vref
+			% So don't do that
+			%\let\label\retep@sect@label%
 		}%
 	}
 	%% Set sectioning to use the given ids for chapter, section and subsection
