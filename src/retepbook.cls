@@ -55,6 +55,9 @@
 %% numprint forced into English as it default to German otherwise
 \usepackage{numprint}\npstyleenglish
 
+%% labelschanged to detect why we can have too many TeX runs and still have broken references
+\usepackage{labelschanged}
+
 %% Customise the TOCs and bibliography
 \RequirePackage[disablepatch=caption]{tocbasic} % Required to customise the TOC
 
