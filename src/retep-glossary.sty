@@ -171,17 +171,27 @@
 \newkomafont{glossTopic}{\normalfont\normalcolor\bfseries}
 \newcommand*{\glsTopicFmt}[1]{{\usekomafont{glossTopic}#1}}
 
+%%STARTMACRO
+%% If true then on first use of a glossary entry we add a sidenote.
+%% Default is true but use this to turn the feature off
+\newif\ifglssidenoteonfirst \glssidenoteonfirsttrue
+
 %%STOPMACRO
 %%DEFMACRO \glsentryfmt
-%%Redefine so that on first use we get a sidenote
+%%Redefine so that on first use we get a sidenote.
+%% This will not create a sidenote if it's disable with the if, or we are in widemode as there's nowhere to put the sidenote!
 \renewcommand*{\glsentryfmt}{%
     \glsgenentryfmt%
     \ifglsused{\glslabel}{}{%
-        \@sideglss@thesideglsmark{\pageref{gloss:ref:\glslabel @id}}%
-        \retep@marginnote@impl{%
-            \@sideglss@thesideglsmark{\pageref{gloss:ref:\glslabel @id}}%
-            \enskip\emph{\glsgenentryfmt\space gl.~p.~\pageref{gloss:ref:\glslabel}}%
-        }%
+        \ifglssidenoteonfirst%
+            \ifwidelayout\else%
+                \@sideglss@thesideglsmark{\pageref{gloss:ref:\glslabel @id}}%
+                \retep@marginnote@impl{%
+                    \@sideglss@thesideglsmark{\pageref{gloss:ref:\glslabel @id}}%
+                    \enskip\emph{\glsgenentryfmt\space gl.~p.~\pageref{gloss:ref:\glslabel}}%
+                }%
+            \fi%
+        \fi%
     }%
 }
 
