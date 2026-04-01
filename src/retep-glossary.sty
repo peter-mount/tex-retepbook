@@ -167,6 +167,10 @@
 \newcommand*{\glstreenamefmt}[1]{{\usekomafont{glossFullName}#1}}
 \newcommand*{\glsFullNameFmt}[1]{{\usekomafont{glossFullName}#1}}
 
+%% Styles for topic fields in the glossary
+\newkomafont{glossTopic}{\normalfont\normalcolor\bfseries}
+\newcommand*{\glsTopicFmt}[1]{{\usekomafont{glossTopic}#1}}
+
 %%STOPMACRO
 %%DEFMACRO \glsentryfmt
 %%Redefine so that on first use we get a sidenote
@@ -181,6 +185,7 @@
     }%
 }
 
+
 %%STOPMACRO
 %%SECTION Additional glossary storage keys
 %% key fullName, used do show the full name of a key in the glossary.
@@ -188,3 +193,15 @@
     {fullName}% Key/Field name
     {}% Default value if not set
     {\glossFullName}% Command to access value
+%%
+%% Bibliography entry for this definition
+\glsaddstoragekey
+    {biblio}% Key/Field name
+    {}% Default value if not set
+    {\glossBiblio}% Command to access value
+%%
+%% Topic entry for this definition, shown to side
+\glsaddstoragekey
+    {topic}% Key/Field name
+    {}% Default value if not set
+    {\glossTopic}% Command to access value
