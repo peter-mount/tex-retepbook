@@ -7,8 +7,9 @@
 \RequirePackage{etoolbox}
 \RequirePackage{pgfkeys}
 \RequirePackage{pgffor}
-\RequirePackage[xindy,toc,numberedsection=nameref,entrycounter=true,subentrycounter=true]{glossaries}
-
+\RequirePackage[xindy,toc,numberedsection=nameref,savenumberlist]{glossaries}
+%\RequirePackage[xindy,toc,numberedsection=nameref,indexonlyfirst,savenumberlist]{glossaries}
+% indexonlyfirst
 %% Counter used to give a unique id to every glossary entry - this is outside of the scope of glossaries own counters
 \newcounter{glossentryctr}
 \setcounter{glossentryctr}{0}
@@ -21,7 +22,7 @@
     \label{gloss:ref:#1}% Main label to the entry
     \stepcounter{glossentryctr}%
     \protected@write\@auxout{}%
-    {\string\newlabel{gloss:id:#1}{{}{\theglossentryctr}}}%
+    {\string\newlabel{gloss:ref:#1@id}{{}{\theglossentryctr}}}%
 }
 \newkomafont{sideglsmark}{\normalfont\bfseries\color{orange}}
 
@@ -38,10 +39,10 @@
 %% param4 the macro to use, e.g. gls, Gls or GLS
 \NewDocumentCommand\@sidegls{oomm}{%
     \@retep@ifArgNotPresent{#1}{#4{#3}}{#1}%
-    \@sideglss@thesideglsmark{\pageref{gloss:id:#3}}%
+    \@sideglss@thesideglsmark{\pageref{gloss:ref:#3@id}}%
     \retep@marginnote@impl[#2]{%
-        \@sideglss@thesideglsmark{\pageref{gloss:id:#3}}%
-        \enskip#4{#3} \emph{P.\pageref{gloss:ref:#3}}%
+        \@sideglss@thesideglsmark{\pageref{gloss:ref:#3@id}}%
+        \enskip#4{#3} \emph{P.\pageref{gloss:ref:#3@id}}%
     }%
 }
 
@@ -73,51 +74,112 @@
     \renewcommand{\glossentry}[2]{\subglossentry{0}{##1}{##2}}%
     %% subglossentry level entry-label number-list
     \renewcommand{\subglossentry}[3]{%
-        %% Select the appropriate level
-        \def\retep@gloss@num{}
-        \ifcase##1 % level 0
-        \let\retep@gloss@left\glsRetepLevi
-        \or        % level 1
-        \let\retep@gloss@left\glsRetepLevii
-        \else      % all other levels
-        \let\retep@gloss@left\glsRetepLeviii
-        \fi
-        %% Label this location
         \@retep@gloss@entry{##2}%
-        %% calculate the width of the label
-        \settowidth{\@retep@idx@len@label}{\glossentryname{##2}}%
-        %% Now format the entry with name and symbol if present
-        \LabelledParagraph[\retep@gloss@left]{\glsRetepLevWidth}{%
-            \glstreenamefmt{\glstarget{##2}{\glossentryname{##2}}}%
-            \ifglshassymbol{##2}{\space(\glossentrysymbol{##2})}{}%
-        }%
-        %% Now the full name on the same line.
-        \ifglshasfield{fullName}{##2}{\glsFullNameFmt{\glossFullName{##2}}}{}\par%
-        \glstreechildpredesc\glossentrydesc{##2}\glspostdescription\space%
-        \dotfill%
-        %% Force hyperlink to use our styling for page numbers
-        \let\@retep@gloss@hl\hyperlink% Save existing hyperlink
-        \let\hyperlink\linkglosspagenumber% Point to our version
-        ##3% Show page numbers, it will use the new hyperlink
-        \let\hyperlink\@retep@gloss@hl% restore original
+        \retepglossEntryTitle{##1}{##2}%
+        \retepglossEntryContent{##2}%
+        %% Show page numbers if enabled
+        \ifretepglossshowpage\retepglossEntryLocations{##2}{##3}\fi%
     }
 }
 
+%%STOPMACRO
+%%DEFMACRO \retepglossEntryTitle
+%%SYNOPSIS
+%% description Renders the first line of the glossary entry
+%%      syntax \retepglossEntryTitle{level}{entryLabel}
+%%      option {level} 0, 1 or 2
+%%      option {entryLabel} glossary label
+%%END
+\newcommand*{\retepglossEntryTitle}[2]{%
+    %% Select the appropriate level
+    \ifcase#1 % level 0
+    \let\retep@gloss@left\glsRetepLevi
+    \or        % level 1
+    \let\retep@gloss@left\glsRetepLevii
+    \else      % all other levels
+    \let\retep@gloss@left\glsRetepLeviii
+    \fi
+    %% calculate the width of the label
+    \settowidth{\@retep@idx@len@label}{\glossentryname{#2}}%
+    %% Now format the entry with name and symbol if present
+    \LabelledParagraph[\retep@gloss@left]{\glsRetepLevWidth}{%
+        \glstreenamefmt{\glstarget{#2}{\glossentryname{#2}}}%
+        \ifglshassymbol{#2}{\space(\glossentrysymbol{#2})}{}%
+    }%
+    %% Now the full name on the same line.
+    \ifglshasfield{fullName}{#2}{\glsFullNameFmt{\glossFullName{#2}}}{}%%
+    %% Finish the first line
+    \par%
+}
+
+%%STOPMACRO
+%%DEFMACRO \retepglossEntryContent
+%%SYNOPSIS
+%% description Renders the glossary entry after the title
+%%      syntax \retepglossEntryContent{entryLabel}
+%%      option {entryLabel} glossary label
+%%END
+\newcommand*{\retepglossEntryContent}[1]{%
+    \glstreechildpredesc\glossentrydesc{#1}\glspostdescription%
+}
+
+%%STARTMACRO
+%% Controls if we show locations in the output.
+%% There is a weird bug where the pages are off by two or 4 pages in large documents
+%% but I tend not to show them anyhow
+\newif\ifretepglossshowpage \retepglossshowpagefalse
+
+%%STOPMACRO
+%%DEFMACRO \retepglossEntryLocations
+%%SYNOPSIS
+%% description Renders the page numbers of the glossary entry
+%%      syntax \retepglossEntryLocations{entryLabel}{numberList}
+%%      option {entryLabel} glossary label
+%%      option {numberList} Page numbers
+%%END
+\newcommand*{\retepglossEntryLocations}[2]{%
+    %% Sepearator between description and locations
+    \space\dotfill%
+    %% Force hyperlink to use our styling for page numbers
+    \let\@retep@gloss@hl\hyperlink% Save existing hyperlink
+    \let\hyperlink\linkglosspagenumber% Point to our version
+    #2% Show page numbers, it will use the new hyperlink
+    \let\hyperlink\@retep@gloss@hl% restore original
+}
+
+%%STARTMACRO
+%% Page number hyperlinks in the glossary
 %% glosspagenumber style and linkglosspagenumber to use it
 \newkomafont{glosspagenumber}{\normalfont\bfseries\color{retepheadingred}}
 \def\linkglosspagenumber#1#2{\@retep@gloss@hl{#1}{{\usekomafont{glosspagenumber}#2}}}
 
-% Width of label & left indent for glossary text
+%% Width of label & left indent for glossary text
 \def\glsRetepLevWidth{40pt}
-% left indent of label for each of the 3 levels
-\def\glsRetepLevi{0}
+%% left indent of label for level 0
+\def\glsRetepLevi{0pt}
+%% left indent of label for level 1
 \def\glsRetepLevii{20pt}
+%% left indent of label for level 2
 \def\glsRetepLeviii{30pt}
 
-%% Styles for entry names and fullName fields
+%% Styles for entry names and fullName fields in the glossary
 \newkomafont{glossFullName}{\normalfont\normalcolor\bfseries}
 \newcommand*{\glstreenamefmt}[1]{{\usekomafont{glossFullName}#1}}
 \newcommand*{\glsFullNameFmt}[1]{{\usekomafont{glossFullName}#1}}
+
+%%STOPMACRO
+%%DEFMACRO \glsentryfmt
+%%Redefine so that on first use we get a sidenote
+\renewcommand*{\glsentryfmt}{%
+    \glsgenentryfmt%
+    \ifglsused{\glslabel}{}{%
+        \@sideglss@thesideglsmark{\pageref{gloss:ref:\glslabel @id}}%
+        \retep@marginnote@impl{%
+            \@sideglss@thesideglsmark{\pageref{gloss:ref:\glslabel @id}}%
+            \enskip\emph{\glsgenentryfmt\space gl.~p.~\pageref{gloss:ref:\glslabel}}%
+        }%
+    }%
+}
 
 %%STOPMACRO
 %%SECTION Additional glossary storage keys
