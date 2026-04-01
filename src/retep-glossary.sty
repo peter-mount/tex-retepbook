@@ -75,12 +75,12 @@
     \renewcommand{\glossentry}[2]{\subglossentry{0}{##1}{##2}}%
     %% subglossentry level entry-label number-list
     \renewcommand{\subglossentry}[3]{%
-        \@retep@gloss@entry{##2}%
-        \retepglossEntryTitle{##1}{##2}%
-        \retepglossEntryContent{##2}%
-        %% Show page numbers if enabled
-        \ifretepglossshowpage\retepglossEntryLocations{##2}{##3}\fi%
-    }
+\@retep@gloss@entry{##2}%
+\retepglossEntryTitle{##1}{##2}%
+\retepglossEntryContent{##2}%
+%% Show page numbers if enabled
+\ifretepglossshowpage\retepglossEntryLocations{##2}{##3}\fi%
+}
 }
 
 %%STOPMACRO
@@ -106,6 +106,13 @@
 \LabelledParagraph[\retep@gloss@left]{\glsRetepLevWidth}{%
 \glstreenamefmt{\glstarget{#2}{\glossentryname{#2}}}%
 \ifglshassymbol{#2}{\space(\glossentrysymbol{#2})}{}%
+}{%
+% Do not create the target when measuring
+\let\retep@gloss@target\glstarget%
+\let\glstarget\@secondoftwo%
+}{%
+% Restore so we can now create the target
+\let\glstarget\retep@gloss@target%
 }%
 %% Now the full name on the same line.
 \ifglshasfield{fullName}{#2}{\glsFullNameFmt{\glossFullName{#2}}}{}%

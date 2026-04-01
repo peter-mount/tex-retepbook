@@ -2617,14 +2617,18 @@ November\or December\fi\space\number\year}
 %%DEFMACRO \LabelledParagraph
 %%SYNOPSIS
 %% description Starts a new paragraph with the given indent. However a label will be placed in that space. Paragraph will then start at the indent or 1 space after the label if it overlaps.
-%% syntax \LabelledParagraph[left]{indent}{label}
+%% syntax \LabelledParagraph[left]{indent}{label}[before][after]
 %% optional {left} Size of the indent of first line, eg before label
 %% option {indent} Size of the indent of the paragraph
 %% option {label} Label to place in the indent
+%% optional {before} Executed before calculating dimensions
+%% optional {after} Executed after calculating dimensions
 %%END
-\NewDocumentCommand{\LabelledParagraph}{omm}{
+\NewDocumentCommand{\LabelledParagraph}{ommoo}{
 	%% calculate the width of the label
-	\settowidth{\@retep@idx@len@label}{#3}%
+	\@retep@ifArgNotPresent{#4}{}{#4}%		Run before if set, e.g. disable some feature before measurement
+	\settowidth{\@retep@idx@len@label}{#3}% Do the measurement
+	\@retep@ifArgNotPresent{#5}{}{#5}%		Run after, usually to reverse what before did. See retepglossEntryTitle
 	%% calculate remaining space to indent
 	\@retep@ifArgNotPresent{#1}{%
 		\dimdef\@retep@idx@len@remain{#2 - \@retep@idx@len@label}%
