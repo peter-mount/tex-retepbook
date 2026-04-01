@@ -7,6 +7,7 @@
 \RequirePackage{etoolbox}
 \RequirePackage{pgfkeys}
 \RequirePackage{pgffor}
+%\RequirePackage[xindy,toc,numberedsection=nameref,nonumberlist]{glossaries}
 \RequirePackage[xindy,toc,numberedsection=nameref,savenumberlist]{glossaries}
 %\RequirePackage[xindy,toc,numberedsection=nameref,indexonlyfirst,savenumberlist]{glossaries}
 % indexonlyfirst
@@ -91,25 +92,23 @@
 %%      option {entryLabel} glossary label
 %%END
 \newcommand*{\retepglossEntryTitle}[2]{%
-    %% Select the appropriate level
-    \ifcase#1 % level 0
-    \let\retep@gloss@left\glsRetepLevi
-    \or        % level 1
-    \let\retep@gloss@left\glsRetepLevii
-    \else      % all other levels
-    \let\retep@gloss@left\glsRetepLeviii
-    \fi
-    %% calculate the width of the label
-    \settowidth{\@retep@idx@len@label}{\glossentryname{#2}}%
-    %% Now format the entry with name and symbol if present
-    \LabelledParagraph[\retep@gloss@left]{\glsRetepLevWidth}{%
-        \glstreenamefmt{\glstarget{#2}{\glossentryname{#2}}}%
-        \ifglshassymbol{#2}{\space(\glossentrysymbol{#2})}{}%
-    }%
-    %% Now the full name on the same line.
-    \ifglshasfield{fullName}{#2}{\glsFullNameFmt{\glossFullName{#2}}}{}%%
-    %% Finish the first line
-    \par%
+%% Select the appropriate level
+\ifcase#1% level 0
+\let\retep@gloss@left\glsRetepLevi%
+% level 1
+\or\let\retep@gloss@left\glsRetepLevii%
+% all other levels
+\else\let\retep@gloss@left\glsRetepLeviii%
+\fi%
+%% Format the entry with name and symbol if present
+\LabelledParagraph[\retep@gloss@left]{\glsRetepLevWidth}{%
+\glstreenamefmt{\glstarget{#2}{\glossentryname{#2}}}%
+\ifglshassymbol{#2}{\space(\glossentrysymbol{#2})}{}%
+}%
+%% Now the full name on the same line.
+\ifglshasfield{fullName}{#2}{\glsFullNameFmt{\glossFullName{#2}}}{}%
+%% Finish the first line
+\par%
 }
 
 %%STOPMACRO
@@ -120,14 +119,14 @@
 %%      option {entryLabel} glossary label
 %%END
 \newcommand*{\retepglossEntryContent}[1]{%
-    \glstreechildpredesc\glossentrydesc{#1}\glspostdescription%
+\glstreechildpredesc\glossentrydesc{#1}\glspostdescription%
 }
 
 %%STARTMACRO
 %% Controls if we show locations in the output.
 %% There is a weird bug where the pages are off by two or 4 pages in large documents
 %% but I tend not to show them anyhow
-\newif\ifretepglossshowpage \retepglossshowpagefalse
+\newif\ifretepglossshowpage \retepglossshowpagetrue
 
 %%STOPMACRO
 %%DEFMACRO \retepglossEntryLocations
@@ -139,7 +138,7 @@
 %%END
 \newcommand*{\retepglossEntryLocations}[2]{%
     %% Sepearator between description and locations
-    \space\dotfill%
+    \space%\dotfill%
     %% Force hyperlink to use our styling for page numbers
     \let\@retep@gloss@hl\hyperlink% Save existing hyperlink
     \let\hyperlink\linkglosspagenumber% Point to our version
@@ -181,7 +180,7 @@
 %%Redefine so that on first use we get a sidenote.
 %% This will not create a sidenote if it's disable with the if, or we are in widemode as there's nowhere to put the sidenote!
 \renewcommand*{\glsentryfmt}{%
-    \glsgenentryfmt%
+    {\usekomafont{glossEntry}\glsgenentryfmt}%
     \ifglsused{\glslabel}{}{%
         \ifglssidenoteonfirst%
             \ifwidelayout\else%
@@ -195,6 +194,10 @@
     }%
 }
 
+%% Style for a gloss entgry, e.g. from gls etc.
+%% used by our glsentryfmt for main text only.
+%% Sidenote is separate
+\newkomafont{glossEntry}{\normalfont\normalcolor}
 
 %%STOPMACRO
 %%SECTION Additional glossary storage keys
