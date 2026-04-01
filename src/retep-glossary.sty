@@ -100,6 +100,8 @@
 % all other levels
 \else\let\retep@gloss@left\glsRetepLeviii%
 \fi%
+%% Ensure we 4 lines for the entry remaining on the page
+\Needspace{4\baselineskip}%
 %% Format the entry with name and symbol if present
 \LabelledParagraph[\retep@gloss@left]{\glsRetepLevWidth}{%
 \glstreenamefmt{\glstarget{#2}{\glossentryname{#2}}}%
