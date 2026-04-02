@@ -172,7 +172,7 @@
 
 %% Styles for entry names and fullName fields in the glossary
 \newkomafont{glossFullName}{\normalfont\normalcolor\bfseries}
-\newcommand*{\glstreenamefmt}[1]{{\usekomafont{glossFullName}#1}}
+%\renewcommand*{\glstreenamefmt}[1]{{\usekomafont{glossFullName}#1}}
 \newcommand*{\glsFullNameFmt}[1]{{\usekomafont{glossFullName}#1}}
 
 %% Styles for topic fields in the glossary
@@ -181,8 +181,8 @@
 
 %%STARTMACRO
 %% If true then on first use of a glossary entry we add a sidenote.
-%% Default is true but use this to turn the feature off
-\newif\ifglssidenoteonfirst \glssidenoteonfirsttrue
+%% Default is false, but set this to true to enable this feature - but only once the glossaries have been loaded
+\newif\ifglssidenoteonfirst \glssidenoteonfirstfalse
 
 %%STOPMACRO
 %%DEFMACRO \glsentryfmt
