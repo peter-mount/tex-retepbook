@@ -39,12 +39,12 @@
 
 %%SUBSECTION Initial config
 %% Choose the language
-\ifxetexorluatex
-	\usepackage{polyglossia}
-	\setmainlanguage{english}
-\else
+%\ifxetexorluatex
+%	\usepackage{polyglossia}
+%	\setmainlanguage{english}
+%\else
 	\usepackage[english]{babel} % Load characters and hyphenation
-\fi
+%\fi
 
 %% English quotes
 \usepackage[english=british]{csquotes}
