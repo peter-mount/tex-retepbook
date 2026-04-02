@@ -106,14 +106,14 @@
 \LabelledParagraph[\retep@gloss@left]{\glsRetepLevWidth}{%
 \glstreenamefmt{\glstarget{#2}{\glossentryname{#2}}}%
 \ifglshassymbol{#2}{\space(\glossentrysymbol{#2})}{}%
-}{%
+}[%
 % Do not create the target when measuring
 \let\retep@gloss@target\glstarget%
 \let\glstarget\@secondoftwo%
-}{%
+][%
 % Restore so we can now create the target
 \let\glstarget\retep@gloss@target%
-}%
+]%
 %% Now the full name on the same line.
 \ifglshasfield{fullName}{#2}{\glsFullNameFmt{\glossFullName{#2}}}{}%
 %% Finish the first line
