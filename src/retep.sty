@@ -1098,7 +1098,8 @@
 	\setmonofont[ % Libertinus Mono font
 		Scale=.89
 	]{Liberation Mono}
-	\setmathfont{Libertinus Math} % Libertinus Math font
+	% For some reason Libertinus Math is missing nand and nexor symbols
+%	\setmathfont{Libertinus Math} % Libertinus Math font
 	\ifluatex
 	\else
 	\RequirePackage{morewrites} % Fix some errors related to floats (not necessary with LuaLaTeX
