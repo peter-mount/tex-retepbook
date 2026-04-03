@@ -2642,7 +2642,7 @@ November\or December\fi\space\number\year}
 %% Now output the entry
 {#3}%
 %% If this is positive then pad to that amount, otherwise add a space to the end of the label
-\ifdimcomp{\@retep@idx@len@remain}{<}{1em}{\space}{\hspace{\@retep@idx@len@remain}}%
+\ifdimcomp{\@retep@idx@len@remain}{<}{0pt}{\space}{\hspace{\@retep@idx@len@remain}}%
 %% Now configure subsequent paragraphs
 \parindent#2\hangindent#2%
 \everypar{\parskip0.5\baselineskip\parindent#2\hangindent#2}%
