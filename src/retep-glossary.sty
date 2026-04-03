@@ -250,15 +250,28 @@
 %%      option {entryLabel} glossary label
 %%END
 \NewDocumentCommand{\glsEntryToIndex}{om}{
-    \ifglshasfield{indexEntry}{#2}%
-    {\glsEntryToIndex@a{#1}{\glossIndexEntry{#2}}}% Use indexEntry key for text
-    {\glsEntryToIndex@a{#1}{\MFUsentencecase{\glsentryname{#2}}}}% Use name for the text but force to sentence case
-    \fi%
+    %% Work out the index key and expand the entry
+    \undef\glsEntryToIndex@key%
+    \glsEntryToIndex@exp{#2}%
+    \typeout{XXX \glsEntryToIndex@key}
+    \@retep@ifArgNotPresent{#1}%
+    {\expandafter\index{\glsEntryToIndex@key}}%
+    {\expandafter\index{\glsEntryToIndex@key|#1}}%
 }
-\def\glsEntryToIndex@a#1#2{
-    \@retep@ifArgNotPresent{#1}
-    {\index{#2}}%
-    {\index{#2|#1}}%
+
+%% Appends arg to glsEntryToIndex@key with a ! separator
+\def\glsEntryToIndex@app#1{%
+    \ifcsundef{glsEntryToIndex@key}%
+    {\csedef{glsEntryToIndex@key}{#1}}%
+    {\csedef{glsEntryToIndex@key}{#1!\glsEntryToIndex@key}}%
+}
+
+%% Expand the gls key arg1 and prefix to glsEntryToIndex@key
+\def\glsEntryToIndex@exp#1{%
+    \ifglshasfield{indexEntry}{#1}%
+    {\glsEntryToIndex@app{\glossIndexEntry{#1}}}% Use indexEntry key for text
+    {\glsEntryToIndex@app{\MFUsentencecase{\glsentryname{#1}}}}% Use name for the text but force to sentence case
+    \ifglshasparent{#1}{\expandafter\glsEntryToIndex@exp{\glsentryparent{#1}}}{}% recurse to parent
 }
 
 %% Configure the index to highlight glossary entries
