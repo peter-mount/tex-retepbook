@@ -2625,25 +2625,25 @@ November\or December\fi\space\number\year}
 %% optional {after} Executed after calculating dimensions
 %%END
 \NewDocumentCommand{\LabelledParagraph}{ommoo}{
-	%% calculate the width of the label
-	\@retep@ifArgNotPresent{#4}{}{#4}%		Run before if set, e.g. disable some feature before measurement
-	\settowidth{\@retep@idx@len@label}{#3}% Do the measurement
-	\@retep@ifArgNotPresent{#5}{}{#5}%		Run after, usually to reverse what before did. See retepglossEntryTitle
-	%% calculate remaining space to indent
-	\@retep@ifArgNotPresent{#1}{%
-		\dimdef\@retep@idx@len@remain{#2 - \@retep@idx@len@label}%
-		\parindent0%
-	}{%
-		\dimdef\@retep@idx@len@remain{#2 - #1 - \@retep@idx@len@label}%
-		\parindent#1%
-	}%
-	%% Configure the paragraphs, first indent done above
-	\par\hangindent#2
-	%% Now output the entry
-	{#3}%
-	%% If this is positive then pad to that amount, otherwise add a space to the end of the label
-	\ifdimcomp{\@retep@idx@len@remain}{<}{1em}{\space}{\hspace{\@retep@idx@len@remain}}
-	%% Now configure subsequent paragraphs
-	\parindent#2\hangindent#2%
-	\everypar{\parskip0.5\baselineskip\parindent#2\hangindent#2}%
+%% calculate the width of the label
+\@retep@ifArgNotPresent{#4}{}{#4}%		Run before if set, e.g. disable some feature before measurement
+\settowidth{\@retep@idx@len@label}{#3}% Do the measurement
+\@retep@ifArgNotPresent{#5}{}{#5}%		Run after, usually to reverse what before did. See retepglossEntryTitle
+%% calculate remaining space to indent
+\@retep@ifArgNotPresent{#1}{%
+\dimdef\@retep@idx@len@remain{#2 - \@retep@idx@len@label}%
+\parindent0%
+}{%
+\dimdef\@retep@idx@len@remain{#2 - #1 - \@retep@idx@len@label}%
+\parindent#1%
+}%
+%% Configure the paragraphs, first indent done above
+\par\hangindent#2%
+%% Now output the entry
+{#3}%
+%% If this is positive then pad to that amount, otherwise add a space to the end of the label
+\ifdimcomp{\@retep@idx@len@remain}{<}{1em}{\space}{\hspace{\@retep@idx@len@remain}}%
+%% Now configure subsequent paragraphs
+\parindent#2\hangindent#2%
+\everypar{\parskip0.5\baselineskip\parindent#2\hangindent#2}%
 }
