@@ -7,25 +7,37 @@
 \RequirePackage{etoolbox}
 \RequirePackage{pgfkeys}
 \RequirePackage{pgffor}
-%\RequirePackage[xindy,toc,numberedsection=nameref,nonumberlist]{glossaries}
 \RequirePackage[xindy,toc,numberedsection=nameref,savenumberlist,nopostdot]{glossaries}
-%\RequirePackage[xindy,toc,numberedsection=nameref,indexonlyfirst,savenumberlist]{glossaries}
-% indexonlyfirst
+\RequirePackage{mfirstuc}
+
 %% Counter used to give a unique id to every glossary entry - this is outside of the scope of glossaries own counters
 \newcounter{glossentryctr}
 \setcounter{glossentryctr}{0}
+
+%%STARTMACRO
+%% If true then a glossary entry will always be entered into an index, false then only if it has an index key
+\newif\ifglsindexallentries \glsindexallentriesfalse
+
 %% Called when we output a glossary entry.
 %% param 1 is the glossary key.
 %% Here we create a label gloss:ref:key which is a normal label direct to that entry.
 %% then a custom key which, when used as a pageref, returns the unique id - we use that for things like sidegls so it's
 %% superscript number is the actual glossary id
 \newcommand\@retep@gloss@entry[1]{%
-    \label{gloss:ref:#1}% Main label to the entry
+    %% Main label to the entry
+    \label{gloss:ref:#1}%
+    %% Increment and persist the unique id counter for sidemarks
     \stepcounter{glossentryctr}%
     \protected@write\@auxout{}%
     {\string\newlabel{gloss:ref:#1@id}{{}{\theglossentryctr}}}%
+    %% Add the index entry if it has the index key or we want all keys
+    \ifglsindexallentries\glsEntryToIndex[indexglossary]{#1}% index all entries override
+    \else%
+    \ifglshasfield{indexEntry}{#1}{\glsEntryToIndex[indexglossary]{#1}}{}% entry has index key so index the entry
+    \fi%
 }
-\newkomafont{sideglsmark}{\normalfont\bfseries\color{orange}}
+
+\newkomafont{glossarySideMark}{\normalfont\bfseries\color{glossarySideMark}}
 
 %% sidegls version of gls
 \NewDocumentCommand\sidegls{oom}{\@sidegls[#1][#2]{#3}\gls}
@@ -51,7 +63,7 @@
 \NewDocumentCommand\@sideglss@thesideglsmark{ m }{% Format the marker
 \leavevmode%
 \ifhmode\edef\@x@sf{\the\spacefactor}\nobreak\fi%
-\hbox{\@textsuperscript{\usekomafont{sideglsmark}#1}}%
+\hbox{\@textsuperscript{\usekomafont{glossarySideMark}#1}}%
 \ifhmode\spacefactor\@x@sf\fi%
 \relax%
 }%
@@ -158,8 +170,8 @@
 %%STARTMACRO
 %% Page number hyperlinks in the glossary
 %% glosspagenumber style and linkglosspagenumber to use it
-\newkomafont{glosspagenumber}{\normalfont\bfseries\color{retepheadingred}}
-\def\linkglosspagenumber#1#2{\@retep@gloss@hl{#1}{{\usekomafont{glosspagenumber}#2}}}
+\newkomafont{glossaryPageNumber}{\normalfont\bfseries\color{glossaryPageNumber}}
+\def\linkglosspagenumber#1#2{\@retep@gloss@hl{#1}{{\usekomafont{glossaryPageNumber}#2}}}
 
 %% Width of label & left indent for glossary text
 \def\glsRetepLevWidth{40pt}
@@ -217,13 +229,46 @@
     {\glossFullName}% Command to access value
 %%
 %% Bibliography entry for this definition
-\glsaddstoragekey
-    {biblio}% Key/Field name
-    {}% Default value if not set
-    {\glossBiblio}% Command to access value
+\glsaddstoragekey{biblio}{}{\glossBiblio}
 %%
 %% Topic entry for this definition, shown to side
-\glsaddstoragekey
-    {topic}% Key/Field name
-    {}% Default value if not set
-    {\glossTopic}% Command to access value
+\glsaddstoragekey{topic}{}{\glossTopic}
+
+%%STOPMACRO
+%%SECTION Index support
+%%
+%% index key - the index entry definition. This is the mandatory arg passed to index
+\glsaddstoragekey{indexEntry}{}{\glossIndexEntry}
+%% name of the index to use. If not defined then the default index is used
+\glsaddstoragekey{indexName}{}{\glossIndexName}
+%%STOPMACRO
+%%DEFMACRO \glsEntryToIndex
+%%SYNOPSIS
+%% description Indexes the named glossary entry
+%%      syntax \glsEntryToIndex{entryLabel}
+%%    optional {entrySuffix} Suffix to index entry text like |see or |indexglossary
+%%      option {entryLabel} glossary label
+%%END
+\NewDocumentCommand{\glsEntryToIndex}{om}{
+    \ifglshasfield{indexEntry}{#2}%
+    {\glsEntryToIndex@a{#1}{\glossIndexEntry{#2}}}% Use indexEntry key for text
+    {\glsEntryToIndex@a{#1}{\MFUsentencecase{\glsentryname{#2}}}}% Use name for the text but force to sentence case
+    \fi%
+}
+\def\glsEntryToIndex@a#1#2{
+    \@retep@ifArgNotPresent{#1}
+    {\index{#2}}%
+    {\index{#2|#1}}%
+}
+
+%% Configure the index to highlight glossary entries
+%%STOP
+\pgfkeys{%
+%%START
+%%
+    /retep/index/reference/.cd,
+%%
+    page={indexglossary}{\textbf{\hypersetup{linkcolor=glossaryIndexPage}#1}},% Highlight an index page as a glossary definition
+%%STOP
+}
+%%START
