@@ -286,9 +286,11 @@
 %%DEFMACRO \widelayout
 %%SYNOPSIS
 %% description Secondary Layout with small, symmetric margins
+%%      syntax \begin{widelayout}[page type] ... \end{widelayout}
+%%    optional {page type} if set the type of clearpage, defaults to clearpage
 %%         see Table \vref{src:macro:def:marginlayout:table}
 %%END
-\NewDocumentEnvironment{widelayout}{}
+\NewDocumentEnvironment{widelayout}{o}
 %%BEGINENV
 {%
 	\newgeometry{
@@ -302,7 +304,7 @@
 	\recalchead%
 	\widelayouttrue%
 	\widefloatsetup%
-	\clearpage%
+	\@retep@ifArgNotPresent{#1}{\clearpage}{#1}%
 }%
 %%ENDENV
 {\marginlayout\clearpage}
@@ -313,7 +315,7 @@
 %% description Layout with no margins and no space above or below the body
 %%         see Table \vref{src:macro:def:marginlayout:table}
 %%END
-\NewDocumentEnvironment{fullwidthpage}{}
+\NewDocumentEnvironment{fullwidthpage}{o}
 %%BEGINENV
 {%
 	\newgeometry{
@@ -327,7 +329,7 @@
 	\recalchead%
 	\widelayouttrue%
 	\widefloatsetup%
-	\clearpage%
+	\@retep@ifArgNotPresent{#1}{\clearpage}{#1}%
 }%
 %%ENDENV
 {\marginlayout\clearpage}
@@ -347,12 +349,20 @@
 
 \newif\iflandscapepdfrotate\landscapepdfrotatetrue% Rotate landscape pages in PDF viewers
 
-\newenvironment{landscapelayout}
+%%STOPMACRO
+%%DEFMACRO \landscapelayout
+%%SYNOPSIS
+%% description Landscape content
+%%      syntax \begin{landscapelayout}[page type] ... \end{landscapelayout}
+%%    optional {page type} if set the type of clearpage, defaults to clearpage
+%%         see Table \vref{src:macro:def:marginlayout:table}
+%%END
+\NewDocumentEnvironment{landscapelayout}{o}
 %%BEGINENV
 {%
 	\PackageInfo{retep}{Start landscape}
 	%% Switch to wide layout.
-	\widelayout
+	\begin{widelayout}{#1}
 	%% Start landscape mode by rotating 90 degrees and switch width/height
 	\let\retep@LS@makecol=\@makecol
 	\let\retep@LS@makefcolumn=\@makefcolumn
@@ -380,7 +390,7 @@
 	\clearpage%
 	\endgroup
 	%% Switch back to margin layout. No need to clear page as it's been done
-	\marginlayout%
+	\end{widelayout}%
 	\global\@colht=\textheight
 	\global\vsize=\textheight
 	\global\@colroom=\textheight
@@ -1099,7 +1109,7 @@
 		Scale=.89
 	]{Liberation Mono}
 	% For some reason Libertinus Math is missing nand and nexor symbols
-%	\setmathfont{Libertinus Math} % Libertinus Math font
+	\setmathfont{Libertinus Math} % Libertinus Math font
 	\ifluatex
 	\else
 	\RequirePackage{morewrites} % Fix some errors related to floats (not necessary with LuaLaTeX
@@ -1308,6 +1318,9 @@ November\or December\fi\space\number\year}
 %%      syntax \clearpagefit
 %%END
 \newcommand{\clearpagefit}{\Needspace{10\baselineskip}}
+
+\gdef\cleartorecto{\clearpage\ifodd\value{page}\else\hbox{}\clearpage\fi}
+\gdef\cleartoverso{\clearpage\ifodd\value{page}\hbox{}\clearpage\fi}
 
 %%STOP
 % Extend section etc to clear the page first.
