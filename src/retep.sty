@@ -212,6 +212,13 @@
 %% Set the default page layout
 \RequirePackage[paperwidth=210\hscale,paperheight=297\vscale,]{geometry}
 
+%%STARTMACRO
+%%This enables tikz externalization on common features like postit notes.
+%% When turned off then they are not externalized unless manually done
+\newif\ifreteppersistenabled \reteppersistenabledfalse
+%% Extern arg if enabled otherwise just render it
+\def\retepextern#1{\ifreteppersistenabled\tikzexternalenable{#1}\tikzexternaldisable\else{#1}\fi}
+
 %%STOPMACRO
 %%DEFMACRO \ifArgNotPresent
 %%SYNOPSIS
@@ -1509,19 +1516,21 @@ November\or December\fi\space\number\year}
 %% Highlighted marginnote
 \NewDocumentCommand{\marginnotehighlighted}{ o o +m}{%
 	\marginnote[#2]{%
-		\begin{tikzpicture}[
-			outer sep=0pt,
-			inner sep=2pt,
-			fill=NoteGoldenRod,
-			color=black,
-			text width=\margintikzwidth-1mm,% -1mm to ensure shadow doesn't encroach the main body
-			draw=NoteBorder,
-			anchor=north west,
-			align=flush left,
-		]
-			\IfNoValueOrEmptyTF{#1}{}{\pgfkeys{/tikz/.cd,#1}}
-			\node[fill=NoteGoldenRod,draw=NoteBorder,drop shadow] {#3};
-		\end{tikzpicture}%
+		\retepextern{%
+			\begin{tikzpicture}[
+				outer sep=0pt,
+				inner sep=2pt,
+				fill=NoteGoldenRod,
+				color=black,
+				text width=\margintikzwidth-1mm,% -1mm to ensure shadow doesn't encroach the main body
+				draw=NoteBorder,
+				anchor=north west,
+				align=flush left,
+			]
+				\IfNoValueOrEmptyTF{#1}{}{\pgfkeys{/tikz/.cd,#1}}
+				\node[fill=NoteGoldenRod,draw=NoteBorder,drop shadow] {#3};
+			\end{tikzpicture}%
+		}%
 	}%
 }
 
@@ -1558,9 +1567,11 @@ November\or December\fi\space\number\year}
 \newcommand\postit[2][]{%
 \hfill%
 \begin{compactSpacing}%
+\retepextern{%
 \begin{PostItNote}[Render=tikz,Color=yellow,FontTitle={\normalfont\normalsize\bfseries},#1]%
 \normalfont\normalsize\raggedright#2%
 \end{PostItNote}%
+}%
 \end{compactSpacing}%
 \hfill%
 }
@@ -1578,9 +1589,11 @@ November\or December\fi\space\number\year}
 \newcommand\marginpostit[2][]{%
 \begin{marginfigure}%
 \begin{compactSpacing}%
+\retepextern{%
 \begin{PostItNote}[Render=tikz,Color=yellow,Width=\margintikzwidth,FontTitle={\normalfont\footnotesize\bfseries},#1]%
 \normalfont\footnotesize\raggedright#2%
 \end{PostItNote}%
+}%
 \end{compactSpacing}%
 \end{marginfigure}%
 }
@@ -1616,71 +1629,73 @@ November\or December\fi\space\number\year}
 	%% Center the box
 	\begin{@retep@container}%
 		\centering%
-		\begin{tikzpicture}[
-			%% The infobox font
-			font=\normalfont\normalsize,
-			%% Background of the info box
-			background/.style={
-				fill=NoteGoldenRod,
-				draw=NoteBorder,
-				drop shadow,
-			},
-			%% Common text styling
-			text common/.style={
-				color=black,
-			},
-			%% Style of plain info box with no avatar
-			text body/.style={
-				text common,
-				text width=79mm,
-				minimum width=79mm,
-				anchor=north west,
-				align=flush left,
-%				align=justify,
-			},
-			%% Style of info box with avatar and title
-			avatar/.style={
-				minimum size=0.75cm,
-				yshift=-1mm,% This moves the avatar down 1mm so with the title theres some margin above it
-			},
-			%% Style of text to the right of the avatar. This is indented 7mm from the left
-			avatar title/.style={
-				text common,
-				align=flush left,
-				anchor=west,
-				text width=67.9mm,% 82.4mm-7.5mm-7mm
-				minimum height=1cm,
-			},
-			%% Renders the box outline encompasing the content
-			execute at end picture={
-				\begin{pgfonlayer}{background}
-					\fill[background] (current bounding box.south west) rectangle (current bounding box.north east);
-				\end{pgfonlayer}
-			}]
-			%% Select plain if optional 1 is missing, and if so then treat both param 3 and 4 as plain text
-			\@retep@ifArgNotPresent{#1}{%
-				\@retep@ifArgNotPresent{#2}{%
-					\node[text body] {#3};
+		\retepextern{%
+			\begin{tikzpicture}[
+				%% The infobox font
+				font=\normalfont\normalsize,
+				%% Background of the info box
+				background/.style={
+					fill=NoteGoldenRod,
+					draw=NoteBorder,
+					drop shadow,
+				},
+				%% Common text styling
+				text common/.style={
+					color=black,
+				},
+				%% Style of plain info box with no avatar
+				text body/.style={
+					text common,
+					text width=79mm,
+					minimum width=79mm,
+					anchor=north west,
+					align=flush left,
+	%				align=justify,
+				},
+				%% Style of info box with avatar and title
+				avatar/.style={
+					minimum size=0.75cm,
+					yshift=-1mm,% This moves the avatar down 1mm so with the title theres some margin above it
+				},
+				%% Style of text to the right of the avatar. This is indented 7mm from the left
+				avatar title/.style={
+					text common,
+					align=flush left,
+					anchor=west,
+					text width=67.9mm,% 82.4mm-7.5mm-7mm
+					minimum height=1cm,
+				},
+				%% Renders the box outline encompasing the content
+				execute at end picture={
+					\begin{pgfonlayer}{background}
+						\fill[background] (current bounding box.south west) rectangle (current bounding box.north east);
+					\end{pgfonlayer}
+				}]
+				%% Select plain if optional 1 is missing, and if so then treat both param 3 and 4 as plain text
+				\@retep@ifArgNotPresent{#1}{%
+					\@retep@ifArgNotPresent{#2}{%
+						\node[text body] {#3};
+					}{%
+						\path[text body]
+							(0,0) node (A) {#2}
+							(A) node[below=0.5em] {#3};
+					}
 				}{%
-					\path[text body]
-						(0,0) node (A) {#2}
-						(A) node[below=0.5em] {#3};
+					%% Full infobox with avatar. Choose if just plain text or with a title
+					\@retep@ifArgNotPresent{#2}{%
+						\path
+							(0,0) node [#1, avatar] {}
+							(7.5mm,0) node [avatar title] {#3};
+					}{%
+						\path
+							(0,0) node [#1, avatar] {}
+							(7.5mm,0) node [avatar title] {\bfseries #2}
+							(-4mm,-7.5mm) node [text body] {#3};
+					}
 				}
-			}{%
-				%% Full infobox with avatar. Choose if just plain text or with a title
-				\@retep@ifArgNotPresent{#2}{%
-					\path
-						(0,0) node [#1, avatar] {}
-						(7.5mm,0) node [avatar title] {#3};
-				}{%
-					\path
-						(0,0) node [#1, avatar] {}
-						(7.5mm,0) node [avatar title] {\bfseries #2}
-						(-4mm,-7.5mm) node [text body] {#3};
-				}
-			}
-			%%
-		\end{tikzpicture}%
+				%%
+			\end{tikzpicture}%
+		}%
 	\end{@retep@container}%
 }
 
