@@ -215,6 +215,8 @@
 %%STARTMACRO
 %%This enables tikz externalization on common features like postit notes.
 %% When turned off then they are not externalized unless manually done
+%%
+%% IMPORTANT currently this will not work due to it not taking into account the content
 \newif\ifreteppersistenabled \reteppersistenabledfalse
 %% Extern arg if enabled otherwise just render it
 \def\retepextern#1{\ifreteppersistenabled\tikzexternalenable{#1}\tikzexternaldisable\else{#1}\fi}
