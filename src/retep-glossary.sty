@@ -247,7 +247,11 @@
 \glsaddstoragekey{indexEntry}{}{\glossIndexEntry}
 %% name of the index to use. If not defined then the default index is used
 \glsaddstoragekey{indexName}{}{\glossIndexName}
+%% If this key is set then the entry is not indexed
 \glsaddstoragekey{indexIgnore}{}{\glossIndexIgnore}
+%% If this key is set then a custom index entry is inserted.
+%% This will always be defined if the key exists, even if indexIngore is set
+\glsaddstoragekey{indexOther}{}{\glossIndexOther}
 %%STOPMACRO
 %%DEFMACRO \glsEntryToIndex
 %%SYNOPSIS
@@ -267,6 +271,11 @@
         {\expandafter\index{\glsEntryToIndex@key}}%
         {\expandafter\index{\glsEntryToIndex@key|#1}}%
     }%
+    % If indexOther is present then pass it directly to index
+    \ifglshasfield{indexOther}{#2}{%
+        \csedef{glsEntryToIndex@key}{\glossIndexOther{#2}}%
+        \expandafter\index{\glsEntryToIndex@key}%
+    }{}%
 }
 
 %% Appends arg to glsEntryToIndex@key with a ! separator
