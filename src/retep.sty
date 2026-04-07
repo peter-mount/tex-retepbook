@@ -1704,6 +1704,16 @@ November\or December\fi\space\number\year}
 %%CLEARPAGE
 %%SECTION Citations
 
+%%DEFMACRO \retepFormatCitationEntry
+%%SYNOPSIS
+%% description Render a citation using out ordering, \eg title, author (date)
+%%      syntax \retepFormatCitationEntry{citationKey}
+%%      option {citationKey} The citation key
+%%END
+\NewDocumentCommand{\retepFormatCitationEntry}{m}{% The parameter is a single citation key
+\citefield{#1}[emph]{title}, \citeauthor*{#1} (\citelist{#1}{publisher} \citedate*{#1})%
+}
+
 %%STOPMACRO
 %%DEFMACRO \formatmargincitation
 %%SYNOPSIS
@@ -1711,8 +1721,8 @@ November\or December\fi\space\number\year}
 %%      syntax \formatmargincitation{citationKey}
 %%      option {citationKey} The citation key
 %%END
-\NewDocumentCommand{\formatmargincitation}{m}{% The parameter is a single citation key
-	\parencite{#1}: \citefield{#1}[emph]{title}, \citeauthor*{#1} (\iffieldundef{year}{\bibsstring{nodate}}{\printfield{year}})%
+\NewDocumentCommand{\formatmargincitation}{m}{%
+	\parencite{#1}: \retepFormatCitationEntry{#1}%
 }
 
 %%STOPMACRO
@@ -1722,8 +1732,8 @@ November\or December\fi\space\number\year}
 %%      syntax \formatmarginsupercitation{citationKey}
 %%      option {citationKey} The citation key
 %%END
-\NewDocumentCommand{\formatmarginsupercitation}{m}{% The parameter is a single citation key
-	\supercite{#1} \citefield{#1}[emph]{title}, \citeauthor*{#1} (\iffieldundef{year}{\bibsstring{nodate}}{\printfield{year}})%
+\NewDocumentCommand{\formatmarginsupercitation}{m}{%
+	\supercite{#1} \retepFormatCitationEntry{#1}%
 }
 
 %% The following command needs to be redefined every time \textbackslash sidecite is called in order for \textbackslash DeclareCiteCommand's wrapper to work correctly
@@ -1766,8 +1776,8 @@ November\or December\fi\space\number\year}
 	}%
 	\retepbiblio@inline{#2}%
 }
-\NewDocumentCommand{\formatinlinecitation}{m}{% The parameter is a single citation key
-	\parencite{#1} \citefield{#1}[emph]{title}, \citeauthor*{#1} (\iffieldundef{year}{\bibsstring{nodate}}{\printfield{year}})%
+\NewDocumentCommand{\formatinlinecitation}{m}{%
+	\parencite{#1} \retepFormatCitationEntry{#1}%
 }
 
 %%STOPMACRO
