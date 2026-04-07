@@ -142,13 +142,13 @@
 \newcommand*{\retepglossEntryContent}[1]{%
 \glstreechildpredesc\glossentrydesc{#1}\glspostdescription%
 % Include citation reference
-\ifglshasfield{citationKey}{#1}{%
+\ifglsfieldvoid{citationKey}{#1}{}{%
 \par%
 \csedef{glsEntryToIndex@key}{\glossCitation{#1}}%
 \expandafter\cite{\glsEntryToIndex@key}%
 \space%
 \expandafter\retepFormatCitationEntry{\glsEntryToIndex@key}%
-}{}%
+}%
 }
 
 %%STARTMACRO
