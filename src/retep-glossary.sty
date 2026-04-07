@@ -247,6 +247,7 @@
 \glsaddstoragekey{indexEntry}{}{\glossIndexEntry}
 %% name of the index to use. If not defined then the default index is used
 \glsaddstoragekey{indexName}{}{\glossIndexName}
+\glsaddstoragekey{indexIgnore}{}{\glossIndexIgnore}
 %%STOPMACRO
 %%DEFMACRO \glsEntryToIndex
 %%SYNOPSIS
@@ -256,12 +257,16 @@
 %%      option {entryLabel} glossary label
 %%END
 \NewDocumentCommand{\glsEntryToIndex}{om}{
-    %% Work out the index key and expand the entry
-    \undef\glsEntryToIndex@key%
-    \glsEntryToIndex@exp{#2}%
-    \@retep@ifArgNotPresent{#1}%
-    {\expandafter\index{\glsEntryToIndex@key}}%
-    {\expandafter\index{\glsEntryToIndex@key|#1}}%
+    % Do not index if the indexIgnore field is present
+    \ifglshasfield{indexIgnore}{#2}%
+    {}% Do nothing
+    {% Work out the index key and expand the entry
+        \undef\glsEntryToIndex@key%
+        \glsEntryToIndex@exp{#2}%
+        \@retep@ifArgNotPresent{#1}%
+        {\expandafter\index{\glsEntryToIndex@key}}%
+        {\expandafter\index{\glsEntryToIndex@key|#1}}%
+    }%
 }
 
 %% Appends arg to glsEntryToIndex@key with a ! separator
