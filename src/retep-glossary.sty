@@ -141,6 +141,14 @@
 %%END
 \newcommand*{\retepglossEntryContent}[1]{%
 \glstreechildpredesc\glossentrydesc{#1}\glspostdescription%
+% Include citation reference
+\ifglshasfield{citationKey}{#1}{%
+\par%
+\csedef{glsEntryToIndex@key}{\glossCitation{#1}}%
+\expandafter\cite{\glsEntryToIndex@key}%
+\space%
+\expandafter\retepFormatCitationEntry{\glsEntryToIndex@key}%
+}{}%
 }
 
 %%STARTMACRO
@@ -228,8 +236,8 @@
     {}% Default value if not set
     {\glossFullName}% Command to access value
 %%
-%% Bibliography entry for this definition
-\glsaddstoragekey{biblio}{}{\glossBiblio}
+%% Cite reference
+\glsaddstoragekey{citationKey}{}{\glossCitation}
 %%
 %% Topic entry for this definition, shown to side
 \glsaddstoragekey{topic}{}{\glossTopic}
