@@ -52,6 +52,14 @@
 		%%STOPMACRO
 		\undef{#1}%
 		\newcommand*{#1}[2]{%
+			\ifretep@idx@first%
+				\global\retep@idx@prebrkfalse%
+				\else%
+				% If we are not the first entry then we force a break
+				\global\retep@idx@postsepfalse%
+				\@retep@idx@break%
+				\global\retep@idx@prebrktrue%
+			\fi%
 			%% Mark as a reference so the caller can treat it as such
 			\global\retep@idx@reftrue%
 			%% Pass it to the wrapped code for rendering
@@ -274,7 +282,7 @@
 	\fi%
 	%% reset depending on what made the call
 	\ifretep@idx@ref%
-		%% reference so next is a separator and no break
+		%% reference so next is not a separator and do break
 		\global\retep@idx@postsepfalse%
 		\global\retep@idx@prebrktrue%
 	\else%
