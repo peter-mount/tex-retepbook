@@ -445,7 +445,7 @@
 %% Prints the named index.
 \def\@retep@idx@printindex@i#1{%
 	%% Set the Index Prologue, must be done per \textbackslash printindex and print the named index
-	\indexprologue{\@retep@idx@def@prologue}%
+	\indexprologue{\csuse{@retep@idx@def@prologue@#1}\@retep@idx@def@prologue}%
 	%% Print the named index in \#1
 	\printindex[#1]%
 	%% Change cleardoublepage so that there are no blank pages between indices
@@ -474,6 +474,9 @@
 	print index/.code={\@retep@idx@printindex},% Print the indices
 	%%
 	make index/.code 2 args={\@retep@idx@makeindex{#1}{#2}},% make index but with common properties
+	%%
+	prologue/.store in=\@retep@idx@def@prologue,% Allow a prologue to be used, shared amongst all indices
+	named prologue/.code 2 args={\csedef{@retep@idx@def@prologue@#1}{#2}},% Prologue for named index
 %%STOP
 }
 %%START
