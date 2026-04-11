@@ -1710,9 +1710,12 @@ November\or December\fi\space\number\year}
 %%      syntax \retepFormatCitationEntry{citationKey}
 %%      option {citationKey} The citation key
 %%END
-\NewDocumentCommand{\retepFormatCitationEntry}{m}{% The parameter is a single citation key
-\citefield{#1}[emph]{title}, \citeauthor*{#1} (\citelist{#1}{publisher} \citedate*{#1})%
-}
+%\NewDocumentCommand{\retepFormatCitationEntry}{m}{% The parameter is a single citation key
+%\citefield{#1}[emph]{title}, \citeauthor*{#1} (W\citelist{#1}[retepBibListFormat]{publisher}Z \citedate*{#1})%
+%\entrydata{#1}{%
+%	\printfield[emph]{title}, \printfield{author} (\iflistundef{publisher}{}{\printlist{publisher} }\printdate)%
+%}%
+%}
 
 %%STOPMACRO
 %%DEFMACRO \formatmargincitation
@@ -2407,6 +2410,37 @@ November\or December\fi\space\number\year}
 
 %% Load biblatex
 \RequirePackage{biblatex}
+
+%%STOPMACRO
+%%DEFMACRO \retep@ignore@missing
+%%SYNOPSIS
+%% description If a field/list etc is missing then this prevents the name being shown in the document.
+%%     example \retep@ignore@missing{\citelist{#1}{publisher}}
+%%END
+\protected\def\retep@abx@missing#1{}%
+% DO NOT FORMAT THIS otherwise you'll get unwanted spaces
+\protected\def\retep@ignore@missing#1{%
+%% Disable missing entry during list of publisher so we don't get publisher appearing when one hasn't been defined
+\let\retep@cite@missing\abx@missing%
+\let\abx@missing\retep@abx@missing%
+{#1}%
+\let\abx@missing\retep@cite@missing%
+}%
+
+%%STOPMACRO
+%%DEFMACRO \retepFormatCitationEntry
+%% This handles the common citation entry within the document when we put a citation in the text body or more commonly the margin.
+%% The parameter is a single citation key.
+% DO NOT FORMAT THIS otherwise you'll get unwanted spaces
+\NewDocumentCommand{\retepFormatCitationEntry}{m}{%
+\citefield{#1}[emph]{title}, \citeauthor*{#1} (%
+\retep@ignore@missing{\citelist{#1}[retepBibListFormat]{publisher}}%
+\citedate*{#1})%
+}
+
+%% ListWrapperFormat for publishers, this ensures a space after each entry
+\DeclareListFormat{retepBibListFormat}{{#1}\space}
+%\DeclareListWrapperFormat{retepBibListFormat}{{#1}\space}
 
 %% Remove some unwanted entries from the bibliography
 \AtEveryBibitem{
