@@ -59,6 +59,18 @@
 	#1=\@retep@length%
 }
 
+\def\iflistempty#1#2#3{
+	\@retep@length=0%
+	\forlistloop{\listlength@count}{#1}%
+	\ifnumequal\@retep@length0{#2}{#3}%
+}
+
+\def\iflistcsempty#1#2#3{
+	\@retep@length=0%
+	\forlistcsloop{\listlength@count}{#1}%
+	\ifnumequal{\@retep@length}{0}{#2}{#3}%
+}
+
 %%CLEARPAGE
 %%SECTION Macro manipulation
 
