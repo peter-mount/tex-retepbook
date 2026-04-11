@@ -212,15 +212,6 @@
 %% Set the default page layout
 \RequirePackage[paperwidth=210\hscale,paperheight=297\vscale,]{geometry}
 
-%%STARTMACRO
-%%This enables tikz externalization on common features like postit notes.
-%% When turned off then they are not externalized unless manually done
-%%
-%% IMPORTANT currently this will not work due to it not taking into account the content
-\newif\ifreteppersistenabled \reteppersistenabledfalse
-%% Extern arg if enabled otherwise just render it
-\def\retepextern#1{\ifreteppersistenabled\tikzexternalenable{#1}\tikzexternaldisable\else{#1}\fi}
-
 %%STOPMACRO
 %%DEFMACRO \ifArgNotPresent
 %%SYNOPSIS
@@ -235,6 +226,48 @@
 %% Do NOT indent the contents of this macro as this can and will include additiona whitespace in the document
 \DeclareExpandableDocumentCommand{\@retep@ifArgNotPresent}{ m m m }{%
 \IfNoValueTF{#1}{#2}{\IfBlankTF{#1}{#2}{#3}}%
+}
+
+%%STARTMACRO
+%%This enables tikz externalization on common features like postit notes.
+%% When turned off then they are not externalized unless manually done
+%%
+%% IMPORTANT currently this will not work due to it not taking into account the content
+\newif\ifreteppersistenabled \reteppersistenabledfalse
+
+%%STOPMACRO
+%%DEFMACRO \retepmdfivesum
+%% Based on tikz externalize, calculates the md5 of the parameter and placing the output into \retepmdfivesumresult
+\toksdef\retepextern@tmpb=1
+\long\def\retepmdfivesum#1{%
+	\retepextern@tmpb={#1}%
+	\edef\retepextern@temp{\the\retepextern@tmpb}%
+	%% \textbacslash meaning results in a string of catcode 12 - which is expandable.
+	\edef\retepmdfivesumresult{\tikzexternal@mdfivesum{\meaning\retepextern@temp}}%
+}
+
+%%STOPMACRO
+%%DEFMACRO \retepextern
+%%SYNOPSIS
+%% description if enabled will externalize the tikz content
+%% syntax \retepextern[key]{tikzcode}
+%% optional {key} Key to use for md5 in filename, default no filename set here
+%% option {tikzcode} Code to externalize
+%%END
+%% Setting tikzsetnextfilename inside the code will override any value set when key is present.
+%% \textbackslash retepmdfivesumresult has the md5sum of key when present
+\DeclareDocumentCommand{\retepextern}{om}{%
+	\ifreteppersistenabled%
+		\tikzexternalenable%
+		\@retep@ifArgNotPresent{#1}{}{%
+			\retepmdfivesum{#1}%
+			\expandafter\tikzsetnextfilename{md5fig-\retepmdfivesumresult}%
+		}%
+		{#2}%
+		\tikzexternaldisable%
+	\else%
+		{#2}%
+	\fi%
 }
 
 %%CLEARPAGE
@@ -1518,7 +1551,7 @@ November\or December\fi\space\number\year}
 %% Highlighted marginnote
 \NewDocumentCommand{\marginnotehighlighted}{ o o +m}{%
 	\marginnote[#2]{%
-		\retepextern{%
+		\retepextern[#3]{%
 			\begin{tikzpicture}[
 				outer sep=0pt,
 				inner sep=2pt,
@@ -1569,11 +1602,11 @@ November\or December\fi\space\number\year}
 \newcommand\postit[2][]{%
 \hfill%
 \begin{compactSpacing}%
-\retepextern{%
+%\retepextern[#2]{%
 \begin{PostItNote}[Render=tikz,Color=yellow,FontTitle={\normalfont\normalsize\bfseries},#1]%
 \normalfont\normalsize\raggedright#2%
 \end{PostItNote}%
-}%
+%}%
 \end{compactSpacing}%
 \hfill%
 }
@@ -1591,11 +1624,11 @@ November\or December\fi\space\number\year}
 \newcommand\marginpostit[2][]{%
 \begin{marginfigure}%
 \begin{compactSpacing}%
-\retepextern{%
+%\retepextern[#2]{%
 \begin{PostItNote}[Render=tikz,Color=yellow,Width=\margintikzwidth,FontTitle={\normalfont\footnotesize\bfseries},#1]%
 \normalfont\footnotesize\raggedright#2%
 \end{PostItNote}%
-}%
+%}%
 \end{compactSpacing}%
 \end{marginfigure}%
 }
@@ -1631,7 +1664,7 @@ November\or December\fi\space\number\year}
 	%% Center the box
 	\begin{@retep@container}%
 		\centering%
-		\retepextern{%
+		\retepextern[#2#3]{%
 			\begin{tikzpicture}[
 				%% The infobox font
 				font=\normalfont\normalsize,
