@@ -1,0 +1,123 @@
+%% This package handles tikz, providing additional features to externalization
+\ProvidesPackage{retep-tikz}
+\RequirePackage{retep-common}
+%% Common requirements
+\RequirePackage{etoolbox}
+\RequirePackage{pgfkeys}
+\RequirePackage{pgffor}
+%% Common TikZ libraries
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,backgrounds,math,graphs,positioning,shadows,shapes.misc}
+\RequirePackage{tikzpeople}
+
+%%SECTION TikZ externalization extensions
+\typeout{retep-tikz.sty TikZ externalization extensions}
+\usetikzlibrary{external}
+\tikzexternalize[mode=list and make]
+%% Disable externalization as we only do that on a per-picture basis, especially with page headers being tikz that would be overkill
+\tikzexternaldisable
+
+%%STARTMACRO
+%%This enables tikz externalization on common features like postit notes.
+%% When turned off then they are not externalized unless manually done
+%%
+%% We disable here then enable at the start of the document
+\newif\ifreteppersistenabled \reteppersistenabledfalse
+\AtBeginDocument{\reteppersistenabledtrue}
+
+%%STOPMACRO
+%%DEFMACRO \retepmdfivesum
+%% Based on tikz externalize, calculates the md5 of the parameter and placing the output into \textbackslash retepmdfivesumresult
+\toksdef\retepextern@tmpb=1
+\long\def\retepmdfivesum#1{%
+    \retepextern@tmpb={#1}%
+    \edef\retepextern@temp{\the\retepextern@tmpb}%
+    %% \textbacslash meaning results in a string of catcode 12 - which is expandable.
+    \edef\retepmdfivesumresult{\tikzexternal@mdfivesum{\meaning\retepextern@temp}}%
+}
+
+%%STOPMACRO
+%%DEFMACRO \retepextern
+%%SYNOPSIS
+%% description if enabled will externalize the tikz content. If not then typeset but not externalize it.
+%% syntax \retepextern[key]{tikzcode}
+%% optional {key} Key to use for md5 in filename, default no filename set here
+%% option {tikzcode} Code to externalize
+%% note Setting tikzsetnextfilename inside the code will override any value set when key is present.
+%% note \textbackslash retepmdfivesumresult has the md5sum of key when present
+%%END
+%%
+\DeclareDocumentCommand{\retepextern}{om}{%
+    %% If we have arg1 we calculate the md5 of that arg to form the filename tikz should use for that picture.
+    \@retep@ifArgNotPresent{#1}{}{%
+        \retepmdfivesum{#1}%
+        %% Set the filename tikz will use
+        \expandafter\tikzsetnextfilename{md5fig-\retepmdfivesumresult}%
+    }%
+    \ifreteppersistenabled%
+        %% Externalize the picture
+        \tikzexternalenable%
+        {#2}%
+        \tikzexternaldisable%
+    \else%
+        %% Not persisting so include the picture as normal
+        {#2}%
+    \fi%
+}
+
+%%STOPMACRO
+%%DEFMACRO \retep@tikzpicture@replacement
+%% This gets placed instead of \tikzexternal@tikzpicture@replacement which we will call
+%% We check the given filename and, if it has been used, check we don't typeset it multiple times.
+%%
+%% The reason this is an issue is if we reuse a picture in multiple places using the same filename for the picture.
+%% TikZ supports this perfectly fine, except that each instance of the picture is a separate page in the generated file.
+%% When the picture is included back only the first page is used, so the extra copies are waste -- not just in space
+%% in the cache pdf, but also the time needed to render the same content during the various passes.
+%%
+%% Hence this, where we only pass the picture on to the original TikZ implementation if we are going to externalize, and
+%% when we do we only pass it once for each filename - subsequent calls are not typeset.
+%%
+%% During ship out, however, we do pass on but only if the file exists
+\def\retep@tikzpicture@replacement{%
+    %% Default next action is to call the original
+    \let\tikzexternal@next=\retep@tikzpicture@replacement@orig%
+    %% Get the filename about to be created
+    \gdef\retep@filename{\tikzexternal@nextfile}%
+    %% If no filename then pass on to the original to typeset
+    \ifx\retep@filename\pgfutil@empty%
+        \typeout{retep-tikz.sty No filename}%
+    \else%
+        %% Is this the first time for this filename
+        \ifcsdef{retep@tikz:pic:\retep@filename}{%
+%            \pgf@typeout{retep-tikz.sty repeat \retep@filename}%
+            %% check if there is already a file.
+            %% In that case, use it. If not, typeset the picture normally.
+            \gdef\pgf@filename{}%
+            \xdef\pgf@tempa{\noexpand\pgf@findfile\pgfsys@imagesuffixlist:+{\retep@filename}}%
+            \pgf@tempa
+            \ifx\pgf@filename\pgfutil@empty%
+                %% No image to show
+                \let\tikzexternal@next=\tikzexternal@skipfigure
+                \pgf@typeout{retep-tikz.sty skip \retep@filename}%
+            \else
+                %% Show the image, however we need to tell it the filename
+                \let\tikzexternal@curfilename=\retep@filename
+                \let\tikzexternal@next=\tikzexternal@forcegraphics
+                \pgf@typeout{retep-tikz.sty show \retep@filename}%
+            \fi
+        }{%
+            %% Typeset the first copy as is, marking we have seen it for the first time
+            \expandafter\csxdef{retep@tikz:pic:\retep@filename}{1}%
+            \pgf@typeout{retep-tikz.sty new \retep@filename}%
+        }%
+    \fi%
+    \tikzexternal@next
+}
+
+%% Swap in our replacement when the document starts
+\AtBeginDocument{
+    \typeout{retep-tikz.sty Installing tikz externalization patch}
+    \let\retep@tikzpicture@replacement@orig=\tikzexternal@tikzpicture@replacement
+    \let\tikzexternal@tikzpicture@replacement=\retep@tikzpicture@replacement
+}
