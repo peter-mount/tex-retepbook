@@ -36,6 +36,22 @@
 %%STOPMACRO
 \newcommand\retepTwoPages[1]{#1\clearpage#1}
 
+%%DEFMACRO \retepAlignBottomFigure
+%% Aligns the provided content to the bottom of the page.
+%% On odd/recto pages this will be pushed against the bottom left, against the gutter.
+%% On even/verso pages this will be pushed against the bottom right, again against the gutter.
+%%STOPMACRO
+\newcommand{\retepAlignBottom}{\vspace*{\fill}}
+
+\NewDocumentCommand{\retepAlignLeft}{+m}{{#1}\hspace*{\fill}}
+\NewDocumentCommand{\retepAlignRight}{+m}{\hspace*{\fill}{#1}}
+
+\NewDocumentCommand{\retepAlignInner}{+m}{
+	\ifthenelse{\isodd{\thepage}}{\retepAlignLeft{#1}}{\retepAlignRight{#1}}
+}
+
+\newcommand{\retepAlignOuter}{\ifthenelse{\isodd{\thepage}}{\retepAlignRight}{\retepAlignLeft}}
+
 %%STOP
 \pgfkeys{
 	%%START
