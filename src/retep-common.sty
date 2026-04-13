@@ -5,22 +5,6 @@
 \RequirePackage{pgffor}
 \RequirePackage{retep-math}
 
-%%STOPMACRO
-%%DEFMACRO \ifArgNotPresent
-%%SYNOPSIS
-%% description execute code if the optional argument is present
-%% syntax \ifArgNotPresent{argument}{true code}{false code}
-%% option {argument} arg to test
-%% option {true code} to run if argument is undefined or blank
-%% option {false code} to run if argument is defined
-%% note: This is similar to \textbackslash IfNoValueOrEmptyTF used by some packages but that doesn't account for options that are defined but empty
-%%END
-%%
-%% Do NOT indent the contents of this macro as this can and will include additiona whitespace in the document
-\DeclareExpandableDocumentCommand{\@retep@ifArgNotPresent}{ m m m }{%
-	\IfNoValueTF{#1}{#2}{\IfBlankTF{#1}{#2}{#3}}%
-}
-
 %%CLEARPAGE
 %%SECTION Initialisation
 %%STOPMACRO

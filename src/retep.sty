@@ -28,11 +28,11 @@
 %% PGF and TikZ
 \RequirePackage{pgfkeys}
 \RequirePackage{pgffor}
-\RequirePackage{retep-tikz}
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,backgrounds,math,graphs,positioning,shadows,shapes.misc}
 \RequirePackage{tikzpeople}
 
 %% The packages we require
-\RequirePackage{retep-common}
 \RequirePackage{retep-color}
 \RequirePackage{retep-math}
 \RequirePackage{retep-paper}
@@ -211,6 +211,72 @@
 
 %% Set the default page layout
 \RequirePackage[paperwidth=210\hscale,paperheight=297\vscale,]{geometry}
+
+%%STOPMACRO
+%%DEFMACRO \ifArgNotPresent
+%%SYNOPSIS
+%% description execute code if the optional argument is present
+%% syntax \ifArgNotPresent{argument}{true code}{false code}
+%% option {argument} arg to test
+%% option {true code} to run if argument is undefined or blank
+%% option {false code} to run if argument is defined
+%% note: This is similar to \textbackslash IfNoValueOrEmptyTF used by some packages but that doesn't account for options that are defined but empty
+%%END
+%%
+%% Do NOT indent the contents of this macro as this can and will include additiona whitespace in the document
+\DeclareExpandableDocumentCommand{\@retep@ifArgNotPresent}{ m m m }{%
+\IfNoValueTF{#1}{#2}{\IfBlankTF{#1}{#2}{#3}}%
+}
+
+%%STARTMACRO
+%%This enables tikz externalization on common features like postit notes.
+%% When turned off then they are not externalized unless manually done
+%%
+%% IMPORTANT currently this will not work due to it not taking into account the content
+\newif\ifreteppersistenabled \reteppersistenabledfalse
+
+%%STOPMACRO
+%%DEFMACRO \retepmdfivesum
+%% Based on tikz externalize, calculates the md5 of the parameter and placing the output into \retepmdfivesumresult
+\toksdef\retepextern@tmpb=1
+\long\def\retepmdfivesum#1{%
+	\retepextern@tmpb={#1}%
+	\edef\retepextern@temp{\the\retepextern@tmpb}%
+	%% \textbacslash meaning results in a string of catcode 12 - which is expandable.
+	\edef\retepmdfivesumresult{\tikzexternal@mdfivesum{\meaning\retepextern@temp}}%
+}
+
+%%STOPMACRO
+%%DEFMACRO \retepextern
+%%SYNOPSIS
+%% description if enabled will externalize the tikz content
+%% syntax \retepextern[key]{tikzcode}
+%% optional {key} Key to use for md5 in filename, default no filename set here
+%% option {tikzcode} Code to externalize
+%%END
+%% Setting tikzsetnextfilename inside the code will override any value set when key is present.
+%% \textbackslash retepmdfivesumresult has the md5sum of key when present
+\DeclareDocumentCommand{\retepextern}{om}{%
+	\ifreteppersistenabled%
+		%% Enable externalization
+		\tikzexternalenable%
+		\@retep@ifArgNotPresent{#1}{}{%
+			%% We have arg1 so calculate the md5 of that arg to form the filename
+			%% then externalize it if we have not already used that filename
+			%% \eg if we are reusing a graphic, we only need to typeset it once rather than
+			%%     multiple times into the pdf only to use just the first one
+			\retepmdfivesum{#1}%
+			%% Set the filename tikz will use
+			\expandafter\tikzsetnextfilename{md5fig-\retepmdfivesumresult}%
+		}%
+		%% Externalize the picture
+		{#2}%
+		\tikzexternaldisable%
+	\else%
+		%% Not persisting so include the picture as normal
+		{#2}%
+	\fi%
+}
 
 %%CLEARPAGE
 %%SECTION Page layout
