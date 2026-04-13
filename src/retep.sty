@@ -278,6 +278,22 @@
 	\fi%
 }
 
+\DeclareDocumentCommand{\retepexternfig}{mom}{%
+	%% Enable externalization
+	\tikzexternalenable%
+	\@retep@ifArgNotPresent{#2}{%
+		%% Set the filename without md5 tikz will use
+		\expandafter\tikzsetnextfilename{#1}%
+	}{%
+		%% Calculate md5 of arg2 then set the filename tikz will use
+		\retepmdfivesum{#2}%
+		\expandafter\tikzsetnextfilename{#1-\retepmdfivesumresult}%
+	}%
+	%% Externalize the picture then disable
+	{#3}%
+	\tikzexternaldisable%
+}
+
 %%CLEARPAGE
 %%SECTION Page layout
 %%STOPMACRO
