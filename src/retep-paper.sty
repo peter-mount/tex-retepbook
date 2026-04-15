@@ -46,10 +46,7 @@
 \NewDocumentCommand{\retepAlignLeft}{+m}{{#1}\hspace*{\fill}}
 \NewDocumentCommand{\retepAlignRight}{+m}{\hspace*{\fill}{#1}}
 
-\NewDocumentCommand{\retepAlignInner}{+m}{
-	\ifthenelse{\isodd{\thepage}}{\retepAlignLeft{#1}}{\retepAlignRight{#1}}
-}
-
+\newcommand{\retepAlignInner}{\ifthenelse{\isodd{\thepage}}{\retepAlignLeft}{\retepAlignRight}}
 \newcommand{\retepAlignOuter}{\ifthenelse{\isodd{\thepage}}{\retepAlignRight}{\retepAlignLeft}}
 
 %%STOP
