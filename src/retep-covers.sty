@@ -15,28 +15,34 @@
 %%      option {cover style} Style for the front cover
 %%    optional {inside front} style for inside front, defaults to retepPlainCover
 %%END
-\def\bookCoverPage#1{
+\def\defineBookCoverPages#1{
 	\pgfkeys{/retep/covers/.cd,#1}
-	\AtBeginDocument{
-		\KOMAoptions{cleardoublepage=plain}
-		\begin{titlepage}%
-			\retep@cover@cover@outside%
-			\clearpage\pagestyle{empty}%
-			\retep@cover@cover@inside%
-		\end{titlepage}%
-		%% This notifies retep-paper to include the 2 extra pages for the rear cover when padding out the document as they appear after the padding.
-		\def\@retep@pap@page@offset{2}
-	}
-	\AtEndDocument{
-		\KOMAoptions{cleardoublepage=plain}
-		\begin{titlepage}%
-			\retep@cover@rear@inside%
-			\clearpage\pagestyle{empty}%
-			\retep@cover@rear@outside%
-		\end{titlepage}%
-	}
+}
+\def\bookFrontCover{
+	\KOMAoptions{cleardoublepage=plain}%
+	\clearpage\pagestyle{empty}%
+	\retep@cover@cover@outside%
+	\clearpage\pagestyle{empty}%
+	\retep@cover@cover@inside%
+	%% This notifies retep-paper to include the 2 extra pages for the rear cover when padding out the document as they appear after the padding.
+	\def\@retep@pap@page@offset{2}%
 }
 
+%%STOPMACRO
+%%DEFMACRO \bookRearCover
+%%SYNOPSIS
+%% description Applies the rear cover pages
+%%      syntax \bookRearCover{style}
+%%      option {style} Page style for padding before the rear cover
+%%END
+\def\bookRearCover#1{%
+	\pgfkeys{/retep/paper/.cd,ruled titled,pad pages multiple=4}
+	\KOMAoptions{cleardoublepage=plain}%
+	\pagestyle{empty}%
+	\retep@cover@rear@inside%
+	\clearpage\pagestyle{empty}%
+	\retep@cover@rear@outside%
+}
 %%SECTION Configuration Keys
 %%STOP
 \pgfkeys{
