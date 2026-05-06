@@ -1943,6 +1943,8 @@ November\or December\fi\space\number\year}
 %%         see \vrefSidePlain \vrefMargin
 %%END
 \newcommand{\vrefSide}[2]{{#1}\vpagerefsamepage{#2}{}{\sidenote{\textbf{#1:} \vref{#2}}}}
+\newcommand{\crefSide}[2]{{#1}\vpagerefsamepage{#2}{}{\sidenote{\textbf{#1:} \cref{#2}}}}
+\newcommand{\refSide}[2]{{#1}\vpagerefsamepage{#2}{}{\sidenote{\textbf{#1:} \ref{#2}}}}
 
 %%CLEARPAGE
 %%STOPMACRO
