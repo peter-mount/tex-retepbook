@@ -1944,7 +1944,16 @@ November\or December\fi\space\number\year}
 %%END
 \newcommand{\vrefSide}[2]{{#1}\vpagerefsamepage{#2}{}{\sidenote{\textbf{#1:} \vref{#2}}}}
 \newcommand{\crefSide}[2]{{#1}\vpagerefsamepage{#2}{}{\sidenote{\textbf{#1:} \cref{#2}}}}
+\newcommand{\pagerefSide}[2]{{#1}\vpagerefsamepage{#2}{}{\sidenote{\textbf{#1:} P.\pageref{#2}}}}
 \newcommand{\refSide}[2]{{#1}\vpagerefsamepage{#2}{}{\sidenote{\textbf{#1:} \ref{#2}}}}
+
+%% As some calls for cref or vref don't handle tables well, eg in appendices then tableref handles it by doing a plain ref
+%% with the word Table prefixing it.
+%% tablerefSide is similar to the other Side macros, where if the table is on another page then we include the page number
+%% like we do in pagerefSide, except that there is no number linking it as we use the tableref as the number.
+%% This makes table numbers cleaner and less likely for confusion with the sidenote numbers.
+\newcommand{\tableref}[1]{Table \ref{#1}}
+\newcommand{\tablerefSide}[1]{\tableref{#1}\vpagerefsamepage{#1}{}{\marginnote{\tableref{#1} P.\pageref{#1}}}}
 
 %%CLEARPAGE
 %%STOPMACRO
