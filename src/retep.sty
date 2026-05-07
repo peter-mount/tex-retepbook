@@ -1547,9 +1547,9 @@ November\or December\fi\space\number\year}
 %% Redefine \textbackslash sidenotetext
 \RenewDocumentCommand\sidenotetext{ o o +m }{% number, offset, text
 	\@retep@ifArgNotPresent{#1}{%
-		\retep@marginnote@impl[#2]{\textbf{\thesidenote:}\enskip#3}%
+		\retep@marginnote@impl[#2]{\usekomafont{sidenotemark}\textbf{\thesidenote:}\enskip#3}%
 	}{%
-		\retep@marginnote@impl[#2]{\textbf{#1:}\enskip#3}%
+		\retep@marginnote@impl[#2]{\usekomafont{sidenotemark}\textbf{#1:}\enskip#3}%
 	}%
 }
 
