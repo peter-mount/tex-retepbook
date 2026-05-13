@@ -1942,10 +1942,23 @@ November\or December\fi\space\number\year}
 %%        note The text is placed in the body and at the start of the sidenote before the reference
 %%         see \vrefSidePlain \vrefMargin
 %%END
-\newcommand{\vrefSide}[2]{{#1}\vpagerefsamepage{#2}{}{\sidenote{\textbf{#1:} \vref{#2}}}}
-\newcommand{\crefSide}[2]{{#1}\vpagerefsamepage{#2}{}{\sidenote{\textbf{#1:} \cref{#2}}}}
-\newcommand{\pagerefSide}[2]{{#1}\vpagerefsamepage{#2}{}{\sidenote{\textbf{#1:} P.\pageref{#2}}}}
-\newcommand{\refSide}[2]{{#1}\vpagerefsamepage{#2}{}{\sidenote{\textbf{#1:} \ref{#2}}}}
+
+\NewDocumentCommand{\retep@refSidenoteFormat}{moo}{%
+{#1}\@retep@ifArgNotPresent{#2}{}{ #2}\@retep@ifArgNotPresent{#3}{}{ #3}}%
+}
+
+% \retep@refSidenote creates the side notes for vrefSide, crefSide etc
+\NewDocumentCommand{\retep@refSidenote}{mmo}{\sidenote{\retep@refSidenoteFormat{#1}[#2][#3]}}
+%\NewDocumentCommand{\retep@refSidenote}{mmo}{\sidenote{\textbf{{#1}:} {#2}\@retep@ifArgNotPresent{#3}{}{ {#3}}}}
+
+\NewDocumentCommand{\vrefSide}{mmo}{{#1}\vpagerefsamepage{#2}{}{\retep@refSidenote{#1}{\vref{#2}}[#3]}}
+\NewDocumentCommand{\crefSide}{mmo}{{#1}\vpagerefsamepage{#2}{}{\retep@refSidenote{#1}{\cref{#2}}[#3]}}
+\NewDocumentCommand{\pagerefSide}{mmo}{{#1}\vpagerefsamepage{#2}{}{\retep@refSidenote{#1}{P.\pageref{#2}}[#3]}}
+\NewDocumentCommand{\pagerefSide}{mmo}{{#1}\vpagerefsamepage{#2}{}{\retep@refSidenote{#1}{\ref{#2}}[#3]}}
+%\newcommand{\vrefSide}[2]{{#1}\vpagerefsamepage{#2}{}{\sidenote{\textbf{#1:} \vref{#2}}}}
+%\newcommand{\crefSide}[2]{{#1}\vpagerefsamepage{#2}{}{\sidenote{\textbf{#1:} \cref{#2}}}}
+%\newcommand{\pagerefSide}[2]{{#1}\vpagerefsamepage{#2}{}{\sidenote{\textbf{#1:} P.\pageref{#2}}}}
+%\newcommand{\refSide}[2]{{#1}\vpagerefsamepage{#2}{}{\sidenote{\textbf{#1:} \ref{#2}}}}
 
 %% As some calls for cref or vref don't handle tables well, eg in appendices then tableref handles it by doing a plain ref
 %% with the word Table prefixing it.
@@ -1953,10 +1966,35 @@ November\or December\fi\space\number\year}
 %% like we do in pagerefSide, except that there is no number linking it as we use the tableref as the number.
 %% This makes table numbers cleaner and less likely for confusion with the sidenote numbers.
 \newcommand{\tableref}[1]{Table \ref{#1}}
-\newcommand{\tablerefSide}[1]{\tableref{#1}\vpagerefsamepage{#1}{}{\marginnote{\tableref{#1} P.\pageref{#1}}}}
 
+\NewDocumentCommand{\tablerefSideFormat}{mo}{%
+\retep@refSidenoteFormat{\textbf{\tableref{#1}:}}[P.\pageref{#1}][#2]%
+}
+
+% \taberefSide takes 3 args, first is the label which defaults to the table ref.
+% the second is the ref, the third is optional content in the margin after the reference and page number.
+\NewDocumentCommand{\tablerefSide}{omo}{%
+	\@retep@ifArgNotPresent{#1}{%
+		\tableref{#2}\marginnote{\tablerefSideFormat{#2}[#3]}%
+	}{%
+		{#1}\sidenote{\tablerefSideFormat{#2}[#3]}%
+	}%
+}
+
+\newcommand{\highlightheading}[1]{{\color{retepheadingred}{#1}}}
+
+% Listings get the same treatment as tables
 \newcommand{\listingref}[1]{Listing \ref{#1}}
-\newcommand{\listingrefSide}[1]{\listingref{#1}\vpagerefsamepage{#1}{}{\marginnote{\listingref{#1} P.\pageref{#1}}}}
+
+\NewDocumentCommand{\listingrefSidenoteFormat}{mo}{\retep@refSidenoteFormat{\listingref{#1}][P.\pageref{#1}][#2]}}
+
+\NewDocumentCommand{\listingrefSide}{omo}{%
+	\@retep@ifArgNotPresent{#1}{%
+		\listingref{#2}\marginnote{\refSidenoteFormat{#2}[#3]}%
+	}{%
+		{#1}\sidenote{\refSidenoteFormat{#2}[#3]}%
+	}
+}
 
 %%CLEARPAGE
 %%STOPMACRO
