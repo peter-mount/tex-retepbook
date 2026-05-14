@@ -1,0 +1,21 @@
+% Ensure this file is the first thing after begin{document}
+\frontmatter[
+    lowertitleback={\input{frontmatter/lowertitleback}},
+    dedication={\input{frontmatter/dedication}},
+    blank pages=intentionally blank,
+    toc,
+    nomenclature,
+    prefaces={\input{frontmatter/prefaces}},
+]
+
+% Declare the order of the appendix groups
+%
+% These should be based on the individual volumes but also take account that this is a single volume.
+%
+% In general, ungrouped appendices, then per OS with the planning sheets at the end.
+\appendix[
+    % Place ungrouped appendices together at the start
+    declare group=main,
+    % Place the files group after main
+    declare group=files,
+]

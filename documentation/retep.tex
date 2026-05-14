@@ -3,7 +3,11 @@
 % Bibliography file
 \addbibresource{../main.bib}
 
+% Do not rotate landscape pages in PDF viewers
+\landscapepdfrotatefalse
+
 \input{nomenclature}
+\edition{}
 
 %\subject{Use this document as a template}
 \title{The retepBook \LaTeX{} Class}
@@ -13,8 +17,10 @@
 \publishers{Project Area51}
 \date{\today}
 
-\bookCoverPage{%
+\defineBookCoverPages{%
 	retep,
+	volume={Volume \docVolume}, % Include text on front cover. Don't put in \volume as thats in the page footer
+%	logo={\input{figs/chips/6502}\figsixtyfiveotwo},
 	logo={\includegraphics[width=14cm]{../examples/maincover-fig1.pdf}},
 	front cover={\retepBookCover},
 }
@@ -43,25 +49,13 @@
 ]
 
 \begin{document}
+	\bookFrontCover
 
-	\appendix[
-		declare group=main,
-		declare group=files,
-	]
-
-	\frontmatter[
-		dedication={\input{dedication}},
-		blank pages=intentionally blank,
-		toc,
-		nomenclature,
-		titled preface={Acknowledgements}{\input{acknowledgements}}
-	]
+	\input{frontmatter/content}
 
 	\mainmatter[
 		blank pages=intentionally blank,
 	]
-
-%	\appendix[group=files,append={filesappendix.tex}]
 
 	\input{design/content}
 	\input{structure/content}

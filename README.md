@@ -2,6 +2,11 @@
 
 This is my package for LaTeX used in all of my books.
 
+This provides a document class called retepBook which can produce books tailored to print on A5 paper.
+It is similar to the popular kaobook class, except that this class includes a lot more features than is in that class.
+
+The reason for using A5 and not A4 is in the documentation.
+
 ## Contents
 
 * src source files for the package
@@ -11,25 +16,13 @@ This is my package for LaTeX used in all of my books.
 
 ## Requirements
 
-* tex-live 2025 or later
+* tex-live 2026 or later
 * go go1.24.0 or later for builds only
 
 Go is only required to build the package and the documentation.
 
 However, you can use the sources directly so building is not necessary.
 
-## Building
-
-To build simply run make
-
-    make
-
-Alternatively to ensure everything has been cleaned up before running:
-
-    make clean all
-
-You will find that the following will be generated:
-    
 ## Local installation in tex-live
 
 On my machine I have the sources linked into tex-live.
@@ -42,6 +35,30 @@ then the following points tex-live to it.
     sudo mktexlsr
 
 Your setup may vary
+
+## Stability
+
+This is now relatively stable to the point I'm publishing this.
+It is, however, not yet complete - especially in the documentation front.
+
+I'm publishing this now as a beta level project for health reasons.
+I've not been well for the last year, to the point that I stopped all projects a year ago.
+Last August I started to do some writing as a means to try to keep myself busy, so this repository and another one containing a book came into existence.
+
+However, the last few weeks I've been getting worse, so I've got both to a point where I can make an initial version public.
+Later, depending on how my health goes, I will try to finish both projects.
+
+## Building
+
+To build simply run make
+
+    make
+
+Alternatively to ensure everything has been cleaned up before running:
+
+    make clean all
+
+You will find that the following will be generated:
 
 ### Adding new packages
 
