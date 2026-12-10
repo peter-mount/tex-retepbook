@@ -2771,23 +2771,21 @@ November\or December\fi\space\number\year}
 	%% Set sectioning to use the given ids for chapter, section and subsection
 	\def\retep@sect@set#1#2#3{%
 		\RenewDocumentCommand{\chapter}{s o m}{%
-			\IfBooleanTF{##1}{%
-				\retep@sect@chapter*{##3}%
-			}{%
-			\@retep@ifArgNotPresent{##2}
-			{\retep@sect@chapter{##3}}
-			{\retep@sect@chapter[##2]{##3}}%
-			\retep@newlabel{#3}%
+			\IfBooleanTF{##1}{\retep@sect@chapter*{##3}}{%
+				\@retep@ifArgNotPresent{##2}{\retep@sect@chapter{##3}}{\retep@sect@chapter[##2]{##3}}%
+				\retep@newlabel{#3}%
 			}%
 		}
 		\RenewDocumentCommand{\section}{s o m}{%
-			\IfBooleanTF{##1}{%
-				\retep@sect@section*{##3}%
-			}{%
-			\@retep@ifArgNotPresent{##2}
-			{\retep@sect@section{##3}}
-			{\retep@sect@section[##2]{##3}}%
-			\retep@newlabel{#3}%
+			\IfBooleanTF{##1}{\retep@sect@section*{##3}}{%
+				\@retep@ifArgNotPresent{##2}{\retep@sect@section{##3}}{\retep@sect@section[##2]{##3}}%
+				\retep@newlabel{#3}%
+			}%
+		}
+		\RenewDocumentCommand{\subsection}{s o m}{%
+			\IfBooleanTF{##1}{\retep@sect@subsection*{##3}}{%
+				\@retep@ifArgNotPresent{##2}{\retep@sect@subsection{##3}}{\retep@sect@subsection[##2]{##3}}%
+				\retep@newlabel{#3}%
 			}%
 		}
 	}
